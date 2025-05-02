@@ -2,8 +2,12 @@ import os
 import logging
 import json
 import requests
+import sys
 from datetime import datetime
 
+# Add parent directory to path to import business_manifests
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from business_manifests import manifests
 from config import Config
 
 logger = logging.getLogger(__name__)
@@ -177,61 +181,39 @@ def generate_response(message, analysis=None, ticket_id=None):
         
         # Add specific business context based on the classified domain
         business_context = ""
-        if business_domain == "real_estate":
-            business_context = """
-            Business context: You represent "נדל"ן בכפר" (Real Estate in the Village), a real estate agency specializing in properties 
-            in the Western Galilee region. You help clients find homes, land, and investment opportunities in rural villages and towns.
+        if business_domain in manifests:
+            domain_info = manifests[business_domain]
+            services_list = "\n".join([f"- {service}" for service in domain_info.get("services", [])])
+            
+            # Get contact info if available
+            contact_info = ""
+            if "contact_info" in domain_info:
+                contact = domain_info["contact_info"]
+                hours_default = 'ימים א-ה 9:00-18:00, יום ו 9:00-13:00'
+                contact_info = f"""
+                Contact Information:
+                - Phone: {contact.get('phone', '054-4995151')}
+                - Website: {contact.get('website', '')}
+                - Business Hours: {contact.get('hours', hours_default)}
+                """
+                
+            business_context = f"""
+            Business context: You represent "{domain_info.get('name')}", {domain_info.get('description')}
             
             Services offered include:
-            - ייעוץ נדל"ן (Real estate consulting)
-            - מכירת בתים ודירות (Home and apartment sales)
-            - השקעות נדל"ן (Real estate investments)
-            - מכירת קרקעות (Land sales)
-            - נדל"ן כפרי (Rural properties)
-            - ליווי בתהליך הרכישה (Purchase assistance)
-            
-            The agency specializes specifically in the Western Galilee region and focuses on unique rural properties with special character.
-            """
-        elif business_domain == "web_development":
-            business_context = """
-            Business context: You represent "BDNHOST", a company specializing in developing cutting-edge AI-powered applications and websites 
-            that drive innovation and business growth. As AI and web development experts, BDNHOST stays at the forefront of machine learning, 
-            natural language processing, and computer vision technologies.
-            
-            Services offered include:
-            - AI Application Development
-            - Website Development
-            - Intelligent Data Analysis
-            - Conversational AI & Chatbots
-            - Image & Voice Recognition
-            - Predictive Analytics
-            - Web Hosting
-            - Custom Software Solutions
-            
-            BDNHOST is known for creating tailored applications designed specifically to address unique business challenges
-            and delivering exceptional AI applications through a fast, agile development process.
-            """
-        elif business_domain == "education":
-            business_context = """
-            Business context: You represent an educational service specializing in technology training and professional development.
-            
-            Services offered include:
-            - קורסי בינה מלאכותית (AI courses)
-            - הדרכות פיתוח API (API development training)
-            - לימודי תכנות (Programming courses)
-            - סדנאות טכנולוגיה (Technology workshops)
-            - קורסים מקוונים (Online courses)
-            - הדרכות אישיות (Personalized training)
-            - הכשרות מקצועיות (Professional certifications)
-            
-            Your instructors are industry professionals with hands-on experience. Programs combine both theoretical knowledge and practical exercises, 
-            with a focus on individual attention. You provide customized training solutions based on client needs and skill level requirements.
-            Your AI and API courses are particularly in-demand, using the latest tools and technologies from the industry.
+            {services_list}
+            {contact_info}
             """
         else:
+            # Default business context with all domains
             business_context = """
-            Business context: You represent a multi-service business that provides various services including real estate in the Western Galilee, 
-            website development through BDNHOST, and educational courses and training.
+            Business context: You represent a multi-service business that provides various services including real estate in the Western Galilee (נדל"ן בכפר), 
+            website development through BDNHOST, and educational courses and training (הדרכות וקורסים).
+            
+            Contact Information:
+            - Phone: 054-4995151
+            - Websites: https://bdnhost.net (BDNHOST), https://nadlanbkfar.top (נדל"ן בכפר), https://yaaqovbaydani.top (הדרכות וקורסים)
+            - Business Hours: ימים א-ה 9:00-18:00, יום ו 9:00-13:00
             """
             
         if is_hebrew:
