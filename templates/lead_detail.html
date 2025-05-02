@@ -614,7 +614,7 @@
         // Create a popup with variable options
         let html = '<div class="list-group">';
         variables.forEach(variable => {
-            html += `<button type="button" class="list-group-item list-group-item-action insert-variable" data-variable="${variable.name}">${variable.description} ({{${variable.name}}})</button>`;
+            html += '<button type="button" class="list-group-item list-group-item-action insert-variable" data-variable="' + variable.name + '">' + variable.description + ' ({{' + variable.name + '}})</button>';
         });
         html += '</div>';
         
@@ -641,7 +641,7 @@
             const textBefore = textarea.value.substring(0, cursorPos);
             const textAfter = textarea.value.substring(cursorPos);
             
-            textarea.value = textBefore + `{{${variable}}}` + textAfter;
+            textarea.value = textBefore + '{{' + variable + '}}' + textAfter;
             textarea.focus();
             textarea.selectionStart = cursorPos + variable.length + 4; // +4 for the {{ and }}
             textarea.selectionEnd = textarea.selectionStart;
