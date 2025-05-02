@@ -377,9 +377,15 @@ def register_routes(app):
             message = request.form.get('message')
             thread_id = request.form.get('thread_id')
             template_id = request.form.get('template_id')
+            # Parse template variables from form if present
+            template_vars = {}
+            for key, value in request.form.items():
+                if key.startswith('var_'):
+                    var_name = key[4:]  # Strip the 'var_' prefix
+                    template_vars[var_name] = value
             
-            if not phone_number or not message:
-                return jsonify({'status': 'error', 'message': 'Phone number and message are required'}), 400
+            if not phone_number or (not message and not template_id):
+                return jsonify({'status': 'error', 'message': 'Phone number and either message or template are required'}), 400
                 
             # Find the phone record
             phone = PhoneNumber.query.filter_by(number=phone_number).first()
@@ -399,8 +405,19 @@ def register_routes(app):
                 if not thread:
                     return jsonify({'status': 'error', 'message': 'Thread not found'}), 404
             
+            # If template_id is provided, load the template and render it
+            final_message = message
+            template = None
+            if template_id:
+                template = Template.query.get(template_id)
+                if not template:
+                    return jsonify({'status': 'error', 'message': 'Template not found'}), 404
+                
+                # Render the template with the provided variables
+                final_message = template.render(template_vars)
+            
             # Send the SMS via SMS4FREE
-            sms_result = send_sms(phone_number, message)
+            sms_result = send_sms(phone_number, final_message)
             
             if not sms_result or not sms_result.get('success'):
                 return jsonify({'status': 'error', 'message': 'Failed to send SMS'}), 500
@@ -409,7 +426,7 @@ def register_routes(app):
             outbound_message = Message(
                 thread_id=thread_id,
                 sender_id=phone.id,
-                content=message,
+                content=final_message,  # Use the rendered message
                 direction='outbound',
                 status='sent',
                 external_id=sms_result.get('id')
@@ -421,7 +438,7 @@ def register_routes(app):
             method = 'template' if template_id else 'manual'
             response = Response(
                 message_id=outbound_message.id,
-                content=message,
+                content=final_message,  # Use the rendered message
                 method=method,
                 template_id=template_id if template_id else None,
                 status='sent',
