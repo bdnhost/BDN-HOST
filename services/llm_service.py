@@ -117,13 +117,14 @@ def analyze_message(message, context=None):
         return default_analysis_result()
 
 
-def generate_response(message, analysis=None):
+def generate_response(message, analysis=None, ticket_id=None):
     """
     Generate a response to an SMS message using DeepSeek LLM API
     
     Args:
         message (str): The original SMS message
         analysis (dict, optional): Message analysis results
+        ticket_id (str, optional): Ticket ID from external system
         
     Returns:
         str: Generated response text
@@ -152,12 +153,17 @@ def generate_response(message, analysis=None):
             - Suggested Response Type: {analysis.get('response_type', 'automated')}
             """
         
+        # Add ticket information if available
+        ticket_info = ""
+        if ticket_id:
+            ticket_info = f"\nTicket ID: {ticket_id} (Please include this reference number in your response)"
+
         # Create response prompt
         response_prompt = f"""
         You are an AI assistant for a business replying to SMS messages. Generate a brief, helpful, 
         and professional response to the following SMS message.
 
-        {context}
+        {context}{ticket_info}
         
         Original SMS: "{message}"
         
@@ -167,6 +173,7 @@ def generate_response(message, analysis=None):
         3. Address the customer's needs or questions directly
         4. Include a call to action if appropriate
         5. Do not include quotation marks or formatting in your response
+        6. If a Ticket ID is provided above, make sure to include it in your response
         
         Your SMS response:
         """

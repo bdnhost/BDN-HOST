@@ -352,7 +352,7 @@ def register_routes(app):
                 db.session.commit()
                 
                 # Generate AI response
-                ai_response_text = generate_response(message_content, analysis)
+                ai_response_text = generate_response(message_content, analysis, message.ticket_id)
                 
                 # Save the response
                 response = Response(
