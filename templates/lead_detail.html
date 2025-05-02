@@ -227,6 +227,12 @@
                         <button class="list-group-item list-group-item-action bg-dark" data-bs-toggle="modal" data-bs-target="#editLeadModal">
                             <i class="bi bi-pencil me-2"></i> ערוך פרטים
                         </button>
+                        
+                        {% if lead.status != 'converted' %}
+                        <button class="list-group-item list-group-item-action bg-danger text-white" data-bs-toggle="modal" data-bs-target="#deleteLeadModal">
+                            <i class="bi bi-trash me-2"></i> מחק ליד
+                        </button>
+                        {% endif %}
                     </div>
                 </div>
             </div>
@@ -542,6 +548,32 @@
 
 {% endblock %}
 
+<!-- Delete Lead Modal -->
+<div class="modal fade" id="deleteLeadModal" tabindex="-1" aria-labelledby="deleteLeadModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="deleteLeadModalLabel">מחיקת ליד</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-warning">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                    אתה עומד למחוק את הליד <strong>{{ lead.name or lead.phone_number.number }}</strong>.
+                    פעולה זו אינה ניתנת לשחזור.
+                </div>
+                <p>האם אתה בטוח שברצונך להמשיך?</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ביטול</button>
+                <button type="button" class="btn btn-danger" id="confirmDeleteLeadBtn">
+                    <i class="bi bi-trash me-1"></i> מחק
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
 {% block scripts %}
 <script>
     // Save lead button click handler
@@ -728,6 +760,36 @@
                 popover.hide();
             }
         }
+    });
+    
+    // Delete lead button click handler
+    document.getElementById('confirmDeleteLeadBtn').addEventListener('click', function() {
+        this.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> מוחק...';
+        this.disabled = true;
+        
+        fetch('{{ url_for("delete_lead", lead_id=lead.id) }}', {
+            method: 'POST',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                // Redirect to leads page with success message
+                window.location.href = '{{ url_for("leads_page") }}';
+            } else {
+                throw new Error(data.message || 'שגיאה בלתי ידועה');
+            }
+        })
+        .catch(error => {
+            console.error('Error deleting lead:', error);
+            alert('שגיאה במחיקת הליד: ' + error.message);
+            
+            // Reset button
+            this.innerHTML = '<i class="bi bi-trash me-1"></i> מחק';
+            this.disabled = false;
+        });
     });
 </script>
 {% endblock %}
