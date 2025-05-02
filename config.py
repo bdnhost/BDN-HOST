@@ -26,7 +26,7 @@ class Config:
     # SMS4Free API configuration
     SMS4FREE_USERNAME = os.environ.get("SMS4FREE_USERNAME")
     SMS4FREE_PASSWORD = os.environ.get("SMS4FREE_PASSWORD")
-    SMS4FREE_API_URL = os.environ.get("SMS4FREE_API_URL", "https://www.sms4free.co.il/ApiSMS/SendSMS")
+    SMS4FREE_API_URL = os.environ.get("SMS4FREE_API_URL", "https://api.sms4free.co.il/ApiSMS/v2/SendSMS")
     
     # Application settings
     DEFAULT_COUNTRY_CODE = os.environ.get("DEFAULT_COUNTRY_CODE", "972")  # Israel country code

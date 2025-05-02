@@ -43,13 +43,14 @@ def send_sms(phone_number, message):
                 'formatted': phone_number
             }, f"Formatted phone number from {original_number} to {phone_number}")
         
-        # Prepare API parameters
+        # Prepare API parameters for SMS4FREE
         params = {
-            'user': Config.SMS4FREE_USERNAME,
-            'password': Config.SMS4FREE_PASSWORD,
-            'from': 'SMS Dashboard',  # Sender name
-            'recipient': phone_number,
-            'message': message
+            'key': 'iHXHOETxM',  # מפתח ה-API
+            'user': Config.SMS4FREE_USERNAME,  # מספר הטלפון לחיבור
+            'pass': Config.SMS4FREE_PASSWORD,  # הסיסמה לחיבור
+            'sender': Config.SMS4FREE_USERNAME,  # מספר השולח - בהתחלה חייב להיות זהה למספר המשתמש
+            'recipient': phone_number,  # מספר הנמען
+            'msg': message  # תוכן ההודעה
         }
         
         # Log API call (without sensitive data)
@@ -72,11 +73,11 @@ def send_sms(phone_number, message):
                 'error': error_message
             }
             
-        # Make the API request
+        # Make the API request - using JSON format as required by SMS4FREE API v2
         response = requests.post(
             Config.SMS4FREE_API_URL,
-            data=urlencode(params),
-            headers={'Content-Type': 'application/x-www-form-urlencoded'}
+            json=params,  # Send as JSON
+            headers={'Content-Type': 'application/json'}
         )
         
         logger.debug(f"SMS API response: {response.status_code} - {response.text}")
