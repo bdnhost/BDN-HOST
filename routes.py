@@ -631,6 +631,7 @@ def register_routes(app):
                 message.intent = analysis_result.get('intent')
                 message.secondary_intent = analysis_result.get('secondary_intent')
                 message.category = analysis_result.get('category')
+                message.business_category = analysis_result.get('business_category', 'general')
                 message.topics = analysis_result.get('topics', [])
                 message.entities = analysis_result.get('entities', [])
                 message.is_urgent = analysis_result.get('is_urgent', False)
@@ -641,12 +642,25 @@ def register_routes(app):
                 
                 db.session.commit()
             
+            # Map business category to friendly names
+            business_category_labels = {
+                'real_estate': 'נדל"ן בכפר',
+                'web_development': 'BDNHOST - פיתוח אתרים/מערכות',
+                'education': 'הדרכות וקורסים',
+                'general': 'כללי'
+            }
+            
+            # Get friendly business category name
+            business_category_name = business_category_labels.get(message.business_category, 'כללי')
+            
             # Prepare response data
             analysis = {
                 'sentiment': message.sentiment,
                 'intent': message.intent,
                 'secondary_intent': message.secondary_intent,
                 'category': message.category,
+                'business_category': message.business_category,
+                'business_category_name': business_category_name,
                 'topics': message.topics,
                 'entities': message.entities,
                 'is_urgent': message.is_urgent,
@@ -654,7 +668,7 @@ def register_routes(app):
                 'tone': message.tone,
                 'language': message.language,
                 'response_type': message.response_type,
-                'summary': f"הודעה {message.is_urgent and 'דחופה' or 'רגילה'} בנושא {message.category or message.intent}. רגש: {message.sentiment}. עדיפות: {message.priority_level}/5"
+                'summary': f"הודעה {message.is_urgent and 'דחופה' or 'רגילה'} בתחום {business_category_name} בנושא {message.category or message.intent}. רגש: {message.sentiment}. עדיפות: {message.priority_level}/5"
             }
             
             return jsonify({

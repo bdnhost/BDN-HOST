@@ -52,6 +52,7 @@ class Message(db.Model):
     intent = db.Column(db.String(50))  # question, complaint, inquiry, etc.
     secondary_intent = db.Column(db.String(50))  # additional intent
     category = db.Column(db.String(50))  # support, sales, etc.
+    business_category = db.Column(db.String(50))  # real_estate, web_development, education, general
     topics = db.Column(db.JSON)  # array of topics mentioned
     entities = db.Column(db.JSON)  # array of entities mentioned
     is_urgent = db.Column(db.Boolean, default=False)

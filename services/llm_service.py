@@ -220,7 +220,8 @@ def generate_response(message, analysis=None, ticket_id=None):
             response_prompt = f"""
             You are an AI assistant for a business replying to SMS messages. Generate a brief, helpful, 
             and professional response to the following SMS message.
-
+            
+            {business_context}
             {context}{ticket_info}
             
             Original SMS: "{message}"
@@ -232,6 +233,7 @@ def generate_response(message, analysis=None, ticket_id=None):
             4. Include a call to action if appropriate
             5. Do not include quotation marks or formatting in your response
             6. If a Ticket ID is provided above, make sure to include it in your response with text like "Reference number: [TICKET_ID]"
+            7. Your response should be appropriate for the business domain identified above
             
             Your SMS response:
             """
