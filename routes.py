@@ -659,17 +659,29 @@ def register_routes(app):
     @app.route('/leads')
     def leads_page():
         """View and manage leads"""
-        # A basic implementation with empty data (will enhance later)
         today = date.today()
+        
+        # Get all leads from database
+        leads = Lead.query.order_by(Lead.created_at.desc()).all()
+        
+        # Count stats
+        total_leads = len(leads)
+        new_leads = Lead.query.filter_by(status='new').count()
+        contacted_leads = Lead.query.filter_by(status='contacted').count()
+        converted_leads = Lead.query.filter_by(status='converted').count()
+        real_estate_leads = Lead.query.filter_by(business_category='real_estate').count()
+        web_dev_leads = Lead.query.filter_by(business_category='web_development').count()
+        education_leads = Lead.query.filter_by(business_category='education').count()
+        
         return render_template('leads.html', 
-                              leads=[], 
-                              total_leads=0,
-                              new_leads=0,
-                              contacted_leads=0,
-                              converted_leads=0,
-                              real_estate_leads=0,
-                              web_dev_leads=0,
-                              education_leads=0,
+                              leads=leads, 
+                              total_leads=total_leads,
+                              new_leads=new_leads,
+                              contacted_leads=contacted_leads,
+                              converted_leads=converted_leads,
+                              real_estate_leads=real_estate_leads,
+                              web_dev_leads=web_dev_leads,
+                              education_leads=education_leads,
                               today=today)
     
     @app.route('/view_lead/<int:lead_id>')
