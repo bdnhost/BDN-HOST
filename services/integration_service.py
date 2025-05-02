@@ -317,7 +317,7 @@ def receive_external_message(data):
         # Format into expected webhook format for incoming SMS
         webhook_data = {
             'sender': data.get('from'),
-            'receiver': data.get('to', Config.SMS4FREE_USERNAME),  # Default to system number
+            'receiver': data.get('to', '0532062346'),  # Default to system number
             'msg': data.get('message'),
             'external_ticket_id': ticket_id  # Capture ticket_id from N8N if available
         }

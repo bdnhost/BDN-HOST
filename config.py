@@ -32,6 +32,8 @@ class Config:
     DEFAULT_COUNTRY_CODE = os.environ.get("DEFAULT_COUNTRY_CODE", "972")  # Israel country code
     AUTO_RESPONSE_ENABLED = os.environ.get("AUTO_RESPONSE_ENABLED", "True").lower() in ('true', '1', 't')
     MAX_SMS_LENGTH = 160
+    # קבוע המוגדר כמספר הטלפון של השולח
+    DEFAULT_SENDER_NUMBER = "0532062346"
     
     # Logging configuration
     LOG_LEVEL = os.environ.get("LOG_LEVEL", "DEBUG")

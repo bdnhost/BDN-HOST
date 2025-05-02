@@ -50,7 +50,7 @@ def send_sms(phone_number, message):
             'key': 'iHXHOETxM',  # מפתח ה-API
             'user': Config.SMS4FREE_USERNAME,  # מספר הטלפון לחיבור
             'pass': Config.SMS4FREE_PASSWORD,  # הסיסמה לחיבור
-            'sender': Config.SMS4FREE_USERNAME,  # מספר השולח - בהתחלה חייב להיות זהה למספר המשתמש
+            'sender': '0532062346',  # מספר השולח - קבוע לפי דרישות המערכת
             'recipient': phone_number,  # מספר הנמען
             'msg': message  # תוכן ההודעה
         }
