@@ -365,26 +365,65 @@ def register_integration_routes(app):
     @app.route('/api/integration/templates', methods=['GET'])
     def get_templates():
         """
-        API endpoint to expose all templates for external systems like N8N
+        API endpoint to expose all templates for external systems like N8N with enhanced business category support
         """
         try:
-            # Get all active templates
-            templates = Template.query.filter_by(is_active=True).all()
+            # Get query parameters
+            business_category = request.args.get('business_category')
+            template_type = request.args.get('type')
             
-            # Format for API response
+            # Start with base query
+            query = Template.query.filter_by(is_active=True)
+            
+            # Add filters if specified
+            if business_category:
+                # Filter templates by business category
+                query = query.filter_by(business_category=business_category)
+                
+            if template_type:
+                # Filter by template type (normal vs campaign)
+                is_campaign = template_type == 'campaign'
+                query = query.filter_by(is_campaign_template=is_campaign)
+            
+            # Get filtered templates
+            templates = query.all()
+            
+            # Format for API response with enhanced details
             templates_list = [{
                 'id': template.id,
                 'name': template.name,
                 'content': template.content,
                 'category': template.category,
                 'variables': template.variables,
+                'business_category': getattr(template, 'business_category', 'general'),
+                'is_campaign_template': getattr(template, 'is_campaign_template', False),
                 'created_at': template.created_at.isoformat() if template.created_at else None,
-                'updated_at': template.updated_at.isoformat() if template.updated_at else None
+                'updated_at': template.updated_at.isoformat() if template.updated_at else None,
+                # Add human-readable names for frontend display
+                'business_category_name': {
+                    'real_estate': 'נדל"ן',
+                    'web_development': 'פיתוח אתרים',
+                    'education': 'הדרכות',
+                    'general': 'כללי'
+                }.get(getattr(template, 'business_category', 'general'), 'כללי')
             } for template in templates]
+            
+            # Include business categories in response for UI dropdowns
+            business_categories = [
+                {'id': 'real_estate', 'name': 'נדל"ן'},
+                {'id': 'web_development', 'name': 'פיתוח אתרים'},
+                {'id': 'education', 'name': 'הדרכות'},
+                {'id': 'general', 'name': 'כללי'}
+            ]
             
             return jsonify({
                 'status': 'success',
-                'templates': templates_list
+                'templates': templates_list,
+                'business_categories': business_categories,
+                'template_types': [
+                    {'id': 'normal', 'name': 'רגיל'},
+                    {'id': 'campaign', 'name': 'קמפיין'}
+                ]
             })
         except Exception as e:
             logger.error(f"Error getting templates: {str(e)}")

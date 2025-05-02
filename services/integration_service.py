@@ -12,7 +12,7 @@ logger = logging.getLogger(__name__)
 
 def forward_event_to_webhook(event_type, data):
     """
-    Forward an event to external webhooks registered in the system
+    Forward an event to external webhooks registered in the system with enhanced business category data
     
     Args:
         event_type (str): Type of event (message_received, message_sent, analysis_complete, etc.)
@@ -28,11 +28,38 @@ def forward_event_to_webhook(event_type, data):
             logger.debug(f"No webhooks configured for event type: {event_type}")
             return {"success": True, "forwarded": False, "message": "No webhooks configured"}
         
-        # Prepare the event payload
+        # Prepare the enhanced event payload with business category promotion
+        enhanced_data = data.copy() if isinstance(data, dict) else {"original_data": data}
+        
+        # For message_analyzed events, make sure business_category is at the top level for easier integration
+        if event_type == 'message_analyzed' and 'analysis' in enhanced_data and isinstance(enhanced_data['analysis'], dict):
+            # Promote business_category to top level for easier access in N8N
+            if 'business_category' in enhanced_data['analysis']:
+                enhanced_data['business_category'] = enhanced_data['analysis']['business_category']
+                
+            # Add human-readable business category name in Hebrew
+            business_category = enhanced_data['analysis'].get('business_category')
+            if business_category == 'real_estate':
+                enhanced_data['business_category_name'] = 'נדל"ן'
+            elif business_category == 'web_development':
+                enhanced_data['business_category_name'] = 'פיתוח אתרים'
+            elif business_category == 'education':
+                enhanced_data['business_category_name'] = 'הדרכות'
+            else:
+                enhanced_data['business_category_name'] = 'כללי'
+        
+        # For lead related events, include lead details
+        if event_type == 'lead_created' or event_type == 'lead_updated' or event_type == 'customer_created':
+            if 'lead' in enhanced_data and 'phone_number' in enhanced_data['lead']:
+                enhanced_data['phone'] = enhanced_data['lead']['phone_number']
+            if 'lead' in enhanced_data and 'business_category' in enhanced_data['lead']:
+                enhanced_data['business_category'] = enhanced_data['lead']['business_category']
+                
+        # Final payload with enhanced data
         payload = {
             "event_type": event_type,
             "timestamp": datetime.utcnow().isoformat(),
-            "data": data
+            "data": enhanced_data
         }
         
         # Track results for each webhook
@@ -292,7 +319,7 @@ def log_webhook_attempt(webhook_id, event_type, success, status_code=None, error
 
 def receive_external_message(data):
     """
-    Process an incoming message from an external system
+    Process an incoming message from an external system with enhanced business category support
     
     Args:
         data (dict): The message data containing at minimum 'from', 'to', and 'message'
@@ -314,16 +341,24 @@ def receive_external_message(data):
         ticket_id = data.get('ticket_id') or data.get('id') or data.get('reference_id') or None
         logger.debug(f"Extracted ticket_id: {ticket_id}")
         
+        # Extract business category if provided
+        business_category = data.get('business_category')
+        if not business_category and 'business_data' in data and isinstance(data['business_data'], dict):
+            business_category = data['business_data'].get('category')
+        
+        logger.debug(f"Extracted business_category: {business_category}")
+        
         # Format into expected webhook format for incoming SMS
         webhook_data = {
             'sender': data.get('from'),
-            'receiver': data.get('to', '0532062346'),  # Default to system number
+            'receiver': data.get('to', '0532062346'),  # Default to system number if not specified
             'msg': data.get('message'),
-            'external_ticket_id': ticket_id  # Capture ticket_id from N8N if available
+            'external_ticket_id': ticket_id,  # Capture ticket_id from N8N if available
+            'business_category': business_category  # Include business category if provided
         }
         
         # Add optional SMS provider specific fields if provided
-        for key in ['message_id', 'timestamp', 'status', 'id']:
+        for key in ['message_id', 'timestamp', 'status', 'id', 'priority', 'source']:
             if key in data:
                 webhook_data[key] = data[key]
                 
