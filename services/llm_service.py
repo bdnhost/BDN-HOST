@@ -46,7 +46,11 @@ def analyze_message(message, context=None):
         - tone: (formal, casual, angry, satisfied, confused, etc.)
         - language: (detected language of the message)
         - summary: (brief 1-2 sentence summary)
-        - business_category: (Classify this message into exactly ONE of these business domains based on content relevance: "real_estate" for anything related to "נדלן בכפר" or real estate in Galilee/Western Galilee; "web_development" for anything related to "BDNHOST", website development, AI systems, information systems; "education" for anything related to training, courses, lectures online or at colleges; "general" if it doesn't clearly fit into any specific category)
+        - business_category: (Classify this message into exactly ONE of these business domains based on content relevance, considering these detailed criteria:
+            * "real_estate" - For messages about: "נדלן בכפר", real estate in Galilee/Western Galilee, properties, housing, lands, rentals, property investments, village housing, rural properties, real estate agents
+            * "web_development" - For messages about: "BDNHOST", website development, hosting services, domain names, web design, programming services, software development, mobile apps, system architecture
+            * "education" - For messages about: training programs, courses, workshops, tutorials, educational content, teaching, learning, skill development, professional development, AI training, technology education, API tutorials, coding classes, development courses, tech education, lectures
+            * "general" - ONLY if it definitely doesn't match any of the above categories)
         
         {context_section}Current SMS: "{message}"
         
@@ -185,8 +189,10 @@ def generate_response(message, analysis=None, ticket_id=None):
             """
         elif business_domain == "education":
             business_context = """
-            Business context: You represent an educational service that provides training courses and lectures both online and at 
-            colleges. You offer expertise in teaching various subjects and helping people develop professional skills.
+            Business context: You represent an educational service specializing in technology training and professional development.
+            You offer courses, workshops and tutoring in a variety of technical subjects including AI development, APIs, programming,
+            app development, and technology skills. Your services include both online training programs and in-person courses at colleges 
+            and educational centers. You're known for personalized instruction and hands-on learning experiences in tech-related fields.
             """
         else:
             business_context = """
