@@ -2,11 +2,28 @@
 
 {% block content %}
 <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
-    <h1 class="h2">Dashboard</h1>
+    <h1 class="h2">לוח בקרה AI-SMS</h1>
     <div class="btn-toolbar mb-2 mb-md-0">
-        <button id="refresh-data" type="button" class="btn btn-sm btn-outline-secondary">
+        <div class="dropdown me-2">
+            <button class="btn btn-primary dropdown-toggle" type="button" id="quickActionsDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                <i data-feather="zap" class="feather-sm me-1"></i> פעולות מהירות
+            </button>
+            <ul class="dropdown-menu" aria-labelledby="quickActionsDropdown">
+                <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#sendBulkSmsModal">
+                    <i data-feather="send" class="feather-sm me-1"></i> שליחת הודעות המוניות
+                </a></li>
+                <li><a class="dropdown-item" href="{{ url_for('templates') }}">
+                    <i data-feather="file-text" class="feather-sm me-1"></i> ניהול תבניות
+                </a></li>
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#llmSettingsModal">
+                    <i data-feather="settings" class="feather-sm me-1"></i> הגדרות מודל AI
+                </a></li>
+            </ul>
+        </div>
+        <button id="refresh-data" type="button" class="btn btn-outline-secondary">
             <i data-feather="refresh-cw"></i>
-            Refresh
+            רענון נתונים
         </button>
     </div>
 </div>

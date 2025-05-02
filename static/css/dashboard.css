@@ -1,0 +1,93 @@
+/* Dashboard-specific styles */
+
+/* Feature cards */
+.feature-card {
+    transition: transform 0.3s, box-shadow 0.3s;
+    border-width: 2px;
+}
+
+.feature-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+}
+
+.feature-icon {
+    width: 50px;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+}
+
+/* Stats cards */
+.stats-card {
+    border-radius: 10px;
+    overflow: hidden;
+    transition: transform 0.3s;
+}
+
+.stats-card:hover {
+    transform: translateY(-3px);
+}
+
+.stats-icon {
+    width: 35px;
+    height: 35px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+}
+
+/* Avatar circles */
+.avatar-circle {
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 0.9rem;
+}
+
+/* Progress bars with tooltip */
+.progress {
+    height: 25px;
+    border-radius: 5px;
+    margin-bottom: 1rem;
+}
+
+.progress-bar {
+    text-align: center;
+    line-height: 25px;
+    font-weight: 600;
+    font-size: 0.8rem;
+}
+
+/* Topic and entity badges */
+.topic-badge, .entity-badge {
+    font-size: 0.85rem;
+    padding: 0.35em 0.65em;
+    border-radius: 1rem;
+    margin-right: 0.5rem;
+    margin-bottom: 0.5rem;
+    display: inline-block;
+}
+
+/* Modal styling */
+.modal-header.bg-primary, 
+.modal-header.bg-success, 
+.modal-header.bg-info,
+.modal-header.bg-warning,
+.modal-header.bg-danger {
+    color: white;
+}
+
+/* Enhanced chart styles */
+.chart-container {
+    position: relative;
+    height: 250px;
+    width: 100%;
+}
