@@ -63,6 +63,9 @@
                     <button class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#createCampaignModal">
                         <i class="bi bi-send"></i> צור קמפיין
                     </button>
+                    <button class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteCustomerModal">
+                        <i class="bi bi-trash"></i> מחק
+                    </button>
                 </div>
             </div>
         </div>
@@ -509,6 +512,32 @@
     </div>
 </div>
 
+<!-- Delete Customer Modal -->
+<div class="modal fade" id="deleteCustomerModal" tabindex="-1" aria-labelledby="deleteCustomerModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="deleteCustomerModalLabel">מחיקת לקוח</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-warning">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                    אתה עומד למחוק את הלקוח <strong>{{ customer.name }}</strong>.
+                    פעולה זו אינה ניתנת לשחזור.
+                </div>
+                <p>הלידים שהומרו ללקוח זה יוחזרו למצב פעיל. האם אתה בטוח שברצונך להמשיך?</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ביטול</button>
+                <button type="button" class="btn btn-danger" id="confirmDeleteCustomerBtn">
+                    <i class="bi bi-trash me-1"></i> מחק
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <!-- Create Campaign Modal -->
 <div class="modal fade" id="createCampaignModal" tabindex="-1" aria-labelledby="createCampaignModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg">
@@ -690,6 +719,36 @@
             document.getElementById('messageContent').value = '';
             document.getElementById('messageContent').dispatchEvent(new Event('input'));
         }
+    });
+    
+    // Delete customer button click handler
+    document.getElementById('confirmDeleteCustomerBtn').addEventListener('click', function() {
+        this.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> מוחק...';
+        this.disabled = true;
+        
+        fetch('{{ url_for("delete_customer", customer_id=customer.id) }}', {
+            method: 'POST',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                // Redirect to customers page with success message
+                window.location.href = '{{ url_for("customers_page") }}';
+            } else {
+                throw new Error(data.message || 'שגיאה בלתי ידועה');
+            }
+        })
+        .catch(error => {
+            console.error('Error deleting customer:', error);
+            alert('שגיאה במחיקת הלקוח: ' + error.message);
+            
+            // Reset button
+            this.innerHTML = '<i class="bi bi-trash me-1"></i> מחק';
+            this.disabled = false;
+        });
     });
 </script>
 {% endblock %}
