@@ -42,12 +42,23 @@ def register_routes(app):
         # Get total phone numbers
         total_numbers = PhoneNumber.query.count()
         
+        # Get templates for modals
+        templates = Template.query.filter_by(is_active=True).all()
+        
+        # Get auto-response setting
+        auto_response_setting = Setting.query.filter_by(key='auto_response_enabled').first()
+        auto_response_enabled = True  # Default to enabled
+        if auto_response_setting:
+            auto_response_enabled = auto_response_setting.value.lower() in ('true', '1', 't')
+        
         return render_template(
             'dashboard.html', 
             analytics=analytics,
             recent_messages=recent_messages,
             active_threads=active_threads,
-            total_numbers=total_numbers
+            total_numbers=total_numbers,
+            templates=templates,
+            auto_response_enabled=auto_response_enabled
         )
     
     
@@ -515,4 +526,149 @@ def register_routes(app):
             return jsonify({'status': 'success', 'logs': logs})
         except Exception as e:
             logger.error(f"Error retrieving logs: {str(e)}", exc_info=True)
+            return jsonify({'status': 'error', 'message': str(e)}), 500
+            
+    @app.route('/api/message/<int:message_id>/analysis')
+    def get_message_analysis(message_id):
+        """API to get detailed message analysis"""
+        try:
+            # Get message by ID
+            message = Message.query.get_or_404(message_id)
+            
+            # If message doesn't have analysis data, analyze it now
+            if not message.sentiment or not message.intent:
+                # Get message content and analyze it with DeepSeek API
+                from services.llm_service import analyze_message
+                
+                # Get previous messages in the same thread for context
+                thread_messages = Message.query.filter_by(thread_id=message.thread_id).order_by(Message.sent_at).all()
+                previous_messages = [m.content for m in thread_messages if m.id < message.id][-5:] # Last 5 messages for context
+                
+                context = {
+                    'previous_messages': previous_messages,
+                    'thread_id': message.thread_id,
+                    'sender_name': message.sender.name,
+                    'sender_number': message.sender.number
+                }
+                
+                # Analyze message
+                analysis_result = analyze_message(message.content, context)
+                
+                # Update message with analysis results
+                message.sentiment = analysis_result.get('sentiment')
+                message.intent = analysis_result.get('intent')
+                message.secondary_intent = analysis_result.get('secondary_intent')
+                message.category = analysis_result.get('category')
+                message.topics = analysis_result.get('topics', [])
+                message.entities = analysis_result.get('entities', [])
+                message.is_urgent = analysis_result.get('is_urgent', False)
+                message.priority_level = analysis_result.get('priority_level', 3)
+                message.tone = analysis_result.get('tone')
+                message.language = analysis_result.get('language')
+                message.response_type = analysis_result.get('response_type')
+                
+                db.session.commit()
+            
+            # Prepare response data
+            analysis = {
+                'sentiment': message.sentiment,
+                'intent': message.intent,
+                'secondary_intent': message.secondary_intent,
+                'category': message.category,
+                'topics': message.topics,
+                'entities': message.entities,
+                'is_urgent': message.is_urgent,
+                'priority_level': message.priority_level,
+                'tone': message.tone,
+                'language': message.language,
+                'response_type': message.response_type,
+                'summary': f"הודעה {message.is_urgent and 'דחופה' or 'רגילה'} בנושא {message.category or message.intent}. רגש: {message.sentiment}. עדיפות: {message.priority_level}/5"
+            }
+            
+            return jsonify({
+                'status': 'success',
+                'message': {
+                    'id': message.id,
+                    'content': message.content,
+                    'direction': message.direction,
+                    'sent_at': message.sent_at.isoformat(),
+                    'thread_id': message.thread_id
+                },
+                'analysis': analysis
+            })
+        except Exception as e:
+            logger.error(f"Error getting message analysis: {str(e)}", exc_info=True)
+            return jsonify({'status': 'error', 'message': str(e)}), 500
+            
+    @app.route('/api/settings/update', methods=['POST'])
+    def update_settings():
+        """API to update system settings"""
+        try:
+            data = request.json
+            key = data.get('key')
+            value = data.get('value')
+            
+            if not key or value is None:
+                return jsonify({'status': 'error', 'message': 'Key and value are required'}), 400
+                
+            # Get setting from database or create it if it doesn't exist
+            setting = Setting.query.filter_by(key=key).first()
+            if not setting:
+                setting = Setting(key=key, value=str(value))
+                db.session.add(setting)
+            else:
+                setting.value = str(value)
+                
+            db.session.commit()
+            
+            return jsonify({'status': 'success', 'setting': {'key': key, 'value': value}})
+        except Exception as e:
+            logger.error(f"Error updating settings: {str(e)}", exc_info=True)
+            return jsonify({'status': 'error', 'message': str(e)}), 500
+            
+    @app.route('/api/llm/settings', methods=['GET', 'POST'])
+    def llm_settings():
+        """API to get or update LLM settings"""
+        try:
+            if request.method == 'GET':
+                # Get all LLM-related settings
+                settings = Setting.query.filter(Setting.key.like('llm_%')).all()
+                settings_dict = {s.key: s.value for s in settings}
+                
+                # Set defaults for missing settings
+                defaults = {
+                    'llm_model': 'deepseek-chat',
+                    'llm_temperature': '0.7',
+                    'llm_max_tokens': '2048',
+                    'llm_enhanced_analysis': 'true',
+                    'llm_use_context': 'true',
+                    'llm_system_prompt': 'אתה עוזר מקצועי ותומך. תפקידך לנתח הודעות SMS ולספק תשובות מועילות, מדויקות וקצרות. היה אדיב, מקצועי ותמציתי. השב בעברית אלא אם התבקשת אחרת.'
+                }
+                
+                for key, value in defaults.items():
+                    if key not in settings_dict:
+                        settings_dict[key] = value
+                        
+                return jsonify({'status': 'success', 'settings': settings_dict})
+            else:  # POST
+                data = request.json
+                llm_settings = data.get('settings', {})
+                
+                # Update settings in database
+                for key, value in llm_settings.items():
+                    # Make sure key starts with llm_ for security
+                    if not key.startswith('llm_'):
+                        key = f'llm_{key}'
+                        
+                    setting = Setting.query.filter_by(key=key).first()
+                    if not setting:
+                        setting = Setting(key=key, value=str(value))
+                        db.session.add(setting)
+                    else:
+                        setting.value = str(value)
+                
+                db.session.commit()
+                return jsonify({'status': 'success', 'message': 'LLM settings updated successfully'})
+        except Exception as e:
+            logger.error(f"Error managing LLM settings: {str(e)}", exc_info=True)
             return jsonify({'status': 'error', 'message': str(e)}), 500
