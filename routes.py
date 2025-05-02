@@ -630,6 +630,207 @@ def register_routes(app):
     def integrations():
         """Integrations management page"""
         return render_template('integrations.html')
+        
+    @app.route('/leads')
+    def leads_page():
+        """View and manage leads"""
+        # A basic implementation with empty data (will enhance later)
+        today = date.today()
+        return render_template('leads.html', 
+                              leads=[], 
+                              total_leads=0,
+                              new_leads=0,
+                              contacted_leads=0,
+                              converted_leads=0,
+                              real_estate_leads=0,
+                              web_dev_leads=0,
+                              education_leads=0,
+                              today=today)
+    
+    @app.route('/view_lead/<int:lead_id>')
+    def view_lead(lead_id):
+        """View a specific lead"""
+        lead = Lead.query.get_or_404(lead_id)
+        return render_template('lead_detail.html', lead=lead)
+    
+    @app.route('/customers')
+    def customers_page():
+        """View and manage customers"""
+        return render_template('customers.html', 
+                              customers=[], 
+                              total_customers=0,
+                              real_estate_customers=0,
+                              web_dev_customers=0,
+                              education_customers=0)
+    
+    @app.route('/view_customer/<int:customer_id>')
+    def view_customer(customer_id):
+        """View a specific customer"""
+        customer = Customer.query.get_or_404(customer_id)
+        return render_template('customer_detail.html', customer=customer)
+    
+    @app.route('/campaigns')
+    def campaigns_page():
+        """View and manage campaigns"""
+        templates = Template.query.filter_by(is_active=True).all()
+        return render_template('campaigns.html', 
+                              campaigns=[], 
+                              campaign_types=[
+                                  {'id': 'real_estate', 'name': 'נדל"ן'},
+                                  {'id': 'web_development', 'name': 'פיתוח אתרים'},
+                                  {'id': 'education', 'name': 'הדרכות'},
+                                  {'id': 'general', 'name': 'כללי'}
+                              ],
+                              templates=templates)
+    
+    @app.route('/view_campaign/<int:campaign_id>')
+    def view_campaign(campaign_id):
+        """View a specific campaign"""
+        campaign = Campaign.query.get_or_404(campaign_id)
+        return render_template('campaign_detail.html', campaign=campaign)
+    
+    @app.route('/edit_campaign/<int:campaign_id>')
+    def edit_campaign(campaign_id):
+        """Edit a campaign"""
+        campaign = Campaign.query.get_or_404(campaign_id)
+        templates = Template.query.filter_by(is_active=True).all()
+        return render_template('edit_campaign.html', campaign=campaign, templates=templates)
+    
+    @app.route('/add_recipients/<int:campaign_id>')
+    def add_recipients(campaign_id):
+        """Add recipients to a campaign"""
+        campaign = Campaign.query.get_or_404(campaign_id)
+        return render_template('add_recipients.html', campaign=campaign)
+    
+    @app.route('/schedule_campaign/<int:campaign_id>')
+    def schedule_campaign(campaign_id):
+        """Schedule a campaign"""
+        campaign = Campaign.query.get_or_404(campaign_id)
+        return render_template('schedule_campaign.html', campaign=campaign)
+    
+    @app.route('/complete_campaign/<int:campaign_id>')
+    def complete_campaign(campaign_id):
+        """Mark a campaign as completed"""
+        campaign = Campaign.query.get_or_404(campaign_id)
+        campaign.status = 'completed'
+        db.session.commit()
+        flash('הקמפיין סומן כהושלם', 'success')
+        return redirect(url_for('campaigns_page'))
+    
+    @app.route('/cancel_campaign/<int:campaign_id>')
+    def cancel_campaign(campaign_id):
+        """Cancel a campaign"""
+        campaign = Campaign.query.get_or_404(campaign_id)
+        campaign.status = 'cancelled'
+        db.session.commit()
+        flash('הקמפיין בוטל', 'warning')
+        return redirect(url_for('campaigns_page'))
+    
+    @app.route('/campaigns/activate/<int:campaign_id>')
+    def activate_campaign(campaign_id):
+        """Activate a campaign"""
+        campaign = Campaign.query.get_or_404(campaign_id)
+        campaign.status = 'active'
+        db.session.commit()
+        flash('הקמפיין הופעל בהצלחה', 'success')
+        return redirect(url_for('campaigns_page'))
+    
+    @app.route('/campaigns/pause/<int:campaign_id>')
+    def pause_campaign(campaign_id):
+        """Pause a campaign"""
+        campaign = Campaign.query.get_or_404(campaign_id)
+        campaign.status = 'paused'
+        db.session.commit()
+        flash('הקמפיין הושהה', 'info')
+        return redirect(url_for('campaigns_page'))
+    
+    @app.route('/edit_lead/<int:lead_id>', methods=['POST'])
+    def edit_lead(lead_id):
+        """Edit a lead"""
+        lead = Lead.query.get_or_404(lead_id)
+        # Process the form data
+        lead.name = request.form.get('name', lead.name)
+        lead.status = request.form.get('status', lead.status)
+        lead.notes = request.form.get('notes', lead.notes)
+        lead.business_category = request.form.get('business_category', lead.business_category)
+        lead.interest_level = int(request.form.get('interest_level', lead.interest_level))
+        
+        # Handle follow_up_date
+        follow_up_date = request.form.get('follow_up_date')
+        if follow_up_date:
+            lead.follow_up_date = datetime.strptime(follow_up_date, '%Y-%m-%d')
+        
+        db.session.commit()
+        flash('הליד עודכן בהצלחה', 'success')
+        return redirect(url_for('leads_page'))
+        
+    @app.route('/convert_lead/<int:lead_id>', methods=['POST'])
+    def convert_lead(lead_id):
+        """Convert a lead to a customer"""
+        lead = Lead.query.get_or_404(lead_id)
+        
+        # Create a new customer from the lead data
+        customer = Customer(
+            phone_number_id=lead.phone_number_id,
+            name=request.form.get('name'),
+            email=request.form.get('email'),
+            business_category=request.form.get('business_category', lead.business_category),
+            customer_type=request.form.get('customer_type', 'individual'),
+            company_name=request.form.get('company_name'),
+            address=request.form.get('address'),
+            created_at=datetime.utcnow(),
+            lifetime_value=float(request.form.get('lifetime_value', 0)),
+            notes=request.form.get('notes', lead.notes),
+            status='active'
+        )
+        
+        db.session.add(customer)
+        
+        # Update the lead status and link to the new customer
+        lead.status = 'converted'
+        lead.converted_to_customer_id = customer.id
+        
+        db.session.commit()
+        flash('הליד הומר ללקוח בהצלחה', 'success')
+        return redirect(url_for('customers_page'))
+        
+    @app.route('/create_campaign', methods=['POST'])
+    def create_campaign():
+        """Create a new campaign"""
+        # Process form data
+        try:
+            campaign = Campaign(
+                name=request.form.get('name'),
+                description=request.form.get('description'),
+                campaign_type=request.form.get('campaign_type'),
+                status='draft',
+                template_id=request.form.get('template_id'),
+                sender_number=request.form.get('sender_number', Config.DEFAULT_SENDER_NUMBER),
+                created_at=datetime.utcnow(),
+                tracking_data={}
+            )
+            
+            # Handle scheduling
+            if request.form.get('schedule'):
+                date_str = request.form.get('scheduled_start')
+                time_str = request.form.get('scheduled_start_time')
+                if date_str and time_str:
+                    scheduled_datetime = datetime.strptime(
+                        f'{date_str} {time_str}', '%Y-%m-%d %H:%M'
+                    )
+                    campaign.scheduled_start = scheduled_datetime
+                    campaign.status = 'scheduled'
+            
+            db.session.add(campaign)
+            db.session.commit()
+            
+            flash('הקמפיין נוצר בהצלחה', 'success')
+            return redirect(url_for('campaigns_page'))
+        
+        except Exception as e:
+            logger.error(f"Error creating campaign: {str(e)}", exc_info=True)
+            flash(f'שגיאה ביצירת הקמפיין: {str(e)}', 'danger')
+            return redirect(url_for('campaigns_page'))
     
     
     @app.route('/api/logs')

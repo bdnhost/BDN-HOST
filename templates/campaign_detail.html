@@ -1,0 +1,369 @@
+{% extends 'layout.html' %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('campaigns_page') }}">קמפיינים</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">{{ campaign.name }}</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+    
+    <div class="row mb-4">
+        <div class="col-md-9">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <h2 class="mb-1">{{ campaign.name }}</h2>
+                    <div>
+                        <span class="badge rounded-pill campaign-status-{{ campaign.status }}">
+                            {% if campaign.status == 'draft' %}
+                            טיוטה
+                            {% elif campaign.status == 'scheduled' %}
+                            מתוזמן
+                            {% elif campaign.status == 'active' %}
+                            פעיל
+                            {% elif campaign.status == 'paused' %}
+                            מושהה
+                            {% elif campaign.status == 'completed' %}
+                            הושלם
+                            {% elif campaign.status == 'cancelled' %}
+                            בוטל
+                            {% else %}
+                            {{ campaign.status }}
+                            {% endif %}
+                        </span>
+                        <span class="badge rounded-pill ms-2 {% if campaign.campaign_type == 'real_estate' %}bg-real-estate{% elif campaign.campaign_type == 'web_development' %}bg-web-dev{% elif campaign.campaign_type == 'education' %}bg-education{% else %}bg-secondary{% endif %}">
+                            {% if campaign.campaign_type == 'real_estate' %}
+                            נדל"ן
+                            {% elif campaign.campaign_type == 'web_development' %}
+                            פיתוח אתרים
+                            {% elif campaign.campaign_type == 'education' %}
+                            הדרכות
+                            {% else %}
+                            כללי
+                            {% endif %}
+                        </span>
+                    </div>
+                </div>
+                <div class="btn-group">
+                    {% if campaign.status == 'draft' %}
+                    <a href="{{ url_for('edit_campaign', campaign_id=campaign.id) }}" class="btn btn-outline-secondary">
+                        <i class="bi bi-pencil"></i> ערוך
+                    </a>
+                    {% endif %}
+                    {% if campaign.status in ['draft', 'scheduled'] %}
+                    <button class="btn btn-outline-success" onclick="activateCampaign({{ campaign.id }})">
+                        <i class="bi bi-play-fill"></i> הפעל
+                    </button>
+                    {% elif campaign.status == 'active' %}
+                    <button class="btn btn-outline-warning" onclick="pauseCampaign({{ campaign.id }})">
+                        <i class="bi bi-pause-fill"></i> השהה
+                    </button>
+                    {% elif campaign.status == 'paused' %}
+                    <button class="btn btn-outline-success" onclick="activateCampaign({{ campaign.id }})">
+                        <i class="bi bi-play-fill"></i> המשך
+                    </button>
+                    {% endif %}
+                    <a href="{{ url_for('add_recipients', campaign_id=campaign.id) }}" class="btn btn-outline-primary">
+                        <i class="bi bi-person-plus"></i> הוסף נמענים
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 text-md-end">
+            <p class="text-muted mb-1">נוצר בתאריך {{ campaign.created_at.strftime('%d/%m/%Y') }}</p>
+            
+            {% if campaign.scheduled_start %}
+            <p class="text-muted mb-1">מתוזמן ל: {{ campaign.scheduled_start.strftime('%d/%m/%Y %H:%M') }}</p>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card bg-dark mb-4">
+                <div class="card-header">
+                    <h5 class="card-title">פרטי הקמפיין</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-4">
+                        <h6>תיאור</h6>
+                        <p>{{ campaign.description or 'אין תיאור' }}</p>
+                        
+                        <h6>תבנית הודעה</h6>
+                        {% if campaign.template %}
+                        <div class="message-preview p-3 bg-dark border rounded">
+                            <p class="mb-0">{{ campaign.template.content }}</p>
+                        </div>
+                        {% else %}
+                        <p class="text-muted">לא נבחרה תבנית</p>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>מספר שולח</h6>
+                            <p>{{ campaign.sender_number }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>סטטוס</h6>
+                            <p>
+                                <span class="badge rounded-pill campaign-status-{{ campaign.status }}">
+                                    {% if campaign.status == 'draft' %}
+                                    טיוטה
+                                    {% elif campaign.status == 'scheduled' %}
+                                    מתוזמן
+                                    {% elif campaign.status == 'active' %}
+                                    פעיל
+                                    {% elif campaign.status == 'paused' %}
+                                    מושהה
+                                    {% elif campaign.status == 'completed' %}
+                                    הושלם
+                                    {% elif campaign.status == 'cancelled' %}
+                                    בוטל
+                                    {% else %}
+                                    {{ campaign.status }}
+                                    {% endif %}
+                                </span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card bg-dark mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="card-title">רשימת נמענים</h5>
+                    <a href="{{ url_for('add_recipients', campaign_id=campaign.id) }}" class="btn btn-sm btn-outline-primary">
+                        <i class="bi bi-person-plus"></i> הוסף נמענים
+                    </a>
+                </div>
+                <div class="card-body">
+                    {% if campaign.recipients %}
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle" dir="rtl">
+                            <thead>
+                                <tr>
+                                    <th scope="col">מס' טלפון</th>
+                                    <th scope="col">שם</th>
+                                    <th scope="col">סוג</th>
+                                    <th scope="col">סטטוס</th>
+                                    <th scope="col">הודעות שנשלחו</th>
+                                    <th scope="col">תגובה</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for recipient in campaign.recipients %}
+                                <tr>
+                                    <td>{{ recipient.phone_number.number }}</td>
+                                    <td>
+                                        {% if recipient.lead_id %}
+                                        <a href="{{ url_for('view_lead', lead_id=recipient.lead_id) }}">
+                                            {{ recipient.lead.name or 'ליד #' ~ recipient.lead_id }}
+                                        </a>
+                                        {% elif recipient.customer_id %}
+                                        <a href="{{ url_for('view_customer', customer_id=recipient.customer_id) }}">
+                                            {{ recipient.customer.name or 'לקוח #' ~ recipient.customer_id }}
+                                        </a>
+                                        {% else %}
+                                        לא ידוע
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if recipient.lead_id %}
+                                        <span class="badge rounded-pill bg-primary">ליד</span>
+                                        {% elif recipient.customer_id %}
+                                        <span class="badge rounded-pill bg-success">לקוח</span>
+                                        {% else %}
+                                        -
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <span class="badge rounded-pill {% if recipient.status == 'pending' %}bg-secondary{% elif recipient.status == 'active' %}bg-primary{% elif recipient.status == 'completed' %}bg-success{% elif recipient.status == 'opted_out' %}bg-danger{% endif %}">
+                                            {% if recipient.status == 'pending' %}
+                                            בהמתנה
+                                            {% elif recipient.status == 'active' %}
+                                            פעיל
+                                            {% elif recipient.status == 'completed' %}
+                                            הושלם
+                                            {% elif recipient.status == 'opted_out' %}
+                                            התבטל
+                                            {% else %}
+                                            {{ recipient.status }}
+                                            {% endif %}
+                                        </span>
+                                    </td>
+                                    <td>{{ recipient.current_sequence }}</td>
+                                    <td>
+                                        {% if recipient.received_messages %}
+                                        {% set last_msg = recipient.received_messages|selectattr('response_received', 'equalto', true)|last %}
+                                        {% if last_msg and last_msg.response %}
+                                        <span class="badge rounded-pill bg-success">התקבלה תגובה</span>
+                                        {% else %}
+                                        <span class="badge rounded-pill bg-secondary">אין תגובה</span>
+                                        {% endif %}
+                                        {% else %}
+                                        -
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <p class="text-muted">אין נמענים לקמפיין זה</p>
+                        <a href="{{ url_for('add_recipients', campaign_id=campaign.id) }}" class="btn btn-outline-primary mt-2">
+                            <i class="bi bi-person-plus"></i> הוסף נמענים
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card bg-dark mb-4">
+                <div class="card-header">
+                    <h5 class="card-title">סטטיסטיקות קמפיין</h5>
+                </div>
+                <div class="card-body">
+                    {% set tracking_data = campaign.tracking_data | fromjson if campaign.tracking_data else {} %}
+                    <div class="campaign-stat mb-4">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span>נמענים</span>
+                            <span>{{ tracking_data.get('total_recipients', 0) }}</span>
+                        </div>
+                        <div class="progress" style="height: 8px;">
+                            <div class="progress-bar bg-info" role="progressbar" style="width: 100%" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="campaign-stat mb-4">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span>הודעות שנשלחו</span>
+                            <span>{{ tracking_data.get('messages_sent', 0) }}</span>
+                        </div>
+                        <div class="progress" style="height: 8px;">
+                            {% set sent_percent = (tracking_data.get('messages_sent', 0) / tracking_data.get('total_recipients', 1) * 100)|round|int if tracking_data.get('total_recipients', 0) > 0 else 0 %}
+                            <div class="progress-bar bg-primary" role="progressbar" style="width: {{ sent_percent }}%" aria-valuenow="{{ sent_percent }}" aria-valuemin="0" aria-valuemax="100"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="campaign-stat mb-4">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span>הודעות שנקראו</span>
+                            <span>{{ tracking_data.get('messages_delivered', 0) }}</span>
+                        </div>
+                        <div class="progress" style="height: 8px;">
+                            {% set delivered_percent = (tracking_data.get('messages_delivered', 0) / tracking_data.get('messages_sent', 1) * 100)|round|int if tracking_data.get('messages_sent', 0) > 0 else 0 %}
+                            <div class="progress-bar bg-success" role="progressbar" style="width: {{ delivered_percent }}%" aria-valuenow="{{ delivered_percent }}" aria-valuemin="0" aria-valuemax="100"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="campaign-stat mb-4">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span>תגובות שהתקבלו</span>
+                            <span>{{ tracking_data.get('responses_received', 0) }}</span>
+                        </div>
+                        <div class="progress" style="height: 8px;">
+                            {% set response_percent = (tracking_data.get('responses_received', 0) / tracking_data.get('messages_delivered', 1) * 100)|round|int if tracking_data.get('messages_delivered', 0) > 0 else 0 %}
+                            <div class="progress-bar bg-warning" role="progressbar" style="width: {{ response_percent }}%" aria-valuenow="{{ response_percent }}" aria-valuemin="0" aria-valuemax="100"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <h6 class="mb-3">שיעור תגובה</h6>
+                        <div class="d-flex align-items-center">
+                            <div class="progress flex-grow-1" style="height: 24px;">
+                                {% set response_rate = tracking_data.get('response_rate', 0) %}
+                                <div class="progress-bar {% if response_rate < 10 %}bg-danger{% elif response_rate < 30 %}bg-warning{% else %}bg-success{% endif %}" 
+                                     role="progressbar" 
+                                     style="width: {{ response_rate }}%" 
+                                     aria-valuenow="{{ response_rate }}" 
+                                     aria-valuemin="0" 
+                                     aria-valuemax="100">
+                                    {{ response_rate }}%
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card bg-dark mb-4">
+                <div class="card-header">
+                    <h5 class="card-title">פעולות קמפיין</h5>
+                </div>
+                <div class="card-body">
+                    <div class="list-group list-group-flush">
+                        {% if campaign.status in ['draft', 'scheduled'] %}
+                        <a href="{{ url_for('edit_campaign', campaign_id=campaign.id) }}" class="list-group-item list-group-item-action bg-dark">
+                            <i class="bi bi-pencil me-2"></i> ערוך קמפיין
+                        </a>
+                        {% endif %}
+                        
+                        <a href="{{ url_for('add_recipients', campaign_id=campaign.id) }}" class="list-group-item list-group-item-action bg-dark">
+                            <i class="bi bi-person-plus me-2"></i> הוסף נמענים
+                        </a>
+                        
+                        {% if campaign.status != 'completed' and campaign.status != 'cancelled' %}
+                        <a href="{{ url_for('schedule_campaign', campaign_id=campaign.id) }}" class="list-group-item list-group-item-action bg-dark">
+                            <i class="bi bi-calendar-check me-2"></i> תזמן קמפיין
+                        </a>
+                        {% endif %}
+                        
+                        {% if campaign.status in ['draft', 'scheduled'] %}
+                        <a href="javascript:void(0);" onclick="activateCampaign({{ campaign.id }})" class="list-group-item list-group-item-action bg-dark text-success">
+                            <i class="bi bi-play-fill me-2"></i> הפעל מיידית
+                        </a>
+                        {% elif campaign.status == 'active' %}
+                        <a href="javascript:void(0);" onclick="pauseCampaign({{ campaign.id }})" class="list-group-item list-group-item-action bg-dark text-warning">
+                            <i class="bi bi-pause-fill me-2"></i> השהה קמפיין
+                        </a>
+                        {% elif campaign.status == 'paused' %}
+                        <a href="javascript:void(0);" onclick="activateCampaign({{ campaign.id }})" class="list-group-item list-group-item-action bg-dark text-success">
+                            <i class="bi bi-play-fill me-2"></i> המשך קמפיין
+                        </a>
+                        {% endif %}
+                        
+                        {% if campaign.status != 'completed' and campaign.status != 'cancelled' %}
+                        <a href="{{ url_for('complete_campaign', campaign_id=campaign.id) }}" class="list-group-item list-group-item-action bg-dark text-info">
+                            <i class="bi bi-check-circle me-2"></i> סמן כהושלם
+                        </a>
+                        {% endif %}
+                        
+                        {% if campaign.status != 'cancelled' %}
+                        <a href="{{ url_for('cancel_campaign', campaign_id=campaign.id) }}" class="list-group-item list-group-item-action bg-dark text-danger">
+                            <i class="bi bi-x-circle me-2"></i> בטל קמפיין
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function activateCampaign(campaignId) {
+        if (confirm('האם אתה בטוח שברצונך להפעיל את הקמפיין? הודעות יתחילו להישלח מיידית.')) {
+            window.location.href = `/campaigns/activate/${campaignId}`;
+        }
+    }
+    
+    function pauseCampaign(campaignId) {
+        if (confirm('האם אתה בטוח שברצונך להשהות את הקמפיין?')) {
+            window.location.href = `/campaigns/pause/${campaignId}`;
+        }
+    }
+</script>
+{% endblock %}

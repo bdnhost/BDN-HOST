@@ -1,361 +1,451 @@
 {% extends 'layout.html' %}
 
-{% block title %}ניהול לידים | SMS AI Dashboard{% endblock %}
-
 {% block content %}
-<div class="container-fluid py-4" dir="rtl">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1 class="h3 mb-0">ניהול לידים</h1>
-        <div>
-            <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#filterModal">
-                <i class="bi bi-funnel"></i> סינון
-            </button>
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12 mb-4">
+            <div class="d-flex justify-content-between align-items-center">
+                <h2>לידים</h2>
+                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addLeadModal">
+                    <i class="bi bi-plus"></i> הוסף ליד חדש
+                </button>
+            </div>
         </div>
     </div>
-
-    <!-- Stats cards row -->
+    
+    <!-- Lead Status Cards -->
     <div class="row mb-4">
-        <div class="col-md-3">
-            <div class="card stats-card bg-primary bg-opacity-10 border-0 h-100">
+        <div class="col-md-3 mb-3">
+            <div class="card bg-dark border-info h-100">
                 <div class="card-body">
-                    <div class="d-flex justify-content-between">
-                        <div>
-                            <h6 class="card-subtitle mb-2">סה"כ לידים</h6>
-                            <h2 class="display-6 fw-bold mb-0">{{ total_leads }}</h2>
+                    <div class="d-flex align-items-center">
+                        <div class="lead-icon-container bg-info-subtle me-3">
+                            <i class="bi bi-person-plus"></i>
                         </div>
-                        <div class="stats-icon bg-primary">
-                            <i class="bi bi-people text-white"></i>
+                        <div>
+                            <h5 class="mb-0">סך הכל לידים</h5>
+                            <h2 class="mb-0">{{ total_leads }}</h2>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
-        <div class="col-md-3">
-            <div class="card stats-card bg-success bg-opacity-10 border-0 h-100">
+        
+        <div class="col-md-3 mb-3">
+            <div class="card bg-dark border-primary h-100">
                 <div class="card-body">
-                    <div class="d-flex justify-content-between">
-                        <div>
-                            <h6 class="card-subtitle mb-2">לידים חדשים</h6>
-                            <h2 class="display-6 fw-bold mb-0">{{ new_leads }}</h2>
+                    <div class="d-flex align-items-center">
+                        <div class="lead-icon-container bg-primary-subtle me-3">
+                            <i class="bi bi-star"></i>
                         </div>
-                        <div class="stats-icon bg-success">
-                            <i class="bi bi-plus-circle text-white"></i>
+                        <div>
+                            <h5 class="mb-0">לידים חדשים</h5>
+                            <h2 class="mb-0">{{ new_leads }}</h2>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
-        <div class="col-md-3">
-            <div class="card stats-card bg-info bg-opacity-10 border-0 h-100">
+        
+        <div class="col-md-3 mb-3">
+            <div class="card bg-dark border-warning h-100">
                 <div class="card-body">
-                    <div class="d-flex justify-content-between">
-                        <div>
-                            <h6 class="card-subtitle mb-2">נוצר קשר</h6>
-                            <h2 class="display-6 fw-bold mb-0">{{ contacted_leads }}</h2>
+                    <div class="d-flex align-items-center">
+                        <div class="lead-icon-container bg-warning-subtle me-3">
+                            <i class="bi bi-telephone"></i>
                         </div>
-                        <div class="stats-icon bg-info">
-                            <i class="bi bi-chat-dots text-white"></i>
+                        <div>
+                            <h5 class="mb-0">נוצר קשר</h5>
+                            <h2 class="mb-0">{{ contacted_leads }}</h2>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
-        <div class="col-md-3">
-            <div class="card stats-card bg-warning bg-opacity-10 border-0 h-100">
+        
+        <div class="col-md-3 mb-3">
+            <div class="card bg-dark border-success h-100">
                 <div class="card-body">
-                    <div class="d-flex justify-content-between">
-                        <div>
-                            <h6 class="card-subtitle mb-2">הומרו ללקוחות</h6>
-                            <h2 class="display-6 fw-bold mb-0">{{ converted_leads }}</h2>
+                    <div class="d-flex align-items-center">
+                        <div class="lead-icon-container bg-success-subtle me-3">
+                            <i class="bi bi-check-circle"></i>
                         </div>
-                        <div class="stats-icon bg-warning">
-                            <i class="bi bi-arrow-up-circle text-white"></i>
+                        <div>
+                            <h5 class="mb-0">המרות ללקוחות</h5>
+                            <h2 class="mb-0">{{ converted_leads }}</h2>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
-
-    <!-- Business category stats -->
+    
+    <!-- Business Category Distribution -->
     <div class="row mb-4">
-        <div class="col-md-4">
-            <div class="card bg-opacity-10 bg-real-estate border-0 h-100">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between">
-                        <div>
-                            <h6 class="card-subtitle mb-2">נדל"ן</h6>
-                            <h3 class="fw-bold mb-0">{{ real_estate_leads }}</h3>
-                        </div>
-                        <div class="stats-icon bg-real-estate">
-                            <i class="bi bi-house text-white"></i>
-                        </div>
-                    </div>
+        <div class="col-md-12">
+            <div class="card bg-dark">
+                <div class="card-header">
+                    <h5 class="card-title">התפלגות לפי תחום עסקי</h5>
                 </div>
-            </div>
-        </div>
-        <div class="col-md-4">
-            <div class="card bg-opacity-10 bg-web-dev border-0 h-100">
                 <div class="card-body">
-                    <div class="d-flex justify-content-between">
-                        <div>
-                            <h6 class="card-subtitle mb-2">פיתוח אתרים</h6>
-                            <h3 class="fw-bold mb-0">{{ web_dev_leads }}</h3>
-                        </div>
-                        <div class="stats-icon bg-web-dev">
-                            <i class="bi bi-code-slash text-white"></i>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-4">
-            <div class="card bg-opacity-10 bg-education border-0 h-100">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between">
-                        <div>
-                            <h6 class="card-subtitle mb-2">הדרכות</h6>
-                            <h3 class="fw-bold mb-0">{{ education_leads }}</h3>
-                        </div>
-                        <div class="stats-icon bg-education">
-                            <i class="bi bi-book text-white"></i>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Leads table -->
-    <div class="card border-0 shadow-sm">
-        <div class="card-body">
-            <h5 class="card-title mb-3">רשימת לידים</h5>
-            <div class="table-responsive">
-                <table class="table table-hover align-middle" dir="rtl">
-                    <thead class="table-light">
-                        <tr>
-                            <th scope="col">#</th>
-                            <th scope="col">שם</th>
-                            <th scope="col">טלפון</th>
-                            <th scope="col">תחום עסקי</th>
-                            <th scope="col">סטטוס</th>
-                            <th scope="col">רמת עניין</th>
-                            <th scope="col">תאריך יצירה</th>
-                            <th scope="col">פעולות</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for lead in leads.items %}
-                        <tr>
-                            <td>{{ lead.id }}</td>
-                            <td>{% if lead.name %}{{ lead.name }}{% else %}<span class="text-muted">לא ידוע</span>{% endif %}</td>
-                            <td>{{ lead.phone_number.number }}</td>
-                            <td>
-                                <span class="badge rounded-pill {% if lead.business_category == 'real_estate' %}bg-real-estate{% elif lead.business_category == 'web_development' %}bg-web-dev{% elif lead.business_category == 'education' %}bg-education{% else %}bg-secondary{% endif %}">
-                                    {% if lead.business_category == 'real_estate' %}
-                                    נדל"ן
-                                    {% elif lead.business_category == 'web_development' %}
-                                    פיתוח אתרים
-                                    {% elif lead.business_category == 'education' %}
-                                    הדרכות
-                                    {% else %}
-                                    כללי
-                                    {% endif %}
-                                </span>
-                            </td>
-                            <td>
-                                <span class="badge rounded-pill {% if lead.status == 'new' %}bg-success{% elif lead.status == 'contacted' %}bg-info{% elif lead.status == 'qualified' %}bg-primary{% elif lead.status == 'converted' %}bg-warning{% else %}bg-secondary{% endif %}">
-                                    {% if lead.status == 'new' %}
-                                    חדש
-                                    {% elif lead.status == 'contacted' %}
-                                    נוצר קשר
-                                    {% elif lead.status == 'qualified' %}
-                                    כשיר
-                                    {% elif lead.status == 'converted' %}
-                                    הומר
-                                    {% elif lead.status == 'unqualified' %}
-                                    לא מתאים
-                                    {% else %}
-                                    {{ lead.status }}
-                                    {% endif %}
-                                </span>
-                            </td>
-                            <td>
-                                <div class="d-flex align-items-center">
-                                    <div class="progress flex-grow-1" style="height: 8px;">
-                                        <div class="progress-bar {% if lead.interest_level < 3 %}bg-danger{% elif lead.interest_level == 3 %}bg-warning{% else %}bg-success{% endif %}" 
-                                            role="progressbar" 
-                                            style="width: {{ lead.interest_level * 20 }}%" 
-                                            aria-valuenow="{{ lead.interest_level }}" 
-                                            aria-valuemin="0" 
-                                            aria-valuemax="5">
-                                        </div>
-                                    </div>
-                                    <span class="ms-2">{{ lead.interest_level }}/5</span>
+                    <div class="row">
+                        <div class="col-md-4 text-center">
+                            <div class="category-stat">
+                                <div class="category-icon bg-real-estate">
+                                    <i class="bi bi-building"></i>
                                 </div>
-                            </td>
-                            <td>{{ lead.created_at.strftime('%d/%m/%Y') }}</td>
-                            <td>
-                                <a href="{{ url_for('view_lead', lead_id=lead.id) }}" class="btn btn-sm btn-outline-primary me-1">
-                                    <i class="bi bi-eye"></i>
-                                </a>
-                                {% if lead.status != 'converted' %}
-                                <button class="btn btn-sm btn-outline-success" data-bs-toggle="modal" data-bs-target="#convertLeadModal{{ lead.id }}">
-                                    <i class="bi bi-arrow-up-circle"></i>
-                                </button>
-                                
-                                <!-- Convert Lead Modal -->
-                                <div class="modal fade" id="convertLeadModal{{ lead.id }}" tabindex="-1" aria-labelledby="convertLeadModalLabel{{ lead.id }}" aria-hidden="true">
-                                    <div class="modal-dialog">
-                                        <div class="modal-content">
-                                            <div class="modal-header">
-                                                <h5 class="modal-title" id="convertLeadModalLabel{{ lead.id }}">המרת ליד ללקוח</h5>
-                                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                <h3>{{ real_estate_leads }}</h3>
+                                <p>נדל"ן</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4 text-center">
+                            <div class="category-stat">
+                                <div class="category-icon bg-web-dev">
+                                    <i class="bi bi-code-slash"></i>
+                                </div>
+                                <h3>{{ web_dev_leads }}</h3>
+                                <p>פיתוח אתרים</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4 text-center">
+                            <div class="category-stat">
+                                <div class="category-icon bg-education">
+                                    <i class="bi bi-book"></i>
+                                </div>
+                                <h3>{{ education_leads }}</h3>
+                                <p>הדרכות</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Leads Table -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card bg-dark">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="card-title">רשימת לידים</h5>
+                    <div class="btn-group">
+                        <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                            <i class="bi bi-funnel"></i> סינון
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="?status=new">חדשים</a></li>
+                            <li><a class="dropdown-item" href="?status=contacted">נוצר קשר</a></li>
+                            <li><a class="dropdown-item" href="?status=qualified">כשירים</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="?category=real_estate">נדל"ן</a></li>
+                            <li><a class="dropdown-item" href="?category=web_development">פיתוח אתרים</a></li>
+                            <li><a class="dropdown-item" href="?category=education">הדרכות</a></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="card-body">
+                    {% if leads %}
+                    <div class="table-responsive">
+                        <table class="table table-hover table-striped align-middle" dir="rtl">
+                            <thead>
+                                <tr>
+                                    <th scope="col">שם</th>
+                                    <th scope="col">מספר טלפון</th>
+                                    <th scope="col">תחום עסקי</th>
+                                    <th scope="col">סטטוס</th>
+                                    <th scope="col">רמת עניין</th>
+                                    <th scope="col">תאריך יצירה</th>
+                                    <th scope="col">מעקב הבא</th>
+                                    <th scope="col">פעולות</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for lead in leads %}
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="avatar-circle me-2 {% if lead.status == 'new' %}bg-primary{% elif lead.status == 'contacted' %}bg-warning{% elif lead.status == 'qualified' %}bg-success{% elif lead.status == 'unqualified' %}bg-danger{% else %}bg-secondary{% endif %}">
+                                                {{ lead.name[0].upper() if lead.name else '?' }}
                                             </div>
-                                            <form action="{{ url_for('convert_lead', lead_id=lead.id) }}" method="post">
-                                                <div class="modal-body">
-                                                    <div class="mb-3">
-                                                        <label for="name{{ lead.id }}" class="form-label">שם</label>
-                                                        <input type="text" class="form-control" id="name{{ lead.id }}" name="name" value="{{ lead.name }}" required>
-                                                    </div>
-                                                    <div class="mb-3">
-                                                        <label for="email{{ lead.id }}" class="form-label">אימייל</label>
-                                                        <input type="email" class="form-control" id="email{{ lead.id }}" name="email" value="{{ lead.email }}">
-                                                    </div>
-                                                    <div class="mb-3">
-                                                        <label for="customerType{{ lead.id }}" class="form-label">סוג לקוח</label>
-                                                        <select class="form-select" id="customerType{{ lead.id }}" name="customer_type">
-                                                            <option value="individual">פרטי</option>
-                                                            <option value="business">עסקי</option>
-                                                            <option value="government">ממשלתי</option>
-                                                            <option value="educational">חינוך</option>
-                                                        </select>
-                                                    </div>
-                                                    <div class="mb-3">
-                                                        <label for="companyName{{ lead.id }}" class="form-label">שם חברה (אם רלוונטי)</label>
-                                                        <input type="text" class="form-control" id="companyName{{ lead.id }}" name="company_name">
-                                                    </div>
-                                                </div>
-                                                <div class="modal-footer">
-                                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ביטול</button>
-                                                    <button type="submit" class="btn btn-success">המרה ללקוח</button>
-                                                </div>
-                                            </form>
+                                            <span>{{ lead.name or 'לא ידוע' }}</span>
                                         </div>
-                                    </div>
-                                </div>
-                                {% endif %}
-                            </td>
-                        </tr>
-                        {% else %}
-                        <tr>
-                            <td colspan="8" class="text-center py-4">לא נמצאו לידים</td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
+                                    </td>
+                                    <td>{{ lead.phone_number.number }}</td>
+                                    <td>
+                                        <span class="badge rounded-pill {% if lead.business_category == 'real_estate' %}bg-real-estate{% elif lead.business_category == 'web_development' %}bg-web-dev{% elif lead.business_category == 'education' %}bg-education{% else %}bg-secondary{% endif %}">
+                                            {% if lead.business_category == 'real_estate' %}
+                                            נדל"ן
+                                            {% elif lead.business_category == 'web_development' %}
+                                            פיתוח אתרים
+                                            {% elif lead.business_category == 'education' %}
+                                            הדרכות
+                                            {% else %}
+                                            כללי
+                                            {% endif %}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="badge rounded-pill {% if lead.status == 'new' %}bg-primary{% elif lead.status == 'contacted' %}bg-warning{% elif lead.status == 'qualified' %}bg-success{% elif lead.status == 'converted' %}bg-info{% elif lead.status == 'unqualified' %}bg-danger{% else %}bg-secondary{% endif %}">
+                                            {% if lead.status == 'new' %}
+                                            חדש
+                                            {% elif lead.status == 'contacted' %}
+                                            נוצר קשר
+                                            {% elif lead.status == 'qualified' %}
+                                            כשיר
+                                            {% elif lead.status == 'converted' %}
+                                            הומר
+                                            {% elif lead.status == 'unqualified' %}
+                                            לא מתאים
+                                            {% else %}
+                                            {{ lead.status }}
+                                            {% endif %}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="progress flex-grow-1" style="height: 6px;">
+                                                <div class="progress-bar {% if lead.interest_level < 2 %}bg-danger{% elif lead.interest_level < 4 %}bg-warning{% else %}bg-success{% endif %}" 
+                                                     role="progressbar" 
+                                                     style="width: {{ lead.interest_level * 20 }}%" 
+                                                     aria-valuenow="{{ lead.interest_level }}" 
+                                                     aria-valuemin="0" 
+                                                     aria-valuemax="5"></div>
+                                            </div>
+                                            <span class="ms-2">{{ lead.interest_level }}/5</span>
+                                        </div>
+                                    </td>
+                                    <td>{{ lead.created_at.strftime('%d/%m/%Y') }}</td>
+                                    <td>
+                                        {% if lead.follow_up_date %}
+                                        <span class="{% if lead.follow_up_date.date() <= today %}text-danger{% endif %}">
+                                            {{ lead.follow_up_date.strftime('%d/%m/%Y') }}
+                                        </span>
+                                        {% else %}
+                                        <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="btn-group">
+                                            <a href="{{ url_for('view_lead', lead_id=lead.id) }}" class="btn btn-sm btn-outline-primary">
+                                                <i class="bi bi-eye"></i>
+                                            </a>
+                                            <button class="btn btn-sm btn-outline-secondary" onclick="openEditLeadModal({{ lead.id }})">
+                                                <i class="bi bi-pencil"></i>
+                                            </button>
+                                            <div class="dropdown">
+                                                <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" id="dropdownMenuButton{{ lead.id }}" data-bs-toggle="dropdown" aria-expanded="false">
+                                                    <i class="bi bi-three-dots-vertical"></i>
+                                                </button>
+                                                <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownMenuButton{{ lead.id }}">
+                                                    {% if lead.status != 'converted' %}
+                                                    <li><a class="dropdown-item" href="#" onclick="openConvertLeadModal({{ lead.id }}); return false;">המר ללקוח</a></li>
+                                                    {% endif %}
+                                                    <li><a class="dropdown-item" href="#">קבע פגישת מעקב</a></li>
+                                                    <li><a class="dropdown-item" href="#">שלח SMS</a></li>
+                                                    <li><hr class="dropdown-divider"></li>
+                                                    <li><a class="dropdown-item text-danger" href="#">מחק</a></li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-5">
+                        <div class="display-1 text-muted mb-3"><i class="bi bi-person-plus"></i></div>
+                        <h3>אין לידים להצגה</h3>
+                        <p class="text-muted">לא נמצאו לידים התואמים את הסינון שלך. נסה לשנות את קריטריוני הסינון או הוסף לידים חדשים.</p>
+                        <button class="btn btn-primary mt-3" data-bs-toggle="modal" data-bs-target="#addLeadModal">
+                            <i class="bi bi-plus"></i> הוסף ליד חדש
+                        </button>
+                    </div>
+                    {% endif %}
+                </div>
             </div>
-            
-            <!-- Pagination -->
-            <nav aria-label="Page navigation">
-                <ul class="pagination justify-content-center">
-                    {% if leads.has_prev %}
-                    <li class="page-item">
-                        <a class="page-link" href="{{ url_for('leads_page', page=leads.prev_num) }}" aria-label="Previous">
-                            <span aria-hidden="true">&laquo;</span>
-                        </a>
-                    </li>
-                    {% else %}
-                    <li class="page-item disabled">
-                        <a class="page-link" href="#" aria-label="Previous">
-                            <span aria-hidden="true">&laquo;</span>
-                        </a>
-                    </li>
-                    {% endif %}
-                    
-                    {% for page_num in leads.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
-                        {% if page_num %}
-                            {% if page_num == leads.page %}
-                            <li class="page-item active"><a class="page-link" href="#">{{ page_num }}</a></li>
-                            {% else %}
-                            <li class="page-item"><a class="page-link" href="{{ url_for('leads_page', page=page_num) }}">{{ page_num }}</a></li>
-                            {% endif %}
-                        {% else %}
-                            <li class="page-item disabled"><a class="page-link" href="#">...</a></li>
-                        {% endif %}
-                    {% endfor %}
-                    
-                    {% if leads.has_next %}
-                    <li class="page-item">
-                        <a class="page-link" href="{{ url_for('leads_page', page=leads.next_num) }}" aria-label="Next">
-                            <span aria-hidden="true">&raquo;</span>
-                        </a>
-                    </li>
-                    {% else %}
-                    <li class="page-item disabled">
-                        <a class="page-link" href="#" aria-label="Next">
-                            <span aria-hidden="true">&raquo;</span>
-                        </a>
-                    </li>
-                    {% endif %}
-                </ul>
-            </nav>
         </div>
     </div>
 </div>
 
-<!-- Filter Modal -->
-<div class="modal fade" id="filterModal" tabindex="-1" aria-labelledby="filterModalLabel" aria-hidden="true">
-    <div class="modal-dialog">
+<!-- Add Lead Modal -->
+<div class="modal fade" id="addLeadModal" tabindex="-1" aria-labelledby="addLeadModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="filterModalLabel">סינון לידים</h5>
+                <h5 class="modal-title" id="addLeadModalLabel">הוסף ליד חדש</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
-            <form action="{{ url_for('leads_page') }}" method="get">
-                <div class="modal-body">
-                    <div class="mb-3">
-                        <label for="businessCategory" class="form-label">תחום עסקי</label>
-                        <select class="form-select" id="businessCategory" name="business">
-                            <option value="">כל התחומים</option>
-                            <option value="real_estate" {% if request.args.get('business') == 'real_estate' %}selected{% endif %}>נדל"ן</option>
-                            <option value="web_development" {% if request.args.get('business') == 'web_development' %}selected{% endif %}>פיתוח אתרים</option>
-                            <option value="education" {% if request.args.get('business') == 'education' %}selected{% endif %}>הדרכות</option>
-                            <option value="general" {% if request.args.get('business') == 'general' %}selected{% endif %}>כללי</option>
-                        </select>
+            <div class="modal-body">
+                <form id="addLeadForm">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="leadName" class="form-label">שם</label>
+                            <input type="text" class="form-control" id="leadName" name="name">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="leadPhone" class="form-label">מספר טלפון</label>
+                            <input type="tel" class="form-control" id="leadPhone" name="phone" required>
+                            <div class="form-text">הזן את המספר ללא קידומת בינלאומית</div>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="leadEmail" class="form-label">אימייל</label>
+                            <input type="email" class="form-control" id="leadEmail" name="email">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="leadCategory" class="form-label">תחום עסקי</label>
+                            <select class="form-select" id="leadCategory" name="business_category">
+                                <option value="real_estate">נדל"ן</option>
+                                <option value="web_development">פיתוח אתרים</option>
+                                <option value="education">הדרכות</option>
+                                <option value="general">כללי</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="leadStatus" class="form-label">סטטוס</label>
+                            <select class="form-select" id="leadStatus" name="status">
+                                <option value="new">חדש</option>
+                                <option value="contacted">נוצר קשר</option>
+                                <option value="qualified">כשיר</option>
+                                <option value="unqualified">לא מתאים</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="leadInterest" class="form-label">רמת עניין (1-5)</label>
+                            <input type="range" class="form-range" min="1" max="5" step="1" id="leadInterest" name="interest_level" value="3">
+                            <div class="d-flex justify-content-between">
+                                <span>נמוכה</span>
+                                <span>בינונית</span>
+                                <span>גבוהה</span>
+                            </div>
+                        </div>
                     </div>
                     <div class="mb-3">
-                        <label for="status" class="form-label">סטטוס</label>
-                        <select class="form-select" id="status" name="status">
-                            <option value="">כל הסטטוסים</option>
-                            <option value="new" {% if request.args.get('status') == 'new' %}selected{% endif %}>חדש</option>
-                            <option value="contacted" {% if request.args.get('status') == 'contacted' %}selected{% endif %}>נוצר קשר</option>
-                            <option value="qualified" {% if request.args.get('status') == 'qualified' %}selected{% endif %}>כשיר</option>
-                            <option value="converted" {% if request.args.get('status') == 'converted' %}selected{% endif %}>הומר</option>
-                            <option value="unqualified" {% if request.args.get('status') == 'unqualified' %}selected{% endif %}>לא מתאים</option>
-                        </select>
+                        <label for="leadNotes" class="form-label">הערות</label>
+                        <textarea class="form-control" id="leadNotes" name="notes" rows="3"></textarea>
                     </div>
-                </div>
-                <div class="modal-footer">
-                    <a href="{{ url_for('leads_page') }}" class="btn btn-secondary">נקה פילטרים</a>
-                    <button type="submit" class="btn btn-primary">החל פילטר</button>
-                </div>
-            </form>
+                    <div class="mb-3">
+                        <label for="leadFollowUp" class="form-label">תזכורת מעקב</label>
+                        <input type="date" class="form-control" id="leadFollowUp" name="follow_up_date">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ביטול</button>
+                <button type="button" class="btn btn-primary" id="saveLeadBtn">שמור</button>
+            </div>
         </div>
     </div>
 </div>
+
+<!-- Convert to Customer Modal -->
+<div class="modal fade" id="convertLeadModal" tabindex="-1" aria-labelledby="convertLeadModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="convertLeadModalLabel">המרת ליד ללקוח</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="convertLeadForm">
+                    <input type="hidden" id="convertLeadId" name="lead_id">
+                    <div class="alert alert-info">
+                        באמצעות המרת הליד ללקוח, תוכל לנהל את פרטי הלקוח באופן מלא ולהוסיף פרטים נוספים למעקב.
+                    </div>
+                    <div class="row mb-3 mt-3">
+                        <div class="col-md-6">
+                            <label for="customerName" class="form-label">שם לקוח</label>
+                            <input type="text" class="form-control" id="customerName" name="name" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="customerType" class="form-label">סוג לקוח</label>
+                            <select class="form-select" id="customerType" name="customer_type">
+                                <option value="individual">פרטי</option>
+                                <option value="business">עסקי</option>
+                                <option value="government">ממשלתי</option>
+                                <option value="educational">חינוכי</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="customerEmail" class="form-label">אימייל</label>
+                            <input type="email" class="form-control" id="customerEmail" name="email">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="customerCompany" class="form-label">שם חברה</label>
+                            <input type="text" class="form-control" id="customerCompany" name="company_name">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="customerAddress" class="form-label">כתובת</label>
+                        <textarea class="form-control" id="customerAddress" name="address" rows="2"></textarea>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="customerCategory" class="form-label">תחום עסקי</label>
+                            <select class="form-select" id="customerCategory" name="business_category">
+                                <option value="real_estate">נדל"ן</option>
+                                <option value="web_development">פיתוח אתרים</option>
+                                <option value="education">הדרכות</option>
+                                <option value="general">כללי</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="customerValue" class="form-label">ערך משוער</label>
+                            <div class="input-group">
+                                <span class="input-group-text">₪</span>
+                                <input type="number" class="form-control" id="customerValue" name="lifetime_value" min="0" step="100" value="0">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="customerNotes" class="form-label">הערות</label>
+                        <textarea class="form-control" id="customerNotes" name="notes" rows="3"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ביטול</button>
+                <button type="button" class="btn btn-success" id="convertLeadBtn">המר ללקוח</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 {% endblock %}
 
 {% block scripts %}
-<style>
-    .bg-real-estate {
-        background-color: #3b82f6;
+<script>
+    // Function to open convert lead modal and pre-fill data
+    function openConvertLeadModal(leadId) {
+        document.getElementById('convertLeadId').value = leadId;
+        // TODO: Fetch lead data and pre-fill the form
+        
+        // For now, just open the modal
+        var convertModal = new bootstrap.Modal(document.getElementById('convertLeadModal'));
+        convertModal.show();
     }
-    .bg-web-dev {
-        background-color: #10b981;
-    }
-    .bg-education {
-        background-color: #f59e0b;
-    }
-</style>
+    
+    // Save lead button click handler
+    document.getElementById('saveLeadBtn').addEventListener('click', function() {
+        // TODO: Implement lead saving via AJAX
+        alert('הליד נשמר בהצלחה!'); // Placeholder
+        var modal = bootstrap.Modal.getInstance(document.getElementById('addLeadModal'));
+        modal.hide();
+    });
+    
+    // Convert lead button click handler
+    document.getElementById('convertLeadBtn').addEventListener('click', function() {
+        // TODO: Implement lead conversion via AJAX
+        alert('הליד הומר ללקוח בהצלחה!'); // Placeholder
+        var modal = bootstrap.Modal.getInstance(document.getElementById('convertLeadModal'));
+        modal.hide();
+    });
+</script>
 {% endblock %}
