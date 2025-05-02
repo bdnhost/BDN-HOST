@@ -1,0 +1,97 @@
+/* RTL Support for Hebrew */
+
+/* Fix text alignment for RTL */
+body {
+    text-align: right;
+}
+
+/* Reverse margin classes */
+.me-1, .me-2, .me-3, .me-4, .me-5 {
+    margin-left: inherit !important;
+}
+
+.ms-1, .ms-2, .ms-3, .ms-4, .ms-5 {
+    margin-right: inherit !important;
+}
+
+.ms-auto {
+    margin-right: auto !important;
+    margin-left: 0 !important;
+}
+
+.me-auto {
+    margin-left: auto !important;
+    margin-right: 0 !important;
+}
+
+/* Fix dropdown directions */
+.dropdown-menu {
+    text-align: right;
+}
+
+.dropdown-item > i {
+    margin-left: 0.5rem;
+    margin-right: 0;
+}
+
+/* Reverse flex directions for better RTL support */
+.flex-row-reverse {
+    flex-direction: row !important;
+}
+
+.flex-row {
+    flex-direction: row-reverse !important;
+}
+
+/* Fix Feather icons positioning */
+.feather-sm {
+    margin-left: 0.25rem;
+    margin-right: 0;
+}
+
+/* Fix sidebar */
+.sidebar {
+    right: 0;
+    left: auto;
+    border-left: 1px solid var(--bs-border-color);
+    border-right: none;
+}
+
+/* Fix text colors and contrast issues */
+.stats-card .text-white,
+.feature-card .text-white,
+.message-bubble .text-white {
+    /* Ensure white text is visible on all backgrounds */
+    color: #ffffff !important;
+    text-shadow: 0 0 2px rgba(0, 0, 0, 0.5);
+}
+
+/* Fix card text color issues in light backgrounds */
+.card.bg-light .text-white,
+.bg-white .text-white,
+.bg-body-tertiary .text-white {
+    color: var(--bs-body-color) !important;
+}
+
+/* Add contrast to stats cards */
+.stats-card .display-6,
+.stats-card .card-subtitle {
+    color: var(--bs-body-color) !important;
+}
+
+/* Fix badge contrast */
+.badge {
+    color: #ffffff !important;
+    text-shadow: 0 0 2px rgba(0, 0, 0, 0.5);
+}
+
+/* Fix progress bars contrast */
+.progress-bar {
+    color: #ffffff !important;
+    text-shadow: 0 0 2px rgba(0, 0, 0, 0.7);
+}
+
+/* Fix card and button hover effects */
+.card:hover {
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+}

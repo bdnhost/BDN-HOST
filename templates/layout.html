@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-bs-theme="dark">
+<html lang="he" dir="rtl" data-bs-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -17,6 +17,7 @@
     <!-- Custom CSS -->
     <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
     <link href="{{ url_for('static', filename='css/dashboard.css') }}" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/rtl.css') }}" rel="stylesheet">
 </head>
 <body>
     <div class="container-fluid">
@@ -25,37 +26,37 @@
             <div class="col-md-3 col-lg-2 d-md-block bg-body-tertiary sidebar collapse">
                 <div class="position-sticky pt-3">
                     <div class="mb-4 px-3">
-                        <h2 class="h4">SMS AI Dashboard</h2>
+                        <h2 class="h4">לוח בקרה AI-SMS</h2>
                     </div>
                     <ul class="nav flex-column">
                         <li class="nav-item">
                             <a class="nav-link {% if request.path == '/' %}active{% endif %}" href="{{ url_for('index') }}">
                                 <i data-feather="home" class="sidebar-icon"></i>
-                                Dashboard
+                                לוח בקרה
                             </a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link {% if request.path.startswith('/messages') %}active{% endif %}" href="{{ url_for('messages') }}">
                                 <i data-feather="message-square" class="sidebar-icon"></i>
-                                Messages
+                                הודעות
                             </a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link {% if request.path.startswith('/templates') %}active{% endif %}" href="{{ url_for('templates') }}">
                                 <i data-feather="file-text" class="sidebar-icon"></i>
-                                Templates
+                                תבניות
                             </a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link {% if request.path.startswith('/settings') %}active{% endif %}" href="{{ url_for('settings') }}">
                                 <i data-feather="settings" class="sidebar-icon"></i>
-                                Settings
+                                הגדרות
                             </a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link {% if request.path.startswith('/test') %}active{% endif %}" href="{{ url_for('test_sms_page') }}">
                                 <i data-feather="zap" class="sidebar-icon"></i>
-                                Test SMS
+                                בדיקת SMS
                             </a>
                         </li>
                         <li class="nav-item">
