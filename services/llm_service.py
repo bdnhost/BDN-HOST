@@ -46,6 +46,7 @@ def analyze_message(message, context=None):
         - tone: (formal, casual, angry, satisfied, confused, etc.)
         - language: (detected language of the message)
         - summary: (brief 1-2 sentence summary)
+        - business_category: (Classify this message into exactly ONE of these business domains based on content relevance: "real_estate" for anything related to "נדלן בכפר" or real estate in Galilee/Western Galilee; "web_development" for anything related to "BDNHOST", website development, AI systems, information systems; "education" for anything related to training, courses, lectures online or at colleges; "general" if it doesn't clearly fit into any specific category)
         
         {context_section}Current SMS: "{message}"
         
@@ -87,7 +88,8 @@ def analyze_message(message, context=None):
                 'entities': 'entities',
                 'priority_level': 'priority_level',
                 'secondary_intent': 'secondary_intent',
-                'suggested_response_type': 'response_type'
+                'suggested_response_type': 'response_type',
+                'business_category': 'business_category'  # New field for business domain classification
             }
             
             # Process each field with proper mapping
@@ -144,6 +146,7 @@ def generate_response(message, analysis=None, ticket_id=None):
             - Primary Intent: {analysis.get('intent', 'unknown')}
             - Secondary Intent: {analysis.get('secondary_intent', 'none')}
             - Category: {analysis.get('category', 'unknown')}
+            - Business Domain: {analysis.get('business_category', 'general')}
             - Topics: {topics_list or 'none identified'}
             - Entities: {entities_list or 'none identified'}
             - Priority: {analysis.get('priority_level', 3)} (scale 1-5)
@@ -165,11 +168,38 @@ def generate_response(message, analysis=None, ticket_id=None):
         is_hebrew = language == 'he' or language == 'iw'
         
         # Create response prompt with language specific instructions
+        # Get business domain for adding context to response generation
+        business_domain = analysis.get('business_category', 'general') if analysis else 'general'
+        
+        # Add specific business context based on the classified domain
+        business_context = ""
+        if business_domain == "real_estate":
+            business_context = """
+            Business context: You represent "נדל"ן בכפר" (Real Estate in the Village), a real estate agency specializing in properties 
+            in the Western Galilee region. You help clients find homes, land, and investment opportunities in rural villages and towns.
+            """
+        elif business_domain == "web_development":
+            business_context = """
+            Business context: You represent "BDNHOST", a company that provides website development, AI systems, and information 
+            system services. You specialize in creating modern, responsive websites and implementing AI-powered solutions for businesses.
+            """
+        elif business_domain == "education":
+            business_context = """
+            Business context: You represent an educational service that provides training courses and lectures both online and at 
+            colleges. You offer expertise in teaching various subjects and helping people develop professional skills.
+            """
+        else:
+            business_context = """
+            Business context: You represent a multi-service business that provides various services including real estate in the Western Galilee, 
+            website development through BDNHOST, and educational courses and training.
+            """
+            
         if is_hebrew:
             response_prompt = f"""
             You are an AI assistant for a business replying to SMS messages in Hebrew. Generate a brief, helpful, 
             and professional response to the following SMS message in Hebrew.
-
+            
+            {business_context}
             {context}{ticket_info}
             
             Original SMS: "{message}"
@@ -182,6 +212,7 @@ def generate_response(message, analysis=None, ticket_id=None):
             5. Do not include quotation marks or formatting in your response
             6. If a Ticket ID is provided above, make sure to include it in your response with text like "מספר פנייה: [TICKET_ID]"
             7. Write in Hebrew only, and ensure correct RTL formatting
+            8. Your response should be appropriate for the business domain identified above
             
             Your SMS response in Hebrew:
             """
@@ -306,5 +337,6 @@ def default_analysis_result():
         'priority_level': 3,
         'response_type': 'automated',
         'tone': 'neutral',
-        'language': 'en'
+        'language': 'en',
+        'business_category': 'general'
     }
