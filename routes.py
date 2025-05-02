@@ -737,12 +737,21 @@ def register_routes(app):
     @app.route('/customers')
     def customers_page():
         """View and manage customers"""
+        # Get all customers from database
+        customers = Customer.query.order_by(Customer.created_at.desc()).all()
+        
+        # Count stats
+        total_customers = len(customers)
+        real_estate_customers = Customer.query.filter_by(business_category='real_estate').count()
+        web_dev_customers = Customer.query.filter_by(business_category='web_development').count()
+        education_customers = Customer.query.filter_by(business_category='education').count()
+        
         return render_template('customers.html', 
-                              customers=[], 
-                              total_customers=0,
-                              real_estate_customers=0,
-                              web_dev_customers=0,
-                              education_customers=0)
+                              customers=customers, 
+                              total_customers=total_customers,
+                              real_estate_customers=real_estate_customers,
+                              web_dev_customers=web_dev_customers,
+                              education_customers=education_customers)
     
     @app.route('/view_customer/<int:customer_id>')
     def view_customer(customer_id):
