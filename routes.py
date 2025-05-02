@@ -757,7 +757,8 @@ def register_routes(app):
     def view_customer(customer_id):
         """View a specific customer"""
         customer = Customer.query.get_or_404(customer_id)
-        return render_template('customer_detail.html', customer=customer)
+        today = date.today()
+        return render_template('customer_detail.html', customer=customer, today=today)
     
     @app.route('/campaigns')
     def campaigns_page():
