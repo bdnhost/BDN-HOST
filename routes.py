@@ -1,5 +1,5 @@
 import logging
-from datetime import datetime, date
+from datetime import datetime, date, timedelta
 from flask import render_template, request, jsonify, redirect, url_for, flash
 from sqlalchemy import func, desc
 
@@ -374,23 +374,56 @@ def register_routes(app):
     @app.route('/api/analytics', methods=['GET'])
     def get_analytics():
         """Get analytics data for charts"""
-        days = request.args.get('days', 7, type=int)
-        
-        # Get analytics for the specified number of days
-        analytics = Analytics.query.order_by(Analytics.date.desc()).limit(days).all()
-        analytics.reverse()  # Oldest first for charting
-        
-        data = {
-            'dates': [a.date.strftime('%Y-%m-%d') for a in analytics],
-            'messages_received': [a.messages_received for a in analytics],
-            'messages_sent': [a.messages_sent for a in analytics],
-            'ai_responses': [a.ai_responses for a in analytics],
-            'template_responses': [a.template_responses for a in analytics],
-            'manual_responses': [a.manual_responses for a in analytics],
-            'average_response_times': [a.average_response_time for a in analytics]
-        }
-        
-        return jsonify(data)
+        try:
+            days = request.args.get('days', 7, type=int)
+            today = date.today()
+            
+            # Create a list of dates for the last N days
+            date_list = [today - timedelta(days=i) for i in range(days)][::-1]
+            
+            # Initialize default data structure
+            default_data = {
+                'dates': [d.strftime('%Y-%m-%d') for d in date_list],
+                'messages_received': [0] * days,
+                'messages_sent': [0] * days,
+                'ai_responses': [0] * days,
+                'template_responses': [0] * days,
+                'manual_responses': [0] * days,
+                'average_response_times': [0.0] * days
+            }
+            
+            # Get analytics for the specified number of days
+            analytics = Analytics.query.filter(Analytics.date >= date_list[0]).order_by(Analytics.date).all()
+            
+            # If no data found, return defaults
+            if not analytics:
+                return jsonify(default_data)
+            
+            # Map analytics data to the dates
+            for i, d in enumerate(date_list):
+                matching = [a for a in analytics if a.date == d]
+                if matching:
+                    a = matching[0]
+                    default_data['messages_received'][i] = a.messages_received
+                    default_data['messages_sent'][i] = a.messages_sent
+                    default_data['ai_responses'][i] = a.ai_responses
+                    default_data['template_responses'][i] = a.template_responses
+                    default_data['manual_responses'][i] = a.manual_responses
+                    default_data['average_response_times'][i] = a.average_response_time or 0.0
+            
+            return jsonify(default_data)
+        except Exception as e:
+            logger.error(f"Error generating analytics data: {str(e)}", exc_info=True)
+            # Return empty data on error
+            return jsonify({
+                'dates': [],
+                'messages_received': [],
+                'messages_sent': [],
+                'ai_responses': [],
+                'template_responses': [],
+                'manual_responses': [],
+                'average_response_times': []
+            })
     
     
     @app.errorhandler(404)

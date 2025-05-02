@@ -185,9 +185,10 @@ def parse_incoming_sms(webhook_data):
         parsed_data = {
             'id': webhook_data.get('message_id', str(datetime.now().timestamp())),
             'from': webhook_data.get('from') or webhook_data.get('sender'),
-            'message': webhook_data.get('message') or webhook_data.get('text') or webhook_data.get('content'),
+            'message': webhook_data.get('message') or webhook_data.get('text') or 
+                      webhook_data.get('content') or webhook_data.get('msg'),
             'timestamp': webhook_data.get('timestamp', datetime.now().isoformat()),
-            'to': webhook_data.get('to') or webhook_data.get('recipient'),
+            'to': webhook_data.get('to') or webhook_data.get('recipient') or webhook_data.get('receiver'),
             'raw': webhook_data  # Store the complete raw data for reference
         }
         
