@@ -10,14 +10,14 @@ It ensures that changes to models are properly synced to the database schema.
 import os
 import logging
 from app import app, db
-from flask_migrate import Migrate, MigrateCommand, init, migrate, upgrade
+from flask_migrate import Migrate, init, migrate, upgrade
 
 # Set up logging
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
 
 # Initialize Flask-Migrate
-migrate = Migrate(app, db)
+migrate_manager = Migrate(app, db)
 
 # Migration directory path
 MIGRATIONS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'migrations')
