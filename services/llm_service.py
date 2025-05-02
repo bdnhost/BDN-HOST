@@ -47,9 +47,9 @@ def analyze_message(message, context=None):
         - language: (detected language of the message)
         - summary: (brief 1-2 sentence summary)
         - business_category: (Classify this message into exactly ONE of these business domains based on content relevance, considering these detailed criteria:
-            * "real_estate" - For messages about: "נדלן בכפר", real estate in Galilee/Western Galilee, properties, housing, lands, rentals, property investments, village housing, rural properties, real estate agents
-            * "web_development" - For messages about: "BDNHOST", website development, hosting services, domain names, web design, programming services, software development, mobile apps, system architecture
-            * "education" - For messages about: training programs, courses, workshops, tutorials, educational content, teaching, learning, skill development, professional development, AI training, technology education, API tutorials, coding classes, development courses, tech education, lectures
+            * "real_estate" - For messages about: "נדלן בכפר", real estate in Galilee/Western Galilee, properties, housing, lands, rentals, property investments, village housing, rural properties, real estate agents, property listings, property prices, home buying, selling property, land plots, property viewings, real estate consulting services, property market trends, housing development, rental properties, home values, real estate investments, mortgage inquiries, property valuations
+            * "web_development" - For messages about: "BDNHOST", website development, hosting services, domain names, web design, programming services, software development, mobile apps, system architecture, AI systems, chatbots, machine learning solutions, natural language processing, data analysis, computer vision, image recognition, voice recognition, predictive analytics, custom software, web applications, AI-powered tools, intelligent systems, automation services, cloud solutions, APIs, technical implementations
+            * "education" - For messages about: training programs, courses, workshops, tutorials, educational content, teaching, learning, skill development, professional development, AI training, technology education, API tutorials, coding classes, development courses, tech education, lectures, online courses, professional certifications, technical workshops, learning materials, education programs, course pricing, class schedules, educational consulting, tutoring services, training dates, course registration, learning paths, educational resources, professional skills training
             * "general" - ONLY if it definitely doesn't match any of the above categories)
         
         {context_section}Current SMS: "{message}"
@@ -214,9 +214,19 @@ def generate_response(message, analysis=None, ticket_id=None):
         elif business_domain == "education":
             business_context = """
             Business context: You represent an educational service specializing in technology training and professional development.
-            You offer courses, workshops and tutoring in a variety of technical subjects including AI development, APIs, programming,
-            app development, and technology skills. Your services include both online training programs and in-person courses at colleges 
-            and educational centers. You're known for personalized instruction and hands-on learning experiences in tech-related fields.
+            
+            Services offered include:
+            - קורסי בינה מלאכותית (AI courses)
+            - הדרכות פיתוח API (API development training)
+            - לימודי תכנות (Programming courses)
+            - סדנאות טכנולוגיה (Technology workshops)
+            - קורסים מקוונים (Online courses)
+            - הדרכות אישיות (Personalized training)
+            - הכשרות מקצועיות (Professional certifications)
+            
+            Your instructors are industry professionals with hands-on experience. Programs combine both theoretical knowledge and practical exercises, 
+            with a focus on individual attention. You provide customized training solutions based on client needs and skill level requirements.
+            Your AI and API courses are particularly in-demand, using the latest tools and technologies from the industry.
             """
         else:
             business_context = """
