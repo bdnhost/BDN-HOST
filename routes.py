@@ -5,7 +5,7 @@ from flask import render_template, request, jsonify, redirect, url_for, flash
 from sqlalchemy import func, desc
 
 from app import db
-from models import PhoneNumber, Thread, Message, Response, Template, Analytics, Setting, Lead, Customer, Campaign
+from models import PhoneNumber, Thread, Message, Response, Template, Analytics, Setting, Lead, Customer, Campaign, CampaignMessage, CampaignRecipient, SentCampaignMessage
 from services.sms_service import parse_incoming_sms, send_sms
 from services.llm_service import analyze_message
 from services.sms_auto_response import get_auto_response
