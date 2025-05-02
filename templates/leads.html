@@ -440,12 +440,16 @@
         modal.hide();
     });
     
+    // Function to open edit lead modal
+    function openEditLeadModal(leadId) {
+        // Redirect to the edit page
+        window.location.href = '/view_lead/' + leadId;
+    }
+    
     // Convert lead button click handler
     document.getElementById('convertLeadBtn').addEventListener('click', function() {
-        // TODO: Implement lead conversion via AJAX
-        alert('הליד הומר ללקוח בהצלחה!'); // Placeholder
-        var modal = bootstrap.Modal.getInstance(document.getElementById('convertLeadModal'));
-        modal.hide();
+        // Submit the form directly
+        document.getElementById('convertLeadForm').submit();
     });
 </script>
 {% endblock %}

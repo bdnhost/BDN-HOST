@@ -140,12 +140,35 @@
                         <div class="table-responsive">
                             <table class="table table-sm table-borderless" dir="rtl">
                                 <tbody>
-                                    {% for key, value in lead.custom_fields.items() %}
-                                    <tr>
-                                        <td class="text-muted" style="width: 40%;">{{ key }}</td>
-                                        <td>{{ value }}</td>
-                                    </tr>
-                                    {% endfor %}
+                                    {% if lead.custom_fields %}
+                                      {% set custom_fields_dict = {} %}
+                                      {% if lead.custom_fields|string is defined %}
+                                        {% if lead.custom_fields is string %}
+                                          {% if lead.custom_fields[0] == '{' %}
+                                            {% import "json" as json %}
+                                            {% set custom_fields_dict = json.loads(lead.custom_fields) %}
+                                          {% endif %}
+                                        {% endif %}
+                                      {% endif %}
+                                      
+                                      {% if custom_fields_dict %}
+                                        {% for key, value in custom_fields_dict.items() %}
+                                      <tr>
+                                          <td class="text-muted" style="width: 40%;">{{ key }}</td>
+                                          <td>
+                                            {% if value is string %}
+                                              {{ value }}
+                                            {% else %}
+                                              {{ value|tojson }}
+                                            {% endif %}
+                                          </td>
+                                      </tr>
+                                      {% endfor %}
+                                    {% else %}
+                                      <tr>
+                                          <td colspan="2" class="text-center text-muted">אין נתונים נוספים</td>
+                                      </tr>
+                                    {% endif %}
                                 </tbody>
                             </table>
                         </div>
