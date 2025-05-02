@@ -285,7 +285,8 @@ def register_routes(app):
                 content=message_content,
                 direction='inbound',
                 status='received',
-                external_id=external_id
+                external_id=external_id,
+                ticket_id=webhook_data.get('external_ticket_id')  # Store the ticket ID if it exists
             )
             db.session.add(message)
             db.session.commit()
@@ -378,7 +379,8 @@ def register_routes(app):
                         content=ai_response_text,
                         direction='outbound',
                         status='sent',
-                        external_id=sms_result.get('id')
+                        external_id=sms_result.get('id'),
+                        ticket_id=message.ticket_id  # Copy the ticket_id from the incoming message
                     )
                     db.session.add(outbound_message)
                     db.session.commit()

@@ -45,6 +45,7 @@ class Message(db.Model):
     status = db.Column(db.String(20), default='received')  # received, sent, delivered, failed
     sent_at = db.Column(db.DateTime, default=datetime.utcnow)
     external_id = db.Column(db.String(100))  # ID from external SMS service
+    ticket_id = db.Column(db.String(100))  # Ticket ID from external systems like N8N
     
     # AI analysis fields
     sentiment = db.Column(db.String(20))  # positive, negative, neutral, mixed

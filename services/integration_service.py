@@ -279,11 +279,12 @@ def receive_external_message(data):
         webhook_data = {
             'sender': data.get('from'),
             'receiver': data.get('to', Config.SMS4FREE_USERNAME),  # Default to system number
-            'msg': data.get('message')
+            'msg': data.get('message'),
+            'external_ticket_id': data.get('ticket_id', None)  # Capture ticket_id from N8N if available
         }
         
         # Add optional SMS provider specific fields if provided
-        for key in ['message_id', 'timestamp', 'status']:
+        for key in ['message_id', 'timestamp', 'status', 'id']:
             if key in data:
                 webhook_data[key] = data[key]
                 
