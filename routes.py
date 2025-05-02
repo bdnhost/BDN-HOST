@@ -5,7 +5,8 @@ from sqlalchemy import func, desc
 
 from app import db
 from models import PhoneNumber, Thread, Message, Response, Template, Analytics, Setting
-from services.sms_service import send_sms, parse_incoming_sms
+from services.sms_service import parse_incoming_sms
+from services.twilio_service import send_twilio_message
 from services.llm_service import analyze_message, generate_response
 from services.analytics_service import update_analytics
 from services.log_service import get_file_logs, get_recent_logs
@@ -256,8 +257,8 @@ def register_routes(app):
                 db.session.add(response)
                 db.session.commit()
                 
-                # Send the response via SMS
-                sms_result = send_sms(phone.number, ai_response_text)
+                # Send the response via Twilio
+                sms_result = send_twilio_message(phone.number, ai_response_text)
                 
                 if sms_result and sms_result.get('success'):
                     response.status = 'sent'
