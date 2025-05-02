@@ -1,0 +1,22 @@
+{% extends 'layout.html' %}
+
+{% block content %}
+<div class="container text-center py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="error-template">
+                <h1 class="display-1">404</h1>
+                <h2 class="mb-4">הדף לא נמצא</h2>
+                <div class="error-details mb-4">
+                    מצטערים, הדף שביקשת לא קיים או שהוסר.
+                </div>
+                <div class="error-actions">
+                    <a href="{{ url_for('index') }}" class="btn btn-primary">
+                        <i data-feather="home" class="me-1"></i> חזרה לדף הבית
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

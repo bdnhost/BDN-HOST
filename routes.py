@@ -169,10 +169,25 @@ def register_routes(app):
     def incoming_sms():
         """Webhook endpoint for incoming SMS messages"""
         try:
-            logger.debug(f"Received incoming SMS webhook: {request.json}")
+            # Get webhook data, handling different content types
+            if request.is_json:
+                webhook_data = request.json
+            else:
+                # Try to handle form data or other formats
+                webhook_data = request.form.to_dict() or request.get_data(as_text=True)
+                # If it's a string (raw data), try to parse it as a potential JSON
+                if isinstance(webhook_data, str):
+                    try:
+                        import json
+                        webhook_data = json.loads(webhook_data)
+                    except json.JSONDecodeError:
+                        # If not JSON, make simple key-value pair assuming it's the message
+                        webhook_data = {'message': webhook_data, 'from': 'unknown'}
+            
+            logger.debug(f"Received incoming SMS webhook data: {webhook_data}")
             
             # Parse the incoming SMS from webhook
-            sms_data = parse_incoming_sms(request.json)
+            sms_data = parse_incoming_sms(webhook_data)
             
             if not sms_data:
                 return jsonify({'status': 'error', 'message': 'Invalid SMS data format'}), 400
