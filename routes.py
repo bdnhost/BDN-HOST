@@ -688,7 +688,8 @@ def register_routes(app):
     def view_lead(lead_id):
         """View a specific lead"""
         lead = Lead.query.get_or_404(lead_id)
-        return render_template('lead_detail.html', lead=lead)
+        today = date.today()
+        return render_template('lead_detail.html', lead=lead, today=today)
     
     @app.route('/customers')
     def customers_page():
