@@ -107,8 +107,6 @@ def analyze_message(message, context=None):
                     normalized_analysis[field] = default_analysis_result()[field]
                     
             return normalized_analysis
-                    
-            return analysis
             
         except Exception as e:
             logger.error(f"Error parsing analysis result: {str(e)}", exc_info=True)
@@ -131,15 +129,27 @@ def generate_response(message, analysis=None):
         str: Generated response text
     """
     try:
-        # Create context from analysis if available
+        # Create detailed context from analysis if available
         context = ""
         if analysis:
+            # Prepare topics and entities as comma-separated lists if they exist
+            topics_list = ", ".join(analysis.get('topics', [])) if isinstance(analysis.get('topics'), list) else ""
+            entities_list = ", ".join(analysis.get('entities', [])) if isinstance(analysis.get('entities'), list) else ""
+            
+            # Build rich context from all available analysis data
             context = f"""
             Message analysis:
             - Sentiment: {analysis.get('sentiment', 'unknown')}
-            - Intent: {analysis.get('intent', 'unknown')}
+            - Primary Intent: {analysis.get('intent', 'unknown')}
+            - Secondary Intent: {analysis.get('secondary_intent', 'none')}
             - Category: {analysis.get('category', 'unknown')}
+            - Topics: {topics_list or 'none identified'}
+            - Entities: {entities_list or 'none identified'}
+            - Priority: {analysis.get('priority_level', 3)} (scale 1-5)
             - Urgency: {'Urgent' if analysis.get('is_urgent') else 'Not urgent'}
+            - Tone: {analysis.get('tone', 'neutral')}
+            - Language: {analysis.get('language', 'unknown')}
+            - Suggested Response Type: {analysis.get('response_type', 'automated')}
             """
         
         # Create response prompt
@@ -243,7 +253,14 @@ def default_analysis_result():
     return {
         'sentiment': 'neutral',
         'intent': 'general',
+        'secondary_intent': 'none',
         'category': 'general',
         'is_urgent': False,
-        'summary': 'Unable to analyze message'
+        'summary': 'Unable to analyze message',
+        'topics': [],
+        'entities': [],
+        'priority_level': 3,
+        'response_type': 'automated',
+        'tone': 'neutral',
+        'language': 'en'
     }

@@ -47,10 +47,17 @@ class Message(db.Model):
     external_id = db.Column(db.String(100))  # ID from external SMS service
     
     # AI analysis fields
-    sentiment = db.Column(db.String(20))  # positive, negative, neutral
+    sentiment = db.Column(db.String(20))  # positive, negative, neutral, mixed
     intent = db.Column(db.String(50))  # question, complaint, inquiry, etc.
+    secondary_intent = db.Column(db.String(50))  # additional intent
     category = db.Column(db.String(50))  # support, sales, etc.
+    topics = db.Column(db.JSON)  # array of topics mentioned
+    entities = db.Column(db.JSON)  # array of entities mentioned
     is_urgent = db.Column(db.Boolean, default=False)
+    priority_level = db.Column(db.Integer, default=3)  # 1-5 scale
+    tone = db.Column(db.String(30))  # formal, casual, angry, etc.
+    language = db.Column(db.String(20))  # detected language
+    response_type = db.Column(db.String(30))  # automated, template, personal_follow_up
     
     # Relationships
     responses = db.relationship('Response', backref='original_message', lazy='dynamic')

@@ -80,20 +80,72 @@
                                     <p class="mb-1"><strong>Status:</strong> {{ message.status|title }}</p>
                                 </div>
                                 <div class="col-6">
-                                    {% if message.direction == 'inbound' and message.sentiment %}
-                                        <p class="mb-1">
-                                            <strong>Sentiment:</strong> 
-                                            <span class="sentiment-{{ message.sentiment }}">{{ message.sentiment|title }}</span>
-                                        </p>
-                                    {% endif %}
-                                    {% if message.intent %}
-                                        <p class="mb-1"><strong>Intent:</strong> {{ message.intent|title }}</p>
-                                    {% endif %}
-                                    {% if message.category %}
-                                        <p class="mb-1"><strong>Category:</strong> {{ message.category|title }}</p>
-                                    {% endif %}
-                                    {% if message.is_urgent %}
-                                        <p class="mb-1"><strong>Urgency:</strong> <span class="badge bg-danger">Urgent</span></p>
+                                    {% if message.direction == 'inbound' %}
+                                        <div class="analysis-section">
+                                            <a class="btn btn-sm btn-outline-info mb-2" data-bs-toggle="collapse" href="#analysis-{{ message.id }}" role="button" aria-expanded="false">
+                                                <i data-feather="bar-chart-2" class="feather-sm"></i> Show Analysis
+                                            </a>
+                                            
+                                            <div class="collapse" id="analysis-{{ message.id }}">
+                                                <div class="card card-body bg-light mb-2">
+                                                    <div class="row">
+                                                        <div class="col-md-6">
+                                                            {% if message.sentiment %}
+                                                                <p class="mb-1">
+                                                                    <strong>Sentiment:</strong> 
+                                                                    <span class="sentiment-{{ message.sentiment }}">{{ message.sentiment|title }}</span>
+                                                                </p>
+                                                            {% endif %}
+                                                            {% if message.intent %}
+                                                                <p class="mb-1"><strong>Primary Intent:</strong> {{ message.intent|title }}</p>
+                                                            {% endif %}
+                                                            {% if message.secondary_intent %}
+                                                                <p class="mb-1"><strong>Secondary Intent:</strong> {{ message.secondary_intent|title }}</p>
+                                                            {% endif %}
+                                                            {% if message.category %}
+                                                                <p class="mb-1"><strong>Category:</strong> {{ message.category|title }}</p>
+                                                            {% endif %}
+                                                            {% if message.language %}
+                                                                <p class="mb-1"><strong>Language:</strong> {{ message.language }}</p>
+                                                            {% endif %}
+                                                        </div>
+                                                        <div class="col-md-6">
+                                                            {% if message.tone %}
+                                                                <p class="mb-1"><strong>Tone:</strong> {{ message.tone|title }}</p>
+                                                            {% endif %}
+                                                            {% if message.priority_level %}
+                                                                <p class="mb-1">
+                                                                    <strong>Priority:</strong> 
+                                                                    <span class="badge bg-{{ 'danger' if message.priority_level >= 4 else 'warning' if message.priority_level == 3 else 'info' }}">{{ message.priority_level }}/5</span>
+                                                                </p>
+                                                            {% endif %}
+                                                            {% if message.is_urgent %}
+                                                                <p class="mb-1"><strong>Urgency:</strong> <span class="badge bg-danger">Urgent</span></p>
+                                                            {% endif %}
+                                                            {% if message.response_type %}
+                                                                <p class="mb-1"><strong>Suggested Response:</strong> {{ message.response_type|replace('_', ' ')|title }}</p>
+                                                            {% endif %}
+                                                        </div>
+                                                    </div>
+                                                    
+                                                    {% if message.topics and message.topics|length > 0 %}
+                                                        <p class="mb-1"><strong>Topics:</strong> 
+                                                            {% for topic in message.topics %}
+                                                                <span class="badge bg-secondary me-1">{{ topic }}</span>
+                                                            {% endfor %}
+                                                        </p>
+                                                    {% endif %}
+                                                    
+                                                    {% if message.entities and message.entities|length > 0 %}
+                                                        <p class="mb-1"><strong>Entities:</strong> 
+                                                            {% for entity in message.entities %}
+                                                                <span class="badge bg-info me-1">{{ entity }}</span>
+                                                            {% endfor %}
+                                                        </p>
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                        </div>
                                     {% endif %}
                                 </div>
                             </div>

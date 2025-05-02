@@ -286,14 +286,33 @@ def register_routes(app):
             auto_response_enabled = auto_response_setting and auto_response_setting.value.lower() in ('true', '1', 't')
             
             if auto_response_enabled:
-                # Analyze the message
-                analysis = analyze_message(message_content)
+                # Get recent messages for context
+                recent_messages = Message.query.filter_by(thread_id=thread.id).order_by(Message.sent_at.desc()).limit(5).all()
+                message_context = {
+                    'previous_messages': [
+                        {
+                            'content': msg.content,
+                            'direction': msg.direction,
+                            'sent_at': msg.sent_at.isoformat()
+                        } for msg in recent_messages if msg.id != message.id
+                    ]
+                }
                 
-                # Update message with analysis data
+                # Analyze the message with context
+                analysis = analyze_message(message_content, context=message_context)
+                
+                # Update message with all analysis data
                 message.sentiment = analysis.get('sentiment')
                 message.intent = analysis.get('intent')
+                message.secondary_intent = analysis.get('secondary_intent')
                 message.category = analysis.get('category')
+                message.topics = analysis.get('topics', [])
+                message.entities = analysis.get('entities', [])
                 message.is_urgent = analysis.get('is_urgent', False)
+                message.priority_level = analysis.get('priority_level', 3)
+                message.tone = analysis.get('tone')
+                message.language = analysis.get('language')
+                message.response_type = analysis.get('response_type')
                 db.session.commit()
                 
                 # Generate AI response
