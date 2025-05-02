@@ -73,25 +73,36 @@ body {
     color: var(--bs-body-color) !important;
 }
 
-/* Add contrast to stats cards */
+/* Fix text in the stats cards */
+.stats-card .card-text,
+.stats-card .card-title,
 .stats-card .display-6,
 .stats-card .card-subtitle {
     color: var(--bs-body-color) !important;
 }
 
-/* Fix badge contrast */
-.badge {
-    color: #ffffff !important;
-    text-shadow: 0 0 2px rgba(0, 0, 0, 0.5);
+/* Fix feature cards text contrast */
+.feature-card {
+    color: var(--bs-body-color) !important;
 }
 
-/* Fix progress bars contrast */
-.progress-bar {
-    color: #ffffff !important;
-    text-shadow: 0 0 2px rgba(0, 0, 0, 0.7);
+.feature-card .card-text,
+.feature-card .card-title {
+    color: inherit !important;
 }
 
-/* Fix card and button hover effects */
+/* Fix progress bars and badges */
+.progress-bar, .badge {
+    color: white !important;
+    text-shadow: 0 0 3px rgba(0,0,0,0.8);
+}
+
+/* Fix chart container text */
+.chart-container text {
+    fill: var(--bs-body-color) !important;
+}
+
+/* Card hover effects */
 .card:hover {
     box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
 }

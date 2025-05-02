@@ -11,6 +11,18 @@
     box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
 }
 
+.feature-card .card-text,
+.feature-card .card-title {
+    color: var(--bs-body-color) !important;
+}
+
+.feature-card.bg-primary.bg-opacity-10,
+.feature-card.bg-success.bg-opacity-10,
+.feature-card.bg-info.bg-opacity-10,
+.feature-card.bg-warning.bg-opacity-10 {
+    color: var(--bs-body-color) !important;
+}
+
 .feature-icon {
     width: 50px;
     height: 50px;
@@ -29,6 +41,20 @@
 
 .stats-card:hover {
     transform: translateY(-3px);
+}
+
+.stats-card .card-subtitle,
+.stats-card .display-6,
+.stats-card .card-text,
+.stats-card .text-muted,
+.stats-card .text-success,
+.stats-card .text-info,
+.stats-card .text-warning {
+    color: var(--bs-body-color) !important;
+}
+
+.stats-card .stats-icon {
+    color: white !important;
 }
 
 .stats-icon {
