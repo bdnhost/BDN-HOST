@@ -294,7 +294,14 @@ def register_routes(app):
             
             # Process with AI if auto-response is enabled
             auto_response_setting = Setting.query.filter_by(key='auto_response_enabled').first()
-            auto_response_enabled = auto_response_setting and auto_response_setting.value.lower() in ('true', '1', 't')
+            llm_auto_response_setting = Setting.query.filter_by(key='llm_auto_response_enabled').first()
+            
+            # Check both settings (legacy and new LLM setting)
+            auto_response_enabled = (
+                (auto_response_setting and auto_response_setting.value.lower() in ('true', '1', 't')) or
+                (llm_auto_response_setting and llm_auto_response_setting.value.lower() in ('true', '1', 't')) or
+                Config.AUTO_RESPONSE_ENABLED
+            )
             
             if auto_response_enabled:
                 # Get recent messages for context
