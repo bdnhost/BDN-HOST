@@ -189,6 +189,76 @@
     </div>
 </div>
 
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header">
+                <h5 class="mb-0">הגדרות מספר פנייה (N8N)</h5>
+            </div>
+            <div class="card-body">
+                <p>כאן תוכלו להגדיר את פורמט מספר הפנייה שיוצר על ידי מערכת N8N:</p>
+                <form id="ticketSettingsForm">
+                    <div class="mb-3">
+                        <label for="ticketFormat" class="form-label">פורמט מספר פנייה</label>
+                        <input type="text" class="form-control" id="ticketFormat" placeholder="SMS-{number}">
+                        <div class="form-text">{number} יוחלף במספר הרץ</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="ticketCounter" class="form-label">המספר הבא בסדרה</label>
+                        <input type="number" class="form-control" id="ticketCounter" min="1">
+                        <div class="form-text">המספר הבא שיופיע בקוד הפנייה</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">דוגמה למספר פנייה:</label>
+                        <div class="alert alert-info" id="ticketExample">SMS-1000</div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">
+                        <i data-feather="save" class="me-1"></i>
+                        שמור הגדרות
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header">
+                <h5 class="mb-0">תבניות SMS זמינות</h5>
+            </div>
+            <div class="card-body">
+                <p>רשימת תבניות ה-SMS הזמינות לשימוש מערכות חיצוניות:</p>
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover" id="templatesTable">
+                        <thead>
+                            <tr>
+                                <th scope="col">ID</th>
+                                <th scope="col">שם</th>
+                                <th scope="col">קטגוריה</th>
+                                <th scope="col">משתנים</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td colspan="4" class="text-center">טוען תבניות...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="mt-3">
+                    <div class="alert alert-secondary" role="alert">
+                        <code>GET /api/integration/templates</code>
+                        <div class="small mt-1">קבלת כל התבניות בפורמט JSON</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
 <div class="row">
     <div class="col-12">
         <div class="card shadow-sm">

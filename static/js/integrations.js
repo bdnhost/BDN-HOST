@@ -14,6 +14,12 @@ function initIntegrationsPage() {
     // Load webhooks from API
     loadWebhooks();
     
+    // Load ticket settings
+    loadTicketSettings();
+    
+    // Load templates
+    loadTemplates();
+    
     // Initialize Feather icons
     if (typeof feather !== 'undefined') {
         feather.replace();
@@ -25,6 +31,20 @@ function setupEventListeners() {
     const n8nSetupForm = document.getElementById('n8nSetupForm');
     if (n8nSetupForm) {
         n8nSetupForm.addEventListener('submit', handleN8nSetupSubmit);
+    }
+    
+    // Ticket settings form submission
+    const ticketSettingsForm = document.getElementById('ticketSettingsForm');
+    if (ticketSettingsForm) {
+        ticketSettingsForm.addEventListener('submit', handleTicketSettingsSubmit);
+    }
+    
+    // Ticket format and counter input change events for live preview
+    const ticketFormat = document.getElementById('ticketFormat');
+    const ticketCounter = document.getElementById('ticketCounter');
+    if (ticketFormat && ticketCounter) {
+        ticketFormat.addEventListener('input', updateTicketExample);
+        ticketCounter.addEventListener('input', updateTicketExample);
     }
     
     // Add webhook form submission
