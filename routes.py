@@ -784,8 +784,14 @@ def register_routes(app):
             # Handle phone number update
             new_phone = request.form.get('phone_number')
             if new_phone and new_phone != customer.phone_number.number:
-                # Update the existing phone number record
-                customer.phone_number.number = new_phone
+                # Check if phone number already exists
+                existing_phone = PhoneNumber.query.filter_by(number=new_phone).first()
+                if existing_phone:
+                    # Phone number already exists, raise error
+                    raise ValueError(f'מספר הטלפון {new_phone} כבר קיים במערכת')
+                else:
+                    # Update the existing phone number record
+                    customer.phone_number.number = new_phone
                 
             # Update notes
             customer.notes = request.form.get('notes', customer.notes)
@@ -989,8 +995,14 @@ def register_routes(app):
             # Handle phone number update
             new_phone = request.form.get('phone_number')
             if new_phone and new_phone != lead.phone_number.number:
-                # Update the existing phone number record
-                lead.phone_number.number = new_phone
+                # Check if phone number already exists
+                existing_phone = PhoneNumber.query.filter_by(number=new_phone).first()
+                if existing_phone:
+                    # Phone number already exists, raise error
+                    raise ValueError(f'מספר הטלפון {new_phone} כבר קיים במערכת')
+                else:
+                    # Update the existing phone number record
+                    lead.phone_number.number = new_phone
             
             # Update the timestamp
             lead.updated_at = datetime.utcnow()
