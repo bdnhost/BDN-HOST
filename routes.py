@@ -18,10 +18,24 @@ from config import Config
 
 logger = logging.getLogger(__name__)
 
+def fromjson_filter(value):
+    """Convert a JSON string to Python object"""
+    if not value:
+        return {}
+    try:
+        if isinstance(value, dict):
+            return value
+        return json.loads(value)
+    except (ValueError, TypeError):
+        return {}
+
 def register_routes(app):
     # Register integration routes
     from integration_routes import register_integration_routes
     register_integration_routes(app)
+    
+    # Register custom filters
+    app.jinja_env.filters['fromjson'] = fromjson_filter
     
     @app.route('/')
     def index():
