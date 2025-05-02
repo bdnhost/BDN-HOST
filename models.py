@@ -85,16 +85,35 @@ class Response(db.Model):
         return f'<Response {self.id} to Message {self.message_id}>'
 
 
+class TemplateCategory(str, Enum):
+    """Enumeration for template categories"""
+    REAL_ESTATE = 'real_estate'
+    WEB_DEVELOPMENT = 'web_development'
+    EDUCATION = 'education'
+    GENERAL = 'general'
+    FOLLOW_UP = 'follow_up'
+    REMINDER = 'reminder'
+    WELCOME = 'welcome'
+    PROMO = 'promotional'
+    EVENT = 'event'
+    THANK_YOU = 'thank_you'
+
+
 class Template(db.Model):
     """SMS templates for quick responses"""
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(100), nullable=False)
     content = db.Column(db.Text, nullable=False)
     category = db.Column(db.String(50))
+    business_category = db.Column(db.String(50), default='general')  # Maps to business domains
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     is_active = db.Column(db.Boolean, default=True)
     variables = db.Column(db.JSON)  # Store variable definitions for template
+    is_campaign_template = db.Column(db.Boolean, default=False)  # Marks templates for campaigns
+    template_type = db.Column(db.String(50), default='sms')  # sms, email, etc.
+    max_message_length = db.Column(db.Integer, default=160)  # Max chars for SMS
+    description = db.Column(db.Text)  # Description for campaign templates
     
     # Relationships
     responses = db.relationship('Response', backref='template')
@@ -121,8 +140,73 @@ class Template(db.Model):
             
         return result
     
+    def detect_variables(self):
+        """
+        Auto-detect variables used in the template
+        
+        Returns:
+            list: List of variable names found in the template
+        """
+        import re
+        # Find all patterns like {{variable_name}}
+        pattern = r'\{\{([\w\d_]+)\}\}'
+        matches = re.findall(pattern, self.content)
+        return list(set(matches))  # Return unique variable names
+    
+    def update_variables(self):
+        """Update the variables field based on template content"""
+        detected_vars = self.detect_variables()
+        
+        # Create a dictionary of variable names with empty descriptions
+        variables_dict = {}
+        
+        # If we already had variables, preserve their descriptions
+        if self.variables:
+            existing_vars = self.variables
+            for var in detected_vars:
+                # Keep existing description if present
+                if var in existing_vars:
+                    variables_dict[var] = existing_vars[var]
+                else:
+                    variables_dict[var] = ""
+        else:
+            # No existing variables, create new empty descriptions
+            for var in detected_vars:
+                variables_dict[var] = ""
+        
+        self.variables = variables_dict
+    
+    def is_valid_for_max_length(self, context=None):
+        """
+        Check if rendered template exceeds max_message_length
+        
+        Args:
+            context (dict): Context variables for rendering
+            
+        Returns:
+            bool: True if within length limit
+        """
+        rendered = self.render(context)
+        return len(rendered) <= self.max_message_length
+    
+    def truncate_for_sms(self, context=None):
+        """
+        Truncate rendered message to fit SMS length limit
+        
+        Args:
+            context (dict): Context variables for rendering
+            
+        Returns:
+            str: Truncated message with ellipsis
+        """
+        rendered = self.render(context)
+        if len(rendered) <= self.max_message_length:
+            return rendered
+        else:
+            return rendered[:self.max_message_length-3] + "..."
+    
     def __repr__(self):
-        return f'<Template {self.name}>'
+        return f'<Template {self.name} ({self.category})>'
 
 
 class Setting(db.Model):
@@ -253,12 +337,118 @@ class Campaign(db.Model):
     template_id = db.Column(db.Integer, db.ForeignKey('template.id'))
     sender_number = db.Column(db.String(20), nullable=False)  # The number to send from
     audience_filter = db.Column(db.JSON)  # Rules for selecting recipients
-    tracking_data = db.Column(db.JSON)  # Campaign performance metrics
+    tracking_data = db.Column(db.JSON, default={"messages_sent": 0, "delivered": 0, "failed": 0, "responses_received": 0, "conversion_rate": 0})  # Campaign performance metrics
+    frequency_type = db.Column(db.String(20), default='one_time')  # one_time, daily, weekly, monthly
+    recurring_days = db.Column(db.JSON)  # For recurring campaigns - which days to send (0-6 for weekly)
+    time_of_day = db.Column(db.String(5))  # For recurring campaigns - what time to send (HH:MM)
+    max_recipients_per_batch = db.Column(db.Integer, default=100)  # Rate limiting
+    min_delay_between_messages = db.Column(db.Integer, default=1)  # In seconds
+    active_hours_start = db.Column(db.Integer, default=9)  # Only send between these hours (24h format)
+    active_hours_end = db.Column(db.Integer, default=21)  # End hour for sending
+    target_segment = db.Column(db.String(50))  # leads, customers, both
+    lead_status_filter = db.Column(db.JSON)  # Filter by lead status
+    interest_level_filter = db.Column(db.JSON)  # Filter by interest level (min/max)
+    is_test = db.Column(db.Boolean, default=False)  # Mark test campaigns
+    test_recipients = db.Column(db.JSON)  # List of test recipient numbers
+    send_test_message = db.Column(db.Boolean, default=False)  # Send a test message first
     
     # Relationships
     template = db.relationship('Template', backref='campaigns')
     messages = db.relationship('CampaignMessage', backref='campaign', cascade='all, delete-orphan')
     recipients = db.relationship('CampaignRecipient', backref='campaign', cascade='all, delete-orphan')
+    
+    def initialize_tracking_data(self):
+        """Initialize campaign tracking metrics"""
+        self.tracking_data = {
+            "messages_sent": 0,
+            "delivered": 0,
+            "failed": 0,
+            "responses_received": 0,
+            "conversion_rate": 0,
+            "opt_outs": 0,
+            "opens": 0,  # For future tracking links
+            "clicks": 0,  # For future tracking links
+            "recipient_segments": {
+                "leads": 0,
+                "customers": 0,
+                "real_estate": 0,
+                "web_development": 0,
+                "education": 0,
+                "general": 0
+            },
+            "status_history": []
+        }
+        
+    def update_status(self, new_status):
+        """Update campaign status with history tracking"""
+        old_status = self.status
+        self.status = new_status
+        
+        # Initialize tracking data if not exists
+        if not self.tracking_data:
+            self.initialize_tracking_data()
+        
+        # Add status change to history
+        status_history = self.tracking_data.get("status_history", [])
+        status_history.append({
+            "from": old_status,
+            "to": new_status,
+            "timestamp": datetime.utcnow().isoformat()
+        })
+        self.tracking_data["status_history"] = status_history
+    
+    def is_in_active_hours(self):
+        """Check if current time is within active sending hours"""
+        now = datetime.now().hour
+        return self.active_hours_start <= now < self.active_hours_end
+    
+    def filter_recipients(self, leads=None, customers=None):
+        """Filter potential recipients based on audience criteria"""
+        from sqlalchemy import and_, or_
+        
+        # Default to all if none provided
+        if leads is None:
+            leads = Lead.query.all()
+        if customers is None:
+            customers = Customer.query.all()
+        
+        filtered_leads = []
+        filtered_customers = []
+        
+        # Process the audience filter criteria
+        target = self.target_segment or 'both'
+        
+        if target in ('leads', 'both') and self.lead_status_filter:
+            # Filter leads by status
+            allowed_statuses = self.lead_status_filter
+            filtered_leads = [l for l in leads if l.status in allowed_statuses]
+            
+            # Filter by interest level if specified
+            if self.interest_level_filter:
+                min_level = self.interest_level_filter.get('min', 1)
+                max_level = self.interest_level_filter.get('max', 5)
+                filtered_leads = [l for l in filtered_leads 
+                                 if min_level <= l.interest_level <= max_level]
+                
+            # Filter by business category if in audience_filter
+            if self.audience_filter and 'business_categories' in self.audience_filter:
+                allowed_categories = self.audience_filter['business_categories']
+                filtered_leads = [l for l in filtered_leads 
+                                if l.business_category in allowed_categories]
+        
+        if target in ('customers', 'both') and customers:
+            filtered_customers = customers
+            
+            # Filter by business category if specified
+            if self.audience_filter and 'business_categories' in self.audience_filter:
+                allowed_categories = self.audience_filter['business_categories']
+                filtered_customers = [c for c in filtered_customers 
+                                    if c.business_category in allowed_categories]
+        
+        return {
+            'leads': filtered_leads,
+            'customers': filtered_customers
+        }
     
     def __repr__(self):
         return f'<Campaign {self.name} ({self.status})>'
@@ -281,10 +471,95 @@ class CampaignMessage(db.Model):
     sequence_order = db.Column(db.Integer, default=0)  # Order in the sequence
     delay_hours = db.Column(db.Integer, default=0)  # Hours to wait after previous message
     condition = db.Column(db.JSON)  # Conditions for sending this message
+    is_active = db.Column(db.Boolean, default=True)  # Can disable specific messages
+    target_audience = db.Column(db.String(20), default='all')  # all, leads, customers
+    response_required = db.Column(db.Boolean, default=False)  # Wait for response before next message
+    max_retries = db.Column(db.Integer, default=1)  # Number of retry attempts if sending fails
+    scheduled_time = db.Column(db.DateTime)  # Specific scheduled time override
+    custom_variables = db.Column(db.JSON)  # Additional variables specific to this message
+    track_link_clicks = db.Column(db.Boolean, default=False)  # Future feature for link tracking
+    notes = db.Column(db.Text)  # Internal notes about this message
     
     # Relationships
     template = db.relationship('Template', backref='campaign_messages')
     sent_messages = db.relationship('SentCampaignMessage', backref='campaign_message', cascade='all, delete-orphan')
+    
+    def render_for_recipient(self, recipient):
+        """Render the template for a specific recipient with all variables resolved"""
+        context = {}
+        
+        # Get custom fields from recipient
+        if recipient.custom_fields:
+            context.update(recipient.custom_fields)
+            
+        # Add custom variables from this message
+        if self.custom_variables:
+            context.update(self.custom_variables)
+            
+        # Add recipient phone number
+        if recipient.phone_number:
+            context['phone'] = recipient.phone_number.number
+            context['phone_number'] = recipient.phone_number.number
+            
+        # Add name if available
+        if recipient.lead_id:
+            lead = Lead.query.get(recipient.lead_id)
+            if lead and lead.name:
+                context['name'] = lead.name
+                context['lead_name'] = lead.name
+                
+        if recipient.customer_id:
+            customer = Customer.query.get(recipient.customer_id)
+            if customer:
+                context['name'] = customer.name
+                context['customer_name'] = customer.name
+                if customer.company_name:
+                    context['company'] = customer.company_name
+                    
+        # Use the template renderer
+        return self.template.render(context)
+    
+    def is_condition_met(self, recipient):
+        """Check if conditions for sending this message are met"""
+        if not self.condition:
+            return True
+            
+        # Process conditions based on recipient status
+        condition_type = self.condition.get('type')
+        
+        if condition_type == 'response_received':
+            # Check if recipient has responded to previous message
+            previous_message = SentCampaignMessage.query.filter_by(
+                campaign_id=self.campaign_id,
+                recipient_id=recipient.id,
+                sequence_order=self.sequence_order-1
+            ).first()
+            
+            return previous_message and previous_message.response_received
+            
+        elif condition_type == 'custom_field':
+            # Check value of a custom field
+            field = self.condition.get('field')
+            value = self.condition.get('value')
+            operator = self.condition.get('operator', 'equals')
+            
+            if not field or not recipient.custom_fields:
+                return False
+                
+            field_value = recipient.custom_fields.get(field)
+            
+            if operator == 'equals':
+                return field_value == value
+            elif operator == 'not_equals':
+                return field_value != value
+            elif operator == 'contains':
+                return value in str(field_value)
+            elif operator == 'greater_than':
+                return field_value > value
+            elif operator == 'less_than':
+                return field_value < value
+                
+        return True
     
     def __repr__(self):
         return f'<CampaignMessage {self.id} for Campaign {self.campaign_id}>'
@@ -302,10 +577,69 @@ class CampaignRecipient(db.Model):
     current_sequence = db.Column(db.Integer, default=0)  # Current position in message sequence
     last_message_sent = db.Column(db.DateTime)
     next_message_scheduled = db.Column(db.DateTime)
+    total_messages_sent = db.Column(db.Integer, default=0)
+    total_responses = db.Column(db.Integer, default=0)
+    added_at = db.Column(db.DateTime, default=datetime.utcnow)
+    is_test_recipient = db.Column(db.Boolean, default=False)  # For testing campaigns
+    last_activity = db.Column(db.DateTime)  # Last message received or sent
+    engagement_score = db.Column(db.Float, default=0.0)  # Measure of recipient engagement
+    bounce_count = db.Column(db.Integer, default=0)  # Count of failed deliveries
+    last_response_at = db.Column(db.DateTime)  # When recipient last responded
+    custom_tags = db.Column(db.JSON)  # Tags for segmentation
+    unsubscribed = db.Column(db.Boolean, default=False)  # If recipient has opted out
+    unsubscribe_reason = db.Column(db.String(255))  # Why they opted out
     
     # Relationships
     phone_number = db.relationship('PhoneNumber', backref='campaign_recipients')
     received_messages = db.relationship('SentCampaignMessage', backref='recipient', cascade='all, delete-orphan')
+    
+    def has_responded_to_last_message(self):
+        """Check if recipient has responded to their last message"""
+        last_message = SentCampaignMessage.query.filter_by(
+            recipient_id=self.id,
+            sequence_order=self.current_sequence-1 if self.current_sequence > 0 else 0
+        ).order_by(SentCampaignMessage.sent_at.desc()).first()
+        
+        return last_message and last_message.response_received
+    
+    def update_engagement_score(self):
+        """Calculate and update engagement score based on response rate"""
+        if self.total_messages_sent == 0:
+            return 0.0
+            
+        # Base score on response rate
+        response_rate = self.total_responses / self.total_messages_sent
+        
+        # Adjust for recency of activity
+        recency_factor = 1.0
+        if self.last_activity:
+            days_since_activity = (datetime.utcnow() - self.last_activity).days
+            # Decrease score for older activity (max 30 days)
+            recency_factor = max(0.1, 1.0 - (days_since_activity / 30.0))
+            
+        # Penalize bounce rate
+        bounce_factor = 1.0
+        if self.bounce_count > 0:
+            bounce_factor = max(0.2, 1.0 - (self.bounce_count / self.total_messages_sent))
+            
+        # Combine factors
+        self.engagement_score = response_rate * recency_factor * bounce_factor * 10  # Scale to 0-10
+        return self.engagement_score
+    
+    def can_receive_messages(self):
+        """Determine if recipient can receive more messages"""
+        return (
+            self.status not in ('completed', 'opted_out') and
+            not self.unsubscribed and
+            self.bounce_count < 3  # Stop after multiple bounces
+        )
+    
+    def set_opted_out(self, reason=None):
+        """Mark recipient as opted out"""
+        self.status = 'opted_out'
+        self.unsubscribed = True
+        self.unsubscribe_reason = reason
+        self.last_activity = datetime.utcnow()
     
     def __repr__(self):
         return f'<CampaignRecipient {self.id} for Campaign {self.campaign_id}>'
@@ -322,10 +656,63 @@ class SentCampaignMessage(db.Model):
     status = db.Column(db.String(20))  # sent, delivered, failed
     response_received = db.Column(db.Boolean, default=False)
     response_message_id = db.Column(db.Integer, db.ForeignKey('message.id'), nullable=True)  # Link to response
+    sequence_order = db.Column(db.Integer)  # Track where in sequence this message is
+    delivery_attempts = db.Column(db.Integer, default=1)  # Number of sending attempts
+    delivered_at = db.Column(db.DateTime)  # When message was confirmed delivered
+    response_time = db.Column(db.Integer)  # Time in seconds until response received
+    tracking_id = db.Column(db.String(100))  # Custom tracking ID for this message
+    rendered_content = db.Column(db.Text)  # Final content after template rendering
+    is_test = db.Column(db.Boolean, default=False)  # If this was a test message
+    message_metadata = db.Column(db.JSON)  # Additional tracking data
     
     # Relationships
     message = db.relationship('Message', foreign_keys=[message_id])
     response = db.relationship('Message', foreign_keys=[response_message_id])
+    
+    def record_response(self, response_message_id):
+        """Record a response to this campaign message"""
+        self.response_received = True
+        self.response_message_id = response_message_id
+        
+        # Update response time
+        if self.sent_at:
+            response_msg = Message.query.get(response_message_id)
+            if response_msg and response_msg.sent_at:
+                delta = response_msg.sent_at - self.sent_at
+                self.response_time = delta.total_seconds()
+                
+        # Update recipient metadata
+        if self.recipient:
+            self.recipient.total_responses += 1
+            self.recipient.last_response_at = datetime.utcnow()
+            self.recipient.last_activity = datetime.utcnow()
+            
+            # Update engagement score
+            self.recipient.update_engagement_score()
+    
+    def record_delivery_status(self, status):
+        """Update delivery status information"""
+        self.status = status
+        
+        if status == 'delivered':
+            self.delivered_at = datetime.utcnow()
+        elif status == 'failed':
+            # Increment bounce count on recipient
+            if self.recipient:
+                self.recipient.bounce_count += 1
+        
+        # Update campaign tracking data
+        if self.campaign and status in ('delivered', 'failed'):
+            if not self.campaign.tracking_data:
+                self.campaign.initialize_tracking_data()
+                
+            self.campaign.tracking_data[status] = self.campaign.tracking_data.get(status, 0) + 1
+    
+    def get_message_type(self):
+        """Get the type of message from its campaign message"""
+        if not self.campaign_message:
+            return None
+        return self.campaign_message.message_type
     
     def __repr__(self):
         return f'<SentCampaignMessage {self.id} for Campaign {self.campaign_id}>'
