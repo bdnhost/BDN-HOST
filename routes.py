@@ -354,6 +354,7 @@ def register_routes(app):
                 message.intent = analysis.get('intent')
                 message.secondary_intent = analysis.get('secondary_intent')
                 message.category = analysis.get('category')
+                message.business_category = analysis.get('business_category', 'general')
                 message.topics = analysis.get('topics', [])
                 message.entities = analysis.get('entities', [])
                 message.is_urgent = analysis.get('is_urgent', False)
