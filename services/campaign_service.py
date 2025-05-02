@@ -566,6 +566,143 @@ def get_campaign_stats(campaign_id):
     return stats
 
 
+def run_campaign_batch(campaign, batch_size=None):
+    """
+    Run a batch of campaign messages immediately
+    
+    Args:
+        campaign: Campaign object to run
+        batch_size: Optional override for batch size
+        
+    Returns:
+        dict: Results of the batch run
+    """
+    if not campaign:
+        return {"success": False, "error": "Campaign not found"}
+    
+    if campaign.status not in ['active', 'scheduled']:
+        logger.warning(f"Cannot run campaign {campaign.id} with status {campaign.status}")
+        return {"success": False, "error": f"Campaign status must be active or scheduled, not {campaign.status}"}
+    
+    # Get the batch size (either from parameter or campaign settings)
+    max_recipients = batch_size or campaign.max_recipients_per_batch or 25
+    
+    # Get pending recipients
+    recipients = CampaignRecipient.query.filter_by(
+        campaign_id=campaign.id,
+        status='pending'
+    ).limit(max_recipients).all()
+    
+    if not recipients:
+        logger.info(f"No pending recipients found for campaign {campaign.id}")
+        return {"success": True, "sent": 0, "message": "No pending recipients"}
+    
+    # Get the initial message for the campaign
+    initial_message = CampaignMessage.query.filter_by(
+        campaign_id=campaign.id, 
+        sequence_order=0
+    ).first()
+    
+    if not initial_message:
+        logger.error(f"No initial message found for campaign {campaign.id}")
+        return {"success": False, "error": "No initial message found for campaign"}
+    
+    sent_count = 0
+    error_count = 0
+    
+    # Initialize tracking data if missing
+    if not campaign.tracking_data:
+        campaign.initialize_tracking_data()
+    
+    try:
+        # Parse the tracking data
+        tracking_data = json.loads(campaign.tracking_data) if isinstance(campaign.tracking_data, str) else campaign.tracking_data
+    except (json.JSONDecodeError, TypeError):
+        tracking_data = {
+            "messages_sent": 0,
+            "delivered": 0,
+            "failed": 0
+        }
+    
+    try:
+        # Send messages to each recipient
+        for recipient in recipients:
+            if not recipient.phone_number:
+                logger.warning(f"Recipient {recipient.id} has no phone number")
+                continue
+            
+            # Render the message with recipient context
+            try:
+                message_text = initial_message.render_for_recipient(recipient)
+            except Exception as e:
+                logger.error(f"Error rendering message for recipient {recipient.id}: {str(e)}")
+                error_count += 1
+                continue
+            
+            # Send the SMS
+            try:
+                result = send_sms(
+                    recipient.phone_number.number,
+                    message_text,
+                    campaign.sender_number
+                )
+                
+                is_success = result and result.get('status') == 'success'
+                message_id = result.get('message_id', 'unknown')
+                
+                # Create a record of the sent message
+                sent_message = SentCampaignMessage(
+                    campaign_id=campaign.id,
+                    campaign_message_id=initial_message.id,
+                    sequence_order=0,
+                    recipient_id=recipient.id,
+                    recipient_phone_number=recipient.phone_number.number,
+                    message_content=message_text,
+                    sent_at=datetime.utcnow(),
+                    delivered=is_success,
+                    external_id=message_id,
+                    response_required=initial_message.response_required
+                )
+                db.session.add(sent_message)
+                
+                # Update recipient status
+                recipient.status = 'active'
+                recipient.current_sequence = 1
+                recipient.last_message_sent = datetime.utcnow()
+                recipient.total_messages_sent = (recipient.total_messages_sent or 0) + 1
+                recipient.last_activity = datetime.utcnow()
+                
+                # Update tracking counts
+                tracking_data["messages_sent"] = tracking_data.get("messages_sent", 0) + 1
+                if is_success:
+                    tracking_data["delivered"] = tracking_data.get("delivered", 0) + 1
+                    sent_count += 1
+                else:
+                    tracking_data["failed"] = tracking_data.get("failed", 0) + 1
+                    error_count += 1
+                
+            except Exception as e:
+                logger.error(f"Error sending SMS to {recipient.phone_number.number}: {str(e)}")
+                error_count += 1
+                continue
+        
+        # Update campaign tracking data
+        campaign.tracking_data = json.dumps(tracking_data)
+        db.session.commit()
+        
+        return {
+            "success": True,
+            "sent": sent_count,
+            "errors": error_count,
+            "total": len(recipients)
+        }
+        
+    except Exception as e:
+        logger.error(f"Error running campaign batch: {str(e)}", exc_info=True)
+        db.session.rollback()
+        return {"success": False, "error": str(e)}
+
+
 def handle_campaign_response(message):
     """
     Process a response to a campaign message

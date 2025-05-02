@@ -991,6 +991,38 @@ def register_routes(app):
         flash('הקמפיין הושהה', 'info')
         return redirect(url_for('campaigns_page'))
         
+    @app.route('/campaigns/execute_now/<int:campaign_id>')
+    def execute_campaign_now(campaign_id):
+        """Execute a campaign immediately"""
+        import logging
+        logger = logging.getLogger(__name__)
+        
+        try:
+            from services.campaign_service import run_campaign_batch
+            
+            campaign = Campaign.query.get_or_404(campaign_id)
+            
+            # Ensure the campaign is in active state
+            if campaign.status != 'active':
+                campaign.status = 'active'
+                db.session.commit()
+            
+            # Execute the campaign immediately
+            result = run_campaign_batch(campaign)
+            
+            if result and result.get('success'):
+                flash(f'הקמפיין הורץ בהצלחה. {result.get("sent", 0)} הודעות נשלחו.', 'success')
+            else:
+                error_message = result.get('error', 'שגיאה לא ידועה') if result else 'שגיאה לא ידועה'
+                flash(f'שגיאה בביצוע הקמפיין: {error_message}', 'danger')
+                
+            return redirect(url_for('view_campaign', campaign_id=campaign_id))
+            
+        except Exception as e:
+            logger.error(f"Error executing campaign: {str(e)}", exc_info=True)
+            flash(f'שגיאה בביצוע הקמפיין: {str(e)}', 'danger')
+            return redirect(url_for('view_campaign', campaign_id=campaign_id))
+        
     @app.route('/campaigns/delete/<int:campaign_id>', methods=['POST'])
     def delete_campaign(campaign_id):
         """Delete a campaign"""
