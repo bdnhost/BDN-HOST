@@ -9,7 +9,7 @@ from services.log_service import log_sms_event
 
 logger = logging.getLogger(__name__)
 
-def send_sms(phone_number, message):
+def send_sms(phone_number, message, sender_number=None):
     """
     Send an SMS message using sms4free.co.il API
     

@@ -1,0 +1,226 @@
+{% extends 'layout.html' %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('campaigns_page') }}">קמפיינים</a></li>
+                    <li class="breadcrumb-item"><a href="{{ url_for('view_campaign', campaign_id=campaign.id) }}">{{ campaign.name }}</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">הוספת נמענים</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+    
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2 class="mb-4">הוסף נמענים לקמפיין: {{ campaign.name }}</h2>
+            
+            <div class="card bg-dark mb-4">
+                <div class="card-header">
+                    <ul class="nav nav-tabs card-header-tabs" id="recipient-tabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="filter-tab" data-bs-toggle="tab" data-bs-target="#filter" 
+                                    type="button" role="tab" aria-controls="filter" aria-selected="true">
+                                סינון לידים/לקוחות
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="manual-tab" data-bs-toggle="tab" data-bs-target="#manual" 
+                                    type="button" role="tab" aria-controls="manual" aria-selected="false">
+                                הוספה ידנית
+                            </button>
+                        </li>
+                    </ul>
+                </div>
+                <div class="card-body">
+                    <div class="tab-content" id="recipient-tab-content">
+                        <div class="tab-pane fade show active" id="filter" role="tabpanel" aria-labelledby="filter-tab">
+                            <form action="{{ url_for('add_recipients_filter', campaign_id=campaign.id) }}" method="post">
+                                <div class="row mb-3">
+                                    <div class="col-md-4">
+                                        <label class="form-label">סוג נמענים</label>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="recipient_type" id="leads" value="leads" checked>
+                                            <label class="form-check-label" for="leads">לידים</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="recipient_type" id="customers" value="customers">
+                                            <label class="form-check-label" for="customers">לקוחות</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="recipient_type" id="all" value="all">
+                                            <label class="form-check-label" for="all">הכל</label>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="col-md-4">
+                                        <label class="form-label">סיווג עסקי</label>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="business_categories[]" id="real_estate" value="real_estate">
+                                            <label class="form-check-label" for="real_estate">נדל"ן</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="business_categories[]" id="web_development" value="web_development">
+                                            <label class="form-check-label" for="web_development">פיתוח אתרים/בינה מלאכותית</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="business_categories[]" id="education" value="education">
+                                            <label class="form-check-label" for="education">קורסים/הדרכות</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="business_categories[]" id="general" value="general">
+                                            <label class="form-check-label" for="general">כללי</label>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="col-md-4">
+                                        <label class="form-label">סטטוס</label>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="lead_statuses[]" id="new" value="new">
+                                            <label class="form-check-label" for="new">חדש</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="lead_statuses[]" id="contacted" value="contacted">
+                                            <label class="form-check-label" for="contacted">נוצר קשר</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="lead_statuses[]" id="qualified" value="qualified">
+                                            <label class="form-check-label" for="qualified">מקוואליפייד</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="lead_statuses[]" id="unqualified" value="unqualified">
+                                            <label class="form-check-label" for="unqualified">לא מתאים</label>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label">רמת התעניינות</label>
+                                        <div class="d-flex">
+                                            <div class="me-2">
+                                                <label for="interest_min" class="form-label">מינימום</label>
+                                                <select class="form-select" id="interest_min" name="interest_min">
+                                                    <option value="">הכל</option>
+                                                    <option value="1">1</option>
+                                                    <option value="2">2</option>
+                                                    <option value="3">3</option>
+                                                    <option value="4">4</option>
+                                                    <option value="5">5</option>
+                                                </select>
+                                            </div>
+                                            <div>
+                                                <label for="interest_max" class="form-label">מקסימום</label>
+                                                <select class="form-select" id="interest_max" name="interest_max">
+                                                    <option value="">הכל</option>
+                                                    <option value="1">1</option>
+                                                    <option value="2">2</option>
+                                                    <option value="3">3</option>
+                                                    <option value="4">4</option>
+                                                    <option value="5">5</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="col-md-6">
+                                        <label for="days_since_contact" class="form-label">ימים מאז קשר אחרון</label>
+                                        <select class="form-select" id="days_since_contact" name="days_since_contact">
+                                            <option value="">הכל</option>
+                                            <option value="7">7 ימים</option>
+                                            <option value="14">14 ימים</option>
+                                            <option value="30">30 ימים</option>
+                                            <option value="60">60 ימים</option>
+                                            <option value="90">90 ימים</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                
+                                <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="bi bi-filter"></i> הוסף לפי סינון
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                        
+                        <div class="tab-pane fade" id="manual" role="tabpanel" aria-labelledby="manual-tab">
+                            <form action="{{ url_for('add_recipients_manual', campaign_id=campaign.id) }}" method="post">
+                                <div class="mb-3">
+                                    <label for="phone_numbers" class="form-label">מספרי טלפון</label>
+                                    <textarea class="form-control" id="phone_numbers" name="phone_numbers" rows="5" 
+                                              placeholder="הזן מספרי טלפון, כל מספר בשורה חדשה"></textarea>
+                                    <div class="form-text">הזן מספרי טלפון בפורמט ישראלי (0501234567). כל מספר בשורה נפרדת.</div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label">משתנים מותאמים אישית לתבנית</label>
+                                    <div class="alert alert-info">
+                                        <p class="mb-2">משתנים מהסוג {{משתנה}} שנמצאים בתבנית:</p>
+                                        {% if campaign.template and campaign.template.variables %}
+                                            <ul class="mb-0 ps-3">
+                                                {% for var_name, var_desc in campaign.template.variables.items() %}
+                                                    <li>{{ var_name }} {% if var_desc %}<small class="text-muted">({{ var_desc }})</small>{% endif %}</li>
+                                                {% endfor %}
+                                            </ul>
+                                        {% else %}
+                                            <p class="mb-0">לא נמצאו משתנים בתבנית הנוכחית.</p>
+                                        {% endif %}
+                                    </div>
+                                    
+                                    <div class="row mb-2">
+                                        <div class="col-md-6">
+                                            <input type="text" class="form-control" name="var_names[]" placeholder="שם המשתנה">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <input type="text" class="form-control" name="var_values[]" placeholder="ערך המשתנה">
+                                        </div>
+                                    </div>
+                                    <div id="custom-vars-container"></div>
+                                    
+                                    <button type="button" class="btn btn-sm btn-outline-secondary mt-2" id="add-var-btn">
+                                        <i class="bi bi-plus"></i> הוסף משתנה נוסף
+                                    </button>
+                                </div>
+                                
+                                <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="bi bi-person-plus"></i> הוסף נמענים
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Add variable button functionality
+        const addVarBtn = document.getElementById('add-var-btn');
+        const customVarsContainer = document.getElementById('custom-vars-container');
+        
+        if (addVarBtn && customVarsContainer) {
+            addVarBtn.addEventListener('click', function() {
+                const newRow = document.createElement('div');
+                newRow.className = 'row mb-2';
+                newRow.innerHTML = `
+                    <div class="col-md-6">
+                        <input type="text" class="form-control" name="var_names[]" placeholder="שם המשתנה">
+                    </div>
+                    <div class="col-md-6">
+                        <input type="text" class="form-control" name="var_values[]" placeholder="ערך המשתנה">
+                    </div>
+                `;
+                customVarsContainer.appendChild(newRow);
+            });
+        }
+    });
+</script>
+{% endblock %}
