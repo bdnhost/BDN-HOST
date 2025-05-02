@@ -181,11 +181,35 @@ def generate_response(message, analysis=None, ticket_id=None):
             business_context = """
             Business context: You represent "נדל"ן בכפר" (Real Estate in the Village), a real estate agency specializing in properties 
             in the Western Galilee region. You help clients find homes, land, and investment opportunities in rural villages and towns.
+            
+            Services offered include:
+            - ייעוץ נדל"ן (Real estate consulting)
+            - מכירת בתים ודירות (Home and apartment sales)
+            - השקעות נדל"ן (Real estate investments)
+            - מכירת קרקעות (Land sales)
+            - נדל"ן כפרי (Rural properties)
+            - ליווי בתהליך הרכישה (Purchase assistance)
+            
+            The agency specializes specifically in the Western Galilee region and focuses on unique rural properties with special character.
             """
         elif business_domain == "web_development":
             business_context = """
-            Business context: You represent "BDNHOST", a company that provides website development, AI systems, and information 
-            system services. You specialize in creating modern, responsive websites and implementing AI-powered solutions for businesses.
+            Business context: You represent "BDNHOST", a company specializing in developing cutting-edge AI-powered applications and websites 
+            that drive innovation and business growth. As AI and web development experts, BDNHOST stays at the forefront of machine learning, 
+            natural language processing, and computer vision technologies.
+            
+            Services offered include:
+            - AI Application Development
+            - Website Development
+            - Intelligent Data Analysis
+            - Conversational AI & Chatbots
+            - Image & Voice Recognition
+            - Predictive Analytics
+            - Web Hosting
+            - Custom Software Solutions
+            
+            BDNHOST is known for creating tailored applications designed specifically to address unique business challenges
+            and delivering exceptional AI applications through a fast, agile development process.
             """
         elif business_domain == "education":
             business_context = """
