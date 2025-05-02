@@ -918,6 +918,48 @@ def register_routes(app):
         db.session.commit()
         flash('הקמפיין הושהה', 'info')
         return redirect(url_for('campaigns_page'))
+        
+    @app.route('/campaigns/delete/<int:campaign_id>', methods=['POST'])
+    def delete_campaign(campaign_id):
+        """Delete a campaign"""
+        try:
+            campaign = Campaign.query.get_or_404(campaign_id)
+            
+            # Delete related campaign messages
+            CampaignMessage.query.filter_by(campaign_id=campaign_id).delete()
+            
+            # Delete related sent messages
+            SentCampaignMessage.query.filter_by(campaign_id=campaign_id).delete()
+            
+            # Delete campaign recipients
+            CampaignRecipient.query.filter_by(campaign_id=campaign_id).delete()
+            
+            # Delete the campaign itself
+            db.session.delete(campaign)
+            db.session.commit()
+            
+            # Check if this is an AJAX request
+            if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+                return jsonify({
+                    'status': 'success',
+                    'message': 'הקמפיין נמחק בהצלחה'
+                })
+            
+            flash('הקמפיין נמחק בהצלחה', 'success')
+            return redirect(url_for('campaigns_page'))
+            
+        except Exception as e:
+            logger.error(f"Error deleting campaign: {str(e)}", exc_info=True)
+            
+            # Check if this is an AJAX request
+            if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+                return jsonify({
+                    'status': 'error',
+                    'message': str(e)
+                }), 500
+            
+            flash(f'שגיאה במחיקת הקמפיין: {str(e)}', 'danger')
+            return redirect(url_for('campaigns_page'))
     
     @app.route('/edit_lead/<int:lead_id>', methods=['POST'])
     def edit_lead(lead_id):
@@ -1304,3 +1346,96 @@ def register_routes(app):
         except Exception as e:
             logger.error(f"Error managing LLM settings: {str(e)}", exc_info=True)
             return jsonify({'status': 'error', 'message': str(e)}), 500
+            
+    @app.route('/leads/delete/<int:lead_id>', methods=['POST'])
+    def delete_lead(lead_id):
+        """Delete a lead"""
+        try:
+            lead = Lead.query.get_or_404(lead_id)
+            
+            # Check if this lead is already converted to a customer
+            if lead.status == 'converted' and lead.converted_to_customer_id:
+                raise ValueError('לא ניתן למחוק ליד שכבר הומר ללקוח')
+                
+            # Mark all related messages as orphaned instead of deleting them
+            # This preserves message history while removing the lead
+            messages = Message.query.filter_by(phone_number_id=lead.phone_number_id).all()
+            for message in messages:
+                message.is_orphaned = True
+            
+            # Delete the lead
+            db.session.delete(lead)
+            db.session.commit()
+            
+            # Check if this is an AJAX request
+            if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+                return jsonify({
+                    'status': 'success',
+                    'message': 'הליד נמחק בהצלחה'
+                })
+            
+            flash('הליד נמחק בהצלחה', 'success')
+            return redirect(url_for('leads_page'))
+            
+        except Exception as e:
+            logger.error(f"Error deleting lead: {str(e)}", exc_info=True)
+            
+            # Check if this is an AJAX request
+            if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+                return jsonify({
+                    'status': 'error',
+                    'message': str(e)
+                }), 500
+            
+            flash(f'שגיאה במחיקת הליד: {str(e)}', 'danger')
+            return redirect(url_for('leads_page'))
+    
+    @app.route('/customers/delete/<int:customer_id>', methods=['POST'])
+    def delete_customer(customer_id):
+        """Delete a customer"""
+        try:
+            customer = Customer.query.get_or_404(customer_id)
+            
+            # Find related leads that were converted to this customer
+            related_leads = Lead.query.filter_by(converted_to_customer_id=customer_id).all()
+            
+            # Update these leads back to active status
+            for lead in related_leads:
+                lead.status = 'active'
+                lead.converted_to_customer_id = None
+            
+            # Mark all related messages as orphaned instead of deleting them
+            # This preserves message history while removing the customer
+            messages = Message.query.filter_by(phone_number_id=customer.phone_number_id).all()
+            for message in messages:
+                message.is_orphaned = True
+            
+            # Remove from any campaign recipients
+            CampaignRecipient.query.filter_by(phone_number_id=customer.phone_number_id).delete()
+            
+            # Delete the customer
+            db.session.delete(customer)
+            db.session.commit()
+            
+            # Check if this is an AJAX request
+            if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+                return jsonify({
+                    'status': 'success',
+                    'message': 'הלקוח נמחק בהצלחה'
+                })
+            
+            flash('הלקוח נמחק בהצלחה', 'success')
+            return redirect(url_for('customers_page'))
+            
+        except Exception as e:
+            logger.error(f"Error deleting customer: {str(e)}", exc_info=True)
+            
+            # Check if this is an AJAX request
+            if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+                return jsonify({
+                    'status': 'error',
+                    'message': str(e)
+                }), 500
+            
+            flash(f'שגיאה במחיקת הלקוח: {str(e)}', 'danger')
+            return redirect(url_for('customers_page'))
