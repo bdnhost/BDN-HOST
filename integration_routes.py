@@ -3,7 +3,7 @@ from flask import request, jsonify
 from datetime import datetime
 
 from app import db
-from models import Setting
+from models import Setting, Template
 from services.integration_service import forward_event_to_webhook, receive_external_message, get_registered_webhooks
 from services.log_service import log_sms_event
 
@@ -228,7 +228,9 @@ def register_integration_routes(app):
                 'enabled': True,
                 'events': data.get('events', ['message_received', 'message_sent', 'message_analyzed']),
                 'auth_type': data.get('auth_type'),
-                'filter_rules': data.get('filter_rules', {})
+                'filter_rules': data.get('filter_rules', {}),
+                'ticket_format': data.get('ticket_format', 'SMS-{number}'),  # Default format for ticket IDs
+                'ticket_counter_start': data.get('ticket_counter_start', 1000)  # Starting counter for ticket IDs
             }
             
             # Add auth if provided
@@ -245,13 +247,29 @@ def register_integration_routes(app):
             if not webhook_setting:
                 webhook_setting = Setting(key='sms_webhooks', value='{}', description='External webhook configurations')
                 db.session.add(webhook_setting)
+            
+            # Also save the ticket format settings separately
+            ticket_format_setting = Setting.query.filter_by(key='n8n_ticket_format').first()
+            if not ticket_format_setting:
+                ticket_format_setting = Setting(key='n8n_ticket_format', value=webhooks['n8n_integration'].get('ticket_format'), 
+                                           description='Format for N8N ticket IDs')
+                db.session.add(ticket_format_setting)
+            else:
+                ticket_format_setting.value = webhooks['n8n_integration'].get('ticket_format')
+            
+            ticket_counter_setting = Setting.query.filter_by(key='n8n_ticket_counter').first()
+            if not ticket_counter_setting:
+                ticket_counter_setting = Setting(key='n8n_ticket_counter', value=str(webhooks['n8n_integration'].get('ticket_counter_start')), 
+                                            description='Counter for N8N ticket IDs')
+                db.session.add(ticket_counter_setting)
                 
             import json
             webhook_setting.value = json.dumps(webhooks)
             db.session.commit()
             
             log_sms_event('n8n_integration_setup', {
-                'webhook_url': data['webhook_url'][:20] + '...' if len(data['webhook_url']) > 20 else data['webhook_url']
+                'webhook_url': data['webhook_url'][:20] + '...' if len(data['webhook_url']) > 20 else data['webhook_url'],
+                'ticket_format': webhooks['n8n_integration'].get('ticket_format')
             })
             
             return jsonify({
@@ -260,13 +278,118 @@ def register_integration_routes(app):
                 'webhook_id': 'n8n_integration',
                 'integration_endpoints': {
                     'send_sms': f"{request.host_url.rstrip('/')}/api/integration/external/send",
-                    'receive_sms': f"{request.host_url.rstrip('/')}/api/integration/external/receive"
+                    'receive_sms': f"{request.host_url.rstrip('/')}/api/integration/external/receive",
+                    'templates': f"{request.host_url.rstrip('/')}/api/integration/templates"
+                },
+                'ticket_settings': {
+                    'format': webhooks['n8n_integration'].get('ticket_format'),
+                    'counter_start': webhooks['n8n_integration'].get('ticket_counter_start')
                 }
             })
         except Exception as e:
             logger.error(f"Error setting up N8N integration: {str(e)}")
             return jsonify({'status': 'error', 'message': str(e)}), 500
             
+    @app.route('/api/integration/ticket', methods=['GET', 'POST'])
+    def manage_ticket_settings():
+        """
+        API endpoint to get or update ticket ID settings
+        """
+        try:
+            # For POST requests - update settings
+            if request.method == 'POST':
+                data = request.json
+                if not data:
+                    return jsonify({'status': 'error', 'message': 'Missing data'}), 400
+                    
+                # Update ticket format if provided
+                if 'format' in data:
+                    ticket_format_setting = Setting.query.filter_by(key='n8n_ticket_format').first()
+                    if not ticket_format_setting:
+                        ticket_format_setting = Setting(key='n8n_ticket_format', value=data['format'], 
+                                              description='Format for N8N ticket IDs')
+                        db.session.add(ticket_format_setting)
+                    else:
+                        ticket_format_setting.value = data['format']
+                
+                # Update counter if provided
+                if 'counter' in data:
+                    try:
+                        counter_value = int(data['counter'])
+                        ticket_counter_setting = Setting.query.filter_by(key='n8n_ticket_counter').first()
+                        if not ticket_counter_setting:
+                            ticket_counter_setting = Setting(key='n8n_ticket_counter', value=str(counter_value), 
+                                                description='Counter for N8N ticket IDs')
+                            db.session.add(ticket_counter_setting)
+                        else:
+                            ticket_counter_setting.value = str(counter_value)
+                    except ValueError:
+                        return jsonify({'status': 'error', 'message': 'Counter must be an integer'}), 400
+                
+                db.session.commit()
+                
+                log_sms_event('ticket_settings_updated', {
+                    'format': data.get('format'),
+                    'counter': data.get('counter')
+                })
+                
+                return jsonify({
+                    'status': 'success',
+                    'message': 'Ticket settings updated successfully'
+                })
+            
+            # For GET requests - return current settings
+            ticket_format_setting = Setting.query.filter_by(key='n8n_ticket_format').first()
+            ticket_counter_setting = Setting.query.filter_by(key='n8n_ticket_counter').first()
+            
+            ticket_format = ticket_format_setting.value if ticket_format_setting else 'SMS-{number}'
+            
+            try:
+                ticket_counter = int(ticket_counter_setting.value) if ticket_counter_setting else 1000
+            except (ValueError, TypeError):
+                ticket_counter = 1000
+            
+            return jsonify({
+                'status': 'success',
+                'ticket_settings': {
+                    'format': ticket_format,
+                    'counter': ticket_counter,
+                    'example': ticket_format.replace('{number}', str(ticket_counter))
+                }
+            })
+            
+        except Exception as e:
+            logger.error(f"Error managing ticket settings: {str(e)}")
+            return jsonify({'status': 'error', 'message': str(e)}), 500
+            
+    @app.route('/api/integration/templates', methods=['GET'])
+    def get_templates():
+        """
+        API endpoint to expose all templates for external systems like N8N
+        """
+        try:
+            # Get all active templates
+            templates = Template.query.filter_by(is_active=True).all()
+            
+            # Format for API response
+            templates_list = [{
+                'id': template.id,
+                'name': template.name,
+                'content': template.content,
+                'category': template.category,
+                'variables': template.variables,
+                'created_at': template.created_at.isoformat() if template.created_at else None,
+                'updated_at': template.updated_at.isoformat() if template.updated_at else None
+            } for template in templates]
+            
+            return jsonify({
+                'status': 'success',
+                'templates': templates_list
+            })
+        except Exception as e:
+            logger.error(f"Error getting templates: {str(e)}")
+            return jsonify({'status': 'error', 'message': str(e)}), 500
+    
     # Test route to check webhook forwarding
     @app.route('/api/integration/test', methods=['POST'])
     def test_webhook_forwarding():
