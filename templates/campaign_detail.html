@@ -318,6 +318,10 @@
                         </a>
                         {% endif %}
                         
+                        <button class="list-group-item list-group-item-action bg-dark text-danger" data-bs-toggle="modal" data-bs-target="#deleteCampaignModal">
+                            <i class="bi bi-trash me-2"></i> מחק קמפיין
+                        </button>
+                        
                         {% if campaign.status in ['draft', 'scheduled'] %}
                         <a href="javascript:void(0);" onclick="activateCampaign({{ campaign.id }})" class="list-group-item list-group-item-action bg-dark text-success">
                             <i class="bi bi-play-fill me-2"></i> הפעל מיידית
@@ -352,6 +356,32 @@
 
 {% endblock %}
 
+<!-- Delete Campaign Modal -->
+<div class="modal fade" id="deleteCampaignModal" tabindex="-1" aria-labelledby="deleteCampaignModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="deleteCampaignModalLabel">מחיקת קמפיין</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-warning">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                    אתה עומד למחוק את הקמפיין <strong>{{ campaign.name }}</strong>.
+                    פעולה זו אינה ניתנת לשחזור.
+                </div>
+                <p>כל ההודעות שנשלחו בקמפיין זה יישארו בהיסטוריה של הנמענים, אך לא ניתן יהיה לשחזר את נתוני הקמפיין. האם אתה בטוח שברצונך להמשיך?</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ביטול</button>
+                <button type="button" class="btn btn-danger" id="confirmDeleteCampaignBtn">
+                    <i class="bi bi-trash me-1"></i> מחק
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
 {% block scripts %}
 <script>
     function activateCampaign(campaignId) {
@@ -365,5 +395,35 @@
             window.location.href = `/campaigns/pause/${campaignId}`;
         }
     }
+    
+    // Delete campaign button click handler
+    document.getElementById('confirmDeleteCampaignBtn').addEventListener('click', function() {
+        this.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> מוחק...';
+        this.disabled = true;
+        
+        fetch('{{ url_for("delete_campaign", campaign_id=campaign.id) }}', {
+            method: 'POST',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                // Redirect to campaigns page with success message
+                window.location.href = '{{ url_for("campaigns_page") }}';
+            } else {
+                throw new Error(data.message || 'שגיאה בלתי ידועה');
+            }
+        })
+        .catch(error => {
+            console.error('Error deleting campaign:', error);
+            alert('שגיאה במחיקת הקמפיין: ' + error.message);
+            
+            // Reset button
+            this.innerHTML = '<i class="bi bi-trash me-1"></i> מחק';
+            this.disabled = false;
+        });
+    });
 </script>
 {% endblock %}
