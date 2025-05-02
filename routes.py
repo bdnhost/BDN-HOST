@@ -691,6 +691,49 @@ def register_routes(app):
         today = date.today()
         return render_template('lead_detail.html', lead=lead, today=today)
     
+    @app.route('/import_leads', methods=['GET', 'POST'])
+    def import_leads():
+        """Import leads from CSV or JSON file"""
+        import_results = None
+        
+        if request.method == 'POST':
+            # Check if file was uploaded
+            if 'import_file' not in request.files:
+                flash('לא סופק קובץ', 'error')
+                return redirect(request.url)
+                
+            file = request.files['import_file']
+            
+            # Check if file was selected
+            if file.filename == '':
+                flash('לא נבחר קובץ', 'error')
+                return redirect(request.url)
+                
+            if file:
+                # Get file contents
+                file_content = file.read().decode('utf-8', errors='replace')
+                
+                # Get default business category if provided
+                business_category = request.form.get('business_category')
+                
+                # Determine file type and process accordingly
+                from services.import_service import import_leads_from_csv, import_leads_from_json
+                
+                if file.filename.lower().endswith('.csv'):
+                    import_results = import_leads_from_csv(file_content, business_category)
+                elif file.filename.lower().endswith('.json'):
+                    import_results = import_leads_from_json(file_content, business_category)
+                else:
+                    flash('פורמט קובץ לא חוקי. יש להעלות קובץ CSV או JSON.', 'error')
+                    return redirect(request.url)
+                
+                if import_results.get('status') == 'success':
+                    flash(import_results.get('message'), 'success')
+                else:
+                    flash(import_results.get('message'), 'error')
+        
+        return render_template('import_leads.html', import_results=import_results)
+    
     @app.route('/customers')
     def customers_page():
         """View and manage customers"""

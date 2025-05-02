@@ -1,0 +1,296 @@
+{% extends 'layout.html' %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('leads_page') }}">לידים</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">יבוא לידים</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+    
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <div class="card bg-dark">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">יבוא לידים מקובץ</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-12">
+                            <p class="text-muted mb-4">העלה קובץ CSV או JSON עם רשימת לידים.</p>
+                            
+                            <div class="alert alert-info" role="alert">
+                                <h6 class="alert-heading">הנחיות יבוא:</h6>
+                                <ul class="mb-0">
+                                    <li>הקובץ חייב להכיל לפחות עמודה אחת עם מספרי טלפון</li>
+                                    <li>המערכת מזהה באופן אוטומטי שמות עמודות נפוצים כמו: שם, אימייל, הערות וכדומה</li>
+                                    <li>מספרי טלפון יעברו נרמול אוטומטי (הסרת רווחים, מקפים, קידומות וכו')</li>
+                                    <li>אם ליד כבר קיים עם אותו מספר טלפון, הוא ידולג במהלך היבוא</li>
+                                    <li>שדות שאינם מזוהים יישמרו כשדות מותאמים אישית</li>
+                                </ul>
+                            </div>
+                            
+                            <form action="{{ url_for('import_leads') }}" method="post" enctype="multipart/form-data" id="importForm">
+                                <div class="mb-3">
+                                    <label for="importFile" class="form-label">בחר קובץ</label>
+                                    <input type="file" class="form-control" id="importFile" name="import_file" accept=".csv,.json" required>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="businessCategory" class="form-label">תחום עסקי (ברירת מחדל)</label>
+                                    <select class="form-select" id="businessCategory" name="business_category">
+                                        <option value="real_estate">נדל"ן</option>
+                                        <option value="web_development">פיתוח אתרים</option>
+                                        <option value="education">הדרכות</option>
+                                        <option value="general" selected>כללי</option>
+                                    </select>
+                                    <small class="form-text text-muted">יוחל רק אם אין ערך בקובץ המקור</small>
+                                </div>
+                                
+                                <div class="d-flex justify-content-between">
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="bi bi-upload me-2"></i>העלה ויבא
+                                    </button>
+                                    <a href="{{ url_for('leads_page') }}" class="btn btn-outline-secondary">ביטול</a>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {% if import_results %}
+            <div class="card bg-dark mt-4">
+                <div class="card-header">
+                    <h5 class="card-title">תוצאות יבוא</h5>
+                </div>
+                <div class="card-body">
+                    {% if import_results.status == 'success' %}
+                    <div class="alert alert-success">
+                        <i class="bi bi-check-circle me-2"></i>{{ import_results.message }}
+                    </div>
+                    {% else %}
+                    <div class="alert alert-danger">
+                        <i class="bi bi-exclamation-triangle me-2"></i>{{ import_results.message }}
+                    </div>
+                    {% endif %}
+                    
+                    <div class="row mb-4">
+                        <div class="col-md-4">
+                            <div class="card bg-dark border-success">
+                                <div class="card-body text-center">
+                                    <h2 class="mb-0">{{ import_results.imported }}</h2>
+                                    <p class="text-muted">יובאו בהצלחה</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card bg-dark border-warning">
+                                <div class="card-body text-center">
+                                    <h2 class="mb-0">{{ import_results.skipped }}</h2>
+                                    <p class="text-muted">דולגו</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card bg-dark border-danger">
+                                <div class="card-body text-center">
+                                    <h2 class="mb-0">{{ import_results.errors }}</h2>
+                                    <p class="text-muted">שגיאות</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    {% if import_results.details %}
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover table-dark">
+                            <thead>
+                                <tr>
+                                    <th scope="col">סטטוס</th>
+                                    <th scope="col">פרטים</th>
+                                    <th scope="col">פעולות</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for detail in import_results.details[:20] %}
+                                <tr>
+                                    <td>
+                                        {% if detail.status == 'imported' %}
+                                        <span class="badge bg-success">יובא</span>
+                                        {% elif detail.status == 'skipped' %}
+                                        <span class="badge bg-warning">דולג</span>
+                                        {% else %}
+                                        <span class="badge bg-danger">שגיאה</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if detail.status == 'imported' %}
+                                        מספר טלפון: {{ detail.phone_number }}
+                                        {% elif detail.status == 'skipped' %}
+                                        {{ detail.reason }}
+                                        {% else %}
+                                        {{ detail.reason }}
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if detail.lead_id %}
+                                        <a href="{{ url_for('view_lead', lead_id=detail.lead_id) }}" class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                                {% if import_results.details|length > 20 %}
+                                <tr>
+                                    <td colspan="3" class="text-center text-muted">
+                                        מוצגים 20 רשומות מתוך {{ import_results.details|length }}
+                                    </td>
+                                </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="mt-3">
+                        <a href="{{ url_for('leads_page') }}" class="btn btn-primary">
+                            <i class="bi bi-arrow-right me-2"></i>לרשימת הלידים
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card bg-dark">
+                <div class="card-header">
+                    <h5 class="card-title">פורמט לדוגמה</h5>
+                </div>
+                <div class="card-body">
+                    <h6>דוגמה לקובץ CSV:</h6>
+                    <div class="bg-dark-light p-3 rounded mb-4" dir="ltr">
+                        <code>phone_number,name,email,business_category,interest_level<br>
+                        0501234567,ישראל ישראלי,israel@example.com,real_estate,4<br>
+                        0542345678,שרה כהן,sara@example.com,web_development,3<br>
+                        0503456789,יוסי לוי,yossi@example.com,education,5</code>
+                    </div>
+                    
+                    <h6>דוגמה לקובץ JSON:</h6>
+                    <div class="bg-dark-light p-3 rounded" dir="ltr">
+                        <code>[
+  {<br>
+    "phone_number": "0501234567",<br>
+    "name": "ישראל ישראלי",<br>
+    "email": "israel@example.com",<br>
+    "business_category": "real_estate",<br>
+    "interest_level": 4<br>
+  },<br>
+  {<br>
+    "phone_number": "0542345678",<br>
+    "name": "שרה כהן",<br>
+    "email": "sara@example.com",<br>
+    "business_category": "web_development",<br>
+    "interest_level": 3<br>
+  }<br>
+]</code>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card bg-dark mt-4">
+                <div class="card-header">
+                    <h5 class="card-title">שדות נתמכים</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-sm table-dark">
+                            <thead>
+                                <tr>
+                                    <th scope="col">שדה</th>
+                                    <th scope="col">תיאור</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><code>phone_number</code></td>
+                                    <td>מספר טלפון (חובה)</td>
+                                </tr>
+                                <tr>
+                                    <td><code>name</code></td>
+                                    <td>שם הליד</td>
+                                </tr>
+                                <tr>
+                                    <td><code>email</code></td>
+                                    <td>כתובת אימייל</td>
+                                </tr>
+                                <tr>
+                                    <td><code>business_category</code></td>
+                                    <td>תחום עסקי (real_estate, web_development, education, general)</td>
+                                </tr>
+                                <tr>
+                                    <td><code>interest_level</code></td>
+                                    <td>רמת עניין (1-5)</td>
+                                </tr>
+                                <tr>
+                                    <td><code>status</code></td>
+                                    <td>סטטוס הליד (new, contacted, qualified, unqualified)</td>
+                                </tr>
+                                <tr>
+                                    <td><code>notes</code></td>
+                                    <td>הערות</td>
+                                </tr>
+                                <tr>
+                                    <td>כל שדה אחר</td>
+                                    <td>יישמר כשדה מותאם אישית</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const importForm = document.getElementById('importForm');
+        const importFile = document.getElementById('importFile');
+        
+        importForm.addEventListener('submit', function(event) {
+            // Basic validation
+            if (!importFile.files || importFile.files.length === 0) {
+                event.preventDefault();
+                alert('יש לבחור קובץ לפני השליחה');
+                return;
+            }
+            
+            const file = importFile.files[0];
+            const fileName = file.name.toLowerCase();
+            
+            if (!fileName.endsWith('.csv') && !fileName.endsWith('.json')) {
+                event.preventDefault();
+                alert('יש לבחור קובץ בפורמט CSV או JSON בלבד');
+                return;
+            }
+            
+            // Add loading indicator
+            const submitBtn = event.submitter;
+            if (submitBtn) {
+                submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> מייבא...';
+                submitBtn.disabled = true;
+            }
+        });
+    });
+</script>
+{% endblock %}
