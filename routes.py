@@ -6,7 +6,8 @@ from sqlalchemy import func, desc
 from app import db
 from models import PhoneNumber, Thread, Message, Response, Template, Analytics, Setting, Lead, Customer, Campaign
 from services.sms_service import parse_incoming_sms, send_sms
-from services.llm_service import analyze_message, generate_response
+from services.llm_service import analyze_message
+from services.sms_auto_response import get_auto_response
 from services.analytics_service import update_analytics
 from services.log_service import get_file_logs, get_recent_logs
 from services.integration_service import forward_event_to_webhook
