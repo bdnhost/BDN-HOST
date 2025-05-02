@@ -591,3 +591,152 @@ function showAlert(message, type = 'info') {
 function showError(message) {
     showAlert(message, 'danger');
 }
+
+function loadTicketSettings() {
+    // Fetch ticket settings from API
+    fetch('/api/integration/ticket')
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success' && data.ticket_settings) {
+                // Update form fields
+                const formatInput = document.getElementById('ticketFormat');
+                const counterInput = document.getElementById('ticketCounter');
+                const exampleElement = document.getElementById('ticketExample');
+                
+                if (formatInput) formatInput.value = data.ticket_settings.format;
+                if (counterInput) counterInput.value = data.ticket_settings.counter;
+                if (exampleElement) exampleElement.textContent = data.ticket_settings.example;
+            } else {
+                showError('שגיאה בטעינת הגדרות מספר פנייה: ' + (data.message || 'שגיאה לא ידועה'));
+            }
+        })
+        .catch(error => {
+            console.error('Error loading ticket settings:', error);
+        });
+}
+
+function loadTemplates() {
+    // Show loading indicator
+    const templatesTable = document.getElementById('templatesTable');
+    if (templatesTable) {
+        const tbody = templatesTable.querySelector('tbody');
+        tbody.innerHTML = '<tr><td colspan="4" class="text-center">טוען תבניות...</td></tr>';
+    }
+    
+    // Fetch templates from API
+    fetch('/api/integration/templates')
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success' && data.templates) {
+                renderTemplates(data.templates);
+            } else {
+                showError('שגיאה בטעינת תבניות: ' + (data.message || 'שגיאה לא ידועה'));
+            }
+        })
+        .catch(error => {
+            console.error('Error loading templates:', error);
+            showError('שגיאה בטעינת תבניות: ' + error.message);
+        });
+}
+
+function renderTemplates(templates) {
+    const templatesTable = document.getElementById('templatesTable');
+    if (!templatesTable) return;
+    
+    const tbody = templatesTable.querySelector('tbody');
+    tbody.innerHTML = '';
+    
+    if (templates.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" class="text-center">לא נמצאו תבניות פעילות</td></tr>';
+        return;
+    }
+    
+    // Render each template
+    templates.forEach(template => {
+        const tr = document.createElement('tr');
+        
+        // ID column
+        const idTd = document.createElement('td');
+        idTd.textContent = template.id;
+        tr.appendChild(idTd);
+        
+        // Name column
+        const nameTd = document.createElement('td');
+        nameTd.textContent = template.name;
+        tr.appendChild(nameTd);
+        
+        // Category column
+        const categoryTd = document.createElement('td');
+        categoryTd.textContent = template.category || '-';
+        tr.appendChild(categoryTd);
+        
+        // Variables column
+        const variablesTd = document.createElement('td');
+        if (template.variables && Array.isArray(template.variables) && template.variables.length > 0) {
+            template.variables.forEach(variable => {
+                const badge = document.createElement('span');
+                badge.className = 'badge bg-info me-1';
+                badge.textContent = variable;
+                variablesTd.appendChild(badge);
+            });
+        } else {
+            variablesTd.textContent = '-';
+        }
+        tr.appendChild(variablesTd);
+        
+        tbody.appendChild(tr);
+    });
+}
+
+function updateTicketExample() {
+    const format = document.getElementById('ticketFormat').value || 'SMS-{number}';
+    const counter = document.getElementById('ticketCounter').value || '1000';
+    const example = document.getElementById('ticketExample');
+    
+    if (example) {
+        example.textContent = format.replace('{number}', counter);
+    }
+}
+
+function handleTicketSettingsSubmit(event) {
+    event.preventDefault();
+    
+    // Get form values
+    const format = document.getElementById('ticketFormat').value;
+    const counter = document.getElementById('ticketCounter').value;
+    
+    // Validate
+    if (!format || !counter) {
+        showAlert('יש למלא את כל השדות', 'warning');
+        return;
+    }
+    
+    // Prepare request data
+    const requestData = {
+        format: format,
+        counter: counter
+    };
+    
+    // Make API request
+    fetch('/api/integration/ticket', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(requestData)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === 'success') {
+            showAlert('הגדרות מספר פנייה נשמרו בהצלחה!', 'success');
+            // Update example
+            updateTicketExample();
+        } else {
+            showAlert('שגיאה בשמירת הגדרות: ' + (data.message || 'שגיאה לא ידועה'), 'danger');
+        }
+    })
+    .catch(error => {
+        console.error('Error saving ticket settings:', error);
+        showAlert('שגיאה בשמירת הגדרות: ' + error.message, 'danger');
+    });
+}
