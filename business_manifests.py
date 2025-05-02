@@ -37,7 +37,12 @@ manifests["web_development"] = {
         "Custom solutions for unique business needs",
         "Fast deployment through agile development",
         "Proven results with increased efficiency"
-    ]
+    ],
+    "contact_info": {
+        "phone": "054-4995151",
+        "website": "https://bdnhost.net",
+        "hours": "ימים א'-ה' 9:00-18:00, יום ו' 9:00-13:00"
+    }
 }
 
 # Real Estate (נדל"ן בכפר) manifest
@@ -72,7 +77,12 @@ manifests["real_estate"] = {
         "מומחיות בנכסים כפריים",
         "יחס אישי ומקצועי",
         "ליווי מלא בתהליך הרכישה"
-    ]
+    ],
+    "contact_info": {
+        "phone": "054-4995151",
+        "website": "https://nadlanbkfar.top",
+        "hours": "ימים א'-ה' 9:00-18:00, יום ו' 9:00-13:00"
+    }
 }
 
 # Education (הדרכות וקורסים) manifest
@@ -109,7 +119,12 @@ manifests["education"] = {
         "הדרכות מותאמות אישית",
         "מרצים בעלי ניסיון מעשי בתעשייה",
         "שילוב למידה תיאורטית ופרקטית"
-    ]
+    ],
+    "contact_info": {
+        "phone": "054-4995151",
+        "website": "https://yaaqovbaydani.top",
+        "hours": "ימים א'-ה' 9:00-18:00, יום ו' 9:00-13:00"
+    }
 }
 
 # Save manifests to file
