@@ -118,6 +118,9 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
+                <!-- Alert container for form feedback messages -->
+                <div id="alert-container"></div>
+                
                 <form id="send-sms-form">
                     <input type="hidden" name="phone_number" value="{{ thread.phone_number.number }}">
                     <input type="hidden" name="thread_id" value="{{ thread.id }}">
@@ -128,7 +131,9 @@
                         <select class="form-select" id="template-select">
                             <option value="">Select a template...</option>
                             {% for template in templates %}
-                                <option value="{{ template.id }}" data-content="{{ template.content }}">
+                                <option value="{{ template.id }}" 
+                                        data-content="{{ template.content }}"
+                                        data-variables="{{ template.variables|tojson|safe if template.variables else '' }}">
                                     {{ template.name }}
                                 </option>
                             {% endfor %}

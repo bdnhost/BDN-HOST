@@ -8,29 +8,48 @@ from config import Config
 
 logger = logging.getLogger(__name__)
 
-def analyze_message(message):
+def analyze_message(message, context=None):
     """
-    Analyze an SMS message using DeepSeek LLM API
+    Analyze an SMS message using DeepSeek LLM API with enhanced capabilities
     
     Args:
         message (str): The SMS message content to analyze
+        context (dict, optional): Additional context like previous messages
         
     Returns:
         dict: Analysis results including sentiment, intent, etc.
     """
     try:
-        # Create analysis prompt for DeepSeek
+        # Create context section if provided
+        context_section = ""
+        if context and 'previous_messages' in context:
+            prev_msgs = context['previous_messages'][:3]  # Use up to 3 most recent messages
+            if prev_msgs:
+                context_section = "Previous messages:\n"
+                for i, msg in enumerate(prev_msgs):
+                    direction = "User" if msg.get('direction') == 'inbound' else "System"
+                    context_section += f"{direction}: {msg.get('content')}\n"
+                context_section += "\n"
+                
+        # Create advanced analysis prompt for DeepSeek
         analysis_prompt = f"""
-        Analyze the following SMS message and provide structured output with these fields:
-        - sentiment: (positive, negative, or neutral)
-        - intent: (question, complaint, inquiry, feedback, etc.)
-        - category: (support, sales, billing, technical, general, etc.)
+        Analyze the following SMS message and provide detailed structured output with these fields:
+        - sentiment: (positive, negative, neutral, or mixed)
+        - primary_intent: (question, complaint, inquiry, feedback, request, response, etc.)
+        - secondary_intent: (additional intent if any, or null)
+        - category: (support, sales, billing, technical, personal, general, etc.) 
+        - topics: (array of specific topics mentioned in the message)
+        - entities: (array of specific named entities like products, services, dates, etc.)
         - is_urgent: (true or false based on urgency)
+        - priority_level: (1-5 scale, where 5 is highest priority)
+        - suggested_response_type: (automated, template, personal_follow_up)
+        - tone: (formal, casual, angry, satisfied, confused, etc.)
+        - language: (detected language of the message)
         - summary: (brief 1-2 sentence summary)
-
-        SMS: "{message}"
         
-        Respond only with a valid JSON object containing these fields.
+        {context_section}Current SMS: "{message}"
+        
+        Analyze deeply but respond only with a valid JSON object containing these fields.
         """
         
         # Call DeepSeek API
@@ -55,12 +74,39 @@ def analyze_message(message):
             # Parse the JSON
             analysis = json.loads(json_str)
             
-            # Validate required fields
+            # Validate and map required fields
+            field_mapping = {
+                'sentiment': 'sentiment',
+                'primary_intent': 'intent',  # Map primary_intent to the existing intent field
+                'category': 'category',
+                'is_urgent': 'is_urgent',
+                'summary': 'summary',
+                'tone': 'tone',
+                'language': 'language',
+                'topics': 'topics',
+                'entities': 'entities',
+                'priority_level': 'priority_level',
+                'secondary_intent': 'secondary_intent',
+                'suggested_response_type': 'response_type'
+            }
+            
+            # Process each field with proper mapping
+            normalized_analysis = {}
+            for new_field, db_field in field_mapping.items():
+                if new_field in analysis:
+                    normalized_analysis[db_field] = analysis[new_field]
+                else:
+                    logger.warning(f"Missing field in analysis result: {new_field}")
+                    if db_field in default_analysis_result():
+                        normalized_analysis[db_field] = default_analysis_result()[db_field]
+                    
+            # Ensure all required fields from the old schema are present
             required_fields = ['sentiment', 'intent', 'category', 'is_urgent', 'summary']
             for field in required_fields:
-                if field not in analysis:
-                    logger.warning(f"Missing field in analysis result: {field}")
-                    analysis[field] = default_analysis_result()[field]
+                if field not in normalized_analysis:
+                    normalized_analysis[field] = default_analysis_result()[field]
+                    
+            return normalized_analysis
                     
             return analysis
             
