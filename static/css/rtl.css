@@ -62,15 +62,15 @@ body {
 .feature-card .text-white,
 .message-bubble .text-white {
     /* Ensure white text is visible on all backgrounds */
-    color: #ffffff !important;
-    text-shadow: 0 0 2px rgba(0, 0, 0, 0.5);
+    color: #103e61 !important;
+    text-shadow: none;
 }
 
 /* Fix card text color issues in light backgrounds */
 .card.bg-light .text-white,
 .bg-white .text-white,
 .bg-body-tertiary .text-white {
-    color: var(--bs-body-color) !important;
+    color: #103e61 !important;
 }
 
 /* Fix text in the stats cards */
@@ -78,17 +78,17 @@ body {
 .stats-card .card-title,
 .stats-card .display-6,
 .stats-card .card-subtitle {
-    color: var(--bs-body-color) !important;
+    color: #103e61 !important;
 }
 
 /* Fix feature cards text contrast */
 .feature-card {
-    color: var(--bs-body-color) !important;
+    color: #103e61 !important;
 }
 
 .feature-card .card-text,
 .feature-card .card-title {
-    color: inherit !important;
+    color: #103e61 !important;
 }
 
 /* Fix progress bars and badges */

@@ -13,14 +13,14 @@
 
 .feature-card .card-text,
 .feature-card .card-title {
-    color: var(--bs-body-color) !important;
+    color: #103e61 !important;
 }
 
 .feature-card.bg-primary.bg-opacity-10,
 .feature-card.bg-success.bg-opacity-10,
 .feature-card.bg-info.bg-opacity-10,
 .feature-card.bg-warning.bg-opacity-10 {
-    color: var(--bs-body-color) !important;
+    color: #103e61 !important;
 }
 
 .feature-icon {
@@ -50,7 +50,7 @@
 .stats-card .text-success,
 .stats-card .text-info,
 .stats-card .text-warning {
-    color: var(--bs-body-color) !important;
+    color: #103e61 !important;
 }
 
 .stats-card .stats-icon {
