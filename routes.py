@@ -1,4 +1,5 @@
 import logging
+import json
 from datetime import datetime, date, timedelta
 from flask import render_template, request, jsonify, redirect, url_for, flash
 from sqlalchemy import func, desc
@@ -404,7 +405,7 @@ def register_routes(app):
                 db.session.commit()
                 
                 # Generate AI response
-                ai_response_text = generate_response(message_content, analysis, message.ticket_id)
+                ai_response_text = get_auto_response(message_content, analysis, message.ticket_id)
                 
                 # Save the response
                 response = Response(
@@ -607,9 +608,19 @@ def register_routes(app):
             return jsonify(default_data)
         except Exception as e:
             logger.error(f"Error generating analytics data: {str(e)}", exc_info=True)
-            # Provide sample data if there's an error
-            # Use the default structure with dates
-            return jsonify(default_data)
+            # Create default data structure with today's date
+            today = date.today()
+            date_list = [today - timedelta(days=i) for i in range(7)][::-1]
+            error_default_data = {
+                'dates': [d.strftime('%Y-%m-%d') for d in date_list],
+                'messages_received': [0] * 7,
+                'messages_sent': [0] * 7,
+                'ai_responses': [0] * 7,
+                'template_responses': [0] * 7,
+                'manual_responses': [0] * 7,
+                'average_response_times': [0.0] * 7
+            }
+            return jsonify(error_default_data)
     
     
     @app.errorhandler(404)
