@@ -9,7 +9,7 @@ from models import (
     CampaignStatus, CampaignType, CampaignMessageType,
     Lead, Customer, PhoneNumber, Message, Template
 )
-from services.sms_service import send_sms_message
+from services.sms_service import send_sms
 
 logger = logging.getLogger(__name__)
 
@@ -470,10 +470,9 @@ def process_campaigns():
             message_content = template.render(context)
             
             # Send the message
-            message = send_sms_message(
-                to_number=phone.number,
-                content=message_content,
-                from_number=campaign.sender_number
+            message = send_sms(
+                phone.number,
+                message_content
             )
             
             if message:

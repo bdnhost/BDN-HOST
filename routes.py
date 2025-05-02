@@ -4,12 +4,14 @@ from flask import render_template, request, jsonify, redirect, url_for, flash
 from sqlalchemy import func, desc
 
 from app import db
-from models import PhoneNumber, Thread, Message, Response, Template, Analytics, Setting
+from models import PhoneNumber, Thread, Message, Response, Template, Analytics, Setting, Lead, Customer, Campaign
 from services.sms_service import parse_incoming_sms, send_sms
 from services.llm_service import analyze_message, generate_response
 from services.analytics_service import update_analytics
 from services.log_service import get_file_logs, get_recent_logs
 from services.integration_service import forward_event_to_webhook
+from services.lead_service import process_incoming_message as process_lead
+from services.campaign_service import handle_campaign_response
 from config import Config
 
 logger = logging.getLogger(__name__)
@@ -323,6 +325,15 @@ def register_routes(app):
             message.intent = analysis.get('intent')
             message.category = analysis.get('category')
             db.session.commit()
+            
+            # Process lead creation or update from incoming message
+            lead = process_lead(message, phone)
+            logger.info(f"Processed lead for message: Lead #{lead.id} - {lead.status}")
+            
+            # Check if this is a response to a campaign message
+            is_campaign_response = handle_campaign_response(message)
+            if is_campaign_response:
+                logger.info(f"Identified message as campaign response from {phone.number}")
             
             # Forward the incoming message event to any registered webhooks
             message_data = {
