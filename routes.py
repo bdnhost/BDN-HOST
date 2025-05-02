@@ -301,6 +301,29 @@ def register_routes(app):
             # Update analytics
             update_analytics(message_received=True)
             
+            # Always perform basic message analysis for business category classification
+            # before sending to N8N
+            recent_messages = Message.query.filter_by(thread_id=thread.id).order_by(Message.sent_at.desc()).limit(5).all()
+            message_context = {
+                'previous_messages': [
+                    {
+                        'content': msg.content,
+                        'direction': msg.direction,
+                        'sent_at': msg.sent_at.isoformat()
+                    } for msg in recent_messages if msg.id != message.id
+                ]
+            }
+            
+            # Analyze the message with context
+            analysis = analyze_message(message_content, context=message_context)
+            
+            # Set the business category and basic analysis fields
+            message.business_category = analysis.get('business_category', 'general')
+            message.sentiment = analysis.get('sentiment')
+            message.intent = analysis.get('intent')
+            message.category = analysis.get('category')
+            db.session.commit()
+            
             # Forward the incoming message event to any registered webhooks
             message_data = {
                 'message_id': message.id,
@@ -309,7 +332,11 @@ def register_routes(app):
                 'message': message_content,
                 'direction': 'inbound',
                 'status': 'received',
-                'received_at': message.sent_at.isoformat()
+                'received_at': message.sent_at.isoformat(),
+                'business_category': message.business_category,
+                'sentiment': message.sentiment,
+                'intent': message.intent,
+                'category': message.category
             }
             
             # Forward to webhooks and capture the returned ticket_id if any
@@ -502,7 +529,8 @@ def register_routes(app):
                 'sent_at': datetime.utcnow().isoformat(),
                 'template_id': template_id if template_id else None,
                 'template_name': template.name if template else None,
-                'message_type': method
+                'message_type': method,
+                'business_category': template.category if template else 'general'
             }
             forward_event_to_webhook('message_sent', message_data)
             
