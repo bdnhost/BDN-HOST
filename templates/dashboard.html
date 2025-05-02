@@ -1,0 +1,182 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">Dashboard</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <button id="refresh-data" type="button" class="btn btn-sm btn-outline-secondary">
+            <i data-feather="refresh-cw"></i>
+            Refresh
+        </button>
+    </div>
+</div>
+
+<!-- Statistics cards -->
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="card stats-card received h-100">
+            <div class="card-body">
+                <h5 class="card-title">Messages Received</h5>
+                <h2 class="display-6">{{ analytics.messages_received }}</h2>
+                <p class="text-muted">Today</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="card stats-card sent h-100">
+            <div class="card-body">
+                <h5 class="card-title">Messages Sent</h5>
+                <h2 class="display-6">{{ analytics.messages_sent }}</h2>
+                <p class="text-muted">Today</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="card stats-card ai h-100">
+            <div class="card-body">
+                <h5 class="card-title">Active Threads</h5>
+                <h2 class="display-6">{{ active_threads }}</h2>
+                <p class="text-muted">Ongoing conversations</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="card stats-card response-time h-100">
+            <div class="card-body">
+                <h5 class="card-title">Avg. Response Time</h5>
+                <h2 class="display-6">
+                    {% if analytics.average_response_time %}
+                        {{ (analytics.average_response_time / 60)|round(1) }}m
+                    {% else %}
+                        -
+                    {% endif %}
+                </h2>
+                <p class="text-muted">Minutes</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts -->
+<div class="row mb-4">
+    <div class="col-md-8 mb-3">
+        <div class="card h-100">
+            <div class="card-header">
+                Message Volume (Last 7 Days)
+            </div>
+            <div class="card-body">
+                <div class="chart-container">
+                    <canvas id="messagesChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4 mb-3">
+        <div class="card h-100">
+            <div class="card-header">
+                Response Types
+            </div>
+            <div class="card-body">
+                <div class="chart-container">
+                    <canvas id="responseTypesChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Response Time Chart -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                Average Response Time (Last 7 Days)
+            </div>
+            <div class="card-body">
+                <div class="chart-container">
+                    <canvas id="responseTimeChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Messages -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>Recent Messages</span>
+                <a href="{{ url_for('messages') }}" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>From</th>
+                                <th>Message</th>
+                                <th>Time</th>
+                                <th>Sentiment</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if recent_messages %}
+                                {% for message in recent_messages %}
+                                <tr>
+                                    <td>{{ message.sender.number }}</td>
+                                    <td>
+                                        {{ message.content|truncate(40) }}
+                                    </td>
+                                    <td>{{ message.sent_at.strftime('%H:%M') }}</td>
+                                    <td>
+                                        {% if message.sentiment == 'positive' %}
+                                            <span class="sentiment-positive">
+                                                <i data-feather="smile" class="feather-sm"></i> Positive
+                                            </span>
+                                        {% elif message.sentiment == 'negative' %}
+                                            <span class="sentiment-negative">
+                                                <i data-feather="frown" class="feather-sm"></i> Negative
+                                            </span>
+                                        {% else %}
+                                            <span class="sentiment-neutral">
+                                                <i data-feather="meh" class="feather-sm"></i> Neutral
+                                            </span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-{{ 'success' if message.direction == 'outbound' else 'warning' }}">
+                                            {{ message.direction|title }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <a href="{{ url_for('view_thread', thread_id=message.thread_id) }}" class="btn btn-sm btn-outline-secondary">
+                                            View Thread
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="6" class="text-center py-3">No recent messages</td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+{% endblock %}

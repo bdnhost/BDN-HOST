@@ -1,0 +1,203 @@
+import os
+import logging
+import json
+import requests
+from datetime import datetime
+
+from config import Config
+
+logger = logging.getLogger(__name__)
+
+def analyze_message(message):
+    """
+    Analyze an SMS message using DeepSeek LLM API
+    
+    Args:
+        message (str): The SMS message content to analyze
+        
+    Returns:
+        dict: Analysis results including sentiment, intent, etc.
+    """
+    try:
+        # Create analysis prompt for DeepSeek
+        analysis_prompt = f"""
+        Analyze the following SMS message and provide structured output with these fields:
+        - sentiment: (positive, negative, or neutral)
+        - intent: (question, complaint, inquiry, feedback, etc.)
+        - category: (support, sales, billing, technical, general, etc.)
+        - is_urgent: (true or false based on urgency)
+        - summary: (brief 1-2 sentence summary)
+
+        SMS: "{message}"
+        
+        Respond only with a valid JSON object containing these fields.
+        """
+        
+        # Call DeepSeek API
+        response = call_deepseek_api(analysis_prompt)
+        
+        if not response:
+            logger.warning("Failed to get response from DeepSeek API")
+            return default_analysis_result()
+            
+        # Extract and parse the JSON from the response
+        try:
+            # Try to extract JSON from the text
+            content = response.get('content', '')
+            json_str = content.strip()
+            
+            # If the response has markdown code blocks, extract the JSON portion
+            if "```json" in json_str:
+                json_str = json_str.split("```json")[1].split("```")[0].strip()
+            elif "```" in json_str:
+                json_str = json_str.split("```")[1].split("```")[0].strip()
+                
+            # Parse the JSON
+            analysis = json.loads(json_str)
+            
+            # Validate required fields
+            required_fields = ['sentiment', 'intent', 'category', 'is_urgent', 'summary']
+            for field in required_fields:
+                if field not in analysis:
+                    logger.warning(f"Missing field in analysis result: {field}")
+                    analysis[field] = default_analysis_result()[field]
+                    
+            return analysis
+            
+        except Exception as e:
+            logger.error(f"Error parsing analysis result: {str(e)}", exc_info=True)
+            return default_analysis_result()
+        
+    except Exception as e:
+        logger.error(f"Error in message analysis: {str(e)}", exc_info=True)
+        return default_analysis_result()
+
+
+def generate_response(message, analysis=None):
+    """
+    Generate a response to an SMS message using DeepSeek LLM API
+    
+    Args:
+        message (str): The original SMS message
+        analysis (dict, optional): Message analysis results
+        
+    Returns:
+        str: Generated response text
+    """
+    try:
+        # Create context from analysis if available
+        context = ""
+        if analysis:
+            context = f"""
+            Message analysis:
+            - Sentiment: {analysis.get('sentiment', 'unknown')}
+            - Intent: {analysis.get('intent', 'unknown')}
+            - Category: {analysis.get('category', 'unknown')}
+            - Urgency: {'Urgent' if analysis.get('is_urgent') else 'Not urgent'}
+            """
+        
+        # Create response prompt
+        response_prompt = f"""
+        You are an AI assistant for a business replying to SMS messages. Generate a brief, helpful, 
+        and professional response to the following SMS message.
+
+        {context}
+        
+        Original SMS: "{message}"
+        
+        Requirements:
+        1. Keep the response concise (under 160 characters if possible)
+        2. Be friendly but professional
+        3. Address the customer's needs or questions directly
+        4. Include a call to action if appropriate
+        5. Do not include quotation marks or formatting in your response
+        
+        Your SMS response:
+        """
+        
+        # Call DeepSeek API
+        response = call_deepseek_api(response_prompt)
+        
+        if not response:
+            logger.warning("Failed to get response from DeepSeek API")
+            return "Thank you for your message. We'll get back to you as soon as possible."
+            
+        # Extract the response text
+        content = response.get('content', '').strip()
+        
+        # Clean up the response
+        # Remove any markdown formatting or quotation marks
+        if "Your SMS response:" in content:
+            content = content.split("Your SMS response:")[1].strip()
+            
+        # Remove any quotes
+        content = content.replace('"', '').replace('\'', '')
+        
+        # Ensure it's not too long
+        if len(content) > Config.MAX_SMS_LENGTH:
+            content = content[:Config.MAX_SMS_LENGTH-3] + "..."
+            
+        return content
+        
+    except Exception as e:
+        logger.error(f"Error generating response: {str(e)}", exc_info=True)
+        return "Thank you for your message. We'll get back to you as soon as possible."
+
+
+def call_deepseek_api(prompt):
+    """
+    Make a call to the DeepSeek LLM API
+    
+    Args:
+        prompt (str): The prompt to send to the API
+        
+    Returns:
+        dict or None: The API response content or None if failed
+    """
+    try:
+        headers = {
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {Config.DEEPSEEK_API_KEY}"
+        }
+        
+        data = {
+            "model": Config.DEEPSEEK_MODEL,
+            "messages": [
+                {"role": "user", "content": prompt}
+            ]
+        }
+        
+        response = requests.post(
+            Config.DEEPSEEK_API_URL,
+            headers=headers,
+            json=data
+        )
+        
+        logger.debug(f"DeepSeek API response: {response.status_code}")
+        
+        if response.status_code == 200:
+            response_data = response.json()
+            
+            # Extract the assistant's message
+            if 'choices' in response_data and len(response_data['choices']) > 0:
+                message = response_data['choices'][0].get('message', {})
+                return message
+                
+        # Log the error response
+        logger.error(f"DeepSeek API error: {response.status_code} - {response.text}")
+        return None
+        
+    except Exception as e:
+        logger.error(f"Error calling DeepSeek API: {str(e)}", exc_info=True)
+        return None
+
+
+def default_analysis_result():
+    """Return default analysis result when API fails"""
+    return {
+        'sentiment': 'neutral',
+        'intent': 'general',
+        'category': 'general',
+        'is_urgent': False,
+        'summary': 'Unable to analyze message'
+    }

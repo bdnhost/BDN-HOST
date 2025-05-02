@@ -1,0 +1,137 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">All Messages</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <div class="btn-group me-2">
+            <a href="{{ url_for('messages', direction='inbound') }}" class="btn btn-sm btn-outline-secondary {% if request.args.get('direction') == 'inbound' %}active{% endif %}">
+                Inbound
+            </a>
+            <a href="{{ url_for('messages', direction='outbound') }}" class="btn btn-sm btn-outline-secondary {% if request.args.get('direction') == 'outbound' %}active{% endif %}">
+                Outbound
+            </a>
+            <a href="{{ url_for('messages') }}" class="btn btn-sm btn-outline-secondary {% if not request.args.get('direction') %}active{% endif %}">
+                All
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Message list -->
+<div class="card">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>From/To</th>
+                        <th>Message</th>
+                        <th>Thread</th>
+                        <th>Time</th>
+                        <th>Direction</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if messages.items %}
+                        {% for message in messages.items %}
+                        <tr>
+                            <td>{{ message.sender.number }}</td>
+                            <td>
+                                {{ message.content|truncate(40) }}
+                                {% if message.is_urgent %}
+                                    <span class="badge bg-danger ms-1">Urgent</span>
+                                {% endif %}
+                            </td>
+                            <td>Thread #{{ message.thread_id }}</td>
+                            <td>{{ message.sent_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                            <td>
+                                <span class="badge bg-{{ 'primary' if message.direction == 'outbound' else 'warning' }}">
+                                    {{ message.direction|title }}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="status-indicator status-{{ message.status }}"></span>
+                                {{ message.status|title }}
+                            </td>
+                            <td>
+                                <a href="{{ url_for('view_thread', thread_id=message.thread_id) }}" class="btn btn-sm btn-outline-primary">
+                                    View Thread
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="7" class="text-center py-3">No messages found</td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Pagination -->
+{% if messages.pages > 1 %}
+<div class="d-flex justify-content-center mt-4">
+    <nav aria-label="Page navigation">
+        <ul class="pagination">
+            {% if messages.has_prev %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('messages', page=messages.prev_num, direction=request.args.get('direction'), status=request.args.get('status')) }}" aria-label="Previous">
+                        <span aria-hidden="true">&laquo;</span>
+                    </a>
+                </li>
+            {% else %}
+                <li class="page-item disabled">
+                    <span class="page-link">&laquo;</span>
+                </li>
+            {% endif %}
+            
+            {% for page_num in messages.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+                {% if page_num %}
+                    {% if messages.page == page_num %}
+                        <li class="page-item active">
+                            <span class="page-link">{{ page_num }}</span>
+                        </li>
+                    {% else %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('messages', page=page_num, direction=request.args.get('direction'), status=request.args.get('status')) }}">{{ page_num }}</a>
+                        </li>
+                    {% endif %}
+                {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link">…</span>
+                    </li>
+                {% endif %}
+            {% endfor %}
+            
+            {% if messages.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('messages', page=messages.next_num, direction=request.args.get('direction'), status=request.args.get('status')) }}" aria-label="Next">
+                        <span aria-hidden="true">&raquo;</span>
+                    </a>
+                </li>
+            {% else %}
+                <li class="page-item disabled">
+                    <span class="page-link">&raquo;</span>
+                </li>
+            {% endif %}
+        </ul>
+    </nav>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Re-initialize feather icons for dynamic content
+        feather.replace();
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,154 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">Settings</h1>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <!-- General Settings -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">General Settings</h5>
+            </div>
+            <div class="card-body">
+                <form method="post" action="{{ url_for('settings') }}">
+                    <div class="mb-3 form-check form-switch">
+                        <input class="form-check-input" type="checkbox" role="switch" id="auto_response" name="auto_response" {% if settings.get('auto_response_enabled', 'True')|lower in ('true', '1', 't') %}checked{% endif %}>
+                        <label class="form-check-label" for="auto_response">Enable Automatic AI Responses</label>
+                        <div class="form-text">When enabled, the system will automatically analyze incoming SMS messages and generate AI responses.</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="default_country_code" class="form-label">Default Country Code</label>
+                        <input type="text" class="form-control" id="default_country_code" name="default_country_code" value="{{ settings.get('default_country_code', '972') }}">
+                        <div class="form-text">Default country code to use when phone numbers don't include one.</div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">Save Settings</button>
+                </form>
+            </div>
+        </div>
+        
+        <!-- API Settings -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">API Settings</h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <i data-feather="info" class="feather-sm me-2"></i>
+                    API credentials are managed through environment variables for security.
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label">DeepSeek LLM API</label>
+                    <div class="input-group">
+                        <input type="text" class="form-control" value="••••••••••••••••" disabled>
+                        <span class="input-group-text bg-success text-white">
+                            <i data-feather="check-circle" class="feather-sm"></i> Configured
+                        </span>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label">SMS4Free API</label>
+                    <div class="input-group">
+                        <input type="text" class="form-control" value="••••••••••••••••" disabled>
+                        <span class="input-group-text bg-success text-white">
+                            <i data-feather="check-circle" class="feather-sm"></i> Configured
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <!-- Webhook Settings -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">Webhook Settings</h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning">
+                    <i data-feather="alert-triangle" class="feather-sm me-2"></i>
+                    Configure your SMS provider to send incoming messages to this webhook URL.
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label">Webhook URL</label>
+                    <div class="input-group">
+                        <input type="text" class="form-control" value="{{ request.host_url }}api/sms/incoming" id="webhook-url" readonly>
+                        <button class="btn btn-outline-secondary" type="button" onclick="copyWebhookUrl()">
+                            <i data-feather="copy" class="feather-sm"></i>
+                        </button>
+                    </div>
+                    <div class="form-text">Use this URL to receive incoming SMS notifications.</div>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label">Expected Format</label>
+                    <pre class="bg-dark p-3 rounded"><code>{
+  "from": "972123456789",
+  "message": "Hello, this is a test message",
+  "message_id": "unique-message-id",
+  "timestamp": "2023-10-20T15:30:45Z"
+}</code></pre>
+                </div>
+            </div>
+        </div>
+        
+        <!-- System Information -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">System Information</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-sm">
+                    <tbody>
+                        <tr>
+                            <th>Version</th>
+                            <td>1.0.0</td>
+                        </tr>
+                        <tr>
+                            <th>Environment</th>
+                            <td>Production</td>
+                        </tr>
+                        <tr>
+                            <th>Database</th>
+                            <td>SQLite</td>
+                        </tr>
+                        <tr>
+                            <th>LLM Model</th>
+                            <td>DeepSeek Chat</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function copyWebhookUrl() {
+        const webhookUrl = document.getElementById('webhook-url');
+        webhookUrl.select();
+        document.execCommand('copy');
+        
+        // Show a temporary success message
+        const button = document.querySelector('button[onclick="copyWebhookUrl()"]');
+        const originalHtml = button.innerHTML;
+        button.innerHTML = '<i data-feather="check" class="feather-sm"></i>';
+        feather.replace();
+        
+        setTimeout(() => {
+            button.innerHTML = originalHtml;
+            feather.replace();
+        }, 2000);
+    }
+</script>
+{% endblock %}

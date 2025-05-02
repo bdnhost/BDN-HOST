@@ -1,0 +1,32 @@
+import os
+from dotenv import load_dotenv
+
+# Load environment variables from .env file if it exists
+load_dotenv()
+
+class Config:
+    # Flask configuration
+    SECRET_KEY = os.environ.get("SESSION_SECRET", "fallback-secret-key-for-development")
+    DEBUG = True
+    
+    # Database configuration
+    SQLALCHEMY_DATABASE_URI = os.environ.get("DATABASE_URL", "sqlite:///sms_dashboard.db")
+    SQLALCHEMY_TRACK_MODIFICATIONS = False
+    
+    # DeepSeek LLM API configuration
+    DEEPSEEK_API_KEY = os.environ.get("DEEPSEEK_API_KEY")
+    DEEPSEEK_API_URL = os.environ.get("DEEPSEEK_API_URL", "https://api.deepseek.com/v1/chat/completions")
+    DEEPSEEK_MODEL = os.environ.get("DEEPSEEK_MODEL", "deepseek-chat")
+    
+    # SMS4Free API configuration
+    SMS4FREE_USERNAME = os.environ.get("SMS4FREE_USERNAME")
+    SMS4FREE_PASSWORD = os.environ.get("SMS4FREE_PASSWORD")
+    SMS4FREE_API_URL = os.environ.get("SMS4FREE_API_URL", "https://www.sms4free.co.il/ApiSMS/SendSMS")
+    
+    # Application settings
+    DEFAULT_COUNTRY_CODE = os.environ.get("DEFAULT_COUNTRY_CODE", "972")  # Israel country code
+    AUTO_RESPONSE_ENABLED = os.environ.get("AUTO_RESPONSE_ENABLED", "True").lower() in ('true', '1', 't')
+    MAX_SMS_LENGTH = 160
+    
+    # Logging configuration
+    LOG_LEVEL = os.environ.get("LOG_LEVEL", "DEBUG")

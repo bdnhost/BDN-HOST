@@ -1,0 +1,207 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">SMS Templates</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <a href="{{ url_for('new_template') }}" class="btn btn-primary">
+            <i data-feather="plus" class="feather-sm"></i>
+            New Template
+        </a>
+    </div>
+</div>
+
+{% if mode == "new" or mode == "edit" %}
+    <!-- Template Form -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">{{ 'Edit' if mode == 'edit' else 'New' }} Template</h5>
+        </div>
+        <div class="card-body">
+            <form method="post" action="{{ url_for('edit_template', template_id=template.id) if mode == 'edit' else url_for('new_template') }}">
+                <div class="mb-3">
+                    <label for="name" class="form-label">Template Name</label>
+                    <input type="text" class="form-control" id="name" name="name" value="{{ template.name if template else '' }}" required>
+                    <div class="form-text">Give your template a descriptive name</div>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="category" class="form-label">Category</label>
+                    <select class="form-select" id="category" name="category">
+                        <option value="">Select a category...</option>
+                        <option value="general" {% if template and template.category == 'general' %}selected{% endif %}>General</option>
+                        <option value="support" {% if template and template.category == 'support' %}selected{% endif %}>Support</option>
+                        <option value="sales" {% if template and template.category == 'sales' %}selected{% endif %}>Sales</option>
+                        <option value="billing" {% if template and template.category == 'billing' %}selected{% endif %}>Billing</option>
+                        <option value="reminder" {% if template and template.category == 'reminder' %}selected{% endif %}>Reminder</option>
+                        <option value="other" {% if template and template.category == 'other' %}selected{% endif %}>Other</option>
+                    </select>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="content" class="form-label">Template Content</label>
+                    <textarea class="form-control" id="content" name="content" rows="5" required>{{ template.content if template else '' }}</textarea>
+                    <div id="char-count" class="char-count mt-1">0/160 (160 remaining)</div>
+                </div>
+                
+                {% if mode == 'edit' %}
+                <div class="mb-3 form-check">
+                    <input type="checkbox" class="form-check-input" id="is_active" name="is_active" {% if template and template.is_active %}checked{% endif %}>
+                    <label class="form-check-label" for="is_active">Active</label>
+                    <div class="form-text">Inactive templates won't appear in selection lists</div>
+                </div>
+                {% endif %}
+                
+                <div class="text-end">
+                    <a href="{{ url_for('templates') }}" class="btn btn-secondary">Cancel</a>
+                    <button type="submit" class="btn btn-primary">Save Template</button>
+                </div>
+            </form>
+        </div>
+    </div>
+{% else %}
+    <!-- Templates List -->
+    <div class="row">
+        {% if templates %}
+            {% for template in templates %}
+            <div class="col-md-4 mb-4">
+                <div class="card template-card h-100">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">{{ template.name }}</h5>
+                        {% if template.is_active %}
+                            <span class="badge bg-success">Active</span>
+                        {% else %}
+                            <span class="badge bg-secondary">Inactive</span>
+                        {% endif %}
+                    </div>
+                    <div class="card-body">
+                        <p class="card-text template-content">{{ template.content }}</p>
+                        <div class="d-flex justify-content-between align-items-center mt-3">
+                            <span class="badge bg-secondary">{{ template.category|title if template.category else 'Uncategorized' }}</span>
+                            <div class="btn-group">
+                                <a href="{{ url_for('edit_template', template_id=template.id) }}" class="btn btn-sm btn-outline-primary">
+                                    <i data-feather="edit-2" class="feather-sm"></i>
+                                    Edit
+                                </a>
+                                <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle dropdown-toggle-split" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <span class="visually-hidden">Toggle Dropdown</span>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li><a class="dropdown-item" href="#" onclick="previewTemplate('{{ template.content }}')">Preview</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><a class="dropdown-item text-danger" href="#" onclick="confirmDelete({{ template.id }}, '{{ template.name }}')">Delete</a></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="col-12">
+                <div class="alert alert-info">
+                    <i data-feather="info" class="feather-sm me-2"></i>
+                    No templates found. Create your first template to get started.
+                </div>
+            </div>
+        {% endif %}
+    </div>
+{% endif %}
+
+<!-- Preview Modal -->
+<div class="modal fade" id="previewModal" tabindex="-1" aria-labelledby="previewModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="previewModalLabel">Template Preview</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="d-flex justify-content-center">
+                    <div class="message-thread" style="width: 100%;">
+                        <div class="message-item message-outbound">
+                            <div class="message-content" id="preview-content"></div>
+                            <div class="message-meta d-flex justify-content-between align-items-center mt-2">
+                                <span>Now</span>
+                                <span class="badge bg-success">Template</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deleteModalLabel">Confirm Delete</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete the template "<span id="delete-template-name"></span>"?</p>
+                <p class="text-danger">This action cannot be undone.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form id="delete-form" method="post" action="#">
+                    <input type="hidden" name="action" value="delete">
+                    <button type="submit" class="btn btn-danger">Delete</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function previewTemplate(content) {
+        document.getElementById('preview-content').textContent = content;
+        const previewModal = new bootstrap.Modal(document.getElementById('previewModal'));
+        previewModal.show();
+    }
+    
+    function confirmDelete(templateId, templateName) {
+        document.getElementById('delete-template-name').textContent = templateName;
+        document.getElementById('delete-form').action = `/templates/edit/${templateId}`;
+        const deleteModal = new bootstrap.Modal(document.getElementById('deleteModal'));
+        deleteModal.show();
+    }
+    
+    // Character counter for template content
+    document.addEventListener('DOMContentLoaded', function() {
+        const contentField = document.getElementById('content');
+        const charCounter = document.getElementById('char-count');
+        
+        if (contentField && charCounter) {
+            function updateCharCount() {
+                const maxLength = 160;
+                const currentLength = contentField.value.length;
+                const remaining = maxLength - currentLength;
+                
+                charCounter.textContent = `${currentLength}/${maxLength} (${remaining} remaining)`;
+                
+                if (remaining < 20) {
+                    charCounter.classList.add('text-danger');
+                } else {
+                    charCounter.classList.remove('text-danger');
+                }
+            }
+            
+            contentField.addEventListener('input', updateCharCount);
+            contentField.addEventListener('keyup', updateCharCount);
+            
+            // Initial count
+            updateCharCount();
+        }
+    });
+</script>
+{% endblock %}
