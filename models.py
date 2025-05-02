@@ -84,9 +84,32 @@ class Template(db.Model):
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     is_active = db.Column(db.Boolean, default=True)
+    variables = db.Column(db.JSON)  # Store variable definitions for template
     
     # Relationships
     responses = db.relationship('Response', backref='template')
+    
+    def render(self, context=None):
+        """
+        Render the template with the provided context variables
+        
+        Args:
+            context (dict): Variable replacements for the template
+            
+        Returns:
+            str: The rendered template with variables replaced
+        """
+        if not context:
+            return self.content
+            
+        result = self.content
+        
+        # Replace each variable in the template
+        for var_name, var_value in context.items():
+            placeholder = '{{' + var_name + '}}'
+            result = result.replace(placeholder, str(var_value))
+            
+        return result
     
     def __repr__(self):
         return f'<Template {self.name}>'

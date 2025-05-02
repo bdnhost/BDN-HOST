@@ -11,6 +11,34 @@
     </div>
 </div>
 
+<!-- Filter and Search Options -->
+{% if mode != "new" and mode != "edit" %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <div class="input-group">
+            <span class="input-group-text">
+                <i data-feather="search" class="feather-sm"></i>
+            </span>
+            <input type="text" class="form-control" id="template-search" placeholder="Search templates...">
+        </div>
+    </div>
+    <div class="col-md-4">
+        <select class="form-select" id="category-filter">
+            <option value="">All Categories</option>
+            <option value="general">General</option>
+            <option value="support">Support</option>
+            <option value="sales">Sales</option>
+            <option value="billing">Billing</option>
+            <option value="reminder">Reminder</option>
+            <option value="other">Other</option>
+            {% for category in custom_categories %}
+                <option value="{{ category }}">{{ category|title }}</option>
+            {% endfor %}
+        </select>
+    </div>
+</div>
+{% endif %}
+
 {% if mode == "new" or mode == "edit" %}
     <!-- Template Form -->
     <div class="card mb-4">
@@ -40,8 +68,21 @@
                 
                 <div class="mb-3">
                     <label for="content" class="form-label">Template Content</label>
+                    <div class="alert alert-info mb-2">
+                        <i data-feather="info" class="feather-sm me-1"></i>
+                        <small>Use <code>{{variable_name}}</code> syntax for dynamic variables (e.g., <code>{{name}}</code>, <code>{{date}}</code>)</small>
+                    </div>
                     <textarea class="form-control" id="content" name="content" rows="5" required>{{ template.content if template else '' }}</textarea>
                     <div id="char-count" class="char-count mt-1">0/160 (160 remaining)</div>
+                </div>
+                
+                <!-- Variable Definitions Section -->
+                <div class="mb-3">
+                    <label class="form-label">Template Variables</label>
+                    <div id="variables-container" class="border rounded p-3 bg-light">
+                        <!-- Variable rows will be added here dynamically -->
+                    </div>
+                    <div class="form-text">Variables will be automatically detected from your template content</div>
                 </div>
                 
                 {% if mode == 'edit' %}
@@ -162,46 +203,23 @@
 {% endblock %}
 
 {% block scripts %}
-<script>
-    function previewTemplate(content) {
-        document.getElementById('preview-content').textContent = content;
-        const previewModal = new bootstrap.Modal(document.getElementById('previewModal'));
-        previewModal.show();
+<script src="/static/js/templates.js"></script>
+
+<style>
+    /* Styling for variable placeholders in preview */
+    .variable-placeholder {
+        display: inline-block;
+        background-color: rgba(0, 123, 255, 0.1);
+        color: #007bff;
+        border-radius: 3px;
+        padding: 0 4px;
+        font-weight: 500;
     }
     
-    function confirmDelete(templateId, templateName) {
-        document.getElementById('delete-template-name').textContent = templateName;
-        document.getElementById('delete-form').action = `/templates/edit/${templateId}`;
-        const deleteModal = new bootstrap.Modal(document.getElementById('deleteModal'));
-        deleteModal.show();
+    /* Custom select input for template variables */
+    .template-variable-input {
+        border: 1px dashed #6c757d;
+        background-color: #f8f9fa;
     }
-    
-    // Character counter for template content
-    document.addEventListener('DOMContentLoaded', function() {
-        const contentField = document.getElementById('content');
-        const charCounter = document.getElementById('char-count');
-        
-        if (contentField && charCounter) {
-            function updateCharCount() {
-                const maxLength = 160;
-                const currentLength = contentField.value.length;
-                const remaining = maxLength - currentLength;
-                
-                charCounter.textContent = `${currentLength}/${maxLength} (${remaining} remaining)`;
-                
-                if (remaining < 20) {
-                    charCounter.classList.add('text-danger');
-                } else {
-                    charCounter.classList.remove('text-danger');
-                }
-            }
-            
-            contentField.addEventListener('input', updateCharCount);
-            contentField.addEventListener('keyup', updateCharCount);
-            
-            // Initial count
-            updateCharCount();
-        }
-    });
-</script>
+</style>
 {% endblock %}

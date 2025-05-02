@@ -87,7 +87,17 @@ def register_routes(app):
     def templates():
         """Manage message templates"""
         templates = Template.query.order_by(Template.category, Template.name).all()
-        return render_template('templates.html', templates=templates)
+        
+        # Get custom categories (beyond the default ones)
+        default_categories = ['general', 'support', 'sales', 'billing', 'reminder', 'other']
+        custom_categories = db.session.query(Template.category).filter(
+            Template.category.notin_(default_categories),
+            Template.category != None,
+            Template.category != ''
+        ).distinct().all()
+        custom_categories = [c[0] for c in custom_categories if c[0]]
+        
+        return render_template('templates.html', templates=templates, custom_categories=custom_categories)
     
     
     @app.route('/templates/new', methods=['GET', 'POST'])
@@ -101,12 +111,20 @@ def register_routes(app):
             if not name or not content:
                 flash('Template name and content are required', 'danger')
                 return redirect(url_for('templates'))
+            
+            # Extract variables from form
+            variables = {}
+            for key, value in request.form.items():
+                if key.startswith('var_desc_'):
+                    var_name = key.replace('var_desc_', '')
+                    variables[var_name] = value
                 
             template = Template(
                 name=name,
                 content=content,
                 category=category,
-                is_active=True
+                is_active=True,
+                variables=variables
             )
             
             db.session.add(template)
@@ -114,8 +132,17 @@ def register_routes(app):
             
             flash('Template created successfully', 'success')
             return redirect(url_for('templates'))
-            
-        return render_template('templates.html', mode='new')
+        
+        # Get custom categories for form
+        default_categories = ['general', 'support', 'sales', 'billing', 'reminder', 'other']
+        custom_categories = db.session.query(Template.category).filter(
+            Template.category.notin_(default_categories),
+            Template.category != None,
+            Template.category != ''
+        ).distinct().all()
+        custom_categories = [c[0] for c in custom_categories if c[0]]
+        
+        return render_template('templates.html', mode='new', custom_categories=custom_categories)
     
     
     @app.route('/templates/edit/<int:template_id>', methods=['GET', 'POST'])
@@ -124,18 +151,43 @@ def register_routes(app):
         template = Template.query.get_or_404(template_id)
         
         if request.method == 'POST':
+            # Handle delete action
+            if request.form.get('action') == 'delete':
+                db.session.delete(template)
+                db.session.commit()
+                flash('Template deleted successfully', 'success')
+                return redirect(url_for('templates'))
+            
             template.name = request.form.get('name')
             template.content = request.form.get('content')
             template.category = request.form.get('category')
             template.is_active = 'is_active' in request.form
             template.updated_at = datetime.utcnow()
             
+            # Extract variables from form
+            variables = {}
+            for key, value in request.form.items():
+                if key.startswith('var_desc_'):
+                    var_name = key.replace('var_desc_', '')
+                    variables[var_name] = value
+            
+            template.variables = variables
+            
             db.session.commit()
             
             flash('Template updated successfully', 'success')
             return redirect(url_for('templates'))
-            
-        return render_template('templates.html', template=template, mode='edit')
+        
+        # Get custom categories for form
+        default_categories = ['general', 'support', 'sales', 'billing', 'reminder', 'other']
+        custom_categories = db.session.query(Template.category).filter(
+            Template.category.notin_(default_categories),
+            Template.category != None,
+            Template.category != ''
+        ).distinct().all()
+        custom_categories = [c[0] for c in custom_categories if c[0]]
+        
+        return render_template('templates.html', template=template, mode='edit', custom_categories=custom_categories)
     
     
     @app.route('/settings', methods=['GET', 'POST'])
