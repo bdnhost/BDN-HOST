@@ -808,8 +808,21 @@ def register_routes(app):
     @app.route('/campaigns')
     def campaigns_page():
         """View and manage campaigns"""
-        # Get all campaigns
-        campaigns = Campaign.query.order_by(Campaign.created_at.desc()).all()
+        # Get all campaigns, but avoid references to columns that might not exist yet
+        try:
+            campaigns = Campaign.query.order_by(Campaign.created_at.desc()).all()
+        except Exception as e:
+            logger.error(f"Error loading campaigns: {str(e)}")
+            # Simple fallback query - get only essential fields
+            campaigns = db.session.query(
+                Campaign.id,
+                Campaign.name,
+                Campaign.description,
+                Campaign.campaign_type,
+                Campaign.status,
+                Campaign.created_at,
+                Campaign.scheduled_start
+            ).order_by(Campaign.created_at.desc()).all()
         
         # Get campaign-specific templates
         templates = Template.query.filter_by(is_active=True).all()
@@ -846,7 +859,12 @@ def register_routes(app):
     @app.route('/view_campaign/<int:campaign_id>')
     def view_campaign(campaign_id):
         """View a specific campaign"""
-        campaign = Campaign.query.get_or_404(campaign_id)
+        try:
+            campaign = Campaign.query.get_or_404(campaign_id)
+        except Exception as e:
+            logger.error(f"Error loading campaign: {str(e)}")
+            flash('שגיאה בטעינת הקמפיין. אנא נסה שוב מאוחר יותר.', 'danger')
+            return redirect(url_for('campaigns_page'))
         
         # Get campaign messages
         campaign_messages = CampaignMessage.query.filter_by(campaign_id=campaign_id).order_by(CampaignMessage.sequence_order).all()
