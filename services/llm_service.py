@@ -261,11 +261,28 @@ def generate_response(message, analysis=None, ticket_id=None):
             """
         
         # Call DeepSeek API
-        response = call_deepseek_api(response_prompt)
-        
-        if not response:
-            logger.warning("Failed to get response from DeepSeek API")
-            return "Thank you for your message. We'll get back to you as soon as possible."
+        try:
+            response = call_deepseek_api(response_prompt)
+            
+            if not response:
+                raise Exception("Failed to get valid response from DeepSeek API")
+                
+        except Exception as e:
+            logger.warning(f"Failed to get response from DeepSeek API: {str(e)}")
+            # Provide a default response based on the business category
+            if analysis and 'business_category' in analysis:
+                business_category = analysis.get('business_category')
+                
+                if business_category == 'real_estate':
+                    return "תודה על פנייתך בנושא נדל\"ן. אנו נחזור אליך בהקדם. לפרטים: 054-4995151 או באתר nadlanbkfar.top"
+                elif business_category == 'web_development':
+                    return "תודה על פנייתך בנושא פיתוח אתרים. נחזור אליך בהקדם. לפרטים: 054-4995151 או באתר bdnhost.net"
+                elif business_category == 'education':
+                    return "תודה על פנייתך בנושא הדרכות. נחזור אליך בהקדם. לפרטים: 054-4995151 או באתר yaaqovbaydani.top"
+                else:
+                    return "תודה על פנייתך. אנו נחזור אליך בהקדם האפשרי. לפרטים: 054-4995151"
+            else:
+                return "תודה על פנייתך. אנו נחזור אליך בהקדם האפשרי. לפרטים: 054-4995151"
             
         # Extract the response text
         content = response.get('content', '').strip()
