@@ -275,12 +275,19 @@ def receive_external_message(data):
             if field not in data:
                 return {"success": False, "error": f"Missing required field: {field}"}
         
+        # Log the complete data received from N8N for debugging
+        logger.debug(f"Complete data received from external system: {data}")
+        
+        # Try to find ticket_id in various possible fields
+        ticket_id = data.get('ticket_id') or data.get('id') or data.get('reference_id') or None
+        logger.debug(f"Extracted ticket_id: {ticket_id}")
+        
         # Format into expected webhook format for incoming SMS
         webhook_data = {
             'sender': data.get('from'),
             'receiver': data.get('to', Config.SMS4FREE_USERNAME),  # Default to system number
             'msg': data.get('message'),
-            'external_ticket_id': data.get('ticket_id', None)  # Capture ticket_id from N8N if available
+            'external_ticket_id': ticket_id  # Capture ticket_id from N8N if available
         }
         
         # Add optional SMS provider specific fields if provided
