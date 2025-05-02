@@ -1,0 +1,663 @@
+import json
+import logging
+from datetime import datetime, timedelta
+
+from app import db
+from config import Config
+from models import (
+    Campaign, CampaignMessage, CampaignRecipient, SentCampaignMessage,
+    CampaignStatus, CampaignType, CampaignMessageType,
+    Lead, Customer, PhoneNumber, Message, Template
+)
+from services.sms_service import send_sms_message
+
+logger = logging.getLogger(__name__)
+
+
+def create_campaign(name, campaign_type, template_id, sender_number=None, description=None):
+    """
+    Create a new campaign
+    
+    Args:
+        name (str): Campaign name
+        campaign_type (str): Campaign type (from CampaignType enum)
+        template_id (int): ID of the template to use for initial message
+        sender_number (str, optional): Number to send from, uses default if not specified
+        description (str, optional): Campaign description
+        
+    Returns:
+        Campaign: The created campaign
+    """
+    # Use default sender number if not provided
+    if not sender_number:
+        sender_number = Config.DEFAULT_SENDER_NUMBER
+    
+    campaign = Campaign(
+        name=name,
+        description=description,
+        campaign_type=campaign_type,
+        status=CampaignStatus.DRAFT,
+        template_id=template_id,
+        sender_number=sender_number,
+        audience_filter=json.dumps({}),  # Empty filter by default
+        tracking_data=json.dumps({
+            "total_recipients": 0,
+            "messages_sent": 0,
+            "responses_received": 0,
+            "open_rate": 0,
+            "response_rate": 0
+        })
+    )
+    
+    db.session.add(campaign)
+    db.session.commit()
+    
+    # Create initial campaign message
+    initial_message = CampaignMessage(
+        campaign_id=campaign.id,
+        template_id=template_id,
+        message_type=CampaignMessageType.INITIAL,
+        sequence_order=0,
+        delay_hours=0
+    )
+    
+    db.session.add(initial_message)
+    db.session.commit()
+    
+    logger.info(f"Created new campaign: {name} (ID: {campaign.id})")
+    return campaign
+
+
+def add_campaign_message(campaign_id, template_id, message_type, sequence_order, delay_hours=0, condition=None):
+    """
+    Add a new message to a campaign sequence
+    
+    Args:
+        campaign_id (int): The campaign ID
+        template_id (int): The template ID to use
+        message_type (str): Type of message from CampaignMessageType enum
+        sequence_order (int): Order in the sequence (0 is first)
+        delay_hours (int, optional): Hours to wait after previous message
+        condition (dict, optional): Conditions for sending this message
+        
+    Returns:
+        CampaignMessage: The created message
+    """
+    message = CampaignMessage(
+        campaign_id=campaign_id,
+        template_id=template_id,
+        message_type=message_type,
+        sequence_order=sequence_order,
+        delay_hours=delay_hours,
+        condition=json.dumps(condition) if condition else None
+    )
+    
+    db.session.add(message)
+    db.session.commit()
+    
+    logger.info(f"Added message to campaign {campaign_id}: sequence {sequence_order}")
+    return message
+
+
+def add_recipients_by_filter(campaign_id, audience_filter):
+    """
+    Add recipients to a campaign based on filter criteria
+    
+    Args:
+        campaign_id (int): The campaign ID
+        audience_filter (dict): Filter criteria for selecting recipients
+        
+    Returns:
+        int: Number of recipients added
+    """
+    campaign = Campaign.query.get(campaign_id)
+    if not campaign:
+        logger.error(f"Campaign {campaign_id} not found")
+        return 0
+    
+    # Save the filter criteria to the campaign
+    campaign.audience_filter = json.dumps(audience_filter)
+    
+    # Extract filter criteria
+    business_category = audience_filter.get('business_category')
+    recipient_type = audience_filter.get('recipient_type', 'all')  # 'leads', 'customers', 'all'
+    status = audience_filter.get('status')
+    days_since_contact = audience_filter.get('days_since_contact')
+    
+    # Build the base queries
+    leads_query = Lead.query
+    customers_query = Customer.query
+    
+    # Apply filters
+    if business_category:
+        leads_query = leads_query.filter_by(business_category=business_category)
+        customers_query = customers_query.filter_by(business_category=business_category)
+    
+    if status and recipient_type != 'customers':
+        leads_query = leads_query.filter_by(status=status)
+    
+    if status and recipient_type != 'leads':
+        customers_query = customers_query.filter_by(status=status)
+    
+    if days_since_contact:
+        cutoff_date = datetime.utcnow() - timedelta(days=int(days_since_contact))
+        if recipient_type != 'customers':
+            leads_query = leads_query.filter(Lead.updated_at >= cutoff_date)
+        if recipient_type != 'leads':
+            customers_query = customers_query.filter(Customer.last_contact >= cutoff_date)
+    
+    # Execute queries based on recipient type
+    leads = []
+    customers = []
+    
+    if recipient_type in ['leads', 'all']:
+        leads = leads_query.all()
+        
+    if recipient_type in ['customers', 'all']:
+        customers = customers_query.all()
+    
+    # Add recipients to campaign
+    recipients_added = 0
+    
+    # Add leads as recipients
+    for lead in leads:
+        existing = CampaignRecipient.query.filter_by(
+            campaign_id=campaign_id,
+            phone_number_id=lead.phone_number_id
+        ).first()
+        
+        if not existing:
+            recipient = CampaignRecipient(
+                campaign_id=campaign_id,
+                phone_number_id=lead.phone_number_id,
+                lead_id=lead.id,
+                customer_id=None,
+                status='pending',
+                current_sequence=0
+            )
+            db.session.add(recipient)
+            recipients_added += 1
+    
+    # Add customers as recipients
+    for customer in customers:
+        existing = CampaignRecipient.query.filter_by(
+            campaign_id=campaign_id,
+            phone_number_id=customer.phone_number_id
+        ).first()
+        
+        if not existing:
+            recipient = CampaignRecipient(
+                campaign_id=campaign_id,
+                phone_number_id=customer.phone_number_id,
+                lead_id=None,
+                customer_id=customer.id,
+                status='pending',
+                current_sequence=0
+            )
+            db.session.add(recipient)
+            recipients_added += 1
+    
+    # Update campaign tracking data
+    tracking_data = json.loads(campaign.tracking_data)
+    tracking_data['total_recipients'] = recipients_added
+    campaign.tracking_data = json.dumps(tracking_data)
+    
+    db.session.commit()
+    logger.info(f"Added {recipients_added} recipients to campaign {campaign_id}")
+    return recipients_added
+
+
+def add_individual_recipients(campaign_id, phone_numbers, custom_fields=None):
+    """
+    Add specific individual recipients to a campaign
+    
+    Args:
+        campaign_id (int): The campaign ID
+        phone_numbers (list): List of phone numbers to add
+        custom_fields (dict, optional): Custom fields for personalization by phone number
+        
+    Returns:
+        int: Number of recipients added
+    """
+    campaign = Campaign.query.get(campaign_id)
+    if not campaign:
+        logger.error(f"Campaign {campaign_id} not found")
+        return 0
+    
+    recipients_added = 0
+    
+    for number in phone_numbers:
+        # Find or create the phone number
+        phone = PhoneNumber.query.filter_by(number=number).first()
+        if not phone:
+            phone = PhoneNumber(
+                number=number,
+                country_code=Config.DEFAULT_COUNTRY_CODE
+            )
+            db.session.add(phone)
+            db.session.flush()
+        
+        # Check if recipient already exists for this campaign
+        existing = CampaignRecipient.query.filter_by(
+            campaign_id=campaign_id,
+            phone_number_id=phone.id
+        ).first()
+        
+        if not existing:
+            # Find lead or customer
+            lead = Lead.query.filter_by(phone_number_id=phone.id).first()
+            customer = Customer.query.filter_by(phone_number_id=phone.id).first()
+            
+            recipient = CampaignRecipient(
+                campaign_id=campaign_id,
+                phone_number_id=phone.id,
+                lead_id=lead.id if lead else None,
+                customer_id=customer.id if customer else None,
+                status='pending',
+                current_sequence=0,
+                custom_fields=json.dumps(custom_fields.get(number, {})) if custom_fields else None
+            )
+            db.session.add(recipient)
+            recipients_added += 1
+    
+    # Update campaign tracking data
+    tracking_data = json.loads(campaign.tracking_data)
+    tracking_data['total_recipients'] += recipients_added
+    campaign.tracking_data = json.dumps(tracking_data)
+    
+    db.session.commit()
+    logger.info(f"Added {recipients_added} individual recipients to campaign {campaign_id}")
+    return recipients_added
+
+
+def schedule_campaign(campaign_id, start_date, end_date=None):
+    """
+    Schedule a campaign for sending
+    
+    Args:
+        campaign_id (int): The campaign ID
+        start_date (datetime): When to start sending
+        end_date (datetime, optional): When to stop sending (if applicable)
+        
+    Returns:
+        Campaign: The updated campaign
+    """
+    campaign = Campaign.query.get(campaign_id)
+    if not campaign:
+        logger.error(f"Campaign {campaign_id} not found")
+        return None
+    
+    campaign.status = CampaignStatus.SCHEDULED
+    campaign.scheduled_start = start_date
+    campaign.scheduled_end = end_date
+    
+    db.session.commit()
+    logger.info(f"Scheduled campaign {campaign_id} to start on {start_date}")
+    return campaign
+
+
+def activate_campaign(campaign_id):
+    """
+    Activate a scheduled campaign immediately
+    
+    Args:
+        campaign_id (int): The campaign ID
+        
+    Returns:
+        Campaign: The updated campaign
+    """
+    campaign = Campaign.query.get(campaign_id)
+    if not campaign:
+        logger.error(f"Campaign {campaign_id} not found")
+        return None
+    
+    campaign.status = CampaignStatus.ACTIVE
+    campaign.scheduled_start = datetime.utcnow()
+    
+    db.session.commit()
+    logger.info(f"Activated campaign {campaign_id}")
+    return campaign
+
+
+def pause_campaign(campaign_id):
+    """
+    Pause an active campaign
+    
+    Args:
+        campaign_id (int): The campaign ID
+        
+    Returns:
+        Campaign: The updated campaign
+    """
+    campaign = Campaign.query.get(campaign_id)
+    if not campaign:
+        logger.error(f"Campaign {campaign_id} not found")
+        return None
+    
+    campaign.status = CampaignStatus.PAUSED
+    
+    db.session.commit()
+    logger.info(f"Paused campaign {campaign_id}")
+    return campaign
+
+
+def complete_campaign(campaign_id):
+    """
+    Mark a campaign as completed
+    
+    Args:
+        campaign_id (int): The campaign ID
+        
+    Returns:
+        Campaign: The updated campaign
+    """
+    campaign = Campaign.query.get(campaign_id)
+    if not campaign:
+        logger.error(f"Campaign {campaign_id} not found")
+        return None
+    
+    campaign.status = CampaignStatus.COMPLETED
+    
+    db.session.commit()
+    logger.info(f"Completed campaign {campaign_id}")
+    return campaign
+
+
+def process_campaigns():
+    """
+    Process all active campaigns and send due messages
+    
+    This function should be called regularly by a scheduler
+    
+    Returns:
+        int: Number of messages sent
+    """
+    now = datetime.utcnow()
+    
+    # Get all active campaigns
+    active_campaigns = Campaign.query.filter_by(status=CampaignStatus.ACTIVE).all()
+    
+    # Get scheduled campaigns that should now be active
+    scheduled_campaigns = Campaign.query.filter(
+        Campaign.status == CampaignStatus.SCHEDULED,
+        Campaign.scheduled_start <= now
+    ).all()
+    
+    # Activate scheduled campaigns
+    for campaign in scheduled_campaigns:
+        campaign.status = CampaignStatus.ACTIVE
+        logger.info(f"Activating scheduled campaign {campaign.id}")
+    
+    db.session.commit()
+    
+    # Add newly activated campaigns to processing list
+    active_campaigns.extend(scheduled_campaigns)
+    
+    messages_sent = 0
+    
+    # Process each active campaign
+    for campaign in active_campaigns:
+        # Skip campaigns that have ended
+        if campaign.scheduled_end and campaign.scheduled_end < now:
+            campaign.status = CampaignStatus.COMPLETED
+            logger.info(f"Campaign {campaign.id} has reached end date, marking as completed")
+            continue
+        
+        # Get recipients that need messages sent
+        recipients = CampaignRecipient.query.filter(
+            CampaignRecipient.campaign_id == campaign.id,
+            CampaignRecipient.status.in_(['pending', 'active']),
+            (CampaignRecipient.next_message_scheduled <= now) | 
+            (CampaignRecipient.next_message_scheduled == None)
+        ).all()
+        
+        for recipient in recipients:
+            # Find the appropriate message in the sequence
+            campaign_message = CampaignMessage.query.filter_by(
+                campaign_id=campaign.id,
+                sequence_order=recipient.current_sequence
+            ).first()
+            
+            if not campaign_message:
+                # No more messages in sequence, mark as completed
+                recipient.status = 'completed'
+                continue
+            
+            # Get recipient's phone number
+            phone = PhoneNumber.query.get(recipient.phone_number_id)
+            if not phone:
+                logger.error(f"Phone number not found for recipient {recipient.id}")
+                continue
+            
+            # Get the template
+            template = Template.query.get(campaign_message.template_id)
+            if not template:
+                logger.error(f"Template not found for campaign message {campaign_message.id}")
+                continue
+            
+            # Prepare context for template rendering
+            context = {}
+            
+            # Add recipient's custom fields to context
+            if recipient.custom_fields:
+                try:
+                    context.update(json.loads(recipient.custom_fields))
+                except:
+                    logger.error(f"Invalid custom fields for recipient {recipient.id}")
+            
+            # Add lead or customer data to context
+            if recipient.lead_id:
+                lead = Lead.query.get(recipient.lead_id)
+                if lead:
+                    context['name'] = lead.name
+                    context['lead_name'] = lead.name
+                    # Add business category specific variables
+                    if lead.business_category == CampaignType.REAL_ESTATE:
+                        context['property_type'] = 'apartment'  # Default value, should be replaced with actual data
+                    elif lead.business_category == CampaignType.WEB_DEVELOPMENT:
+                        context['website_type'] = 'business site'  # Default value
+                    elif lead.business_category == CampaignType.EDUCATION:
+                        context['course_type'] = 'training'  # Default value
+            
+            if recipient.customer_id:
+                customer = Customer.query.get(recipient.customer_id)
+                if customer:
+                    context['name'] = customer.name
+                    context['customer_name'] = customer.name
+                    context['company'] = customer.company_name
+            
+            # Render the template
+            message_content = template.render(context)
+            
+            # Send the message
+            message = send_sms_message(
+                to_number=phone.number,
+                content=message_content,
+                from_number=campaign.sender_number
+            )
+            
+            if message:
+                # Record the sent message
+                sent_record = SentCampaignMessage(
+                    campaign_id=campaign.id,
+                    campaign_message_id=campaign_message.id,
+                    recipient_id=recipient.id,
+                    message_id=message.id,
+                    status=message.status
+                )
+                db.session.add(sent_record)
+                
+                # Update recipient status
+                recipient.status = 'active'
+                recipient.last_message_sent = now
+                recipient.current_sequence += 1
+                
+                # Schedule next message if there is one
+                next_message = CampaignMessage.query.filter_by(
+                    campaign_id=campaign.id,
+                    sequence_order=recipient.current_sequence
+                ).first()
+                
+                if next_message:
+                    recipient.next_message_scheduled = now + timedelta(hours=next_message.delay_hours)
+                else:
+                    recipient.status = 'completed'
+                
+                # Update campaign tracking data
+                tracking_data = json.loads(campaign.tracking_data)
+                tracking_data['messages_sent'] += 1
+                campaign.tracking_data = json.dumps(tracking_data)
+                
+                messages_sent += 1
+                logger.info(f"Sent campaign message to {phone.number} for campaign {campaign.id}")
+    
+    db.session.commit()
+    return messages_sent
+
+
+def get_campaign_stats(campaign_id):
+    """
+    Get statistics for a campaign
+    
+    Args:
+        campaign_id (int): The campaign ID
+        
+    Returns:
+        dict: Campaign statistics
+    """
+    campaign = Campaign.query.get(campaign_id)
+    if not campaign:
+        logger.error(f"Campaign {campaign_id} not found")
+        return None
+    
+    # Get tracking data
+    stats = json.loads(campaign.tracking_data) if campaign.tracking_data else {}
+    
+    # Count recipients by status
+    recipients = CampaignRecipient.query.filter_by(campaign_id=campaign_id).all()
+    recipient_stats = {
+        'total': len(recipients),
+        'pending': sum(1 for r in recipients if r.status == 'pending'),
+        'active': sum(1 for r in recipients if r.status == 'active'),
+        'completed': sum(1 for r in recipients if r.status == 'completed'),
+        'opted_out': sum(1 for r in recipients if r.status == 'opted_out')
+    }
+    
+    stats.update(recipient_stats)
+    
+    # Count sent messages
+    sent_messages = SentCampaignMessage.query.filter_by(campaign_id=campaign_id).all()
+    message_stats = {
+        'messages_sent': len(sent_messages),
+        'delivered': sum(1 for m in sent_messages if m.status == 'delivered'),
+        'failed': sum(1 for m in sent_messages if m.status == 'failed'),
+        'responses': sum(1 for m in sent_messages if m.response_received)
+    }
+    
+    stats.update(message_stats)
+    
+    # Calculate rates
+    if stats['messages_sent'] > 0:
+        stats['delivery_rate'] = round((stats['delivered'] / stats['messages_sent']) * 100, 2)
+        stats['response_rate'] = round((stats['responses'] / stats['messages_sent']) * 100, 2)
+    else:
+        stats['delivery_rate'] = 0
+        stats['response_rate'] = 0
+    
+    return stats
+
+
+def handle_campaign_response(message):
+    """
+    Process a response to a campaign message
+    
+    Args:
+        message (Message): The incoming message
+        
+    Returns:
+        bool: Whether this was a campaign response
+    """
+    # Find the phone number
+    phone = PhoneNumber.query.get(message.sender_id)
+    if not phone:
+        return False
+    
+    # Find active campaign recipients for this phone number
+    recipients = CampaignRecipient.query.filter_by(
+        phone_number_id=phone.id,
+        status='active'
+    ).all()
+    
+    if not recipients:
+        return False
+    
+    # Find the most recent campaign message sent to this recipient
+    was_campaign_response = False
+    
+    for recipient in recipients:
+        sent_message = SentCampaignMessage.query.filter_by(
+            recipient_id=recipient.id
+        ).order_by(SentCampaignMessage.sent_at.desc()).first()
+        
+        if sent_message and not sent_message.response_received:
+            # Mark this as a response to the campaign message
+            sent_message.response_received = True
+            sent_message.response_message_id = message.id
+            
+            # Update campaign tracking data
+            campaign = Campaign.query.get(recipient.campaign_id)
+            if campaign:
+                tracking_data = json.loads(campaign.tracking_data)
+                tracking_data['responses_received'] += 1
+                campaign.tracking_data = json.dumps(tracking_data)
+            
+            was_campaign_response = True
+            logger.info(f"Received response to campaign {recipient.campaign_id} from {phone.number}")
+    
+    if was_campaign_response:
+        db.session.commit()
+    
+    return was_campaign_response
+
+
+def get_campaigns_by_type(campaign_type, include_draft=False):
+    """
+    Get campaigns filtered by type
+    
+    Args:
+        campaign_type (str): Campaign type to filter by
+        include_draft (bool): Whether to include draft campaigns
+        
+    Returns:
+        list: List of Campaign objects
+    """
+    query = Campaign.query.filter_by(campaign_type=campaign_type)
+    
+    if not include_draft:
+        query = query.filter(Campaign.status != CampaignStatus.DRAFT)
+    
+    return query.order_by(Campaign.created_at.desc()).all()
+
+
+def get_active_campaigns():
+    """
+    Get all currently active campaigns
+    
+    Returns:
+        list: List of active Campaign objects
+    """
+    return Campaign.query.filter_by(status=CampaignStatus.ACTIVE).all()
+
+
+def get_campaign_templates(campaign_type):
+    """
+    Get templates suitable for a specific campaign type
+    
+    Args:
+        campaign_type (str): The campaign type
+        
+    Returns:
+        list: List of Template objects
+    """
+    # Look for templates with matching category
+    return Template.query.filter_by(category=campaign_type, is_active=True).all()
