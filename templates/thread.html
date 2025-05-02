@@ -105,6 +105,19 @@
                                                             {% if message.category %}
                                                                 <p class="mb-1"><strong>Category:</strong> {{ message.category|title }}</p>
                                                             {% endif %}
+                                                            {% if message.business_category %}
+                                                                <p class="mb-1"><strong>Business Domain:</strong> 
+                                                                    {% if message.business_category == 'real_estate' %}
+                                                                        <span class="badge bg-success">נדל"ן בכפר</span>
+                                                                    {% elif message.business_category == 'web_development' %}
+                                                                        <span class="badge bg-info">BDNHOST</span>
+                                                                    {% elif message.business_category == 'education' %}
+                                                                        <span class="badge bg-warning">הדרכות וקורסים</span>
+                                                                    {% else %}
+                                                                        <span class="badge bg-secondary">{{ message.business_category|title }}</span>
+                                                                    {% endif %}
+                                                                </p>
+                                                            {% endif %}
                                                             {% if message.language %}
                                                                 <p class="mb-1"><strong>Language:</strong> {{ message.language }}</p>
                                                             {% endif %}

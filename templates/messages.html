@@ -5,16 +5,38 @@
     <h1 class="h2">All Messages</h1>
     <div class="btn-toolbar mb-2 mb-md-0">
         <div class="btn-group me-2">
-            <a href="{{ url_for('messages', direction='inbound') }}" class="btn btn-sm btn-outline-secondary {% if request.args.get('direction') == 'inbound' %}active{% endif %}">
+            <a href="{{ url_for('messages', direction='inbound', business=request.args.get('business')) }}" class="btn btn-sm btn-outline-secondary {% if request.args.get('direction') == 'inbound' %}active{% endif %}">
                 Inbound
             </a>
-            <a href="{{ url_for('messages', direction='outbound') }}" class="btn btn-sm btn-outline-secondary {% if request.args.get('direction') == 'outbound' %}active{% endif %}">
+            <a href="{{ url_for('messages', direction='outbound', business=request.args.get('business')) }}" class="btn btn-sm btn-outline-secondary {% if request.args.get('direction') == 'outbound' %}active{% endif %}">
                 Outbound
             </a>
-            <a href="{{ url_for('messages') }}" class="btn btn-sm btn-outline-secondary {% if not request.args.get('direction') %}active{% endif %}">
+            <a href="{{ url_for('messages', business=request.args.get('business')) }}" class="btn btn-sm btn-outline-secondary {% if not request.args.get('direction') %}active{% endif %}">
                 All
             </a>
         </div>
+    </div>
+</div>
+
+<!-- Business category filters -->
+<div class="d-flex flex-wrap mb-4">
+    <div class="btn-group me-2">
+        <a href="{{ url_for('messages', direction=request.args.get('direction'), status=request.args.get('status')) }}" 
+           class="btn btn-sm btn-outline-secondary {% if not request.args.get('business') %}active{% endif %}">
+            All Categories
+        </a>
+        <a href="{{ url_for('messages', business='real_estate', direction=request.args.get('direction'), status=request.args.get('status')) }}" 
+           class="btn btn-sm btn-outline-success {% if request.args.get('business') == 'real_estate' %}active{% endif %}">
+            <i data-feather="home" class="feather-sm"></i> נדל"ן בכפר
+        </a>
+        <a href="{{ url_for('messages', business='web_development', direction=request.args.get('direction'), status=request.args.get('status')) }}" 
+           class="btn btn-sm btn-outline-info {% if request.args.get('business') == 'web_development' %}active{% endif %}">
+            <i data-feather="code" class="feather-sm"></i> BDNHOST
+        </a>
+        <a href="{{ url_for('messages', business='education', direction=request.args.get('direction'), status=request.args.get('status')) }}" 
+           class="btn btn-sm btn-outline-warning {% if request.args.get('business') == 'education' %}active{% endif %}">
+            <i data-feather="book" class="feather-sm"></i> הדרכות
+        </a>
     </div>
 </div>
 
@@ -43,6 +65,15 @@
                                 {{ message.content|truncate(40) }}
                                 {% if message.is_urgent %}
                                     <span class="badge bg-danger ms-1">Urgent</span>
+                                {% endif %}
+                                {% if message.business_category %}
+                                    {% if message.business_category == 'real_estate' %}
+                                        <span class="badge bg-success ms-1">נדל"ן</span>
+                                    {% elif message.business_category == 'web_development' %}
+                                        <span class="badge bg-info ms-1">BDNHOST</span>
+                                    {% elif message.business_category == 'education' %}
+                                        <span class="badge bg-warning ms-1">הדרכות</span>
+                                    {% endif %}
                                 {% endif %}
                             </td>
                             <td>Thread #{{ message.thread_id }}</td>
@@ -81,7 +112,7 @@
         <ul class="pagination">
             {% if messages.has_prev %}
                 <li class="page-item">
-                    <a class="page-link" href="{{ url_for('messages', page=messages.prev_num, direction=request.args.get('direction'), status=request.args.get('status')) }}" aria-label="Previous">
+                    <a class="page-link" href="{{ url_for('messages', page=messages.prev_num, direction=request.args.get('direction'), status=request.args.get('status'), business=request.args.get('business')) }}" aria-label="Previous">
                         <span aria-hidden="true">&laquo;</span>
                     </a>
                 </li>
@@ -99,7 +130,7 @@
                         </li>
                     {% else %}
                         <li class="page-item">
-                            <a class="page-link" href="{{ url_for('messages', page=page_num, direction=request.args.get('direction'), status=request.args.get('status')) }}">{{ page_num }}</a>
+                            <a class="page-link" href="{{ url_for('messages', page=page_num, direction=request.args.get('direction'), status=request.args.get('status'), business=request.args.get('business')) }}">{{ page_num }}</a>
                         </li>
                     {% endif %}
                 {% else %}
