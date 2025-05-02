@@ -389,11 +389,16 @@
                             <input type="text" class="form-control" id="customerName" name="name" value="{{ customer.name }}" required>
                         </div>
                         <div class="col-md-6">
-                            <label for="customerEmail" class="form-label">אימייל</label>
-                            <input type="email" class="form-control" id="customerEmail" name="email" value="{{ customer.email or '' }}">
+                            <label for="customerPhone" class="form-label">מספר טלפון</label>
+                            <input type="tel" class="form-control" id="customerPhone" name="phone_number" value="{{ customer.phone_number.number }}" readonly>
+                            <small class="text-muted">* לא ניתן לשנות את מספר הטלפון</small>
                         </div>
                     </div>
                     <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="customerEmail" class="form-label">אימייל</label>
+                            <input type="email" class="form-control" id="customerEmail" name="email" value="{{ customer.email or '' }}">
+                        </div>
                         <div class="col-md-6">
                             <label for="customerType" class="form-label">סוג לקוח</label>
                             <select class="form-select" id="customerType" name="customer_type">
@@ -403,12 +408,12 @@
                                 <option value="educational" {% if customer.customer_type == 'educational' %}selected{% endif %}>חינוכי</option>
                             </select>
                         </div>
+                    </div>
+                    <div class="row mb-3">
                         <div class="col-md-6">
                             <label for="customerCompany" class="form-label">שם חברה</label>
                             <input type="text" class="form-control" id="customerCompany" name="company_name" value="{{ customer.company_name or '' }}">
                         </div>
-                    </div>
-                    <div class="row mb-3">
                         <div class="col-md-6">
                             <label for="customerCategory" class="form-label">תחום עסקי</label>
                             <select class="form-select" id="customerCategory" name="business_category">
@@ -418,12 +423,25 @@
                                 <option value="general" {% if customer.business_category == 'general' or not customer.business_category %}selected{% endif %}>כללי</option>
                             </select>
                         </div>
+                    </div>
+                    <div class="row mb-3">
                         <div class="col-md-6">
                             <label for="customerStatus" class="form-label">סטטוס</label>
                             <select class="form-select" id="customerStatus" name="status">
                                 <option value="active" {% if customer.status == 'active' %}selected{% endif %}>פעיל</option>
                                 <option value="inactive" {% if customer.status == 'inactive' %}selected{% endif %}>לא פעיל</option>
                                 <option value="former" {% if customer.status == 'former' %}selected{% endif %}>לשעבר</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="customerSource" class="form-label">מקור</label>
+                            <select class="form-select" id="customerSource" name="source">
+                                <option value="lead_conversion" {% if customer.source == 'lead_conversion' %}selected{% endif %}>המרת ליד</option>
+                                <option value="direct" {% if customer.source == 'direct' %}selected{% endif %}>ישיר</option>
+                                <option value="referral" {% if customer.source == 'referral' %}selected{% endif %}>הפניה</option>
+                                <option value="website" {% if customer.source == 'website' %}selected{% endif %}>אתר אינטרנט</option>
+                                <option value="campaign" {% if customer.source == 'campaign' %}selected{% endif %}>קמפיין</option>
+                                <option value="other" {% if customer.source == 'other' or not customer.source %}selected{% endif %}>אחר</option>
                             </select>
                         </div>
                     </div>

@@ -282,31 +282,52 @@
             </div>
             <div class="modal-body">
                 <form id="editLeadForm" action="{{ url_for('edit_lead', lead_id=lead.id) }}" method="post">
-                    <div class="mb-3">
-                        <label for="leadName" class="form-label">שם</label>
-                        <input type="text" class="form-control" id="leadName" name="name" value="{{ lead.name or '' }}">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="leadName" class="form-label">שם</label>
+                            <input type="text" class="form-control" id="leadName" name="name" value="{{ lead.name or '' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="leadPhone" class="form-label">מספר טלפון</label>
+                            <input type="tel" class="form-control" id="leadPhone" name="phone_number" value="{{ lead.phone_number.number }}" readonly>
+                            <small class="text-muted">* לא ניתן לשנות את מספר הטלפון</small>
+                        </div>
                     </div>
-                    <div class="mb-3">
-                        <label for="leadEmail" class="form-label">אימייל</label>
-                        <input type="email" class="form-control" id="leadEmail" name="email" value="{{ lead.email or '' }}">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="leadEmail" class="form-label">אימייל</label>
+                            <input type="email" class="form-control" id="leadEmail" name="email" value="{{ lead.email or '' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="leadCategory" class="form-label">תחום עסקי</label>
+                            <select class="form-select" id="leadCategory" name="business_category">
+                                <option value="real_estate" {% if lead.business_category == 'real_estate' %}selected{% endif %}>נדל"ן</option>
+                                <option value="web_development" {% if lead.business_category == 'web_development' %}selected{% endif %}>פיתוח אתרים</option>
+                                <option value="education" {% if lead.business_category == 'education' %}selected{% endif %}>הדרכות</option>
+                                <option value="general" {% if lead.business_category == 'general' or not lead.business_category %}selected{% endif %}>כללי</option>
+                            </select>
+                        </div>
                     </div>
-                    <div class="mb-3">
-                        <label for="leadCategory" class="form-label">תחום עסקי</label>
-                        <select class="form-select" id="leadCategory" name="business_category">
-                            <option value="real_estate" {% if lead.business_category == 'real_estate' %}selected{% endif %}>נדל"ן</option>
-                            <option value="web_development" {% if lead.business_category == 'web_development' %}selected{% endif %}>פיתוח אתרים</option>
-                            <option value="education" {% if lead.business_category == 'education' %}selected{% endif %}>הדרכות</option>
-                            <option value="general" {% if lead.business_category == 'general' or not lead.business_category %}selected{% endif %}>כללי</option>
-                        </select>
-                    </div>
-                    <div class="mb-3">
-                        <label for="leadStatus" class="form-label">סטטוס</label>
-                        <select class="form-select" id="leadStatus" name="status">
-                            <option value="new" {% if lead.status == 'new' %}selected{% endif %}>חדש</option>
-                            <option value="contacted" {% if lead.status == 'contacted' %}selected{% endif %}>נוצר קשר</option>
-                            <option value="qualified" {% if lead.status == 'qualified' %}selected{% endif %}>כשיר</option>
-                            <option value="unqualified" {% if lead.status == 'unqualified' %}selected{% endif %}>לא מתאים</option>
-                        </select>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="leadStatus" class="form-label">סטטוס</label>
+                            <select class="form-select" id="leadStatus" name="status">
+                                <option value="new" {% if lead.status == 'new' %}selected{% endif %}>חדש</option>
+                                <option value="contacted" {% if lead.status == 'contacted' %}selected{% endif %}>נוצר קשר</option>
+                                <option value="qualified" {% if lead.status == 'qualified' %}selected{% endif %}>כשיר</option>
+                                <option value="unqualified" {% if lead.status == 'unqualified' %}selected{% endif %}>לא מתאים</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="leadSource" class="form-label">מקור</label>
+                            <select class="form-select" id="leadSource" name="source">
+                                <option value="sms" {% if lead.source == 'sms' %}selected{% endif %}>SMS</option>
+                                <option value="website" {% if lead.source == 'website' %}selected{% endif %}>אתר אינטרנט</option>
+                                <option value="referral" {% if lead.source == 'referral' %}selected{% endif %}>הפניה</option>
+                                <option value="campaign" {% if lead.source == 'campaign' %}selected{% endif %}>קמפיין</option>
+                                <option value="other" {% if lead.source == 'other' or not lead.source %}selected{% endif %}>אחר</option>
+                            </select>
+                        </div>
                     </div>
                     <div class="mb-3">
                         <label for="leadInterest" class="form-label">רמת עניין (1-5)</label>

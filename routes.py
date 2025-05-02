@@ -892,10 +892,12 @@ def register_routes(app):
         lead = Lead.query.get_or_404(lead_id)
         # Process the form data
         lead.name = request.form.get('name', lead.name)
+        lead.email = request.form.get('email', lead.email)
         lead.status = request.form.get('status', lead.status)
         lead.notes = request.form.get('notes', lead.notes)
         lead.business_category = request.form.get('business_category', lead.business_category)
         lead.interest_level = int(request.form.get('interest_level', lead.interest_level))
+        lead.source = request.form.get('source', lead.source)
         
         # Handle follow_up_date
         follow_up_date = request.form.get('follow_up_date')
