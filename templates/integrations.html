@@ -1,0 +1,502 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3">אינטגרציות והרחבות</h1>
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addWebhookModal">
+        <i data-feather="plus" class="me-1"></i>
+        הוסף Webhook
+    </button>
+</div>
+
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">אינטגרציות מוגדרות</h5>
+                <button class="btn btn-sm btn-outline-primary" id="refreshWebhooksBtn">
+                    <i data-feather="refresh-cw" class="feather-sm"></i>
+                </button>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover" id="webhooksTable">
+                        <thead>
+                            <tr>
+                                <th scope="col" style="width: 10%">סטטוס</th>
+                                <th scope="col" style="width: 20%">שם</th>
+                                <th scope="col" style="width: 35%">URL</th>
+                                <th scope="col" style="width: 20%">אירועים</th>
+                                <th scope="col" style="width: 15%">פעולות</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td colspan="5" class="text-center">טוען אינטגרציות...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header">
+                <h5 class="mb-0">הגדרת אינטגרציה מהירה עם N8N</h5>
+            </div>
+            <div class="card-body">
+                <p>בעזרת N8N תוכל ליצור אוטומציות מתקדמות שפועלות בעקבות קבלה או שליחה של הודעות SMS.</p>
+                <form id="n8nSetupForm">
+                    <div class="mb-3">
+                        <label for="n8nWebhookUrl" class="form-label">כתובת Webhook של N8N</label>
+                        <input type="url" class="form-control" id="n8nWebhookUrl" placeholder="https://your-n8n-instance.com/webhook/..." required>
+                        <div class="form-text">הכתובת שאליה יישלחו אירועי SMS מהמערכת שלנו</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">אירועים לשליחה</label>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" value="message_received" id="eventMessageReceived" checked>
+                            <label class="form-check-label" for="eventMessageReceived">
+                                קבלת הודעה
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" value="message_sent" id="eventMessageSent" checked>
+                            <label class="form-check-label" for="eventMessageSent">
+                                שליחת הודעה
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" value="message_analyzed" id="eventMessageAnalyzed" checked>
+                            <label class="form-check-label" for="eventMessageAnalyzed">
+                                ניתוח הודעה
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="useAuthentication">
+                            <label class="form-check-label" for="useAuthentication">השתמש באימות</label>
+                        </div>
+                    </div>
+                    
+                    <div id="authenticationOptions" class="mb-3 d-none">
+                        <div class="mb-3">
+                            <label class="form-label">סוג אימות</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="authType" id="authTypeBearer" value="bearer" checked>
+                                <label class="form-check-label" for="authTypeBearer">
+                                    Bearer Token
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="authType" id="authTypeApiKey" value="api_key">
+                                <label class="form-check-label" for="authTypeApiKey">
+                                    API Key
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div id="bearerAuthOptions">
+                            <div class="mb-3">
+                                <label for="bearerToken" class="form-label">Bearer Token</label>
+                                <input type="text" class="form-control" id="bearerToken" placeholder="Enter your token">
+                            </div>
+                        </div>
+                        
+                        <div id="apiKeyAuthOptions" class="d-none">
+                            <div class="mb-3">
+                                <label for="apiKeyName" class="form-label">שם API Key</label>
+                                <input type="text" class="form-control" id="apiKeyName" placeholder="X-API-Key" value="X-API-Key">
+                            </div>
+                            <div class="mb-3">
+                                <label for="apiKeyValue" class="form-label">ערך API Key</label>
+                                <input type="text" class="form-control" id="apiKeyValue" placeholder="Enter API key value">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">מיקום API Key</label>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="apiKeyLocation" id="apiKeyLocationHeader" value="header" checked>
+                                    <label class="form-check-label" for="apiKeyLocationHeader">
+                                        HTTP Header
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="apiKeyLocation" id="apiKeyLocationQuery" value="query">
+                                    <label class="form-check-label" for="apiKeyLocationQuery">
+                                        Query Parameter
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">הגדר אינטגרציה</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header">
+                <h5 class="mb-0">API Endpoints למערכות חיצוניות</h5>
+            </div>
+            <div class="card-body">
+                <p>המערכת מספקת נקודות קצה שמערכות חיצוניות יכולות להשתמש בהן כדי לתקשר עם המערכת:</p>
+                
+                <div class="mb-3">
+                    <h6>שליחת הודעות</h6>
+                    <div class="alert alert-secondary" role="alert">
+                        <code>POST /api/integration/external/send</code>
+                        <div class="small mt-1">מאפשר למערכות חיצוניות לשלוח הודעות SMS דרך המערכת שלנו</div>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <h6>קבלת הודעות</h6>
+                    <div class="alert alert-secondary" role="alert">
+                        <code>POST /api/integration/external/receive</code>
+                        <div class="small mt-1">מאפשר למערכות חיצוניות לדמות קבלת הודעות SMS</div>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <h6>קבלת תצורת Webhooks</h6>
+                    <div class="alert alert-secondary" role="alert">
+                        <code>GET /api/integration/webhooks</code>
+                        <div class="small mt-1">מחזיר את רשימת ה-webhooks המוגדרים במערכת</div>
+                    </div>
+                </div>
+                
+                <div>
+                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#apiDocsModal">
+                        <i data-feather="book-open" class="me-1"></i>
+                        תיעוד API מלא
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-header">
+                <h5 class="mb-0">בדיקת אינטגרציה</h5>
+            </div>
+            <div class="card-body">
+                <form id="testWebhookForm" class="row g-3">
+                    <div class="col-md-6">
+                        <label for="testEventType" class="form-label">סוג אירוע</label>
+                        <select class="form-select" id="testEventType">
+                            <option value="test_event">אירוע בדיקה</option>
+                            <option value="message_received">קבלת הודעה</option>
+                            <option value="message_sent">שליחת הודעה</option>
+                            <option value="message_analyzed">ניתוח הודעה</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="testMessage" class="form-label">הודעה לבדיקה</label>
+                        <input type="text" class="form-control" id="testMessage" value="זוהי הודעת בדיקה לאינטגרציה">
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-primary">שלח אירוע בדיקה</button>
+                    </div>
+                </form>
+                
+                <div class="mt-4">
+                    <h6>תוצאות בדיקה</h6>
+                    <div class="alert alert-info" id="testResults">
+                        טרם בוצעה בדיקה
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal for adding a new webhook -->
+<div class="modal fade" id="addWebhookModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">הוספת Webhook חדש</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="addWebhookForm">
+                    <div class="mb-3">
+                        <label for="webhookId" class="form-label">מזהה ייחודי</label>
+                        <input type="text" class="form-control" id="webhookId" placeholder="webhook_name" required>
+                        <div class="form-text">מזהה ייחודי עבור webhook זה (אותיות, מספרים וקווים תחתונים בלבד)</div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="webhookName" class="form-label">שם תיאורי</label>
+                        <input type="text" class="form-control" id="webhookName" placeholder="שם תיאורי לאינטגרציה" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="webhookUrl" class="form-label">כתובת URL</label>
+                        <input type="url" class="form-control" id="webhookUrl" placeholder="https://example.com/webhook" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">אירועים לשליחה</label>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" value="message_received" id="webhookEventReceived" checked>
+                            <label class="form-check-label" for="webhookEventReceived">
+                                קבלת הודעה
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" value="message_sent" id="webhookEventSent" checked>
+                            <label class="form-check-label" for="webhookEventSent">
+                                שליחת הודעה
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" value="message_analyzed" id="webhookEventAnalyzed" checked>
+                            <label class="form-check-label" for="webhookEventAnalyzed">
+                                ניתוח הודעה
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="webhookEnabled" checked>
+                            <label class="form-check-label" for="webhookEnabled">מופעל</label>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="webhookUseAuth">
+                            <label class="form-check-label" for="webhookUseAuth">השתמש באימות</label>
+                        </div>
+                    </div>
+                    
+                    <div id="webhookAuthOptions" class="mb-3 d-none">
+                        <!-- Authentication options similar to the N8N form -->
+                        <div class="mb-3">
+                            <label class="form-label">סוג אימות</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="webhookAuthType" id="webhookAuthTypeBearer" value="bearer" checked>
+                                <label class="form-check-label" for="webhookAuthTypeBearer">
+                                    Bearer Token
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="webhookAuthType" id="webhookAuthTypeApiKey" value="api_key">
+                                <label class="form-check-label" for="webhookAuthTypeApiKey">
+                                    API Key
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div id="webhookBearerAuthOptions">
+                            <div class="mb-3">
+                                <label for="webhookBearerToken" class="form-label">Bearer Token</label>
+                                <input type="text" class="form-control" id="webhookBearerToken" placeholder="Enter your token">
+                            </div>
+                        </div>
+                        
+                        <div id="webhookApiKeyAuthOptions" class="d-none">
+                            <div class="mb-3">
+                                <label for="webhookApiKeyName" class="form-label">שם API Key</label>
+                                <input type="text" class="form-control" id="webhookApiKeyName" placeholder="X-API-Key" value="X-API-Key">
+                            </div>
+                            <div class="mb-3">
+                                <label for="webhookApiKeyValue" class="form-label">ערך API Key</label>
+                                <input type="text" class="form-control" id="webhookApiKeyValue" placeholder="Enter API key value">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">מיקום API Key</label>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="webhookApiKeyLocation" id="webhookApiKeyLocationHeader" value="header" checked>
+                                    <label class="form-check-label" for="webhookApiKeyLocationHeader">
+                                        HTTP Header
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="webhookApiKeyLocation" id="webhookApiKeyLocationQuery" value="query">
+                                    <label class="form-check-label" for="webhookApiKeyLocationQuery">
+                                        Query Parameter
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="webhookUseFilters">
+                            <label class="form-check-label" for="webhookUseFilters">השתמש בסינון הודעות</label>
+                        </div>
+                        <div class="form-text">סינון יאפשר לך לשלוח רק הודעות שמתאימות לתנאים מסוימים</div>
+                    </div>
+                    
+                    <div id="webhookFilterOptions" class="mb-3 d-none">
+                        <div class="mb-3">
+                            <label for="webhookFilterPhoneNumbers" class="form-label">מספרי טלפון (מופרדים בפסיקים)</label>
+                            <input type="text" class="form-control" id="webhookFilterPhoneNumbers" placeholder="0541111111,0542222222">
+                            <div class="form-text">שלח רק הודעות ממספרים אלה</div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="webhookFilterKeywords" class="form-label">מילות מפתח (מופרדות בפסיקים)</label>
+                            <input type="text" class="form-control" id="webhookFilterKeywords" placeholder="דחוף,חשוב,עזרה">
+                            <div class="form-text">שלח רק הודעות שמכילות מילות מפתח אלה</div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ביטול</button>
+                <button type="button" class="btn btn-primary" id="saveWebhookBtn">שמור</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal for API Documentation -->
+<div class="modal fade" id="apiDocsModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">תיעוד API אינטגרציות</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <h5>שליחת הודעות SMS</h5>
+                <pre><code>POST /api/integration/external/send
+
+// Request Body
+{
+  "to": "0541234567",
+  "message": "תוכן ההודעה",
+  "thread_id": 123, // אופציונלי
+  "template_id": 456, // אופציונלי
+  "template_vars": { // אופציונלי, רק אם template_id סופק
+    "שם": "ישראל",
+    "תאריך": "01/01/2025"
+  }
+}
+
+// Response
+{
+  "status": "success",
+  "message_id": 789,
+  "thread_id": 123
+}</code></pre>
+
+                <h5 class="mt-4">קבלת הודעות SMS</h5>
+                <pre><code>POST /api/integration/external/receive
+
+// Request Body
+{
+  "from": "0541234567",
+  "message": "תוכן ההודעה נכנסת",
+  "timestamp": "2025-01-01T12:00:00Z", // אופציונלי
+  "message_id": "ext-123", // אופציונלי, מזהה חיצוני
+  "source": "external_system" // אופציונלי, מקור ההודעה
+}
+
+// Response
+{
+  "success": true,
+  "message": "Message processed successfully",
+  "details": {
+    "status": "success",
+    "message_id": 789
+  }
+}</code></pre>
+
+                <h5 class="mt-4">ניהול Webhooks</h5>
+                <pre><code>// קבלת כל ה-webhooks המוגדרים
+GET /api/integration/webhooks
+
+// הוספה או עדכון webhook
+POST /api/integration/webhooks
+{
+  "id": "my_webhook",
+  "name": "My Webhook",
+  "url": "https://example.com/webhook",
+  "enabled": true,
+  "events": ["message_received", "message_sent"],
+  "auth_type": "bearer", // אופציונלי: bearer, api_key, או null
+  "auth_token": "your-token", // אופציונלי
+  "auth_param_name": "X-API-Key", // אופציונלי, רק עבור auth_type="api_key"
+  "auth_location": "header", // אופציונלי: header או query
+  "filter_rules": { // אופציונלי
+    "phone_numbers": ["0541111111", "0542222222"],
+    "contains_keywords": ["דחוף", "חשוב"]
+  }
+}
+
+// מחיקת webhook
+DELETE /api/integration/webhooks/{webhook_id}</code></pre>
+
+                <h5 class="mt-4">בדיקת Webhook</h5>
+                <pre><code>POST /api/integration/test
+{
+  "event_type": "test_event",
+  "message": "הודעת בדיקה",
+  "custom_data": {} // אופציונלי, נתונים נוספים
+}
+
+// Response
+{
+  "status": "success",
+  "message": "Test webhook forwarding completed",
+  "result": {
+    "success": true,
+    "forwarded": true,
+    "results": {
+      "webhook_id": {
+        "success": true,
+        "status_code": 200,
+        "response": "..."
+      }
+    }
+  }
+}</code></pre>
+
+                <h5 class="mt-4">הגדרה מהירה של N8N</h5>
+                <pre><code>POST /api/integration/n8n/setup
+{
+  "webhook_url": "https://your-n8n-instance.com/webhook/...",
+  "events": ["message_received", "message_sent", "message_analyzed"],
+  "auth_type": "bearer", // אופציונלי
+  "auth_token": "your-token", // אופציונלי
+  "auth_param_name": "X-API-Key", // אופציונלי
+  "auth_location": "header", // אופציונלי
+  "filter_rules": {} // אופציונלי
+}
+
+// Response
+{
+  "status": "success",
+  "message": "N8N integration set up successfully",
+  "webhook_id": "n8n_integration",
+  "integration_endpoints": {
+    "send_sms": "http://example.com/api/integration/external/send",
+    "receive_sms": "http://example.com/api/integration/external/receive"
+  }
+}</code></pre>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">סגור</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="/static/js/integrations.js"></script>
+{% endblock %}

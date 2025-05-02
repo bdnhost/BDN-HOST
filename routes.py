@@ -9,10 +9,15 @@ from services.sms_service import parse_incoming_sms, send_sms
 from services.llm_service import analyze_message, generate_response
 from services.analytics_service import update_analytics
 from services.log_service import get_file_logs, get_recent_logs
+from services.integration_service import forward_event_to_webhook
+from config import Config
 
 logger = logging.getLogger(__name__)
 
 def register_routes(app):
+    # Register integration routes
+    from integration_routes import register_integration_routes
+    register_integration_routes(app)
     
     @app.route('/')
     def index():
@@ -292,6 +297,18 @@ def register_routes(app):
             # Update analytics
             update_analytics(message_received=True)
             
+            # Forward the incoming message event to any registered webhooks
+            message_data = {
+                'message_id': message.id,
+                'thread_id': thread.id,
+                'phone_number': phone.number,
+                'message': message_content,
+                'direction': 'inbound',
+                'status': 'received',
+                'received_at': message.sent_at.isoformat()
+            }
+            forward_event_to_webhook('message_received', message_data)
+            
             # Process with AI if auto-response is enabled
             auto_response_setting = Setting.query.filter_by(key='auto_response_enabled').first()
             llm_auto_response_setting = Setting.query.filter_by(key='llm_auto_response_enabled').first()
@@ -458,6 +475,21 @@ def register_routes(app):
             # Update thread timestamp
             thread.updated_at = datetime.utcnow()
             db.session.commit()
+            
+            # Forward the outgoing message event to registered webhooks
+            message_data = {
+                'message_id': outbound_message.id,
+                'thread_id': thread_id,
+                'phone_number': phone_number,
+                'message': final_message,
+                'direction': 'outbound',
+                'status': 'sent',
+                'sent_at': datetime.utcnow().isoformat(),
+                'template_id': template_id if template_id else None,
+                'template_name': template.name if template else None,
+                'message_type': method
+            }
+            forward_event_to_webhook('message_sent', message_data)
             
             # Update analytics
             update_analytics(

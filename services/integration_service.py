@@ -1,0 +1,327 @@
+import os
+import json
+import logging
+import requests
+from datetime import datetime
+from urllib.parse import urljoin
+
+from config import Config
+from services.log_service import log_sms_event
+
+logger = logging.getLogger(__name__)
+
+def forward_event_to_webhook(event_type, data):
+    """
+    Forward an event to external webhooks registered in the system
+    
+    Args:
+        event_type (str): Type of event (message_received, message_sent, analysis_complete, etc.)
+        data (dict): Event data payload
+        
+    Returns:
+        dict: Dictionary containing success status and results from all webhooks
+    """
+    try:
+        # Get configured webhooks from environment or settings
+        webhooks = get_registered_webhooks()
+        if not webhooks:
+            logger.debug(f"No webhooks configured for event type: {event_type}")
+            return {"success": True, "forwarded": False, "message": "No webhooks configured"}
+        
+        # Prepare the event payload
+        payload = {
+            "event_type": event_type,
+            "timestamp": datetime.utcnow().isoformat(),
+            "data": data
+        }
+        
+        # Track results for each webhook
+        results = {}
+        any_success = False
+        
+        # Forward to each configured webhook
+        for webhook_id, webhook_config in webhooks.items():
+            # Check if this webhook should receive this event type
+            if not should_forward_event(webhook_config, event_type, data):
+                logger.debug(f"Skipping webhook {webhook_id} for event {event_type} due to rules")
+                continue
+                
+            # Send the webhook request
+            try:
+                webhook_url = webhook_config.get('url')
+                if not webhook_url:
+                    logger.warning(f"Missing URL for webhook {webhook_id}")
+                    continue
+                    
+                headers = {
+                    "Content-Type": "application/json"
+                }
+                
+                # Add authentication if configured
+                if webhook_config.get('auth_type') == 'bearer':
+                    headers["Authorization"] = f"Bearer {webhook_config.get('auth_token', '')}"  
+                elif webhook_config.get('auth_type') == 'api_key':
+                    # Add as query param or header based on config
+                    if webhook_config.get('auth_location') == 'query':
+                        webhook_url = add_query_param(webhook_url, 
+                                                      webhook_config.get('auth_param_name', 'api_key'), 
+                                                      webhook_config.get('auth_token', ''))
+                    else:  # header
+                        headers[webhook_config.get('auth_param_name', 'X-API-Key')] = webhook_config.get('auth_token', '')
+                
+                response = requests.post(
+                    webhook_url,
+                    json=payload,
+                    headers=headers,
+                    timeout=10  # Set a reasonable timeout
+                )
+                
+                success = 200 <= response.status_code < 300
+                if success:
+                    any_success = True
+                    
+                results[webhook_id] = {
+                    "success": success,
+                    "status_code": response.status_code,
+                    "response": response.text[:100]  # Truncate long responses
+                }
+                
+                # Log the webhook attempt
+                log_webhook_attempt(webhook_id, event_type, success, response.status_code)
+                
+            except Exception as e:
+                logger.error(f"Error forwarding to webhook {webhook_id}: {str(e)}")
+                results[webhook_id] = {
+                    "success": False,
+                    "error": str(e)
+                }
+                log_webhook_attempt(webhook_id, event_type, False, error=str(e))
+        
+        return {
+            "success": True,
+            "forwarded": any_success,
+            "results": results
+        }
+        
+    except Exception as e:
+        logger.error(f"Error in webhook forwarding service: {str(e)}")
+        return {"success": False, "error": str(e)}
+
+
+def get_registered_webhooks():
+    """
+    Get all registered webhooks from the configuration
+    
+    Returns:
+        dict: Dictionary of webhook configurations
+    """
+    try:
+        # First check environment variables
+        webhook_config_var = os.environ.get("SMS_WEBHOOKS")
+        if webhook_config_var:
+            try:
+                return json.loads(webhook_config_var)
+            except json.JSONDecodeError:
+                logger.error("Invalid JSON in SMS_WEBHOOKS environment variable")
+        
+        # Then check database settings
+        from models import Setting
+        webhook_setting = Setting.query.filter_by(key='sms_webhooks').first()
+        if webhook_setting and webhook_setting.value:
+            try:
+                return json.loads(webhook_setting.value)
+            except json.JSONDecodeError:
+                logger.error("Invalid JSON in sms_webhooks setting value")
+        
+        # Return default configuration
+        return get_default_webhooks()
+        
+    except Exception as e:
+        logger.error(f"Error getting webhooks: {str(e)}")
+        return {}
+
+
+def get_default_webhooks():
+    """
+    Get default webhook configurations 
+    
+    Returns:
+        dict: Dictionary of default webhook configurations
+    """
+    # Start with empty dict
+    webhooks = {}
+    
+    # If N8N webhooks are configured, add them
+    n8n_url = os.environ.get("N8N_WEBHOOK_URL")
+    if n8n_url:
+        webhooks["n8n_default"] = {
+            "name": "N8N Integration",
+            "url": n8n_url,
+            "enabled": True,
+            "events": ["message_received", "message_sent", "message_analyzed"],
+            "auth_type": None
+        }
+        
+        # Check for additional auth
+        n8n_auth_type = os.environ.get("N8N_AUTH_TYPE") 
+        if n8n_auth_type == "bearer":
+            webhooks["n8n_default"]["auth_type"] = "bearer"
+            webhooks["n8n_default"]["auth_token"] = os.environ.get("N8N_AUTH_TOKEN", "")
+        elif n8n_auth_type == "api_key":
+            webhooks["n8n_default"]["auth_type"] = "api_key"
+            webhooks["n8n_default"]["auth_param_name"] = os.environ.get("N8N_AUTH_PARAM_NAME", "api_key")
+            webhooks["n8n_default"]["auth_location"] = os.environ.get("N8N_AUTH_LOCATION", "header")
+            webhooks["n8n_default"]["auth_token"] = os.environ.get("N8N_AUTH_TOKEN", "")
+    
+    return webhooks
+
+
+def should_forward_event(webhook_config, event_type, data):
+    """
+    Determine if an event should be forwarded based on webhook configuration rules
+    
+    Args:
+        webhook_config (dict): The webhook configuration
+        event_type (str): The event type
+        data (dict): The event data
+        
+    Returns:
+        bool: True if event should be forwarded, False otherwise
+    """
+    # Check if webhook is enabled
+    if not webhook_config.get('enabled', True):
+        return False
+        
+    # Check if this event type is in the allowed list
+    allowed_events = webhook_config.get('events', [])
+    if allowed_events and event_type not in allowed_events:
+        return False
+        
+    # Check for additional filtering rules
+    filter_rules = webhook_config.get('filter_rules', {})
+    if filter_rules:
+        # Simple implementation of rules engine
+        # For example: filter by phone number, message content, etc.
+        if 'phone_numbers' in filter_rules and data.get('phone_number'):
+            if data['phone_number'] not in filter_rules['phone_numbers']:
+                return False
+                
+        if 'contains_keywords' in filter_rules and data.get('message'):
+            keywords = filter_rules['contains_keywords']
+            message = data['message'].lower()
+            if not any(keyword.lower() in message for keyword in keywords):
+                return False
+                
+    # If passes all checks, allow forwarding
+    return True
+
+
+def add_query_param(url, param_name, param_value):
+    """
+    Add a query parameter to a URL
+    
+    Args:
+        url (str): The base URL
+        param_name (str): The parameter name
+        param_value (str): The parameter value
+        
+    Returns:
+        str: URL with added query parameter
+    """
+    separator = '&' if '?' in url else '?'
+    return f"{url}{separator}{param_name}={param_value}"
+
+
+def log_webhook_attempt(webhook_id, event_type, success, status_code=None, error=None):
+    """
+    Log a webhook forwarding attempt
+    
+    Args:
+        webhook_id (str): The webhook identifier
+        event_type (str): The event type
+        success (bool): Whether the webhook call succeeded
+        status_code (int, optional): HTTP status code if available
+        error (str, optional): Error message if failed
+    """
+    event_data = {
+        "webhook_id": webhook_id,
+        "event_type": event_type,
+        "success": success
+    }
+    
+    if status_code:
+        event_data["status_code"] = status_code
+        
+    if error:
+        event_data["error"] = error
+        
+    log_sms_event('webhook_forwarded', event_data)
+    
+
+def receive_external_message(data):
+    """
+    Process an incoming message from an external system
+    
+    Args:
+        data (dict): The message data containing at minimum 'from', 'to', and 'message'
+        
+    Returns:
+        dict: Result of message processing
+    """
+    try:
+        # Validate required fields
+        required_fields = ['from', 'message']
+        for field in required_fields:
+            if field not in data:
+                return {"success": False, "error": f"Missing required field: {field}"}
+        
+        # Format into expected webhook format for incoming SMS
+        webhook_data = {
+            'sender': data.get('from'),
+            'receiver': data.get('to', Config.SMS4FREE_USERNAME),  # Default to system number
+            'msg': data.get('message')
+        }
+        
+        # Add optional SMS provider specific fields if provided
+        for key in ['message_id', 'timestamp', 'status']:
+            if key in data:
+                webhook_data[key] = data[key]
+                
+        # Log the incoming external message
+        log_sms_event('external_message_received', {
+            "source": data.get('source', 'external_api'),
+            "phone": data.get('from'),
+            "message_length": len(data.get('message', ''))
+        })
+        
+        # Import here to avoid circular imports
+        from routes import incoming_sms
+        
+        # Create a mock request object with the webhook data
+        class MockRequest:
+            def __init__(self, json_data):
+                self.json = json_data
+                self._json = json_data
+                
+            def get_json(self):
+                return self._json
+                
+            @property
+            def is_json(self):
+                return True
+                
+        mock_request = MockRequest(webhook_data)
+        
+        # Call the incoming SMS handler
+        result, status_code = incoming_sms(mock_request)
+        
+        # Return the result
+        return {
+            "success": status_code == 200,
+            "message": "Message processed successfully" if status_code == 200 else "Error processing message",
+            "details": result
+        }
+        
+    except Exception as e:
+        logger.error(f"Error processing external message: {str(e)}")
+        return {"success": False, "error": str(e)}
