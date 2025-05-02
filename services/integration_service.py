@@ -39,6 +39,9 @@ def forward_event_to_webhook(event_type, data):
         results = {}
         any_success = False
         
+        # Track any ticket_id we might get from webhooks
+        payload_ticket_id = None
+        
         # Forward to each configured webhook
         for webhook_id, webhook_config in webhooks.items():
             # Check if this webhook should receive this event type
@@ -80,10 +83,33 @@ def forward_event_to_webhook(event_type, data):
                 if success:
                     any_success = True
                     
+                # Log the complete response from N8N for debugging
+                logger.debug(f"Full N8N response from {webhook_id}: {response.status_code} - {response.text}")
+                
+                try:
+                    # Try to parse the response as JSON
+                    response_json = response.json()
+                    logger.debug(f"Parsed JSON response from {webhook_id}: {response_json}")
+                    
+                    # Check for ticket_id in various fields
+                    ticket_id = None
+                    if isinstance(response_json, dict):
+                        ticket_id = response_json.get('id') or response_json.get('ticket_id') or None
+                        if not ticket_id and 'response' in response_json:
+                            ticket_id = response_json.get('response', {}).get('id')
+                        logger.debug(f"Extracted ticket_id from webhook response: {ticket_id}")
+                        
+                        # Store the first valid ticket_id we find
+                        if ticket_id and not payload_ticket_id:
+                            payload_ticket_id = ticket_id
+                except Exception as json_err:
+                    logger.debug(f"Could not parse response as JSON: {str(json_err)}")
+                
                 results[webhook_id] = {
                     "success": success,
                     "status_code": response.status_code,
-                    "response": response.text[:100]  # Truncate long responses
+                    "response": response.text[:100],  # Truncate long responses
+                    "ticket_id": ticket_id
                 }
                 
                 # Log the webhook attempt
@@ -97,11 +123,17 @@ def forward_event_to_webhook(event_type, data):
                 }
                 log_webhook_attempt(webhook_id, event_type, False, error=str(e))
         
-        return {
+        # Add the ticket_id to the response if we found one
+        response_data = {
             "success": True,
             "forwarded": any_success,
             "results": results
         }
+        
+        if payload_ticket_id:
+            response_data["ticket_id"] = payload_ticket_id
+            
+        return response_data
         
     except Exception as e:
         logger.error(f"Error in webhook forwarding service: {str(e)}")
