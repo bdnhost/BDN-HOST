@@ -156,27 +156,54 @@ def generate_response(message, analysis=None, ticket_id=None):
         # Add ticket information if available
         ticket_info = ""
         if ticket_id:
-            ticket_info = f"\nTicket ID: {ticket_id} (Please include this reference number in your response)"
+            # Log that we're including a ticket ID
+            logger.debug(f"Including ticket ID in response prompt: {ticket_id}")
+            ticket_info = f"\nTicket ID: {ticket_id} (Please include this reference number in your response, it should be prominently displayed)"
 
-        # Create response prompt
-        response_prompt = f"""
-        You are an AI assistant for a business replying to SMS messages. Generate a brief, helpful, 
-        and professional response to the following SMS message.
+        # Detect language to adjust the prompt
+        language = analysis.get('language', 'en') if analysis else 'en'
+        is_hebrew = language == 'he' or language == 'iw'
+        
+        # Create response prompt with language specific instructions
+        if is_hebrew:
+            response_prompt = f"""
+            You are an AI assistant for a business replying to SMS messages in Hebrew. Generate a brief, helpful, 
+            and professional response to the following SMS message in Hebrew.
 
-        {context}{ticket_info}
-        
-        Original SMS: "{message}"
-        
-        Requirements:
-        1. Keep the response concise (under 160 characters if possible)
-        2. Be friendly but professional
-        3. Address the customer's needs or questions directly
-        4. Include a call to action if appropriate
-        5. Do not include quotation marks or formatting in your response
-        6. If a Ticket ID is provided above, make sure to include it in your response
-        
-        Your SMS response:
-        """
+            {context}{ticket_info}
+            
+            Original SMS: "{message}"
+            
+            Requirements:
+            1. Keep the response concise (under 160 characters if possible)
+            2. Be friendly but professional in Hebrew
+            3. Address the customer's needs or questions directly
+            4. Include a call to action if appropriate
+            5. Do not include quotation marks or formatting in your response
+            6. If a Ticket ID is provided above, make sure to include it in your response with text like "מספר פנייה: [TICKET_ID]"
+            7. Write in Hebrew only, and ensure correct RTL formatting
+            
+            Your SMS response in Hebrew:
+            """
+        else:
+            response_prompt = f"""
+            You are an AI assistant for a business replying to SMS messages. Generate a brief, helpful, 
+            and professional response to the following SMS message.
+
+            {context}{ticket_info}
+            
+            Original SMS: "{message}"
+            
+            Requirements:
+            1. Keep the response concise (under 160 characters if possible)
+            2. Be friendly but professional
+            3. Address the customer's needs or questions directly
+            4. Include a call to action if appropriate
+            5. Do not include quotation marks or formatting in your response
+            6. If a Ticket ID is provided above, make sure to include it in your response with text like "Reference number: [TICKET_ID]"
+            
+            Your SMS response:
+            """
         
         # Call DeepSeek API
         response = call_deepseek_api(response_prompt)
@@ -192,6 +219,11 @@ def generate_response(message, analysis=None, ticket_id=None):
         # Remove any markdown formatting or quotation marks
         if "Your SMS response:" in content:
             content = content.split("Your SMS response:")[1].strip()
+        elif "Your SMS response in Hebrew:" in content:
+            content = content.split("Your SMS response in Hebrew:")[1].strip()
+        # Handle other potential markers
+        elif "SMS response:" in content:
+            content = content.split("SMS response:")[1].strip()
             
         # Remove any quotes
         content = content.replace('"', '').replace('\'', '')
@@ -223,11 +255,16 @@ def call_deepseek_api(prompt):
             "Authorization": f"Bearer {Config.DEEPSEEK_API_KEY}"
         }
         
+        # Add parameters for better DeepSeek API control
         data = {
             "model": Config.DEEPSEEK_MODEL,
             "messages": [
+                {"role": "system", "content": "You are an AI assistant supporting both English and Hebrew. When responding in Hebrew, make sure to format responses properly for right-to-left text."},
                 {"role": "user", "content": prompt}
-            ]
+            ],
+            "temperature": 0.7,  # Add some creativity but keep responses consistent
+            "max_tokens": 300,   # Limit token length for SMS responses
+            "top_p": 0.95       # Use nucleus sampling for more natural responses
         }
         
         response = requests.post(

@@ -308,7 +308,16 @@ def register_routes(app):
                 'status': 'received',
                 'received_at': message.sent_at.isoformat()
             }
-            forward_event_to_webhook('message_received', message_data)
+            
+            # Forward to webhooks and capture the returned ticket_id if any
+            webhook_result = forward_event_to_webhook('message_received', message_data)
+            
+            # Check if we got a ticket_id from the webhook
+            if webhook_result and webhook_result.get('ticket_id'):
+                # Update the message with the ticket_id from N8N
+                message.ticket_id = webhook_result.get('ticket_id')
+                logger.debug(f"Set ticket_id from webhook: {message.ticket_id}")
+                db.session.commit()
             
             # Process with AI if auto-response is enabled
             auto_response_setting = Setting.query.filter_by(key='auto_response_enabled').first()
