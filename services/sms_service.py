@@ -27,15 +27,17 @@ def send_sms(phone_number, message):
             'message_length': len(message)
         }, f"Attempting to send SMS to {phone_number}")
         
-        # Ensure phone number is in the correct format
-        original_number = phone_number  # Save for logging
-        if not phone_number.startswith('+'):
-            # Add default country code if not present
-            if not phone_number.startswith(Config.DEFAULT_COUNTRY_CODE):
-                phone_number = Config.DEFAULT_COUNTRY_CODE + phone_number
-                
-        # Remove any + prefix as the API might not accept it
-        phone_number = phone_number.replace('+', '')
+        # Save original format for logging
+        original_number = phone_number
+        
+        # For SMS4FREE we don't need to modify the number format - the API expects exact format
+        # Just strip any non-digits or unwanted prefixes to be safe
+        if phone_number.startswith('+'):
+            phone_number = phone_number[1:]
+        
+        # Remove any default country code if present - SMS4FREE API prefers format without it
+        if phone_number.startswith(Config.DEFAULT_COUNTRY_CODE) and len(phone_number) > len(Config.DEFAULT_COUNTRY_CODE):
+            phone_number = phone_number[len(Config.DEFAULT_COUNTRY_CODE):]
         
         if original_number != phone_number:
             log_sms_event('number_formatted', {
@@ -94,20 +96,39 @@ def send_sms(phone_number, message):
                 response_data = response.json()
                 
                 # Check for API-specific success indicators
-                # Note: Adjust this based on the actual sms4free API response format
-                if 'success' in response_data and response_data['success']:
-                    message_id = response_data.get('message_id', str(datetime.now().timestamp()))
+                # SMS4FREE API returns status > 0 for success 
+                # (number of recipients the message was sent to)
+                if 'status' in response_data and response_data['status'] > 0:
+                    message_id = str(datetime.now().timestamp())
                     
                     # Log successful SMS
                     log_sms_event('outgoing_success', {
                         'message_id': message_id,
-                        'recipient': phone_number
+                        'recipient': phone_number,
+                        'response': response_data
                     }, f"Successfully sent SMS to {phone_number} (ID: {message_id})")
                     
                     return {
                         'success': True,
                         'id': message_id,
-                        'status': 'sent'
+                        'status': 'sent',
+                        'recipients_count': response_data['status']
+                    }
+                elif 'status' in response_data and response_data['status'] <= 0:
+                    # API returned an error code
+                    error_code = response_data['status']
+                    error_message = response_data.get('message', 'Unknown API error')
+                    
+                    # Log API-specific error
+                    log_sms_event('api_error', {
+                        'error_code': error_code,
+                        'error_message': error_message,
+                        'recipient': phone_number
+                    }, f"SMS4FREE API error: {error_message} (code: {error_code})")
+                    
+                    return {
+                        'success': False,
+                        'error': f"API Error: {error_message} (code: {error_code})"
                     }
             except ValueError:
                 # Could not parse JSON
