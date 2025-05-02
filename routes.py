@@ -73,6 +73,7 @@ def register_routes(app):
         page = request.args.get('page', 1, type=int)
         direction = request.args.get('direction', None)
         status = request.args.get('status', None)
+        business_category = request.args.get('business', None)
         
         # Base query
         query = Message.query
@@ -82,6 +83,8 @@ def register_routes(app):
             query = query.filter_by(direction=direction)
         if status:
             query = query.filter_by(status=status)
+        if business_category:
+            query = query.filter_by(business_category=business_category)
             
         # Order by sent time, newest first
         messages = query.order_by(Message.sent_at.desc()).paginate(page=page, per_page=20)

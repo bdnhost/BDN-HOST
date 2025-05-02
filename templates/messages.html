@@ -142,7 +142,7 @@
             
             {% if messages.has_next %}
                 <li class="page-item">
-                    <a class="page-link" href="{{ url_for('messages', page=messages.next_num, direction=request.args.get('direction'), status=request.args.get('status')) }}" aria-label="Next">
+                    <a class="page-link" href="{{ url_for('messages', page=messages.next_num, direction=request.args.get('direction'), status=request.args.get('status'), business=request.args.get('business')) }}" aria-label="Next">
                         <span aria-hidden="true">&raquo;</span>
                     </a>
                 </li>
