@@ -35,7 +35,7 @@ def analyze_message(message, context=None):
                     context_section += f"{direction}: {msg.get('content')}\n"
                 context_section += "\n"
                 
-        # Create advanced analysis prompt for DeepSeek
+        # Create enhanced analysis prompt with improved categorization guidance for DeepSeek
         analysis_prompt = f"""
         Analyze the following SMS message and provide detailed structured output with these fields:
         - sentiment: (positive, negative, neutral, or mixed)
@@ -48,17 +48,56 @@ def analyze_message(message, context=None):
         - priority_level: (1-5 scale, where 5 is highest priority)
         - suggested_response_type: (automated, template, personal_follow_up)
         - tone: (formal, casual, angry, satisfied, confused, etc.)
-        - language: (detected language of the message)
+        - language: (detected language of the message - use 'he' for Hebrew)
         - summary: (brief 1-2 sentence summary)
-        - business_category: (Classify this message into exactly ONE of these business domains based on content relevance, considering these detailed criteria:
-            * "real_estate" - For messages about: "נדלן בכפר", real estate in Galilee/Western Galilee, properties, housing, lands, rentals, property investments, village housing, rural properties, real estate agents, property listings, property prices, home buying, selling property, land plots, property viewings, real estate consulting services, property market trends, housing development, rental properties, home values, real estate investments, mortgage inquiries, property valuations
-            * "web_development" - For messages about: "BDNHOST", website development, hosting services, domain names, web design, programming services, software development, mobile apps, system architecture, AI systems, chatbots, machine learning solutions, natural language processing, data analysis, computer vision, image recognition, voice recognition, predictive analytics, custom software, web applications, AI-powered tools, intelligent systems, automation services, cloud solutions, APIs, technical implementations
-            * "education" - For messages about: training programs, courses, workshops, tutorials, educational content, teaching, learning, skill development, professional development, AI training, technology education, API tutorials, coding classes, development courses, tech education, lectures, online courses, professional certifications, technical workshops, learning materials, education programs, course pricing, class schedules, educational consulting, tutoring services, training dates, course registration, learning paths, educational resources, professional skills training
-            * "general" - ONLY if it definitely doesn't match any of the above categories)
+        - business_category: Classify this message into EXACTLY ONE of these business categories, paying careful attention to these specific criteria:
+        
+          1. "real_estate" - Assign this category when the message mentions ANY of the following topics:
+             - The phrase "נדלן בכפר" or "נדל"ן בכפר" (real estate in the village)
+             - Properties in the Galilee or Western Galilee
+             - Houses, apartments, land, plots for sale or rent
+             - Property investments, buying or selling real estate
+             - Real estate agents, property viewings, property market
+             - Rural properties, village housing
+             - Land prices, property valuations, home values
+             - Rental properties, vacation rentals
+             - Real estate consulting services
+             - Property taxation or regulations
+          
+          2. "web_development" - Assign this category when the message mentions ANY of the following topics:
+             - The name "BDNHOST" or website hosting services
+             - Website development, web design, programming
+             - Domain names, DNS, website maintenance
+             - Software development, mobile apps
+             - AI systems, chatbots, machine learning
+             - Data analysis, algorithms, automation
+             - Computer vision, image or voice recognition
+             - Custom software, web applications
+             - Cloud solutions, APIs, technical implementations
+             - SEO, digital marketing for websites
+          
+          3. "education" - Assign this category when the message mentions ANY of the following topics:
+             - Training programs, courses, workshops
+             - Tutorials, educational content
+             - Learning, skill development, professional development
+             - AI training, technology education
+             - Lectures, classes, coursework
+             - Online courses, professional certifications
+             - Technical workshops, learning materials
+             - Course pricing, class schedules
+             - Educational consulting, tutoring
+             - Course registration, learning paths
+          
+          4. "general" - ONLY assign this if the message definitely cannot be classified into any of the above categories.
         
         {context_section}Current SMS: "{message}"
         
-        Analyze deeply but respond only with a valid JSON object containing these fields.
+        Analyze deeply, considering both Hebrew and English content, but respond only with a valid JSON object containing all these fields.  
+        Make sure your business_category classification is ACCURATE based on the specific criteria above, and is one of: "real_estate", "web_development", "education", or "general".  
+        Pay special attention to terms in Hebrew that might indicate the business category.  
+        Remember, this classification is VERY IMPORTANT for proper message routing.  
+        If the message contains multiple category indicators, choose the MOST PROMINENT one.  
+        Always return your analysis as valid, parseable JSON.
         """
         
         # Call DeepSeek API
@@ -313,7 +352,7 @@ def generate_response(message, analysis=None, ticket_id=None):
 
 def call_deepseek_api(prompt):
     """
-    Make a call to the DeepSeek LLM API
+    Make a call to the DeepSeek LLM API with improved parameters and error handling
     
     Args:
         prompt (str): The prompt to send to the API
@@ -327,16 +366,38 @@ def call_deepseek_api(prompt):
             "Authorization": f"Bearer {Config.DEEPSEEK_API_KEY}"
         }
         
-        # Add parameters for better DeepSeek API control
+        # Check if we're analyzing a message or generating a response
+        is_analysis = "Analyze the following SMS message" in prompt
+        
+        # Tailor system prompt based on function
+        system_prompt = ""  
+        if is_analysis:
+            system_prompt = """You are an advanced message analysis system that accurately categorizes and extracts insights from SMS messages. 
+            You excel at business domain classification, particularly in distinguishing between real estate, web development, and educational content. 
+            Always analyze thoroughly before categorizing."""
+            # Use higher temperature for analyses to be more definitive in classifications
+            temperature = 0.4
+            max_tokens = 800
+        else:
+            system_prompt = """You are an AI assistant supporting both English and Hebrew, specializing in business communications.
+            When responding in Hebrew, make sure to format responses properly for right-to-left text.
+            Your responses are concise, helpful and directly address the customer's needs.
+            You represent businesses in real estate, web development, and education."""
+            # Lower temperature for responses to be more consistent and on-brand
+            temperature = 0.7
+            max_tokens = 300
+        
+        # Enhanced parameters for better DeepSeek API control
         data = {
             "model": Config.DEEPSEEK_MODEL,
             "messages": [
-                {"role": "system", "content": "You are an AI assistant supporting both English and Hebrew. When responding in Hebrew, make sure to format responses properly for right-to-left text."},
+                {"role": "system", "content": system_prompt},
                 {"role": "user", "content": prompt}
             ],
-            "temperature": 0.7,  # Add some creativity but keep responses consistent
-            "max_tokens": 300,   # Limit token length for SMS responses
-            "top_p": 0.95       # Use nucleus sampling for more natural responses
+            "temperature": temperature,
+            "max_tokens": max_tokens,
+            "top_p": 0.95,        # Use nucleus sampling for more natural responses
+            "frequency_penalty": 0.2  # Slightly reduce repetition in responses
         }
         
         response = requests.post(

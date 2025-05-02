@@ -813,16 +813,29 @@ def register_routes(app):
             campaigns = Campaign.query.order_by(Campaign.created_at.desc()).all()
         except Exception as e:
             logger.error(f"Error loading campaigns: {str(e)}")
-            # Simple fallback query - get only essential fields
-            campaigns = db.session.query(
-                Campaign.id,
-                Campaign.name,
-                Campaign.description,
-                Campaign.campaign_type,
-                Campaign.status,
-                Campaign.created_at,
-                Campaign.scheduled_start
-            ).order_by(Campaign.created_at.desc()).all()
+            
+            # Try to rollback any failed transactions
+            try:
+                db.session.rollback()
+                logger.info("Successfully rolled back failed transaction")
+            except Exception as rollback_error:
+                logger.error(f"Error rolling back transaction: {str(rollback_error)}")
+            
+            # Try again with a simple query after rollback
+            try:
+                # Simple fallback query - get only essential fields
+                campaigns = db.session.query(
+                    Campaign.id,
+                    Campaign.name,
+                    Campaign.description,
+                    Campaign.campaign_type,
+                    Campaign.status,
+                    Campaign.created_at,
+                    Campaign.scheduled_start
+                ).order_by(Campaign.created_at.desc()).all()
+            except Exception as retry_error:
+                logger.error(f"Still failed to load campaigns after rollback: {str(retry_error)}")
+                campaigns = []  # Empty list as a last resort
         
         # Get campaign-specific templates
         templates = Template.query.filter_by(is_active=True).all()
@@ -863,8 +876,23 @@ def register_routes(app):
             campaign = Campaign.query.get_or_404(campaign_id)
         except Exception as e:
             logger.error(f"Error loading campaign: {str(e)}")
-            flash('שגיאה בטעינת הקמפיין. אנא נסה שוב מאוחר יותר.', 'danger')
-            return redirect(url_for('campaigns_page'))
+            
+            # Try to rollback any failed transactions
+            try:
+                db.session.rollback()
+                logger.info("Successfully rolled back failed transaction in view_campaign")
+                
+                # Try again after rollback
+                try:
+                    campaign = Campaign.query.get_or_404(campaign_id)
+                except Exception as retry_error:
+                    logger.error(f"Still failed to load campaign after rollback: {str(retry_error)}")
+                    flash('שגיאה בטעינת הקמפיין. אנא נסה שוב מאוחר יותר.', 'danger')
+                    return redirect(url_for('campaigns_page'))
+            except Exception as rollback_error:
+                logger.error(f"Error rolling back transaction in view_campaign: {str(rollback_error)}")
+                flash('שגיאה בטעינת הקמפיין. אנא נסה שוב מאוחר יותר.', 'danger')
+                return redirect(url_for('campaigns_page'))
         
         # Get campaign messages
         campaign_messages = CampaignMessage.query.filter_by(campaign_id=campaign_id).order_by(CampaignMessage.sequence_order).all()
