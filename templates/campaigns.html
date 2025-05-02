@@ -1,0 +1,312 @@
+{% extends 'layout.html' %}
+
+{% block title %}קמפיינים | SMS AI Dashboard{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4" dir="rtl">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0">ניהול קמפיינים</h1>
+        <div>
+            <button class="btn btn-sm btn-outline-secondary me-2" data-bs-toggle="modal" data-bs-target="#filterModal">
+                <i class="bi bi-funnel"></i> סינון
+            </button>
+            <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#newCampaignModal">
+                <i class="bi bi-plus-lg"></i> קמפיין חדש
+            </button>
+        </div>
+    </div>
+
+    <!-- Campaign type tabs -->
+    <ul class="nav nav-tabs mb-4" id="campaignTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="all-tab" data-bs-toggle="tab" data-bs-target="#all-campaigns" 
+                type="button" role="tab" aria-controls="all-campaigns" aria-selected="true">
+                כל הקמפיינים
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="real-estate-tab" data-bs-toggle="tab" data-bs-target="#real-estate-campaigns" 
+                type="button" role="tab" aria-controls="real-estate-campaigns" aria-selected="false">
+                <span class="badge bg-real-estate me-1">■</span> נדל"ן
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="web-dev-tab" data-bs-toggle="tab" data-bs-target="#web-dev-campaigns" 
+                type="button" role="tab" aria-controls="web-dev-campaigns" aria-selected="false">
+                <span class="badge bg-web-dev me-1">■</span> פיתוח אתרים
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="education-tab" data-bs-toggle="tab" data-bs-target="#education-campaigns" 
+                type="button" role="tab" aria-controls="education-campaigns" aria-selected="false">
+                <span class="badge bg-education me-1">■</span> הדרכות
+            </button>
+        </li>
+    </ul>
+
+    <!-- Campaign content -->
+    <div class="tab-content" id="campaignTabsContent">
+        <!-- All campaigns tab -->
+        <div class="tab-pane fade show active" id="all-campaigns" role="tabpanel" aria-labelledby="all-tab">
+            {% if campaigns %}
+                {% include 'partials/campaign_table.html' with context %}
+            {% else %}
+                <div class="text-center py-5">
+                    <div class="py-5">
+                        <i class="bi bi-megaphone display-1 text-muted mb-3"></i>
+                        <h4>אין קמפיינים עדיין</h4>
+                        <p class="text-muted">צור קמפיין חדש כדי להתחיל</p>
+                        <button class="btn btn-primary mt-3" data-bs-toggle="modal" data-bs-target="#newCampaignModal">
+                            <i class="bi bi-plus-lg"></i> צור קמפיין חדש
+                        </button>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Real estate campaigns tab -->
+        <div class="tab-pane fade" id="real-estate-campaigns" role="tabpanel" aria-labelledby="real-estate-tab">
+            {% set filtered_campaigns = campaigns|selectattr('campaign_type', 'equalto', 'real_estate')|list %}
+            {% if filtered_campaigns %}
+                {% with campaigns=filtered_campaigns %}
+                    {% include 'partials/campaign_table.html' with context %}
+                {% endwith %}
+            {% else %}
+                <div class="text-center py-5">
+                    <div class="py-5">
+                        <i class="bi bi-building display-1 text-muted mb-3"></i>
+                        <h4>אין קמפיינים עבור נדל"ן</h4>
+                        <p class="text-muted">צור קמפיין לתחום הנדל"ן</p>
+                        <button class="btn btn-primary mt-3" data-bs-toggle="modal" data-bs-target="#newCampaignModal" 
+                                onclick="document.getElementById('campaignType').value='real_estate';">
+                            <i class="bi bi-plus-lg"></i> צור קמפיין נדל"ן
+                        </button>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Web dev campaigns tab -->
+        <div class="tab-pane fade" id="web-dev-campaigns" role="tabpanel" aria-labelledby="web-dev-tab">
+            {% set filtered_campaigns = campaigns|selectattr('campaign_type', 'equalto', 'web_development')|list %}
+            {% if filtered_campaigns %}
+                {% with campaigns=filtered_campaigns %}
+                    {% include 'partials/campaign_table.html' with context %}
+                {% endwith %}
+            {% else %}
+                <div class="text-center py-5">
+                    <div class="py-5">
+                        <i class="bi bi-code-slash display-1 text-muted mb-3"></i>
+                        <h4>אין קמפיינים עבור פיתוח אתרים</h4>
+                        <p class="text-muted">צור קמפיין לתחום פיתוח האתרים</p>
+                        <button class="btn btn-primary mt-3" data-bs-toggle="modal" data-bs-target="#newCampaignModal"
+                                onclick="document.getElementById('campaignType').value='web_development';">
+                            <i class="bi bi-plus-lg"></i> צור קמפיין פיתוח אתרים
+                        </button>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Education campaigns tab -->
+        <div class="tab-pane fade" id="education-campaigns" role="tabpanel" aria-labelledby="education-tab">
+            {% set filtered_campaigns = campaigns|selectattr('campaign_type', 'equalto', 'education')|list %}
+            {% if filtered_campaigns %}
+                {% with campaigns=filtered_campaigns %}
+                    {% include 'partials/campaign_table.html' with context %}
+                {% endwith %}
+            {% else %}
+                <div class="text-center py-5">
+                    <div class="py-5">
+                        <i class="bi bi-book display-1 text-muted mb-3"></i>
+                        <h4>אין קמפיינים עבור הדרכות</h4>
+                        <p class="text-muted">צור קמפיין לתחום ההדרכות</p>
+                        <button class="btn btn-primary mt-3" data-bs-toggle="modal" data-bs-target="#newCampaignModal"
+                                onclick="document.getElementById('campaignType').value='education';">
+                            <i class="bi bi-plus-lg"></i> צור קמפיין הדרכות
+                        </button>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- New Campaign Modal -->
+<div class="modal fade" id="newCampaignModal" tabindex="-1" aria-labelledby="newCampaignModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="newCampaignModalLabel">צור קמפיין חדש</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="newCampaignForm" action="{{ url_for('create_campaign') }}" method="post">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="campaignName" class="form-label">שם הקמפיין</label>
+                        <input type="text" class="form-control" id="campaignName" name="name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="campaignType" class="form-label">תחום עסקי</label>
+                        <select class="form-select" id="campaignType" name="campaign_type" required>
+                            <option value="" selected disabled>בחר תחום...</option>
+                            {% for type in campaign_types %}
+                            <option value="{{ type.id }}">{{ type.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="campaignDescription" class="form-label">תיאור</label>
+                        <textarea class="form-control" id="campaignDescription" name="description" rows="3"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="templateId" class="form-label">תבנית הודעה</label>
+                        <select class="form-select" id="templateId" name="template_id" required>
+                            <option value="" selected disabled>בחר תבנית...</option>
+                            <optgroup label="תבניות כלליות">
+                                {% for template in templates if template.category == 'general' or not template.category %}
+                                <option value="{{ template.id }}">
+                                    {{ template.name }}
+                                </option>
+                                {% endfor %}
+                            </optgroup>
+                            <optgroup label="נדל"ן">
+                                {% for template in templates if template.category == 'real_estate' %}
+                                <option value="{{ template.id }}" data-category="real_estate">
+                                    {{ template.name }}
+                                </option>
+                                {% endfor %}
+                            </optgroup>
+                            <optgroup label="פיתוח אתרים">
+                                {% for template in templates if template.category == 'web_development' %}
+                                <option value="{{ template.id }}" data-category="web_development">
+                                    {{ template.name }}
+                                </option>
+                                {% endfor %}
+                            </optgroup>
+                            <optgroup label="הדרכות">
+                                {% for template in templates if template.category == 'education' %}
+                                <option value="{{ template.id }}" data-category="education">
+                                    {{ template.name }}
+                                </option>
+                                {% endfor %}
+                            </optgroup>
+                        </select>
+                        <div class="form-text">בחר את התבנית להודעה הראשונית שתישלח בקמפיין</div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="senderNumber" class="form-label">מספר שולח</label>
+                        <input type="text" class="form-control" id="senderNumber" name="sender_number" value="0532062346">
+                        <div class="form-text">מספר הטלפון שיופיע כשולח ההודעה</div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ביטול</button>
+                    <button type="submit" class="btn btn-primary">צור קמפיין</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Filter Modal -->
+<div class="modal fade" id="filterModal" tabindex="-1" aria-labelledby="filterModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="filterModalLabel">סינון קמפיינים</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form action="{{ url_for('campaigns_page') }}" method="get">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="campaignTypeFilter" class="form-label">תחום עסקי</label>
+                        <select class="form-select" id="campaignTypeFilter" name="type">
+                            <option value="">כל התחומים</option>
+                            {% for type in campaign_types %}
+                            <option value="{{ type.id }}" {% if request.args.get('type') == type.id %}selected{% endif %}>
+                                {{ type.name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="includeDraft" name="include_draft" value="true" 
+                            {% if request.args.get('include_draft') == 'true' %}checked{% endif %}>
+                        <label class="form-check-label" for="includeDraft">כלול קמפיינים בטיוטה</label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <a href="{{ url_for('campaigns_page') }}" class="btn btn-secondary">נקה פילטרים</a>
+                    <button type="submit" class="btn btn-primary">החל פילטר</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<style>
+    .bg-real-estate {
+        background-color: #3b82f6;
+    }
+    .bg-web-dev {
+        background-color: #10b981;
+    }
+    .bg-education {
+        background-color: #f59e0b;
+    }
+    .campaign-status-draft {
+        background-color: #6c757d;
+    }
+    .campaign-status-scheduled {
+        background-color: #0d6efd;
+    }
+    .campaign-status-active {
+        background-color: #198754;
+    }
+    .campaign-status-paused {
+        background-color: #ffc107;
+    }
+    .campaign-status-completed {
+        background-color: #0dcaf0;
+    }
+    .campaign-status-cancelled {
+        background-color: #dc3545;
+    }
+</style>
+
+<script>
+    // Filter templates based on campaign type selection
+    document.addEventListener('DOMContentLoaded', function() {
+        const campaignTypeSelect = document.getElementById('campaignType');
+        const templateSelect = document.getElementById('templateId');
+        
+        if (campaignTypeSelect && templateSelect) {
+            campaignTypeSelect.addEventListener('change', function() {
+                const selectedType = this.value;
+                
+                // Reset template selection
+                templateSelect.selectedIndex = 0;
+                
+                // Show/hide options based on category
+                Array.from(templateSelect.options).forEach(option => {
+                    const category = option.dataset.category;
+                    
+                    // If option has a category, check if it matches
+                    if (category) {
+                        if (category === selectedType) {
+                            option.parentElement.style.display = '';
+                            option.style.display = '';
+                        } else {
+                            option.parentElement.style.display = '';
+                            option.style.display = 'none';
+                        }
+                    }
+                });
+            });
+        }
+    });
+</script>
+{% endblock %}

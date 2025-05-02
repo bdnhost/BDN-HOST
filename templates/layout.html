@@ -42,6 +42,24 @@
                             </a>
                         </li>
                         <li class="nav-item">
+                            <a class="nav-link {% if request.path.startswith('/leads') %}active{% endif %}" href="{{ url_for('leads_page') }}">
+                                <i data-feather="user" class="sidebar-icon"></i>
+                                לידים
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.path.startswith('/customers') %}active{% endif %}" href="{{ url_for('customers_page') }}">
+                                <i data-feather="users" class="sidebar-icon"></i>
+                                לקוחות
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.path.startswith('/campaigns') %}active{% endif %}" href="{{ url_for('campaigns_page') }}">
+                                <i data-feather="send" class="sidebar-icon"></i>
+                                קמפיינים
+                            </a>
+                        </li>
+                        <li class="nav-item">
                             <a class="nav-link {% if request.path.startswith('/templates') %}active{% endif %}" href="{{ url_for('templates') }}">
                                 <i data-feather="file-text" class="sidebar-icon"></i>
                                 תבניות

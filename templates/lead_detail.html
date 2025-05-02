@@ -1,0 +1,364 @@
+{% extends 'layout.html' %}
+
+{% block title %}פרטי ליד | SMS AI Dashboard{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4" dir="rtl">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <a href="{{ url_for('leads_page') }}" class="btn btn-sm btn-outline-secondary mb-2">
+                <i class="bi bi-arrow-right"></i> חזרה לרשימה
+            </a>
+            <h1 class="h3 mb-0">פרטי ליד #{{ lead.id }}</h1>
+        </div>
+        <div>
+            {% if lead.status != 'converted' %}
+            <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#convertLeadModal">
+                <i class="bi bi-arrow-up-circle"></i> המרה ללקוח
+            </button>
+            {% endif %}
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#editLeadModal">
+                <i class="bi bi-pencil"></i> עריכה
+            </button>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Lead info card -->
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-header bg-{% if lead.business_category == 'real_estate' %}real-estate{% elif lead.business_category == 'web_development' %}web-dev{% elif lead.business_category == 'education' %}education{% else %}primary{% endif %} text-white py-3">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-person-circle me-2"></i> מידע אישי
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3 pb-3 border-bottom">
+                        <h5 class="card-title fw-bold mb-1">{{ lead.name or 'לא רשום' }}</h5>
+                        <div class="d-flex align-items-center text-muted mb-2">
+                            <i class="bi bi-telephone me-2"></i>
+                            <a href="tel:{{ lead.phone_number.number }}" class="text-decoration-none text-muted">{{ lead.phone_number.number }}</a>
+                        </div>
+                        {% if lead.email %}
+                        <div class="d-flex align-items-center text-muted">
+                            <i class="bi bi-envelope me-2"></i>
+                            <a href="mailto:{{ lead.email }}" class="text-decoration-none text-muted">{{ lead.email }}</a>
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mb-3 pb-3 border-bottom">
+                        <h6 class="text-muted mb-2">פרטים נוספים</h6>
+                        <div class="mb-2">
+                            <span class="text-muted">תחום עסקי:</span>
+                            <span class="badge rounded-pill {% if lead.business_category == 'real_estate' %}bg-real-estate{% elif lead.business_category == 'web_development' %}bg-web-dev{% elif lead.business_category == 'education' %}bg-education{% else %}bg-secondary{% endif %}">
+                                {% if lead.business_category == 'real_estate' %}
+                                נדל"ן
+                                {% elif lead.business_category == 'web_development' %}
+                                פיתוח אתרים
+                                {% elif lead.business_category == 'education' %}
+                                הדרכות
+                                {% else %}
+                                כללי
+                                {% endif %}
+                            </span>
+                        </div>
+                        <div class="mb-2">
+                            <span class="text-muted">סטטוס:</span>
+                            <span class="badge rounded-pill {% if lead.status == 'new' %}bg-success{% elif lead.status == 'contacted' %}bg-info{% elif lead.status == 'qualified' %}bg-primary{% elif lead.status == 'converted' %}bg-warning{% else %}bg-secondary{% endif %}">
+                                {% if lead.status == 'new' %}
+                                חדש
+                                {% elif lead.status == 'contacted' %}
+                                נוצר קשר
+                                {% elif lead.status == 'qualified' %}
+                                כשיר
+                                {% elif lead.status == 'converted' %}
+                                הומר
+                                {% elif lead.status == 'unqualified' %}
+                                לא מתאים
+                                {% else %}
+                                {{ lead.status }}
+                                {% endif %}
+                            </span>
+                        </div>
+                        <div class="mb-2">
+                            <span class="text-muted">רמת עניין:</span>
+                            <div class="d-flex align-items-center">
+                                <div class="progress flex-grow-1 me-2" style="height: 8px;">
+                                    <div class="progress-bar {% if lead.interest_level < 3 %}bg-danger{% elif lead.interest_level == 3 %}bg-warning{% else %}bg-success{% endif %}" 
+                                        role="progressbar" 
+                                        style="width: {{ lead.interest_level * 20 }}%" 
+                                        aria-valuenow="{{ lead.interest_level }}" 
+                                        aria-valuemin="0" 
+                                        aria-valuemax="5">
+                                    </div>
+                                </div>
+                                <span>{{ lead.interest_level }}/5</span>
+                            </div>
+                        </div>
+                        <div class="mb-2">
+                            <span class="text-muted">מקור:</span>
+                            <span>{{ lead.source or 'SMS' }}</span>
+                        </div>
+                        <div class="mb-2">
+                            <span class="text-muted">תאריך יצירה:</span>
+                            <span>{{ lead.created_at.strftime('%d/%m/%Y %H:%M') }}</span>
+                        </div>
+                        <div class="mb-2">
+                            <span class="text-muted">עדכון אחרון:</span>
+                            <span>{{ lead.updated_at.strftime('%d/%m/%Y %H:%M') }}</span>
+                        </div>
+                        {% if lead.follow_up_date %}
+                        <div class="mb-2">
+                            <span class="text-muted">מעקב נקבע לתאריך:</span>
+                            <span>{{ lead.follow_up_date.strftime('%d/%m/%Y') }}</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    {% if lead.custom_fields %}
+                    <div class="mb-3 pb-3 border-bottom">
+                        <h6 class="text-muted mb-2">נתונים מותאמים אישית</h6>
+                        {% set custom_fields = lead.custom_fields | fromjson %}
+                        {% for key, value in custom_fields.items() %}
+                        <div class="mb-2">
+                            <span class="text-muted">{{ key }}:</span>
+                            {% if value is iterable and value is not string %}
+                            <div>
+                                {% for item in value %}
+                                <span class="badge bg-light text-dark me-1">{{ item }}</span>
+                                {% endfor %}
+                            </div>
+                            {% else %}
+                            <span>{{ value }}</span>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                    
+                    {% if lead.assigned_to %}
+                    <div class="mb-3">
+                        <h6 class="text-muted mb-2">משוייך ל</h6>
+                        <div class="d-flex align-items-center">
+                            <div class="avatar-circle bg-primary me-2 text-white">
+                                {{ lead.assigned_to[:1].upper() }}
+                            </div>
+                            <span>{{ lead.assigned_to }}</span>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Lead notes and messages -->
+        <div class="col-md-8 mb-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-header bg-light py-3">
+                    <ul class="nav nav-tabs card-header-tabs" id="leadTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="notes-tab" data-bs-toggle="tab" data-bs-target="#notes" 
+                                type="button" role="tab" aria-controls="notes" aria-selected="true">
+                                <i class="bi bi-sticky me-1"></i> הערות
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="messages-tab" data-bs-toggle="tab" data-bs-target="#messages" 
+                                type="button" role="tab" aria-controls="messages" aria-selected="false">
+                                <i class="bi bi-chat-dots me-1"></i> הודעות ({{ messages|length }})
+                            </button>
+                        </li>
+                    </ul>
+                </div>
+                <div class="card-body">
+                    <div class="tab-content" id="leadTabsContent">
+                        <!-- Notes tab -->
+                        <div class="tab-pane fade show active" id="notes" role="tabpanel" aria-labelledby="notes-tab">
+                            {% if lead.notes %}
+                            <div class="notes-container bg-light p-3 rounded mb-3">
+                                <pre class="notes-text mb-0" style="white-space: pre-wrap; font-family: inherit;">{{ lead.notes }}</pre>
+                            </div>
+                            {% else %}
+                            <div class="text-center py-5 text-muted">
+                                <i class="bi bi-sticky fs-1 d-block mb-3"></i>
+                                <p>אין הערות עדיין</p>
+                            </div>
+                            {% endif %}
+                            
+                            <form action="{{ url_for('edit_lead', lead_id=lead.id) }}" method="post" class="mt-3">
+                                <div class="mb-3">
+                                    <label for="notes" class="form-label">הוסף הערה</label>
+                                    <textarea class="form-control" id="notes" name="notes" rows="4">{{ lead.notes }}</textarea>
+                                </div>
+                                <button type="submit" class="btn btn-primary">שמור הערות</button>
+                            </form>
+                        </div>
+                        
+                        <!-- Messages tab -->
+                        <div class="tab-pane fade" id="messages" role="tabpanel" aria-labelledby="messages-tab">
+                            {% if messages %}
+                            <div class="messages-container">
+                                {% for message in messages %}
+                                <div class="message-card p-3 mb-3 rounded {% if message.direction == 'inbound' %}bg-light{% else %}bg-primary bg-opacity-10{% endif %}">
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <span class="badge {% if message.direction == 'inbound' %}bg-info{% else %}bg-success{% endif %}">
+                                            {% if message.direction == 'inbound' %}נכנס{% else %}יוצא{% endif %}
+                                        </span>
+                                        <small class="text-muted">{{ message.sent_at.strftime('%d/%m/%Y %H:%M') }}</small>
+                                    </div>
+                                    <p class="message-content mb-2">{{ message.content }}</p>
+                                    {% if message.sentiment or message.intent or message.category %}
+                                    <div class="message-meta mt-2 pt-2 border-top">
+                                        <div class="d-flex flex-wrap gap-1">
+                                            {% if message.sentiment %}
+                                            <span class="badge bg-light text-dark">רגש: {{ message.sentiment }}</span>
+                                            {% endif %}
+                                            {% if message.intent %}
+                                            <span class="badge bg-light text-dark">כוונה: {{ message.intent }}</span>
+                                            {% endif %}
+                                            {% if message.category %}
+                                            <span class="badge bg-light text-dark">קטגוריה: {{ message.category }}</span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                                {% endfor %}
+                            </div>
+                            {% else %}
+                            <div class="text-center py-5 text-muted">
+                                <i class="bi bi-chat-dots fs-1 d-block mb-3"></i>
+                                <p>אין הודעות עדיין</p>
+                            </div>
+                            {% endif %}
+                            
+                            <div class="mt-3">
+                                <a href="{{ url_for('view_thread', thread_id=messages[0].thread_id) if messages else '#' }}" class="btn btn-primary{% if not messages %} disabled{% endif %}">
+                                    <i class="bi bi-chat me-1"></i> צפה בשיחה מלאה
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Lead Modal -->
+<div class="modal fade" id="editLeadModal" tabindex="-1" aria-labelledby="editLeadModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editLeadModalLabel">עריכת ליד</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form action="{{ url_for('edit_lead', lead_id=lead.id) }}" method="post">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="name" class="form-label">שם</label>
+                        <input type="text" class="form-control" id="name" name="name" value="{{ lead.name }}">
+                    </div>
+                    <div class="mb-3">
+                        <label for="email" class="form-label">אימייל</label>
+                        <input type="email" class="form-control" id="email" name="email" value="{{ lead.email }}">
+                    </div>
+                    <div class="mb-3">
+                        <label for="status" class="form-label">סטטוס</label>
+                        <select class="form-select" id="status" name="status">
+                            <option value="new" {% if lead.status == 'new' %}selected{% endif %}>חדש</option>
+                            <option value="contacted" {% if lead.status == 'contacted' %}selected{% endif %}>נוצר קשר</option>
+                            <option value="qualified" {% if lead.status == 'qualified' %}selected{% endif %}>כשיר</option>
+                            <option value="unqualified" {% if lead.status == 'unqualified' %}selected{% endif %}>לא מתאים</option>
+                            <option value="converted" {% if lead.status == 'converted' %}selected{% endif %}>הומר</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="businessCategory" class="form-label">תחום עסקי</label>
+                        <select class="form-select" id="businessCategory" name="business_category">
+                            <option value="real_estate" {% if lead.business_category == 'real_estate' %}selected{% endif %}>נדל"ן</option>
+                            <option value="web_development" {% if lead.business_category == 'web_development' %}selected{% endif %}>פיתוח אתרים</option>
+                            <option value="education" {% if lead.business_category == 'education' %}selected{% endif %}>הדרכות</option>
+                            <option value="general" {% if lead.business_category == 'general' %}selected{% endif %}>כללי</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="interestLevel" class="form-label">רמת עניין (1-5)</label>
+                        <input type="range" class="form-range" min="1" max="5" id="interestLevel" name="interest_level" value="{{ lead.interest_level }}">
+                        <div class="d-flex justify-content-between">
+                            <span>נמוכה</span>
+                            <span>גבוהה</span>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="followUpDate" class="form-label">תאריך מעקב</label>
+                        <input type="date" class="form-control" id="followUpDate" name="follow_up_date" value="{% if lead.follow_up_date %}{{ lead.follow_up_date.strftime('%Y-%m-%d') }}{% endif %}">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ביטול</button>
+                    <button type="submit" class="btn btn-primary">שמור</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Convert Lead Modal -->
+{% if lead.status != 'converted' %}
+<div class="modal fade" id="convertLeadModal" tabindex="-1" aria-labelledby="convertLeadModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="convertLeadModalLabel">המרת ליד ללקוח</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form action="{{ url_for('convert_lead', lead_id=lead.id) }}" method="post">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="name" class="form-label">שם</label>
+                        <input type="text" class="form-control" id="name" name="name" value="{{ lead.name }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="email" class="form-label">אימייל</label>
+                        <input type="email" class="form-control" id="email" name="email" value="{{ lead.email }}">
+                    </div>
+                    <div class="mb-3">
+                        <label for="customerType" class="form-label">סוג לקוח</label>
+                        <select class="form-select" id="customerType" name="customer_type">
+                            <option value="individual">פרטי</option>
+                            <option value="business">עסקי</option>
+                            <option value="government">ממשלתי</option>
+                            <option value="educational">חינוך</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="companyName" class="form-label">שם חברה (אם רלוונטי)</label>
+                        <input type="text" class="form-control" id="companyName" name="company_name">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ביטול</button>
+                    <button type="submit" class="btn btn-success">המרה ללקוח</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<style>
+    .bg-real-estate {
+        background-color: #3b82f6;
+    }
+    .bg-web-dev {
+        background-color: #10b981;
+    }
+    .bg-education {
+        background-color: #f59e0b;
+    }
+</style>
+{% endblock %}
