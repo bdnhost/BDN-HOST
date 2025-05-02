@@ -1,3 +1,5 @@
+import json
+import logging
 from datetime import datetime
 from enum import Enum
 from app import db
@@ -489,12 +491,34 @@ class CampaignMessage(db.Model):
         context = {}
         
         # Get custom fields from recipient
-        if recipient.custom_fields:
-            context.update(recipient.custom_fields)
+        try:
+            # Get custom fields from recipient if it's a JSON string or a dict
+            if recipient.custom_fields:
+                if isinstance(recipient.custom_fields, str):
+                    try:
+                        custom_fields = json.loads(recipient.custom_fields)
+                        context.update(custom_fields)
+                    except json.JSONDecodeError:
+                        # Log error but continue
+                        logging.warning(f"Invalid JSON in recipient.custom_fields: {recipient.custom_fields}")
+                elif isinstance(recipient.custom_fields, dict):
+                    context.update(recipient.custom_fields)
             
-        # Add custom variables from this message
-        if self.custom_variables:
-            context.update(self.custom_variables)
+            # Add custom variables from this message if it's a JSON string or a dict
+            if self.custom_variables:
+                if isinstance(self.custom_variables, str):
+                    try:
+                        custom_variables = json.loads(self.custom_variables)
+                        context.update(custom_variables)
+                    except json.JSONDecodeError:
+                        # Log error but continue
+                        logging.warning(f"Invalid JSON in self.custom_variables: {self.custom_variables}")
+                elif isinstance(self.custom_variables, dict):
+                    context.update(self.custom_variables)
+        except Exception as e:
+            # Log any other errors with variable handling
+            logging.error(f"Error processing template variables: {str(e)}")
+            # Continue with what we have
             
         # Add recipient phone number
         if recipient.phone_number:
