@@ -1,0 +1,269 @@
+{
+  "name": "SMS Analysis and Reply",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "incoming-sms",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "af782307-baac-4fa6-b5c6-c1a11d6a7028",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        540,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "functionCode": "// קבלת תוכן ההודעה\nconst webhookData = $input.item.json;\n\n// תבנית בסיסית למבנה נתונים\nlet smsData = {\n  messageId: null,\n  from: null,\n  to: null,\n  text: null,\n  timestamp: new Date().toISOString(),\n  parsedData: {}\n};\n\n// בדיקה איזה סוג של webhook התקבל\nif (webhookData.From && webhookData.Body) {\n  // פורמט Twilio\n  smsData.messageId = webhookData.MessageSid || webhookData.id || 'unknown';\n  smsData.from = webhookData.From;\n  smsData.to = webhookData.To;\n  smsData.text = webhookData.Body;\n} else if (webhookData.originator && webhookData.message) {\n  // פורמט MessageBird\n  smsData.messageId = webhookData.id || 'unknown';\n  smsData.from = webhookData.originator;\n  smsData.to = webhookData.recipient;\n  smsData.text = webhookData.message.body || webhookData.message;\n} else if (webhookData.message && webhookData.sender) {\n  // פורמט כללי\n  smsData.messageId = webhookData.id || 'unknown';\n  smsData.from = webhookData.sender;\n  smsData.to = webhookData.recipient;\n  smsData.text = webhookData.message;\n} else {\n  // נסה למצוא שדות מתאימים\n  smsData.messageId = webhookData.id || webhookData.messageId || 'unknown';\n  smsData.from = webhookData.from || webhookData.sender || webhookData.phone || '';\n  smsData.to = webhookData.to || webhookData.recipient || '';\n  smsData.text = webhookData.text || webhookData.message || webhookData.body || webhookData.content || '';\n}\n\nreturn smsData;"
+      },
+      "id": "71f8691f-53c9-4c62-a0a4-f48b8edbc9ed",
+      "name": "Parse SMS Data",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        760,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "functionCode": "const smsData = $input.item.json;\nconst text = smsData.text.toLowerCase().trim();\n\n// בדיקה אם ההודעה מכילה מילות מפתח ספציפיות\nconst isInquiry = text.includes('?') || \n                text.includes('מחיר') || \n                text.includes('פרט') || \n                text.includes('מידע');\n\nconst isInterested = text.includes('מעוניין') || \n                   text.includes('אשמח') || \n                   text.includes('מתי אפשר');\n\nconst isNegative = text.includes('לא מעוניין') || \n                 text.includes('יקר מדי') || \n                 text.includes('ביטול');\n\n// ניסיון לחלץ מידע ספציפי\nlet extractedInfo = {};\n\n// חילוץ אזכור של תאריך\nconst datePatterns = [\n  /ב([0-9]{1,2})[.\\/]([0-9]{1,2})/i, // תאריך בפורמט DD/MM\n  /ביום ([א-ו]'?)/i,                 // אזכור יום בשבוע\n  /(ראשון|שני|שלישי|רביעי|חמישי|שישי|שבת)/i // שם מלא של יום\n];\n\nfor (const pattern of datePatterns) {\n  const match = text.match(pattern);\n  if (match) {\n    extractedInfo.possibleDate = match[0];\n    break;\n  }\n}\n\n// חילוץ אזכור של שעה\nconst timePattern = /ב?שעה? ([0-9]{1,2})[:]?([0-9]{0,2})/i;\nconst timeMatch = text.match(timePattern);\nif (timeMatch) {\n  extractedInfo.possibleTime = timeMatch[0];\n}\n\n// קביעת סוג ההודעה וקדימות\nlet messageType = 'general';\nlet priority = 'normal';\n\nif (isInquiry) {\n  messageType = 'inquiry';\n  priority = 'high';\n} else if (isInterested) {\n  messageType = 'interest';\n  priority = 'high';\n} else if (isNegative) {\n  messageType = 'negative';\n  priority = 'medium';\n}\n\n// בניית תשובה מותאמת אישית\nlet suggestedReply = '';\n\nswitch(messageType) {\n  case 'inquiry':\n    suggestedReply = 'תודה על פנייתך. אשמח לספק מידע נוסף. ';\n    if (extractedInfo.possibleDate) {\n      suggestedReply += 'האם תרצה/י לקבוע פגישה ב-' + extractedInfo.possibleDate + '? ';\n    } else {\n      suggestedReply += 'האם תרצה/י לקבוע פגישה בימים הקרובים? ';\n    }\n    break;\n    \n  case 'interest':\n    suggestedReply = 'תודה על העניין! ';\n    if (extractedInfo.possibleDate && extractedInfo.possibleTime) {\n      suggestedReply += 'נשמח לתאם פגישה ב-' + extractedInfo.possibleDate + \n                       ' ' + extractedInfo.possibleTime + '. ';\n    } else {\n      suggestedReply += 'נשמח לתאם פגישה בזמן הנוח לך. מתי יהיה לך נוח? ';\n    }\n    break;\n    \n  case 'negative':\n    suggestedReply = 'תודה על תגובתך. אנו מכבדים את החלטתך. ' +\n                     'אם תרצה/י מידע נוסף בעתיד, אשמח לעמוד לרשותך.';\n    break;\n    \n  default:\n    suggestedReply = 'תודה על הודעתך. נציג שלנו יחזור אליך בהקדם האפשרי.';\n}\n\n// החזרת כל הנתונים המנותחים\nreturn {\n  ...smsData,\n  analysis: {\n    messageType,\n    priority,\n    isInquiry,\n    isInterested,\n    isNegative\n  },\n  extractedInfo,\n  suggestedReply\n};"
+      },
+      "id": "4c4ab9a9-1c05-4dca-9fc8-c1c15f1eb3a2",
+      "name": "Analyze SMS Content",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        980,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "insertAndUpdate",
+        "table": "sms_replies",
+        "additionalFields": {},
+        "schema": "public",
+        "columns": {
+          "sender_phone": "={{$json.from}}",
+          "message_text": "={{$json.text}}",
+          "received_at": "={{$json.timestamp}}",
+          "ai_analysis": "={{JSON.stringify($json.analysis)}}",
+          "processed": true,
+          "processing_result": "={{JSON.stringify($json.extractedInfo)}}"
+        }
+      },
+      "id": "8f76de82-9f1a-4359-9ff0-32c6df5c22b7",
+      "name": "Save to Database",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 1,
+      "position": [
+        1200,
+        180
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "123",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "functionCode": "const data = $input.item.json;\n\n// בניית תבנית תשובה למקור החיצוני\nreturn {\n  success: true,\n  messageId: data.messageId,\n  timestamp: new Date().toISOString(),\n  analysis: {\n    type: data.analysis.messageType,\n    priority: data.analysis.priority\n  },\n  extractedInfo: data.extractedInfo,\n  response: {\n    to: data.from,\n    text: data.suggestedReply\n  }\n};"
+      },
+      "id": "d57c9e5d-1f84-4c08-9bea-a98d34d53e4f",
+      "name": "Prepare Response",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        1200,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "options": {
+          "responseCode": 200,
+          "responseData": "firstEntryJson",
+          "responseContentType": "application/json"
+        }
+      },
+      "id": "37e35a91-1d8a-44ab-bcea-9d4ed0f05b79",
+      "name": "HTTP Response",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        1420,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{$json.analysis.priority === 'high'}}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "4fd9f6d8-c69e-44b3-a55d-9c4e74daa6f1",
+      "name": "High Priority?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        980,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.N8N_WEBHOOK_BASE_URL}}/sms-notification",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "X-API-Key",
+              "value": "={{$env.NOTIFICATION_API_KEY}}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "from",
+              "value": "={{$json.from}}"
+            },
+            {
+              "name": "message",
+              "value": "={{$json.text}}"
+            },
+            {
+              "name": "priority",
+              "value": "high"
+            },
+            {
+              "name": "messageType",
+              "value": "={{$json.analysis.messageType}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a8d78234-5f2b-4df0-a20f-0c841723b7a5",
+      "name": "Send Notification",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        560
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Parse SMS Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse SMS Data": {
+      "main": [
+        [
+          {
+            "node": "Analyze SMS Content",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze SMS Content": {
+      "main": [
+        [
+          {
+            "node": "Save to Database",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Prepare Response",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "High Priority?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save to Database": {
+      "main": [
+        [
+          {
+            "node": "HTTP Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Response": {
+      "main": [
+        [
+          {
+            "node": "HTTP Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "High Priority?": {
+      "main": [
+        [
+          {
+            "node": "Send Notification",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": ""
+  },
+  "staticData": null,
+  "pinData": {},
+  "versionId": "9c2f7df3-c3ea-42d1-bd5d-f3c08cc31e7a",
+  "active": true,
+  "tags": ["sms", "webhook", "analysis"],
+  "triggerCount": 1
+}

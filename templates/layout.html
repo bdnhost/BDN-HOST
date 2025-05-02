@@ -58,6 +58,12 @@
                                 Test SMS
                             </a>
                         </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.path.startswith('/integrations') %}active{% endif %}" href="{{ url_for('integrations') }}">
+                                <i data-feather="link" class="sidebar-icon"></i>
+                                אינטגרציות
+                            </a>
+                        </li>
                     </ul>
                 </div>
             </div>

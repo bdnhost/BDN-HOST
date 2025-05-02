@@ -571,6 +571,11 @@ def register_routes(app):
     def test_sms_page():
         """SMS testing page"""
         return render_template('test_sms.html', current_time=datetime.now().isoformat())
+        
+    @app.route('/integrations')
+    def integrations():
+        """Integrations management page"""
+        return render_template('integrations.html')
     
     
     @app.route('/api/logs')
