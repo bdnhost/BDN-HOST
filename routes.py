@@ -8,6 +8,7 @@ from models import PhoneNumber, Thread, Message, Response, Template, Analytics, 
 from services.sms_service import send_sms, parse_incoming_sms
 from services.llm_service import analyze_message, generate_response
 from services.analytics_service import update_analytics
+from services.log_service import get_file_logs, get_recent_logs
 
 logger = logging.getLogger(__name__)
 
@@ -385,3 +386,21 @@ def register_routes(app):
     @app.errorhandler(500)
     def server_error(e):
         return render_template('500.html'), 500
+        
+    
+    @app.route('/test')
+    def test_sms_page():
+        """SMS testing page"""
+        return render_template('test_sms.html', current_time=datetime.now().isoformat())
+    
+    
+    @app.route('/api/logs')
+    def get_logs_api():
+        """API to get system logs"""
+        try:
+            # Get file logs as they're more complete
+            logs = get_file_logs(limit=100)
+            return jsonify({'status': 'success', 'logs': logs})
+        except Exception as e:
+            logger.error(f"Error retrieving logs: {str(e)}", exc_info=True)
+            return jsonify({'status': 'error', 'message': str(e)}), 500

@@ -5,6 +5,7 @@ from urllib.parse import urlencode
 from datetime import datetime
 
 from config import Config
+from services.log_service import log_sms_event
 
 logger = logging.getLogger(__name__)
 
@@ -20,7 +21,14 @@ def send_sms(phone_number, message):
         dict: Result containing success status and message id
     """
     try:
+        # Log outgoing SMS attempt
+        log_sms_event('outgoing_attempt', {
+            'phone_number': phone_number,
+            'message_length': len(message)
+        }, f"Attempting to send SMS to {phone_number}")
+        
         # Ensure phone number is in the correct format
+        original_number = phone_number  # Save for logging
         if not phone_number.startswith('+'):
             # Add default country code if not present
             if not phone_number.startswith(Config.DEFAULT_COUNTRY_CODE):
@@ -28,6 +36,12 @@ def send_sms(phone_number, message):
                 
         # Remove any + prefix as the API might not accept it
         phone_number = phone_number.replace('+', '')
+        
+        if original_number != phone_number:
+            log_sms_event('number_formatted', {
+                'original': original_number,
+                'formatted': phone_number
+            }, f"Formatted phone number from {original_number} to {phone_number}")
         
         # Prepare API parameters
         params = {
@@ -38,6 +52,13 @@ def send_sms(phone_number, message):
             'message': message
         }
         
+        # Log API call (without sensitive data)
+        log_sms_event('api_request', {
+            'api_url': Config.SMS4FREE_API_URL,
+            'recipient': phone_number,
+            'message_length': len(message)
+        }, f"Calling SMS4FREE API")
+        
         # Make the API request
         response = requests.post(
             Config.SMS4FREE_API_URL,
@@ -47,28 +68,66 @@ def send_sms(phone_number, message):
         
         logger.debug(f"SMS API response: {response.status_code} - {response.text}")
         
+        # Log API response
+        log_sms_event('api_response', {
+            'status_code': response.status_code,
+            'response_text': response.text
+        }, f"Received API response with status code {response.status_code}")
+        
         # Check if the request was successful
         if response.status_code == 200:
-            response_data = response.json()
-            
-            # Check for API-specific success indicators
-            # Note: Adjust this based on the actual sms4free API response format
-            if 'success' in response_data and response_data['success']:
-                return {
-                    'success': True,
-                    'id': response_data.get('message_id', str(datetime.now().timestamp())),
-                    'status': 'sent'
-                }
+            try:
+                response_data = response.json()
+                
+                # Check for API-specific success indicators
+                # Note: Adjust this based on the actual sms4free API response format
+                if 'success' in response_data and response_data['success']:
+                    message_id = response_data.get('message_id', str(datetime.now().timestamp()))
+                    
+                    # Log successful SMS
+                    log_sms_event('outgoing_success', {
+                        'message_id': message_id,
+                        'recipient': phone_number
+                    }, f"Successfully sent SMS to {phone_number} (ID: {message_id})")
+                    
+                    return {
+                        'success': True,
+                        'id': message_id,
+                        'status': 'sent'
+                    }
+            except ValueError:
+                # Could not parse JSON
+                log_sms_event('parsing_error', {
+                    'response_text': response.text[:100],  # Truncate for logging
+                }, "Could not parse API response as JSON")
+        
         
         # If we reach here, something went wrong
-        logger.error(f"Failed to send SMS: {response.text}")
+        error_message = f"Failed to send SMS: {response.text}"
+        logger.error(error_message)
+        
+        # Log error
+        log_sms_event('outgoing_failure', {
+            'status_code': response.status_code,
+            'response_text': response.text,
+            'recipient': phone_number
+        }, f"Failed to send SMS to {phone_number}")
+        
         return {
             'success': False,
             'error': response.text
         }
         
     except Exception as e:
-        logger.error(f"Error sending SMS: {str(e)}", exc_info=True)
+        error_message = f"Error sending SMS: {str(e)}"
+        logger.error(error_message, exc_info=True)
+        
+        # Log exception
+        log_sms_event('exception', {
+            'exception': str(e),
+            'recipient': phone_number if 'phone_number' in locals() else 'unknown'
+        }, f"Exception while sending SMS: {str(e)[:100]}")
+        
         return {
             'success': False,
             'error': str(e)
@@ -86,12 +145,18 @@ def parse_incoming_sms(webhook_data):
         dict: Parsed message data with standardized fields
     """
     try:
+        # Log webhook receipt
+        log_sms_event('webhook_received', {
+            'data_size': len(str(webhook_data)) if webhook_data else 0
+        }, "Received incoming SMS webhook data")
+        
         logger.debug(f"Parsing webhook data: {webhook_data}")
         
         # Note: This implementation is based on typical webhook structures
         # You may need to adjust this based on the actual sms4free webhook format
         
         if not webhook_data:
+            log_sms_event('webhook_error', {}, "Empty webhook data received")
             return None
             
         # Extract relevant fields from the webhook
@@ -107,11 +172,30 @@ def parse_incoming_sms(webhook_data):
         
         # Validate required fields
         if not parsed_data['from'] or not parsed_data['message']:
+            log_sms_event('webhook_error', {
+                'reason': 'missing_fields',
+                'data': webhook_data
+            }, "Missing required fields in webhook data")
             logger.error(f"Missing required fields in webhook data: {webhook_data}")
             return None
+        
+        # Log successful parsing
+        log_sms_event('incoming_sms', {
+            'from': parsed_data['from'],
+            'message_length': len(parsed_data['message']),
+            'id': parsed_data['id']
+        }, f"Successfully parsed incoming SMS from {parsed_data['from']}")
             
         return parsed_data
         
     except Exception as e:
-        logger.error(f"Error parsing webhook data: {str(e)}", exc_info=True)
+        error_message = f"Error parsing webhook data: {str(e)}"
+        logger.error(error_message, exc_info=True)
+        
+        # Log exception
+        log_sms_event('webhook_exception', {
+            'exception': str(e),
+            'webhook_data_type': type(webhook_data).__name__ if webhook_data else 'None'
+        }, f"Exception while parsing webhook: {str(e)[:100]}")
+        
         return None

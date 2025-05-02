@@ -51,6 +51,12 @@
                                 Settings
                             </a>
                         </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.path.startswith('/test') %}active{% endif %}" href="{{ url_for('test_sms_page') }}">
+                                <i data-feather="zap" class="sidebar-icon"></i>
+                                Test SMS
+                            </a>
+                        </li>
                     </ul>
                 </div>
             </div>

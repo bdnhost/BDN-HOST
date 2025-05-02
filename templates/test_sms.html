@@ -1,0 +1,220 @@
+{% extends 'layout.html' %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="h3">בדיקת מערכת SMS</h1>
+            <p class="lead">שליחת הודעות בדיקה וצפייה בלוגים</p>
+        </div>
+    </div>
+    
+    <div class="row">
+        <!-- Test SMS Form -->
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">שליחת הודעת בדיקה</h5>
+                </div>
+                <div class="card-body">
+                    <form id="test-sms-form">
+                        <div class="mb-3">
+                            <label for="phone_number" class="form-label">מספר טלפון</label>
+                            <input type="tel" class="form-control" id="phone_number" name="phone_number" placeholder="05X-XXXXXXX">
+                            <div class="form-text">הקלד מספר טלפון ללא מקף</div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="message" class="form-label">תוכן ההודעה</label>
+                            <textarea class="form-control" id="message" name="message" rows="3" maxlength="160"></textarea>
+                            <div class="d-flex justify-content-between">
+                                <div class="form-text" id="char-count">0/160 תווים</div>
+                                <div class="form-text">הודעת SMS מוגבלת ל-160 תווים</div>
+                            </div>
+                        </div>
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary">שלח הודעת בדיקה</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <!-- System Logs -->
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">לוגים אחרונים</h5>
+                    <button class="btn btn-sm btn-outline-secondary" id="refresh-logs">רענן</button>
+                </div>
+                <div class="card-body">
+                    <div class="logs-container" style="height: 400px; overflow-y: auto;">
+                        <pre id="log-content" class="bg-dark text-light p-3 rounded" style="font-size: 0.8rem;">לחץ על 'רענן' כדי לטעון את הלוגים האחרונים</pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row mt-4">
+        <!-- Webhook Testing -->
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">בדיקת Webhook לקבלת הודעות</h5>
+                </div>
+                <div class="card-body">
+                    <p>כתובת ה-webhook לקבלת הודעות SMS נכנסות:</p>
+                    <div class="input-group mb-3">
+                        <input type="text" class="form-control" value="{{ request.host_url }}api/sms/incoming" id="webhook-url" readonly>
+                        <button class="btn btn-outline-secondary" type="button" id="copy-webhook">העתק</button>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <h6>שליחת בקשת POST לבדיקת ה-Webhook</h6>
+                        <p class="small">אתה יכול לבדוק את ה-webhook בעזרת הפקודה הבאה:</p>
+                        <pre class="bg-dark text-light p-3 rounded" style="font-size: 0.8rem;">curl -X POST \
+  {{ request.host_url }}api/sms/incoming \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "from": "0501234567",
+  "message": "זוהי הודעת בדיקה",
+  "id": "test_123",
+  "timestamp": "{{ current_time }}"
+}'</pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Character counter for SMS
+    const messageInput = document.getElementById('message');
+    const charCount = document.getElementById('char-count');
+    
+    messageInput.addEventListener('input', function() {
+        const count = this.value.length;
+        charCount.textContent = `${count}/160 תווים`;
+        
+        // Change color when approaching limit
+        if (count > 140) {
+            charCount.classList.add('text-danger');
+        } else {
+            charCount.classList.remove('text-danger');
+        }
+    });
+    
+    // SMS Test Form
+    const testSmsForm = document.getElementById('test-sms-form');
+    
+    testSmsForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const phoneNumber = document.getElementById('phone_number').value;
+        const message = document.getElementById('message').value;
+        
+        if (!phoneNumber || !message) {
+            showAlert('יש להזין מספר טלפון ותוכן הודעה', 'danger');
+            return;
+        }
+        
+        // Disable button during send
+        const submitButton = this.querySelector('button[type="submit"]');
+        submitButton.disabled = true;
+        submitButton.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> שולח...';
+        
+        // Send test SMS
+        fetch('/api/sms/send', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: new URLSearchParams({
+                'phone_number': phoneNumber,
+                'message': message
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                showAlert('הודעת הבדיקה נשלחה בהצלחה!', 'success');
+                // Refresh logs after sending
+                refreshLogs();
+            } else {
+                showAlert(`שגיאה בשליחת ההודעה: ${data.message}`, 'danger');
+            }
+        })
+        .catch(error => {
+            showAlert(`שגיאה בשליחת ההודעה: ${error}`, 'danger');
+        })
+        .finally(() => {
+            // Re-enable button
+            submitButton.disabled = false;
+            submitButton.textContent = 'שלח הודעת בדיקה';
+        });
+    });
+    
+    // Copy webhook URL button
+    const copyWebhookBtn = document.getElementById('copy-webhook');
+    copyWebhookBtn.addEventListener('click', function() {
+        const webhookUrl = document.getElementById('webhook-url');
+        webhookUrl.select();
+        document.execCommand('copy');
+        
+        // Change button text temporarily
+        const originalText = this.textContent;
+        this.textContent = 'הועתק!';
+        setTimeout(() => {
+            this.textContent = originalText;
+        }, 2000);
+    });
+    
+    // Refresh logs
+    const refreshLogsBtn = document.getElementById('refresh-logs');
+    refreshLogsBtn.addEventListener('click', refreshLogs);
+    
+    function refreshLogs() {
+        const logContent = document.getElementById('log-content');
+        
+        // Show loading spinner
+        logContent.innerHTML = '<div class="text-center"><div class="spinner-border text-light" role="status"></div></div>';
+        
+        // Fetch logs
+        fetch('/api/logs')
+        .then(response => response.json())
+        .then(data => {
+            if (data.logs && data.logs.length > 0) {
+                logContent.textContent = data.logs.join('\n');
+            } else {
+                logContent.textContent = 'אין לוגים להצגה';
+            }
+        })
+        .catch(error => {
+            logContent.textContent = `שגיאה בטעינת הלוגים: ${error}`;
+        });
+    }
+    
+    // Show alert function
+    function showAlert(message, type) {
+        const alertContainer = document.getElementById('alert-container');
+        const alert = document.createElement('div');
+        alert.className = `alert alert-${type} alert-dismissible fade show`;
+        alert.innerHTML = `
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        `;
+        alertContainer.appendChild(alert);
+        
+        // Auto-dismiss after 5 seconds
+        setTimeout(() => {
+            alert.classList.remove('show');
+            setTimeout(() => alert.remove(), 150);
+        }, 5000);
+    }
+});
+</script>
+{% endblock %}
