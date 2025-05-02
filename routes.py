@@ -759,6 +759,39 @@ def register_routes(app):
         customer = Customer.query.get_or_404(customer_id)
         today = date.today()
         return render_template('customer_detail.html', customer=customer, today=today)
+        
+    @app.route('/api/customers/<int:customer_id>', methods=['POST'])
+    def update_customer(customer_id):
+        """Update customer details via API"""
+        try:
+            customer = Customer.query.get_or_404(customer_id)
+            
+            # Update customer fields
+            customer.name = request.form.get('name', customer.name)
+            customer.email = request.form.get('email', customer.email)
+            customer.business_category = request.form.get('business_category', customer.business_category)
+            customer.customer_type = request.form.get('customer_type', customer.customer_type)
+            customer.company_name = request.form.get('company_name', customer.company_name)
+            customer.address = request.form.get('address', customer.address)
+            customer.status = request.form.get('status', customer.status)
+            customer.source = request.form.get('source', customer.source)
+            
+            # Handle numeric fields
+            lifetime_value = request.form.get('lifetime_value')
+            if lifetime_value:
+                customer.lifetime_value = float(lifetime_value)
+                
+            # Update notes
+            customer.notes = request.form.get('notes', customer.notes)
+            
+            # Update timestamp
+            customer.updated_at = datetime.utcnow()
+            
+            db.session.commit()
+            return jsonify({'status': 'success', 'message': 'הלקוח עודכן בהצלחה'})
+        except Exception as e:
+            logger.error(f"Error updating customer: {str(e)}", exc_info=True)
+            return jsonify({'status': 'error', 'message': str(e)}), 500
     
     @app.route('/campaigns')
     def campaigns_page():

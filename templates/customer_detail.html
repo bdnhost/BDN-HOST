@@ -586,10 +586,37 @@
 <script>
     // Save customer button click handler
     document.getElementById('saveCustomerBtn').addEventListener('click', function() {
-        // TODO: Implement customer saving via AJAX
-        alert('הלקוח נשמר בהצלחה!'); // Placeholder
-        var modal = bootstrap.Modal.getInstance(document.getElementById('editCustomerModal'));
-        modal.hide();
+        const form = document.getElementById('editCustomerForm');
+        const formData = new FormData(form);
+        
+        fetch(form.action, {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                // Show success message
+                alert(data.message || 'הלקוח נשמר בהצלחה!');
+                
+                // Close the modal
+                const modal = bootstrap.Modal.getInstance(document.getElementById('editCustomerModal'));
+                modal.hide();
+                
+                // Reload the page to show updated data
+                setTimeout(() => window.location.reload(), 500);
+            } else {
+                // Show error message
+                alert('שגיאה: ' + (data.message || 'לא ניתן לשמור את הלקוח'));
+            }
+        })
+        .catch(error => {
+            console.error('Error updating customer:', error);
+            alert('שגיאה בעדכון הלקוח');
+        });
     });
     
     // Send message button click handler
