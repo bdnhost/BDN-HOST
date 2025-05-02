@@ -1,0 +1,297 @@
+{% extends 'layout.html' %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col">
+            <h2 class="mb-3">תזמון קמפיין: {{ campaign.name }}</h2>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('index') }}">דשבורד</a></li>
+                    <li class="breadcrumb-item"><a href="{{ url_for('campaigns_page') }}">קמפיינים</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">תזמון: {{ campaign.name }}</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">פרטי קמפיין</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-4 text-muted">שם:</div>
+                        <div class="col-md-8">{{ campaign.name }}</div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-4 text-muted">סוג:</div>
+                        <div class="col-md-8">
+                            {% if campaign.campaign_type == 'real_estate' %}
+                            <span class="badge bg-primary">נדל"ן</span>
+                            {% elif campaign.campaign_type == 'web_development' %}
+                            <span class="badge bg-info">פיתוח אתרים</span>
+                            {% elif campaign.campaign_type == 'education' %}
+                            <span class="badge bg-warning">קורסים והדרכות</span>
+                            {% else %}
+                            <span class="badge bg-secondary">{{ campaign.campaign_type }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-4 text-muted">מצב:</div>
+                        <div class="col-md-8">
+                            {% if campaign.status == 'active' %}
+                            <span class="badge bg-success">פעיל</span>
+                            {% elif campaign.status == 'scheduled' %}
+                            <span class="badge bg-info">מתוזמן</span>
+                            {% elif campaign.status == 'draft' %}
+                            <span class="badge bg-secondary">טיוטה</span>
+                            {% elif campaign.status == 'paused' %}
+                            <span class="badge bg-warning">מושהה</span>
+                            {% elif campaign.status == 'completed' %}
+                            <span class="badge bg-primary">הושלם</span>
+                            {% else %}
+                            <span class="badge bg-secondary">{{ campaign.status }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">הגדרות תזמון</h5>
+                </div>
+                <div class="card-body">
+                    <form action="{{ url_for('schedule_campaign', campaign_id=campaign.id) }}" method="post" id="scheduleForm">
+                        <div class="mb-3">
+                            <label for="scheduleType" class="form-label">סוג תזמון</label>
+                            <select class="form-select" id="scheduleType" name="schedule_type">
+                                <option value="immediate" {% if campaign.frequency_type == 'one_time' %}selected{% endif %}>שלח מיידית</option>
+                                <option value="one_time" {% if campaign.frequency_type == 'one_time' %}selected{% endif %}>פעם אחת</option>
+                                <option value="daily" {% if campaign.frequency_type == 'daily' %}selected{% endif %}>יומי</option>
+                                <option value="weekly" {% if campaign.frequency_type == 'weekly' %}selected{% endif %}>שבועי</option>
+                                <option value="monthly" {% if campaign.frequency_type == 'monthly' %}selected{% endif %}>חודשי</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3" id="oneTimeSection">
+                            <label for="scheduledDate" class="form-label">תאריך ושעה</label>
+                            <input type="datetime-local" class="form-control" id="scheduledDate" name="scheduled_date">
+                        </div>
+
+                        <div class="mb-3" id="weeklySection">
+                            <label class="form-label">ימים בשבוע</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="days[]" value="0" id="day0" {% if campaign.recurring_days and '0' in campaign.recurring_days|fromjson %}checked{% endif %}>
+                                <label class="form-check-label" for="day0">ראשון</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="days[]" value="1" id="day1" {% if campaign.recurring_days and '1' in campaign.recurring_days|fromjson %}checked{% endif %}>
+                                <label class="form-check-label" for="day1">שני</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="days[]" value="2" id="day2" {% if campaign.recurring_days and '2' in campaign.recurring_days|fromjson %}checked{% endif %}>
+                                <label class="form-check-label" for="day2">שלישי</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="days[]" value="3" id="day3" {% if campaign.recurring_days and '3' in campaign.recurring_days|fromjson %}checked{% endif %}>
+                                <label class="form-check-label" for="day3">רביעי</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="days[]" value="4" id="day4" {% if campaign.recurring_days and '4' in campaign.recurring_days|fromjson %}checked{% endif %}>
+                                <label class="form-check-label" for="day4">חמישי</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="days[]" value="5" id="day5" {% if campaign.recurring_days and '5' in campaign.recurring_days|fromjson %}checked{% endif %}>
+                                <label class="form-check-label" for="day5">שישי</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="days[]" value="6" id="day6" {% if campaign.recurring_days and '6' in campaign.recurring_days|fromjson %}checked{% endif %}>
+                                <label class="form-check-label" for="day6">שבת</label>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="timeOfDay" class="form-label">שעה ביום</label>
+                            <input type="time" class="form-control" id="timeOfDay" name="time_of_day" value="{{ campaign.time_of_day }}">
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="endDate" class="form-label">תאריך סיום (אופציונלי)</label>
+                            <input type="date" class="form-control" id="endDate" name="end_date" value="{% if campaign.scheduled_end %}{{ campaign.scheduled_end.strftime('%Y-%m-%d') }}{% endif %}">
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="maxRecipientsPerBatch" class="form-label">מקסימום נמענים בכל שליחה</label>
+                            <input type="number" class="form-control" id="maxRecipientsPerBatch" name="max_recipients" value="{{ campaign.max_recipients_per_batch or 25 }}" min="1" max="100">
+                            <div class="form-text">הגבלת כמות הנמענים בכל שליחה מסייעת למנוע חסימות</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="minDelay" class="form-label">השהייה בין הודעות (שניות)</label>
+                            <input type="number" class="form-control" id="minDelay" name="min_delay" value="{{ campaign.min_delay_between_messages or 5 }}" min="1">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">שעות פעילות</label>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <label for="activeHoursStart" class="form-label">משעה</label>
+                                    <select class="form-select" id="activeHoursStart" name="active_hours_start">
+                                        {% for hour in range(0, 24) %}
+                                        <option value="{{ hour }}" {% if campaign.active_hours_start == hour %}selected{% endif %}>{{ '%02d'|format(hour) }}:00</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="activeHoursEnd" class="form-label">עד שעה</label>
+                                    <select class="form-select" id="activeHoursEnd" name="active_hours_end">
+                                        {% for hour in range(0, 24) %}
+                                        <option value="{{ hour }}" {% if campaign.active_hours_end == hour %}selected{% endif %}>{{ '%02d'|format(hour) }}:00</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-text">ההודעות יישלחו רק בין שעות אלו</div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-calendar-check me-1"></i> תזמן קמפיין
+                        </button>
+                        
+                        <a href="{{ url_for('execute_campaign_now', campaign_id=campaign.id) }}" class="btn btn-success ms-2">
+                            <i class="bi bi-play-fill me-1"></i> הרץ עכשיו
+                        </a>
+                        
+                        <a href="{{ url_for('campaigns_page') }}" class="btn btn-outline-secondary ms-2">ביטול</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card mb-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">סטטוס נוכחי</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-2">
+                        <div class="col-6 text-muted">סטטוס:</div>
+                        <div class="col-6">
+                            {% if campaign.status == 'active' %}
+                            <span class="badge bg-success">פעיל</span>
+                            {% elif campaign.status == 'scheduled' %}
+                            <span class="badge bg-info">מתוזמן</span>
+                            {% elif campaign.status == 'draft' %}
+                            <span class="badge bg-secondary">טיוטה</span>
+                            {% elif campaign.status == 'paused' %}
+                            <span class="badge bg-warning">מושהה</span>
+                            {% elif campaign.status == 'completed' %}
+                            <span class="badge bg-primary">הושלם</span>
+                            {% else %}
+                            <span class="badge bg-secondary">{{ campaign.status }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-6 text-muted">מתוזמן ל:</div>
+                        <div class="col-6">{{ campaign.scheduled_start.strftime('%d/%m/%Y %H:%M') if campaign.scheduled_start else '-' }}</div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-6 text-muted">נמענים:</div>
+                        <div class="col-6">{{ campaign.recipients|length }}</div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-6 text-muted">הודעות שנשלחו:</div>
+                        <div class="col-6">
+                            {% set tracking_data = campaign.tracking_data|fromjson if campaign.tracking_data else {} %}
+                            {{ tracking_data.get('messages_sent', 0) }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0">פעולות נוספות</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        {% if campaign.status == 'active' %}
+                        <a href="{{ url_for('pause_campaign', campaign_id=campaign.id) }}" class="btn btn-warning">
+                            <i class="bi bi-pause-fill me-1"></i> השהה קמפיין
+                        </a>
+                        {% elif campaign.status == 'paused' %}
+                        <a href="{{ url_for('resume_campaign', campaign_id=campaign.id) }}" class="btn btn-success">
+                            <i class="bi bi-play-fill me-1"></i> המשך קמפיין
+                        </a>
+                        {% endif %}
+                        <a href="{{ url_for('view_campaign', campaign_id=campaign.id) }}" class="btn btn-info">
+                            <i class="bi bi-eye me-1"></i> צפה בפרטים
+                        </a>
+                        <a href="{{ url_for('clone_campaign', campaign_id=campaign.id) }}" class="btn btn-outline-primary">
+                            <i class="bi bi-files me-1"></i> שכפל קמפיין
+                        </a>
+                        <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteCampaignModal">
+                            <i class="bi bi-trash me-1"></i> מחק קמפיין
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteCampaignModal" tabindex="-1" aria-labelledby="deleteCampaignModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="deleteCampaignModalLabel">אישור מחיקה</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>האם אתה בטוח שברצונך למחוק את הקמפיין הזה? לא ניתן לבטל פעולה זו.</p>
+                <p><strong>קמפיין:</strong> {{ campaign.name }}</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ביטול</button>
+                <a href="{{ url_for('delete_campaign', campaign_id=campaign.id) }}" class="btn btn-danger">מחק</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const scheduleType = document.getElementById('scheduleType');
+        const oneTimeSection = document.getElementById('oneTimeSection');
+        const weeklySection = document.getElementById('weeklySection');
+        
+        function updateSections() {
+            const selectedType = scheduleType.value;
+            
+            // Hide all sections first
+            oneTimeSection.style.display = 'none';
+            weeklySection.style.display = 'none';
+            
+            // Show relevant section based on selected type
+            if (selectedType === 'one_time' || selectedType === 'immediate') {
+                oneTimeSection.style.display = 'block';
+            } else if (selectedType === 'weekly') {
+                weeklySection.style.display = 'block';
+            }
+        }
+        
+        // Set initial state
+        updateSections();
+        
+        // Add change listener
+        scheduleType.addEventListener('change', updateSections);
+    });
+</script>
+{% endblock %}
