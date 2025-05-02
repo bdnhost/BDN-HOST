@@ -302,6 +302,19 @@ def register_routes(app):
             thread.updated_at = datetime.utcnow()
             db.session.commit()
             
+            # IMPORTANT: Immediately create or update lead for this phone number
+            # This ensures lead creation happens regardless of subsequent processing steps
+            try:
+                # Set basic business category even before analysis
+                message.business_category = 'general'  # Default category until analyzed
+                db.session.commit()
+                
+                # Create or update lead right after message is saved
+                lead = process_lead(message, phone)
+                logger.info(f"Created/updated lead for {phone.number}: Lead #{lead.id} - {lead.status}")
+            except Exception as lead_err:
+                logger.error(f"Error creating lead from message: {str(lead_err)}", exc_info=True)
+            
             # Update analytics
             update_analytics(message_received=True)
             
@@ -328,9 +341,9 @@ def register_routes(app):
             message.category = analysis.get('category')
             db.session.commit()
             
-            # Process lead creation or update from incoming message
-            lead = process_lead(message, phone)
-            logger.info(f"Processed lead for message: Lead #{lead.id} - {lead.status}")
+            # Skip this lead processing since we already did it earlier
+            # This prevents duplicate lead processing
+            # Original code: lead = process_lead(message, phone)
             
             # Check if this is a response to a campaign message
             is_campaign_response = handle_campaign_response(message)
