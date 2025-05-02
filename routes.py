@@ -922,54 +922,107 @@ def register_routes(app):
     @app.route('/edit_lead/<int:lead_id>', methods=['POST'])
     def edit_lead(lead_id):
         """Edit a lead"""
-        lead = Lead.query.get_or_404(lead_id)
-        # Process the form data
-        lead.name = request.form.get('name', lead.name)
-        lead.email = request.form.get('email', lead.email)
-        lead.status = request.form.get('status', lead.status)
-        lead.notes = request.form.get('notes', lead.notes)
-        lead.business_category = request.form.get('business_category', lead.business_category)
-        lead.interest_level = int(request.form.get('interest_level', lead.interest_level))
-        lead.source = request.form.get('source', lead.source)
-        
-        # Handle follow_up_date
-        follow_up_date = request.form.get('follow_up_date')
-        if follow_up_date:
-            lead.follow_up_date = datetime.strptime(follow_up_date, '%Y-%m-%d')
-        
-        db.session.commit()
-        flash('הליד עודכן בהצלחה', 'success')
-        return redirect(url_for('leads_page'))
+        try:
+            lead = Lead.query.get_or_404(lead_id)
+            # Process the form data
+            lead.name = request.form.get('name', lead.name)
+            lead.email = request.form.get('email', lead.email)
+            lead.status = request.form.get('status', lead.status)
+            lead.notes = request.form.get('notes', lead.notes)
+            lead.business_category = request.form.get('business_category', lead.business_category)
+            lead.interest_level = int(request.form.get('interest_level', lead.interest_level))
+            lead.source = request.form.get('source', lead.source)
+            
+            # Handle follow_up_date
+            follow_up_date = request.form.get('follow_up_date')
+            if follow_up_date:
+                lead.follow_up_date = datetime.strptime(follow_up_date, '%Y-%m-%d')
+            
+            # Update the timestamp
+            lead.updated_at = datetime.utcnow()
+            
+            db.session.commit()
+            
+            # Check if this is an AJAX request
+            if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+                return jsonify({
+                    'status': 'success',
+                    'message': 'הליד עודכן בהצלחה'
+                })
+                
+            # Standard form submission response
+            flash('הליד עודכן בהצלחה', 'success')
+            return redirect(url_for('leads_page'))
+            
+        except Exception as e:
+            logger.error(f"Error updating lead: {str(e)}", exc_info=True)
+            
+            # Check if this is an AJAX request
+            if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+                return jsonify({
+                    'status': 'error',
+                    'message': str(e)
+                }), 500
+                
+            # Standard form submission error response
+            flash(f'שגיאה בעדכון הליד: {str(e)}', 'danger')
+            return redirect(url_for('view_lead', lead_id=lead_id))
         
     @app.route('/convert_lead/<int:lead_id>', methods=['POST'])
     def convert_lead(lead_id):
         """Convert a lead to a customer"""
-        lead = Lead.query.get_or_404(lead_id)
-        
-        # Create a new customer from the lead data
-        customer = Customer(
-            phone_number_id=lead.phone_number_id,
-            name=request.form.get('name'),
-            email=request.form.get('email'),
-            business_category=request.form.get('business_category', lead.business_category),
-            customer_type=request.form.get('customer_type', 'individual'),
-            company_name=request.form.get('company_name'),
-            address=request.form.get('address'),
-            created_at=datetime.utcnow(),
-            lifetime_value=float(request.form.get('lifetime_value', 0)),
-            notes=request.form.get('notes', lead.notes),
-            status='active'
-        )
-        
-        db.session.add(customer)
-        
-        # Update the lead status and link to the new customer
-        lead.status = 'converted'
-        lead.converted_to_customer_id = customer.id
-        
-        db.session.commit()
-        flash('הליד הומר ללקוח בהצלחה', 'success')
-        return redirect(url_for('customers_page'))
+        try:
+            lead = Lead.query.get_or_404(lead_id)
+            
+            # Create a new customer from the lead data
+            customer = Customer(
+                phone_number_id=lead.phone_number_id,
+                name=request.form.get('name'),
+                email=request.form.get('email'),
+                business_category=request.form.get('business_category', lead.business_category),
+                customer_type=request.form.get('customer_type', 'individual'),
+                company_name=request.form.get('company_name'),
+                address=request.form.get('address'),
+                created_at=datetime.utcnow(),
+                lifetime_value=float(request.form.get('lifetime_value', 0)),
+                notes=request.form.get('notes', lead.notes),
+                source=request.form.get('source', 'lead_conversion'),
+                status='active'
+            )
+            
+            db.session.add(customer)
+            
+            # Update the lead status and link to the new customer
+            lead.status = 'converted'
+            lead.converted_to_customer_id = customer.id
+            
+            db.session.commit()
+            
+            # Check if this is an AJAX request
+            if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+                return jsonify({
+                    'status': 'success',
+                    'message': 'הליד הומר ללקוח בהצלחה',
+                    'redirect': url_for('view_customer', customer_id=customer.id)
+                })
+            
+            # Standard form submission response
+            flash('הליד הומר ללקוח בהצלחה', 'success')
+            return redirect(url_for('customers_page'))
+            
+        except Exception as e:
+            logger.error(f"Error converting lead: {str(e)}", exc_info=True)
+            
+            # Check if this is an AJAX request
+            if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+                return jsonify({
+                    'status': 'error',
+                    'message': str(e)
+                }), 500
+                
+            # Standard form submission error response
+            flash(f'שגיאה בהמרת הליד: {str(e)}', 'danger')
+            return redirect(url_for('view_lead', lead_id=lead_id))
         
     @app.route('/create_campaign', methods=['POST'])
     def create_campaign():

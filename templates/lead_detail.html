@@ -546,12 +546,67 @@
 <script>
     // Save lead button click handler
     document.getElementById('saveLeadBtn').addEventListener('click', function() {
-        document.getElementById('editLeadForm').submit();
+        const form = document.getElementById('editLeadForm');
+        const formData = new FormData(form);
+        
+        fetch(form.action, {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('שגיאת רשת');
+            }
+            return response.redirected ? window.location.href = response.url : window.location.reload();
+        })
+        .catch(error => {
+            console.error('Error updating lead:', error);
+            alert('שגיאה בעדכון הליד: ' + error.message);
+        });
     });
     
     // Convert lead button click handler
     document.getElementById('convertLeadBtn').addEventListener('click', function() {
-        document.getElementById('convertLeadForm').submit();
+        const form = document.getElementById('convertLeadForm');
+        const formData = new FormData(form);
+        
+        // Show a loading indicator
+        this.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> ממיר...';
+        this.disabled = true;
+        
+        fetch(form.action, {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('שגיאה בהמרת הליד');
+            }
+            
+            // If there's a redirect, follow it
+            if (response.redirected) {
+                window.location.href = response.url;
+                return;
+            }
+            
+            // Otherwise, show success and reload
+            alert('הליד הומר ללקוח בהצלחה!');
+            window.location.href = '/customers';
+        })
+        .catch(error => {
+            console.error('Error converting lead:', error);
+            alert('שגיאה בהמרת הליד: ' + error.message);
+            
+            // Reset the button
+            this.innerHTML = 'המר ללקוח';
+            this.disabled = false;
+        });
     });
     
     // Save follow-up button click handler
