@@ -763,22 +763,73 @@ def register_routes(app):
     @app.route('/campaigns')
     def campaigns_page():
         """View and manage campaigns"""
+        # Get all campaigns
+        campaigns = Campaign.query.order_by(Campaign.created_at.desc()).all()
+        
+        # Get campaign-specific templates
         templates = Template.query.filter_by(is_active=True).all()
+        campaign_templates = [t for t in templates if getattr(t, 'is_campaign_template', False)]
+        
+        # Count campaigns by type
+        real_estate_campaigns = Campaign.query.filter_by(campaign_type='real_estate').count()
+        web_dev_campaigns = Campaign.query.filter_by(campaign_type='web_development').count()
+        education_campaigns = Campaign.query.filter_by(campaign_type='education').count()
+        general_campaigns = Campaign.query.filter_by(campaign_type='general').count()
+        
+        # Count by status
+        active_campaigns = Campaign.query.filter_by(status='active').count()
+        scheduled_campaigns = Campaign.query.filter_by(status='scheduled').count()
+        completed_campaigns = Campaign.query.filter_by(status='completed').count()
+        
         return render_template('campaigns.html', 
-                              campaigns=[], 
+                              campaigns=campaigns, 
                               campaign_types=[
-                                  {'id': 'real_estate', 'name': 'נדל"ן'},
-                                  {'id': 'web_development', 'name': 'פיתוח אתרים'},
-                                  {'id': 'education', 'name': 'הדרכות'},
-                                  {'id': 'general', 'name': 'כללי'}
+                                  {'id': 'real_estate', 'name': 'נדל"ן', 'count': real_estate_campaigns},
+                                  {'id': 'web_development', 'name': 'פיתוח אתרים', 'count': web_dev_campaigns},
+                                  {'id': 'education', 'name': 'הדרכות', 'count': education_campaigns},
+                                  {'id': 'general', 'name': 'כללי', 'count': general_campaigns}
                               ],
-                              templates=templates)
+                              campaign_status={
+                                  'active': active_campaigns,
+                                  'scheduled': scheduled_campaigns,
+                                  'completed': completed_campaigns,
+                                  'total': len(campaigns)
+                              },
+                              templates=templates,
+                              campaign_templates=campaign_templates)
     
     @app.route('/view_campaign/<int:campaign_id>')
     def view_campaign(campaign_id):
         """View a specific campaign"""
         campaign = Campaign.query.get_or_404(campaign_id)
-        return render_template('campaign_detail.html', campaign=campaign)
+        
+        # Get campaign messages
+        campaign_messages = CampaignMessage.query.filter_by(campaign_id=campaign_id).order_by(CampaignMessage.sequence_order).all()
+        
+        # Get campaign recipients
+        recipients = CampaignRecipient.query.filter_by(campaign_id=campaign_id).all()
+        
+        # Get sent messages in this campaign
+        sent_messages = SentCampaignMessage.query.filter_by(campaign_id=campaign_id).order_by(SentCampaignMessage.sent_at.desc()).all()
+        
+        # Get campaign stats
+        stats = {
+            'total_recipients': len(recipients),
+            'messages_sent': len(sent_messages),
+            'total_responses': sum(1 for r in recipients if r.total_responses and r.total_responses > 0),
+            'completion_rate': len(recipients) and round(len([r for r in recipients if getattr(r, 'status', '') == 'completed']) / len(recipients) * 100, 1) or 0
+        }
+        
+        # Today's date for display logic
+        today = date.today()
+        
+        return render_template('campaign_detail.html', 
+                               campaign=campaign, 
+                               campaign_messages=campaign_messages,
+                               recipients=recipients, 
+                               sent_messages=sent_messages, 
+                               stats=stats,
+                               today=today)
     
     @app.route('/edit_campaign/<int:campaign_id>')
     def edit_campaign(campaign_id):
@@ -890,6 +941,7 @@ def register_routes(app):
         """Create a new campaign"""
         # Process form data
         try:
+            # Initialize campaign with basic data
             campaign = Campaign(
                 name=request.form.get('name'),
                 description=request.form.get('description'),
@@ -897,9 +949,54 @@ def register_routes(app):
                 status='draft',
                 template_id=request.form.get('template_id'),
                 sender_number=request.form.get('sender_number', Config.DEFAULT_SENDER_NUMBER),
-                created_at=datetime.utcnow(),
-                tracking_data={}
+                created_at=datetime.utcnow()
             )
+            
+            # Initialize tracking data
+            campaign.initialize_tracking_data()
+            
+            # Set advanced settings from form
+            campaign.frequency_type = request.form.get('frequency_type', 'one_time')
+            target_segment = request.form.get('target_segment')
+            if target_segment:
+                campaign.target_segment = target_segment
+                
+            # Handle time window settings
+            active_hours_start = request.form.get('active_hours_start')
+            active_hours_end = request.form.get('active_hours_end')
+            if active_hours_start and active_hours_end:
+                campaign.active_hours_start = int(active_hours_start)
+                campaign.active_hours_end = int(active_hours_end)
+            
+            # Handle test mode
+            is_test = request.form.get('is_test') == 'true'
+            campaign.is_test = is_test
+            if is_test:
+                # Parse test recipients as list if provided
+                test_recipients = request.form.get('test_recipients')
+                if test_recipients:
+                    campaign.test_recipients = test_recipients.split(',')
+                campaign.send_test_message = request.form.get('send_test_message') == 'true'
+            
+            # Handle audience filters
+            audience_filters = {}
+            business_categories = request.form.getlist('business_categories[]')
+            if business_categories:
+                audience_filters['business_categories'] = business_categories
+                
+            lead_statuses = request.form.getlist('lead_statuses[]')
+            if lead_statuses:
+                campaign.lead_status_filter = lead_statuses
+                
+            interest_min = request.form.get('interest_min')
+            interest_max = request.form.get('interest_max')
+            if interest_min and interest_max:
+                campaign.interest_level_filter = {
+                    'min': int(interest_min),
+                    'max': int(interest_max)
+                }
+                
+            campaign.audience_filter = audience_filters
             
             # Handle scheduling
             if request.form.get('schedule'):
@@ -911,12 +1008,38 @@ def register_routes(app):
                     )
                     campaign.scheduled_start = scheduled_datetime
                     campaign.status = 'scheduled'
+                    
+                # Handle recurrence settings for recurring campaigns
+                if campaign.frequency_type in ['daily', 'weekly', 'monthly']:
+                    time_of_day = request.form.get('time_of_day')
+                    if time_of_day:
+                        campaign.time_of_day = time_of_day
+                        
+                    if campaign.frequency_type == 'weekly':
+                        # Handle weekly days selection (0=Monday, 6=Sunday)
+                        days = request.form.getlist('recurring_days[]')
+                        if days:
+                            campaign.recurring_days = [int(d) for d in days]
             
             db.session.add(campaign)
             db.session.commit()
             
+            # If template is specified, create initial campaign message
+            template_id = request.form.get('template_id')
+            if template_id:
+                campaign_message = CampaignMessage(
+                    campaign_id=campaign.id,
+                    template_id=int(template_id),
+                    message_type='initial',
+                    sequence_order=0,
+                    delay_hours=0,
+                    is_active=True
+                )
+                db.session.add(campaign_message)
+                db.session.commit()
+            
             flash('הקמפיין נוצר בהצלחה', 'success')
-            return redirect(url_for('campaigns_page'))
+            return redirect(url_for('edit_campaign', campaign_id=campaign.id))
         
         except Exception as e:
             logger.error(f"Error creating campaign: {str(e)}", exc_info=True)
