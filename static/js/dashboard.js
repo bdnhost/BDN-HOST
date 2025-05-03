@@ -1,5 +1,192 @@
 // dashboard.js - Dashboard functionality and charts
 
+/**
+ * Bulk delete handler for records
+ * @param {string} tableName - Name of the table to delete from
+ * @param {Array} ids - Array of record IDs to delete
+ * @param {Function} onSuccess - Callback function on successful deletion
+ */
+function bulkDelete(tableName, ids, onSuccess) {
+  if (!tableName || !ids || !ids.length) {
+    showErrorAlert('נא לבחור לפחות רשומה אחת למחיקה');
+    return;
+  }
+  
+  // Confirm deletion
+  if (!confirm(`האם למחוק ${ids.length} רשומות נבחרות? פעולה זו אינה ניתנת לביטול.`)) {
+    return;
+  }
+  
+  // Show loading indicator
+  const loadingOverlay = document.createElement('div');
+  loadingOverlay.className = 'loading-overlay';
+  loadingOverlay.innerHTML = `
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">טוען...</span>
+    </div>
+    <p>מוחק ${ids.length} רשומות...</p>
+  `;
+  document.body.appendChild(loadingOverlay);
+  
+  // Send delete request
+  fetch('/api/bulk-delete', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Requested-With': 'XMLHttpRequest'
+    },
+    body: JSON.stringify({
+      table: tableName,
+      ids: ids
+    })
+  })
+  .then(response => response.json())
+  .then(data => {
+    // Remove loading indicator
+    document.body.removeChild(loadingOverlay);
+    
+    if (data.status === 'success') {
+      // Show success message
+      const alertContainer = document.getElementById('alert-container');
+      if (alertContainer) {
+        const alertHtml = `
+          <div class="alert alert-success alert-dismissible fade show" role="alert">
+            ${data.message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+        `;
+        alertContainer.innerHTML = alertHtml;
+      }
+      
+      // Call success callback
+      if (typeof onSuccess === 'function') {
+        onSuccess(data);
+      }
+    } else {
+      showErrorAlert(data.message || 'שגיאה בביצוע המחיקה');
+    }
+  })
+  .catch(error => {
+    // Remove loading indicator
+    document.body.removeChild(loadingOverlay);
+    showErrorAlert('שגיאה בתקשורת עם השרת: ' + error.message);
+  });
+}
+
+/**
+ * Handle bulk selection and delete for a table
+ * @param {string} tableId - ID of the table element
+ * @param {string} tableName - Name of the table in the database
+ * @param {boolean} reload - Whether to reload the page on success
+ */
+function setupBulkActions(tableId, tableName, reload = true) {
+  const table = document.getElementById(tableId);
+  if (!table) return;
+  
+  // Add bulk actions container
+  const actionsContainer = document.createElement('div');
+  actionsContainer.className = 'bulk-actions mb-3 d-flex align-items-center';
+  actionsContainer.innerHTML = `
+    <div class="form-check me-2">
+      <input class="form-check-input" type="checkbox" id="${tableId}-select-all">
+      <label class="form-check-label" for="${tableId}-select-all">בחר הכל</label>
+    </div>
+    <button class="btn btn-danger btn-sm me-2 bulk-delete-btn" disabled>
+      <i class="bi bi-trash"></i> מחק נבחרים
+    </button>
+    <span class="selection-count">0 נבחרו</span>
+  `;
+  
+  table.parentNode.insertBefore(actionsContainer, table);
+  
+  // Get elements
+  const selectAllCheckbox = document.getElementById(`${tableId}-select-all`);
+  const bulkDeleteBtn = actionsContainer.querySelector('.bulk-delete-btn');
+  const selectionCount = actionsContainer.querySelector('.selection-count');
+  
+  // Add checkboxes to rows if they don't exist
+  const rows = table.querySelectorAll('tbody tr');
+  rows.forEach(row => {
+    // Skip if row already has a checkbox
+    if (row.querySelector('.bulk-select')) return;
+    
+    // Get record ID
+    const id = row.dataset.id || row.id || '';
+    if (!id) return;
+    
+    // Create checkbox cell
+    const checkCell = document.createElement('td');
+    checkCell.className = 'text-center';
+    checkCell.innerHTML = `
+      <div class="form-check">
+        <input class="form-check-input bulk-select" type="checkbox" value="${id}">
+      </div>
+    `;
+    
+    // Add checkbox to row
+    row.insertBefore(checkCell, row.firstChild);
+  });
+  
+  // Add header checkbox column if needed
+  const headerRow = table.querySelector('thead tr');
+  if (headerRow && !headerRow.querySelector('.bulk-select-header')) {
+    const headerCell = document.createElement('th');
+    headerCell.className = 'bulk-select-header text-center';
+    headerCell.width = '40px';
+    headerRow.insertBefore(headerCell, headerRow.firstChild);
+  }
+  
+  // Update selection count and button state
+  function updateSelectionUI() {
+    const checkedBoxes = table.querySelectorAll('.bulk-select:checked');
+    const count = checkedBoxes.length;
+    
+    selectionCount.textContent = `${count} נבחרו`;
+    bulkDeleteBtn.disabled = count === 0;
+    
+    // Update select all checkbox state
+    const allCheckboxes = table.querySelectorAll('.bulk-select');
+    selectAllCheckbox.checked = count > 0 && count === allCheckboxes.length;
+    selectAllCheckbox.indeterminate = count > 0 && count < allCheckboxes.length;
+  }
+  
+  // Select all checkbox handler
+  selectAllCheckbox.addEventListener('change', function() {
+    const checkboxes = table.querySelectorAll('.bulk-select');
+    checkboxes.forEach(checkbox => {
+      checkbox.checked = this.checked;
+    });
+    updateSelectionUI();
+  });
+  
+  // Individual checkbox handler
+  table.addEventListener('change', function(e) {
+    if (e.target.classList.contains('bulk-select')) {
+      updateSelectionUI();
+    }
+  });
+  
+  // Bulk delete button handler
+  bulkDeleteBtn.addEventListener('click', function() {
+    const checkedBoxes = table.querySelectorAll('.bulk-select:checked');
+    const ids = Array.from(checkedBoxes).map(cb => cb.value);
+    
+    bulkDelete(tableName, ids, function(data) {
+      if (reload) {
+        // Reload the page after a short delay
+        setTimeout(() => window.location.reload(), 1500);
+      } else {
+        // Remove the deleted rows from the table
+        ids.forEach(id => {
+          const row = table.querySelector(`tr[data-id="${id}"], tr#${id}`);
+          if (row) row.remove();
+        });
+        updateSelectionUI();
+      }
+    });
+  });
+}
+
 document.addEventListener('DOMContentLoaded', function() {
   // Initialize dashboard components
   initDashboard();

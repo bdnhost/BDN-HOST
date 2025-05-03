@@ -89,6 +89,9 @@
             
             <!-- Main content -->
             <main class="col-md-9 me-sm-auto col-lg-10 px-md-4 py-4">
+                <!-- Alert container for AJAX responses -->
+                <div id="alert-container"></div>
+                
                 <!-- Flash messages -->
                 {% with messages = get_flashed_messages(with_categories=true) %}
                   {% if messages %}
@@ -100,9 +103,6 @@
                     {% endfor %}
                   {% endif %}
                 {% endwith %}
-                
-                <!-- Alert container for JS alerts -->
-                <div id="alert-container"></div>
                 
                 <!-- Page content -->
                 {% block content %}{% endblock %}

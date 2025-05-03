@@ -1829,6 +1829,98 @@ def register_routes(app):
             flash(f'שגיאה במחיקת הליד: {str(e)}', 'danger')
             return redirect(url_for('leads_page'))
     
+    @app.route('/api/bulk-delete', methods=['POST'])
+    def bulk_delete():
+        """Bulk delete records from various tables"""
+        try:
+            data = request.json
+            table_name = data.get('table')
+            ids = data.get('ids', [])
+            
+            if not table_name or not ids or not isinstance(ids, list):
+                return jsonify({
+                    'status': 'error',
+                    'message': 'נדרש שם טבלה ורשימת מזהים למחיקה'
+                }), 400
+            
+            # Validate table name to prevent SQL injection
+            valid_tables = {
+                'messages': Message,
+                'leads': Lead,
+                'customers': Customer,
+                'campaigns': Campaign,
+                'threads': Thread,
+                'templates': Template
+            }
+            
+            if table_name not in valid_tables:
+                return jsonify({
+                    'status': 'error',
+                    'message': f'טבלה לא חוקית: {table_name}'
+                }), 400
+            
+            # Get the model class for the table
+            model_class = valid_tables[table_name]
+            
+            # Count how many records will be deleted
+            to_delete = model_class.query.filter(model_class.id.in_(ids)).all()
+            count = len(to_delete)
+            
+            # Perform the deletion with proper handling for each table type
+            deleted_count = 0
+            not_deleted = []
+            
+            for item in to_delete:
+                try:
+                    # Special handling for different tables
+                    if table_name == 'leads':
+                        # Mark messages as orphaned
+                        Message.query.filter_by(phone_number_id=item.phone_number_id).update({"is_orphaned": True})
+                    
+                    elif table_name == 'customers':
+                        # Update related leads
+                        Lead.query.filter_by(converted_to_customer_id=item.id).update({"status": "active", "converted_to_customer_id": None})
+                        # Mark messages as orphaned
+                        Message.query.filter_by(phone_number_id=item.phone_number_id).update({"is_orphaned": True})
+                        # Remove from campaigns
+                        CampaignRecipient.query.filter_by(phone_number_id=item.phone_number_id).delete()
+                    
+                    elif table_name == 'campaigns':
+                        # Delete related campaign messages and recipients
+                        CampaignMessage.query.filter_by(campaign_id=item.id).delete()
+                        CampaignRecipient.query.filter_by(campaign_id=item.id).delete()
+                        SentCampaignMessage.query.filter_by(campaign_id=item.id).delete()
+                    
+                    elif table_name == 'threads':
+                        # Mark messages as orphaned instead of deleting them
+                        Message.query.filter_by(thread_id=item.id).update({"is_orphaned": True})
+                        
+                    # Finally delete the item
+                    db.session.delete(item)
+                    deleted_count += 1
+                except Exception as item_error:
+                    logger.error(f"Error deleting {table_name} #{item.id}: {str(item_error)}", exc_info=True)
+                    not_deleted.append(item.id)
+            
+            # Commit all changes together
+            db.session.commit()
+            
+            return jsonify({
+                'status': 'success',
+                'message': f'נמחקו {deleted_count} מתוך {count} רשומות',
+                'deleted_count': deleted_count,
+                'total_count': count,
+                'not_deleted': not_deleted
+            })
+            
+        except Exception as e:
+            db.session.rollback()
+            logger.error(f"Error during bulk delete operation: {str(e)}", exc_info=True)
+            return jsonify({
+                'status': 'error',
+                'message': f'שגיאה בביצוע המחיקה: {str(e)}'
+            }), 500
+    
     @app.route('/customers/delete/<int:customer_id>', methods=['POST'])
     def delete_customer(customer_id):
         """Delete a customer"""
