@@ -568,6 +568,123 @@ def get_campaign_stats(campaign_id):
     return stats
 
 
+def add_filtered_recipients_to_campaign(campaign_id, recipient_type='leads', business_categories=None, statuses=None, interest_min=None, interest_max=None, tags=None, max_recipients=None):
+    """
+    Add recipients to a campaign based on filters
+    
+    Args:
+        campaign_id (int): The campaign ID
+        recipient_type (str): Type of recipients - 'leads', 'customers', or 'all'
+        business_categories (list): Optional list of business categories to filter by
+        statuses (list): Optional list of statuses to filter by
+        interest_min (int): Optional minimum interest level
+        interest_max (int): Optional maximum interest level
+        tags (list): Optional list of tags to filter by
+        max_recipients (int): Optional maximum number of recipients to add
+        
+    Returns:
+        int: Number of recipients added
+    """
+    campaign = Campaign.query.get(campaign_id)
+    if not campaign:
+        raise ValueError(f"Campaign {campaign_id} not found")
+    
+    # Start with base query for leads and/or customers
+    lead_query = Lead.query
+    customer_query = Customer.query
+    
+    # Apply business category filter if provided
+    if business_categories:
+        if recipient_type in ['leads', 'all']:
+            lead_query = lead_query.filter(Lead.business_category.in_(business_categories))
+        if recipient_type in ['customers', 'all']:
+            customer_query = customer_query.filter(Customer.business_category.in_(business_categories))
+    
+    # Apply status filter if provided
+    if statuses:
+        if recipient_type in ['leads', 'all']:
+            lead_query = lead_query.filter(Lead.status.in_(statuses))
+        if recipient_type in ['customers', 'all']:
+            customer_query = customer_query.filter(Customer.status.in_(statuses))
+    
+    # Apply interest level filter if provided
+    if interest_min is not None:
+        if recipient_type in ['leads', 'all']:
+            lead_query = lead_query.filter(Lead.interest_level >= interest_min)
+    
+    if interest_max is not None:
+        if recipient_type in ['leads', 'all']:
+            lead_query = lead_query.filter(Lead.interest_level <= interest_max)
+    
+    # Get existing recipient phone numbers to avoid duplicates
+    existing_recipients = CampaignRecipient.query.filter_by(campaign_id=campaign_id).all()
+    existing_phone_ids = [r.phone_number_id for r in existing_recipients]
+    
+    added_count = 0
+    leads = []
+    customers = []
+    
+    # Get filtered leads if needed
+    if recipient_type in ['leads', 'all']:
+        leads = lead_query.all()
+    
+    # Get filtered customers if needed
+    if recipient_type in ['customers', 'all']:
+        customers = customer_query.all()
+    
+    # Apply maximum recipients if specified
+    all_recipients = leads + customers
+    if max_recipients:
+        all_recipients = all_recipients[:max_recipients]
+    
+    # Add recipients to campaign
+    for entity in all_recipients:
+        # Skip if phone number is already in the campaign
+        if entity.phone_number_id in existing_phone_ids:
+            continue
+        
+        # Create a new recipient
+        recipient = CampaignRecipient(
+            campaign_id=campaign_id,
+            phone_number_id=entity.phone_number_id,
+            status='pending',
+            current_sequence=0
+        )
+        
+        # Set lead or customer ID based on entity type
+        if isinstance(entity, Lead):
+            recipient.lead_id = entity.id
+            # Add custom fields for template rendering
+            custom_fields = {
+                'name': entity.name,
+                'lead_name': entity.name,
+                'business_category': entity.business_category
+            }
+            recipient.custom_fields = json.dumps(custom_fields)
+        elif isinstance(entity, Customer):
+            recipient.customer_id = entity.id
+            # Add custom fields for template rendering
+            custom_fields = {
+                'name': entity.name,
+                'customer_name': entity.name,
+                'company': entity.company_name,
+                'business_category': entity.business_category
+            }
+            recipient.custom_fields = json.dumps(custom_fields)
+        
+        db.session.add(recipient)
+        added_count += 1
+    
+    # Update campaign tracking data
+    tracking_data = json.loads(campaign.tracking_data) if campaign.tracking_data else {}
+    tracking_data['total_recipients'] = tracking_data.get('total_recipients', 0) + added_count
+    campaign.tracking_data = json.dumps(tracking_data)
+    
+    db.session.commit()
+    logger.info(f"Added {added_count} recipients to campaign {campaign_id}")
+    return added_count
+
+
 def run_campaign_batch(campaign, batch_size=None):
     """
     Run a batch of campaign messages immediately

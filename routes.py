@@ -965,6 +965,50 @@ def register_routes(app):
         """Add recipients to a campaign"""
         campaign = Campaign.query.get_or_404(campaign_id)
         return render_template('add_recipients.html', campaign=campaign)
+        
+    @app.route('/add_recipients_filter/<int:campaign_id>', methods=['POST'])
+    def add_recipients_filter(campaign_id):
+        """Add recipients to a campaign using filters"""
+        from services.campaign_service import add_filtered_recipients_to_campaign
+        
+        try:
+            campaign = Campaign.query.get_or_404(campaign_id)
+            
+            # Get filter parameters
+            recipient_type = request.form.get('recipient_type', 'leads')
+            business_categories = request.form.getlist('business_categories[]')
+            statuses = request.form.getlist('statuses[]')
+            interest_min = request.form.get('interest_min')
+            interest_max = request.form.get('interest_max')
+            tags = request.form.getlist('tags[]')
+            max_recipients = request.form.get('max_recipients')
+            
+            # Transform parameters as needed
+            if interest_min:
+                interest_min = int(interest_min)
+            if interest_max:
+                interest_max = int(interest_max)
+            if max_recipients:
+                max_recipients = int(max_recipients)
+            
+            # Apply filters and add recipients
+            added_count = add_filtered_recipients_to_campaign(
+                campaign_id=campaign_id,
+                recipient_type=recipient_type,
+                business_categories=business_categories,
+                statuses=statuses,
+                interest_min=interest_min,
+                interest_max=interest_max,
+                tags=tags,
+                max_recipients=max_recipients
+            )
+            
+            flash(f'{added_count} נמענים נוספו לקמפיין בהצלחה', 'success')
+            return redirect(url_for('view_campaign', campaign_id=campaign_id))
+            
+        except Exception as e:
+            flash(f'שגיאה בהוספת נמענים: {str(e)}', 'danger')
+            return redirect(url_for('add_recipients', campaign_id=campaign_id))
     
     @app.route('/schedule_campaign/<int:campaign_id>')
     def schedule_campaign(campaign_id):
