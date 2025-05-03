@@ -44,7 +44,7 @@
 <div class="card">
     <div class="card-body p-0">
         <div class="table-responsive">
-            <table class="table table-hover">
+            <table class="table table-hover" id="messages-table">
                 <thead>
                     <tr>
                         <th>From/To</th>
@@ -59,7 +59,7 @@
                 <tbody>
                     {% if messages.items %}
                         {% for message in messages.items %}
-                        <tr>
+                        <tr data-id="{{ message.id }}">
                             <td>{{ message.sender.number }}</td>
                             <td>
                                 {{ message.content|truncate(40) }}
@@ -159,10 +159,14 @@
 {% endblock %}
 
 {% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
 <script>
     document.addEventListener('DOMContentLoaded', function() {
         // Re-initialize feather icons for dynamic content
         feather.replace();
+        
+        // Initialize bulk actions for messages table
+        setupBulkActions('messages-table', 'messages');
     });
 </script>
 {% endblock %}

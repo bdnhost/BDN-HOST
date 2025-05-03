@@ -151,7 +151,7 @@
                 <div class="card-body">
                     {% if leads %}
                     <div class="table-responsive">
-                        <table class="table table-hover table-striped align-middle" dir="rtl">
+                        <table class="table table-hover table-striped align-middle" dir="rtl" id="leads-table">
                             <thead>
                                 <tr>
                                     <th scope="col">שם</th>
@@ -166,7 +166,7 @@
                             </thead>
                             <tbody>
                                 {% for lead in leads %}
-                                <tr>
+                                <tr data-id="{{ lead.id }}">
                                     <td>
                                         <div class="d-flex align-items-center">
                                             <div class="avatar-circle me-2 {% if lead.status == 'new' %}bg-primary{% elif lead.status == 'contacted' %}bg-warning{% elif lead.status == 'qualified' %}bg-success{% elif lead.status == 'unqualified' %}bg-danger{% else %}bg-secondary{% endif %}">
