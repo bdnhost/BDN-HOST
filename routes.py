@@ -1399,13 +1399,30 @@ def register_routes(app):
                 db.session.add(campaign_message)
                 db.session.commit()
             
-            flash('הקמפיין נוצר בהצלחה', 'success')
-            return redirect(url_for('edit_campaign', campaign_id=campaign.id))
+            # Check if request is AJAX
+            if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+                return jsonify({
+                    'status': 'success',
+                    'message': 'הקמפיין נוצר בהצלחה',
+                    'redirect': url_for('edit_campaign', campaign_id=campaign.id),
+                    'campaign_id': campaign.id
+                })
+            else:
+                flash('הקמפיין נוצר בהצלחה', 'success')
+                return redirect(url_for('edit_campaign', campaign_id=campaign.id))
         
         except Exception as e:
             logger.error(f"Error creating campaign: {str(e)}", exc_info=True)
-            flash(f'שגיאה ביצירת הקמפיין: {str(e)}', 'danger')
-            return redirect(url_for('campaigns_page'))
+            
+            # Check if request is AJAX
+            if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+                return jsonify({
+                    'status': 'error',
+                    'message': str(e)
+                }), 400
+            else:
+                flash(f'שגיאה ביצירת הקמפיין: {str(e)}', 'danger')
+                return redirect(url_for('campaigns_page'))
     
     
     @app.route('/api/logs')
