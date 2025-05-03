@@ -381,8 +381,8 @@ def receive_external_message(data):
         
         # Format the data as expected by parse_incoming_sms
         sms_data = {
-            'from': webhook_data['sender'],
-            'message': webhook_data['msg'],
+            'from': data.get('from'),
+            'message': data.get('message'),
             'id': datetime.now().timestamp()
         }
         
@@ -403,7 +403,7 @@ def receive_external_message(data):
             db.session.commit()
         
         # Process for lead generation
-        process_lead(message)
+        process_lead(message, phone_number=phone.number)
         
         # Create a fake result that matches what would have been returned
         result = {'status': 'success', 'message_id': message.id}
