@@ -1027,16 +1027,37 @@ def register_routes(app):
             # Execute the campaign immediately
             result = run_campaign_batch(campaign)
             
+            # Check if this is an AJAX request
+            is_ajax = request.headers.get('X-Requested-With') == 'XMLHttpRequest'
+            
             if result and result.get('success'):
-                flash(f'הקמפיין הורץ בהצלחה. {result.get("sent", 0)} הודעות נשלחו.', 'success')
+                success_msg = f'הקמפיין הורץ בהצלחה. {result.get("sent", 0)} הודעות נשלחו.'
+                if is_ajax:
+                    return jsonify({
+                        'status': 'success',
+                        'message': success_msg,
+                        'sent': result.get('sent', 0)
+                    })
+                flash(success_msg, 'success')
             else:
                 error_message = result.get('error', 'שגיאה לא ידועה') if result else 'שגיאה לא ידועה'
+                if is_ajax:
+                    return jsonify({
+                        'status': 'error',
+                        'message': error_message
+                    })
                 flash(f'שגיאה בביצוע הקמפיין: {error_message}', 'danger')
                 
             return redirect(url_for('view_campaign', campaign_id=campaign_id))
             
         except Exception as e:
             logger.error(f"Error executing campaign: {str(e)}", exc_info=True)
+            # Check if this is an AJAX request
+            if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+                return jsonify({
+                    'status': 'error',
+                    'message': str(e)
+                })
             flash(f'שגיאה בביצוע הקמפיין: {str(e)}', 'danger')
             return redirect(url_for('view_campaign', campaign_id=campaign_id))
         

@@ -203,8 +203,13 @@
                                     <td>{{ recipient.current_sequence }}</td>
                                     <td>
                                         {% if recipient.received_messages %}
-                                        {% set last_msg = recipient.received_messages|selectattr('response_received', 'equalto', true)|last %}
-                                        {% if last_msg and last_msg.response %}
+                                        {% set has_response = false %}
+                                        {% for msg in recipient.received_messages %}
+                                            {% if msg.response_received %}
+                                                {% set has_response = true %}
+                                            {% endif %}
+                                        {% endfor %}
+                                        {% if has_response %}
                                         <span class="badge rounded-pill bg-success">התקבלה תגובה</span>
                                         {% else %}
                                         <span class="badge rounded-pill bg-secondary">אין תגובה</span>
