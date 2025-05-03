@@ -293,10 +293,37 @@ def register_routes(app):
                 db.session.add(phone)
                 db.session.commit()
             
+            # Check for ticket IDs in the message text - this helps link to existing threads
+            existing_ticket_ids = extract_ticket_ids(message_content)
+            referenced_thread = None
+            
+            if existing_ticket_ids:
+                logger.info(f"Message references ticket IDs: {existing_ticket_ids}")
+                # Try to find a thread with any of these ticket IDs
+                for ticket_id in existing_ticket_ids:
+                    # Look for a thread with this ticket ID
+                    thread_with_ticket = Thread.query.filter_by(ticket_id=ticket_id).first()
+                    if thread_with_ticket:
+                        referenced_thread = thread_with_ticket
+                        logger.info(f"Found referenced thread with ticket ID {ticket_id}: Thread #{referenced_thread.id}")
+                        break
+                        
+                    # If not found directly, check for messages containing this ticket ID
+                    message_with_ticket = Message.query.filter(Message.content.contains(ticket_id)).first()
+                    if message_with_ticket and message_with_ticket.thread_id:
+                        referenced_thread = Thread.query.get(message_with_ticket.thread_id)
+                        if referenced_thread:
+                            logger.info(f"Found referenced thread through message content: Thread #{referenced_thread.id}")
+                            break
+            
             # Find active thread or create new one
             thread = Thread.query.filter_by(phone_number_id=phone.id, status='active').first()
             if not thread:
                 thread = Thread(phone_number_id=phone.id, status='active')
+                # If we found a referenced thread, copy its business category
+                if referenced_thread and referenced_thread.business_category:
+                    thread.business_category = referenced_thread.business_category
+                    logger.info(f"Set new thread business category to {thread.business_category} from referenced thread")
                 db.session.add(thread)
                 db.session.commit()
             
@@ -432,8 +459,25 @@ def register_routes(app):
                 message.response_type = analysis.get('response_type')
                 db.session.commit()
                 
-                # Generate AI response
-                ai_response_text = get_auto_response(message_content, analysis, message.ticket_id)
+                # Check if this message references a previous ticket ID
+                if existing_ticket_ids and referenced_thread:
+                    # Get info about the referenced ticket
+                    ticket_info = get_ticket_info(existing_ticket_ids[0], db)
+                    if ticket_info:
+                        logger.info(f"Generating followup response for ticket {existing_ticket_ids[0]}")
+                        # Generate a followup response that addresses the specific ticket
+                        followup_response = create_followup_response(ticket_info)
+                        if followup_response:
+                            ai_response_text = followup_response
+                        else:
+                            # Fallback to standard response if we can't create a specific followup
+                            ai_response_text = get_auto_response(message_content, analysis, message.ticket_id)
+                    else:
+                        # Standard response with ticket ID
+                        ai_response_text = get_auto_response(message_content, analysis, message.ticket_id)
+                else:
+                    # Standard auto-response
+                    ai_response_text = get_auto_response(message_content, analysis, message.ticket_id)
                 
                 # Save the response
                 response = Response(
