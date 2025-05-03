@@ -8,7 +8,34 @@ from models import Lead, PhoneNumber, Message, LeadStatus, Customer, CustomerTyp
 logger = logging.getLogger(__name__)
 
 
-def process_incoming_message(message, phone_number):
+def process_incoming_message(message, phone_number=None):
+    # Validate parameters
+    if not message or not hasattr(message, 'id'):
+        logger.error(f"Invalid message object passed to process_incoming_message: {message}")
+        return None
+        
+    # If phone_number is a string, get the PhoneNumber object
+    if isinstance(phone_number, str):
+        from models import PhoneNumber
+        phone_obj = PhoneNumber.query.filter_by(number=phone_number).first()
+        if phone_obj:
+            phone_number = phone_obj
+        else:
+            logger.error(f"Could not find PhoneNumber object for number: {phone_number}")
+            return None
+            
+    # If no phone_number provided, try to get it from the message
+    if not phone_number:
+        try:
+            from models import PhoneNumber
+            # Try to get the phone number from the message's sender_id
+            phone_number = PhoneNumber.query.filter_by(id=message.sender_id).first()
+            if not phone_number:
+                logger.error(f"Could not find phone number for message ID {message.id}")
+                return None
+        except Exception as e:
+            logger.error(f"Error finding phone number for message: {str(e)}")
+            return None
     """
     Process an incoming message to extract lead information or update existing lead
     
@@ -101,7 +128,17 @@ def update_lead_from_message(lead, message):
         lead.notes = f"{datetime.utcnow().strftime('%Y-%m-%d %H:%M')} - Message: {message.content[:100]}..." if len(message.content) > 100 else f"{datetime.utcnow().strftime('%Y-%m-%d %H:%M')} - Message: {message.content}"
     
     # Update custom fields with any new information
-    custom_fields = json.loads(lead.custom_fields) if lead.custom_fields else {}
+    if lead.custom_fields:
+        if isinstance(lead.custom_fields, dict):
+            custom_fields = lead.custom_fields
+        else:
+            try:
+                custom_fields = json.loads(lead.custom_fields)
+            except Exception as e:
+                logger.error(f"Error parsing custom_fields JSON: {str(e)}")
+                custom_fields = {}
+    else:
+        custom_fields = {}
     
     if message.intent and message.intent not in custom_fields.get("intents", []):
         if "intents" not in custom_fields:
@@ -306,11 +343,23 @@ def create_lead_from_external_source(phone_number, name=None, email=None, busine
             # Merge custom fields if provided
             if custom_fields:
                 if existing_lead.custom_fields:
-                    current_fields = existing_lead.custom_fields.copy() if isinstance(existing_lead.custom_fields, dict) else {}
+                    if isinstance(existing_lead.custom_fields, dict):
+                        current_fields = existing_lead.custom_fields.copy()
+                    else:
+                        try:
+                            current_fields = json.loads(existing_lead.custom_fields)
+                        except Exception as e:
+                            logger.error(f"Error parsing custom_fields JSON during merging: {str(e)}")
+                            current_fields = {}
+                    
+                    # Now update with the new custom fields
                     current_fields.update(custom_fields)
-                    existing_lead.custom_fields = current_fields
+                    
+                    # Store as JSON string
+                    existing_lead.custom_fields = json.dumps(current_fields)
                 else:
-                    existing_lead.custom_fields = custom_fields
+                    # Store new custom fields as JSON string
+                    existing_lead.custom_fields = json.dumps(custom_fields)
             
             # Update source if provided and not already set
             if source and (not existing_lead.source or existing_lead.source == 'sms'):
@@ -337,7 +386,7 @@ def create_lead_from_external_source(phone_number, name=None, email=None, busine
             notes=notes,
             created_at=datetime.utcnow(),
             interest_level=interest_level,
-            custom_fields=custom_fields
+            custom_fields=json.dumps(custom_fields) if custom_fields else None
         )
         
         db.session.add(lead)
