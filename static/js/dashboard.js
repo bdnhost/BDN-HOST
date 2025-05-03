@@ -49,8 +49,11 @@ function renderMessagesChart(data) {
   if (!ctx) return;
   
   // Destroy existing chart if any
-  if (window.messagesChart) {
+  if (window.messagesChart && typeof window.messagesChart.destroy === 'function') {
     window.messagesChart.destroy();
+  } else {
+    // Reset chart variable if it exists but is not a valid Chart instance
+    window.messagesChart = null;
   }
   
   window.messagesChart = new Chart(ctx, {
@@ -105,8 +108,11 @@ function renderResponseTypesChart(data) {
   if (!ctx) return;
   
   // Destroy existing chart if any
-  if (window.responseTypesChart) {
+  if (window.responseTypesChart && typeof window.responseTypesChart.destroy === 'function') {
     window.responseTypesChart.destroy();
+  } else {
+    // Reset chart variable if it exists but is not a valid Chart instance
+    window.responseTypesChart = null;
   }
   
   // Calculate totals for the pie chart
@@ -227,8 +233,11 @@ function renderResponseTimeChart(data) {
   if (!ctx) return;
   
   // Destroy existing chart if any
-  if (window.responseTimeChart) {
+  if (window.responseTimeChart && typeof window.responseTimeChart.destroy === 'function') {
     window.responseTimeChart.destroy();
+  } else {
+    // Reset chart variable if it exists but is not a valid Chart instance
+    window.responseTimeChart = null;
   }
   
   // Get time selector type

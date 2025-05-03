@@ -1623,6 +1623,59 @@ def register_routes(app):
             logger.error(f"Error getting message analysis: {str(e)}", exc_info=True)
             return jsonify({'status': 'error', 'message': str(e)}), 500
             
+    @app.route('/api/analytics', methods=['GET'])
+    def get_analytics_api():
+        """API to get analytics data for charts"""
+        try:
+            days = request.args.get('days', 7, type=int)
+            end_date = date.today()
+            start_date = end_date - timedelta(days=days-1)
+            
+            # Get analytics data for the specified range
+            analytics_data = Analytics.query.filter(
+                Analytics.date >= start_date,
+                Analytics.date <= end_date
+            ).order_by(Analytics.date).all()
+            
+            # Prepare the data for charts
+            dates = []
+            messages_received = []
+            messages_sent = []
+            ai_responses = []
+            template_responses = []
+            manual_responses = []
+            response_times = []
+            
+            # Fill in dates and initialize arrays for each date
+            current_date = start_date
+            while current_date <= end_date:
+                dates.append(current_date.strftime('%d/%m'))
+                
+                # Find analytics for this date or use zeros
+                analytics = next((a for a in analytics_data if a.date == current_date), None)
+                messages_received.append(analytics.messages_received if analytics else 0)
+                messages_sent.append(analytics.messages_sent if analytics else 0)
+                ai_responses.append(analytics.ai_responses if analytics else 0)
+                template_responses.append(analytics.template_responses if analytics else 0)
+                manual_responses.append(analytics.manual_responses if analytics else 0)
+                response_times.append(analytics.average_response_time if analytics else 0)
+                
+                current_date += timedelta(days=1)
+                
+            return jsonify({
+                'status': 'success',
+                'dates': dates,
+                'messages_received': messages_received,
+                'messages_sent': messages_sent,
+                'ai_responses': ai_responses,
+                'template_responses': template_responses,
+                'manual_responses': manual_responses,
+                'response_times': response_times
+            })
+        except Exception as e:
+            logger.error(f"Error getting analytics data: {str(e)}", exc_info=True)
+            return jsonify({'status': 'error', 'message': str(e)}), 500
+    
     @app.route('/api/settings/update', methods=['POST'])
     def update_settings():
         """API to update system settings"""
