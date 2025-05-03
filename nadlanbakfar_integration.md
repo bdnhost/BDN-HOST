@@ -37,7 +37,7 @@ X-API-Key: YOUR_API_KEY_HERE
 
 ### 1. יצירת ליד מטופס צור קשר
 
-**נקודת קצה**: `https://your-sms-dashboard.com/api/integration/realestate/contact`  
+**נקודת קצה**: `https://ai-message-analytics-yaaqovb.replit.app/api/integration/realestate/contact`  
 **שיטה**: POST  
 **סוג תוכן**: application/json
 
@@ -66,7 +66,7 @@ X-API-Key: YOUR_API_KEY_HERE
 
 ### 2. רישום להתראות נכסים
 
-**נקודת קצה**: `https://your-sms-dashboard.com/api/integration/realestate/alerts`  
+**נקודת קצה**: `https://ai-message-analytics-yaaqovb.replit.app/api/integration/realestate/alerts`  
 **שיטה**: POST  
 **סוג תוכן**: application/json
 
@@ -101,7 +101,7 @@ X-API-Key: YOUR_API_KEY_HERE
 
 ### 3. ממשק צ'אט SMS
 
-**נקודת קצה**: `https://your-sms-dashboard.com/api/integration/realestate/chat`  
+**נקודת קצה**: `https://ai-message-analytics-yaaqovb.replit.app/api/integration/realestate/chat`  
 **שיטה**: POST  
 **סוג תוכן**: application/json
 
@@ -127,7 +127,7 @@ X-API-Key: YOUR_API_KEY_HERE
 
 ### 4. הוספת ליד לקמפיין
 
-**נקודת קצה**: `https://your-sms-dashboard.com/api/integration/realestate/campaign`  
+**נקודת קצה**: `https://ai-message-analytics-yaaqovb.replit.app/api/integration/realestate/campaign`  
 **שיטה**: POST  
 **סוג תוכן**: application/json
 
@@ -155,8 +155,8 @@ X-API-Key: YOUR_API_KEY_HERE
 ```javascript
 // utils/smsApi.js
 
-const API_BASE_URL = 'https://your-sms-dashboard.com/api/integration';
-const API_KEY = 'YOUR_API_KEY_HERE'; // להחליף במפתח האמיתי שלך או להעביר דרך משתנה סביבה
+const API_BASE_URL = 'https://ai-message-analytics-yaaqovb.replit.app/api/integration';
+const API_KEY = '356aa738-5edc-47df-ae92-9e685f167721'; // מפתח האינטגרציה של נדל"ן בכפר
 
 async function callSmsApi(endpoint, data) {
   try {
