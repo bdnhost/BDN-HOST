@@ -1,6 +1,7 @@
 import json
 import logging
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, date
+from sqlalchemy import or_, and_
 
 from app import db
 from config import Config
@@ -404,7 +405,7 @@ def process_campaigns():
             continue
         
         # Get recipients that need messages sent
-        from sqlalchemy import or_
+        # Using or_ imported at the top of the file
         recipients = CampaignRecipient.query.filter(
             CampaignRecipient.campaign_id == campaign.id,
             CampaignRecipient.status.in_(['pending', 'active', 'responded']),
