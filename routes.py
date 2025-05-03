@@ -1894,6 +1894,16 @@ def register_routes(app):
                     elif table_name == 'threads':
                         # Mark messages as orphaned instead of deleting them
                         Message.query.filter_by(thread_id=item.id).update({"is_orphaned": True})
+                    
+                    elif table_name == 'messages':
+                        # Before deleting, check if this is the last message in a thread
+                        thread = Thread.query.get(item.thread_id) if item.thread_id else None
+                        if thread:
+                            # Count remaining messages in thread
+                            remaining = Message.query.filter(Message.thread_id == thread.id, Message.id != item.id).count()
+                            if remaining == 0:
+                                # This is the last message, mark thread as archived
+                                thread.status = 'archived'
                         
                     # Finally delete the item
                     db.session.delete(item)
