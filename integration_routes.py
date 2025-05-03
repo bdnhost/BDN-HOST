@@ -186,6 +186,7 @@ def register_integration_routes(app):
             return jsonify({'status': 'error', 'message': str(e)}), 500
     
     @app.route('/api/integration/external/send', methods=['POST'])
+    @require_api_key(permission='send_sms')
     def external_send_message():
         """
         API endpoint for external systems to send SMS messages through our system
@@ -240,6 +241,7 @@ def register_integration_routes(app):
             return jsonify({'status': 'error', 'message': str(e)}), 500
     
     @app.route('/api/integration/external/receive', methods=['POST'])
+    @require_api_key(permission='receive_sms')
     def external_receive_message():
         """
         API endpoint for external systems to inject messages as if they were received via SMS
@@ -479,6 +481,178 @@ def register_integration_routes(app):
             })
         except Exception as e:
             logger.error(f"Error getting templates: {str(e)}")
+            return jsonify({'status': 'error', 'message': str(e)}), 500
+    
+    @app.route('/api/integration/real-estate/lead', methods=['POST'])
+    @require_api_key(permission='create_lead')
+    def create_real_estate_lead():
+        """
+        API endpoint for the Nadlan BaKfar website to create leads directly from contact forms
+        """
+        try:
+            data = request.json
+            
+            # Validate required fields
+            required_fields = ['phone_number']
+            for field in required_fields:
+                if field not in data:
+                    return jsonify({'status': 'error', 'message': f'Missing required field: {field}'}), 400
+            
+            # Get optional fields with defaults
+            name = data.get('name', '')
+            email = data.get('email')
+            notes = data.get('notes', '')
+            property_interest = data.get('property_interest')
+            location = data.get('location')
+            price_range = data.get('price_range')
+            property_type = data.get('property_type')
+            message = data.get('message', '')
+            
+            # Construct additional notes from property data
+            property_info = []
+            
+            if property_interest:
+                property_info.append(f"סוג עסקה: {property_interest}")
+            if location:
+                property_info.append(f"מיקום: {location}")
+            if price_range:
+                property_info.append(f"טווח מחירים: {price_range}")
+            if property_type:
+                property_info.append(f"סוג נכס: {property_type}")
+            
+            if property_info:
+                property_notes = "\n".join(property_info)
+                full_notes = f"פרטי נכס:\n{property_notes}\n\nהודעה:\n{message}\n\nהערות נוספות:\n{notes}"
+            else:
+                full_notes = f"הודעה: {message}\n\nהערות: {notes}"
+            
+            # Import lead service here to avoid circular imports
+            from services.lead_service import create_lead_from_external_source
+            
+            # Create the lead
+            lead = create_lead_from_external_source(
+                phone_number=data.get('phone_number'),
+                name=name,
+                email=email,
+                business_category='real_estate',  # Specific for real estate leads
+                source='website_nadlan_bakfar',  # Track the specific source
+                notes=full_notes,
+                interest_level=data.get('interest_level', 3),  # Default medium interest
+                custom_fields={
+                    'property_interest': property_interest,
+                    'location': location,
+                    'price_range': price_range,
+                    'property_type': property_type,
+                    'website_form_id': data.get('form_id'),
+                    'website_page': data.get('page_url')
+                }
+            )
+            
+            # If a message was provided, also create an SMS
+            sms_id = None
+            if message and lead:
+                from services.integration_service import receive_external_message
+                
+                sms_data = {
+                    'from': data.get('phone_number'),
+                    'message': message,
+                    'business_category': 'real_estate',
+                    'source': 'website_nadlan_bakfar'
+                }
+                
+                # Process as incoming SMS to create thread and message
+                sms_result = receive_external_message(sms_data)
+                if sms_result.get('success'):
+                    sms_id = sms_result.get('message_id')
+            
+            return jsonify({
+                'status': 'success',
+                'message': 'ליד נוצר בהצלחה',
+                'lead_id': lead.id if lead else None,
+                'sms_id': sms_id
+            })
+                
+        except Exception as e:
+            logger.error(f"Error creating real estate lead: {str(e)}")
+            return jsonify({'status': 'error', 'message': str(e)}), 500
+    
+    @app.route('/api/integration/real-estate/properties', methods=['POST'])
+    @require_api_key(permission='create_campaign')
+    def register_property_alerts():
+        """
+        API endpoint for the Nadlan BaKfar website to register users for property alerts
+        """
+        try:
+            data = request.json
+            
+            # Validate required fields
+            required_fields = ['phone_number', 'property_criteria']
+            for field in required_fields:
+                if field not in data:
+                    return jsonify({'status': 'error', 'message': f'Missing required field: {field}'}), 400
+            
+            # Get criteria
+            criteria = data.get('property_criteria', {})
+            if not isinstance(criteria, dict):
+                return jsonify({'status': 'error', 'message': 'property_criteria must be an object'}), 400
+            
+            # Create or update lead
+            from services.lead_service import create_lead_from_external_source, get_or_create_lead_by_phone
+            
+            phone_number = data.get('phone_number')
+            name = data.get('name', '')
+            email = data.get('email')
+            
+            # Check if lead exists or create new one
+            lead = get_or_create_lead_by_phone(phone_number)
+            if not lead:
+                lead = create_lead_from_external_source(
+                    phone_number=phone_number,
+                    name=name,
+                    email=email,
+                    business_category='real_estate',
+                    source='website_property_alerts',
+                    notes=f"נרשם להתראות נכסים\nקריטריונים: {str(criteria)}",
+                    interest_level=4,  # Higher interest for alert registrations
+                    custom_fields={
+                        'property_criteria': criteria,
+                        'alert_subscriptions': ['new_properties'],
+                        'alert_frequency': data.get('frequency', 'immediate')
+                    }
+                )
+            else:
+                # Update existing lead with alert info
+                custom_fields = lead.custom_fields or {}
+                custom_fields['property_criteria'] = criteria
+                custom_fields['alert_subscriptions'] = custom_fields.get('alert_subscriptions', []) + ['new_properties']
+                custom_fields['alert_frequency'] = data.get('frequency', 'immediate')
+                
+                lead.custom_fields = custom_fields
+                lead.interest_level = max(lead.interest_level, 4)  # Increase interest level
+                
+                if not lead.notes:
+                    lead.notes = ""
+                lead.notes += f"\n\nnנרשם להתראות נכסים\nקריטריונים: {str(criteria)}"
+                
+                db.session.commit()
+            
+            # Add to a campaign for property alerts if it exists
+            from services.campaign_service import add_recipient_to_campaign_by_type
+            campaign_added = add_recipient_to_campaign_by_type(
+                campaign_type='real_estate_alerts',
+                lead_id=lead.id if lead else None,
+                customer_id=None
+            )
+            
+            return jsonify({
+                'status': 'success',
+                'message': 'נרשם להתראות נכסים בהצלחה',
+                'lead_id': lead.id if lead else None,
+                'campaign_added': campaign_added
+            })
+                
+        except Exception as e:
+            logger.error(f"Error registering for property alerts: {str(e)}")
             return jsonify({'status': 'error', 'message': str(e)}), 500
     
     # Test route to check webhook forwarding

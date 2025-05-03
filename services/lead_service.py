@@ -231,3 +231,121 @@ def get_customer_by_phone_number(phone_number):
         return None
     
     return Customer.query.filter_by(phone_number_id=phone.id).first()
+
+
+def get_or_create_lead_by_phone(phone_number):
+    """
+    Get an existing lead by phone number or return None
+    
+    Args:
+        phone_number (str): The phone number to look up
+        
+    Returns:
+        Lead or None: The found lead or None if not found
+    """
+    # First find the phone number record
+    phone_record = PhoneNumber.query.filter_by(number=phone_number).first()
+    if not phone_record:
+        return None
+        
+    # Look for a lead associated with this phone number
+    lead = Lead.query.filter_by(phone_number_id=phone_record.id).first()
+    return lead
+
+
+def create_lead_from_external_source(phone_number, name=None, email=None, business_category='general', 
+                                 source='external', notes=None, interest_level=3, custom_fields=None):
+    """
+    Create a new lead from an external source (website, API, etc.)
+    
+    Args:
+        phone_number (str): The phone number for the lead
+        name (str, optional): The lead's name
+        email (str, optional): The lead's email
+        business_category (str, optional): Business category (real_estate, web_development, etc.)
+        source (str, optional): Source of the lead
+        notes (str, optional): Additional notes
+        interest_level (int, optional): Interest level (1-5)
+        custom_fields (dict, optional): Custom fields for the lead
+        
+    Returns:
+        Lead: The newly created lead
+    """
+    try:
+        # First, find or create the phone number record
+        phone_record = PhoneNumber.query.filter_by(number=phone_number).first()
+        if not phone_record:
+            phone_record = PhoneNumber(
+                number=phone_number,
+                name=name,
+                created_at=datetime.utcnow()
+            )
+            db.session.add(phone_record)
+            db.session.flush()  # Get the ID without committing
+            
+        # Check if a lead already exists for this phone number
+        existing_lead = Lead.query.filter_by(phone_number_id=phone_record.id).first()
+        if existing_lead:
+            # Update the existing lead with any new information
+            if name and not existing_lead.name:
+                existing_lead.name = name
+                
+            if email and not existing_lead.email:
+                existing_lead.email = email
+                
+            if not existing_lead.business_category:
+                existing_lead.business_category = business_category
+                
+            # Append notes if provided
+            if notes:
+                if existing_lead.notes:
+                    existing_lead.notes += f"\n\n--- {datetime.utcnow().strftime('%Y-%m-%d %H:%M')} ---\n{notes}"
+                else:
+                    existing_lead.notes = notes
+            
+            # Merge custom fields if provided
+            if custom_fields:
+                if existing_lead.custom_fields:
+                    current_fields = existing_lead.custom_fields.copy() if isinstance(existing_lead.custom_fields, dict) else {}
+                    current_fields.update(custom_fields)
+                    existing_lead.custom_fields = current_fields
+                else:
+                    existing_lead.custom_fields = custom_fields
+            
+            # Update source if provided and not already set
+            if source and (not existing_lead.source or existing_lead.source == 'sms'):
+                existing_lead.source = source
+                
+            # Take the higher interest level
+            if interest_level:
+                existing_lead.interest_level = max(existing_lead.interest_level or 0, interest_level)
+                
+            existing_lead.updated_at = datetime.utcnow()
+            db.session.commit()
+            
+            logger.info(f"Updated existing lead #{existing_lead.id} from external source: {source}")
+            return existing_lead
+        
+        # Create a new lead
+        lead = Lead(
+            phone_number_id=phone_record.id,
+            name=name,
+            email=email,
+            business_category=business_category,
+            status=LeadStatus.NEW,
+            source=source,
+            notes=notes,
+            created_at=datetime.utcnow(),
+            interest_level=interest_level,
+            custom_fields=custom_fields
+        )
+        
+        db.session.add(lead)
+        db.session.commit()
+        
+        logger.info(f"Created new lead #{lead.id} from external source: {source}")
+        return lead
+    except Exception as e:
+        db.session.rollback()
+        logger.error(f"Error creating lead from external source: {str(e)}")
+        raise
