@@ -1,5 +1,6 @@
 import logging
 import functools
+import json
 from flask import request, jsonify
 from datetime import datetime
 
@@ -138,7 +139,6 @@ def register_integration_routes(app):
                 webhook_setting = Setting(key='sms_webhooks', value='{}', description='External webhook configurations')
                 db.session.add(webhook_setting)
                 
-            import json
             webhook_setting.value = json.dumps(webhooks)
             db.session.commit()
             
@@ -171,7 +171,6 @@ def register_integration_routes(app):
             # Save to database
             webhook_setting = Setting.query.filter_by(key='sms_webhooks').first()
             if webhook_setting:
-                import json
                 webhook_setting.value = json.dumps(webhooks)
                 db.session.commit()
             
@@ -321,7 +320,6 @@ def register_integration_routes(app):
                                             description='Counter for N8N ticket IDs')
                 db.session.add(ticket_counter_setting)
                 
-            import json
             webhook_setting.value = json.dumps(webhooks)
             db.session.commit()
             
@@ -873,12 +871,32 @@ def register_integration_routes(app):
                 )
             else:
                 # Update existing lead with alert info
-                custom_fields = lead.custom_fields or {}
+                # Parse custom_fields from JSON if it's a string
+                if lead.custom_fields:
+                    if isinstance(lead.custom_fields, dict):
+                        custom_fields = lead.custom_fields
+                    else:
+                        try:
+                            custom_fields = json.loads(lead.custom_fields)
+                        except Exception as e:
+                            logger.error(f"Error parsing custom_fields for property alerts: {str(e)}")
+                            custom_fields = {}
+                else:
+                    custom_fields = {}
+                            
                 custom_fields['property_criteria'] = criteria
-                custom_fields['alert_subscriptions'] = custom_fields.get('alert_subscriptions', []) + ['new_properties']
+                
+                # Handle alert subscriptions
+                if 'alert_subscriptions' in custom_fields and isinstance(custom_fields['alert_subscriptions'], list):
+                    if 'new_properties' not in custom_fields['alert_subscriptions']:
+                        custom_fields['alert_subscriptions'].append('new_properties')
+                else:
+                    custom_fields['alert_subscriptions'] = ['new_properties']
+                    
                 custom_fields['alert_frequency'] = data.get('frequency', 'immediate')
                 
-                lead.custom_fields = custom_fields
+                # Convert to JSON string for storage
+                lead.custom_fields = json.dumps(custom_fields)
                 lead.interest_level = max(lead.interest_level, 4)  # Increase interest level
                 
                 if not lead.notes:
