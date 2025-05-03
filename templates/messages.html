@@ -40,6 +40,24 @@
     </div>
 </div>
 
+<!-- Bulk Actions -->
+<div id="bulk-action-container" class="mb-3" style="display: none;">
+    <div class="card">
+        <div class="card-body">
+            <h5 class="card-title">פעולות קבוצתיות</h5>
+            <p class="text-muted"><span id="selected-count">0</span> הודעות נבחרו</p>
+            <div class="d-flex">
+                <button id="bulk-delete-btn" class="btn btn-danger me-2">
+                    <i data-feather="trash-2" class="feather-sm"></i> מחק הודעות
+                </button>
+                <button id="bulk-cancel-btn" class="btn btn-secondary">
+                    <i data-feather="x" class="feather-sm"></i> ביטול
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <!-- Message list -->
 <div class="card">
     <div class="card-body p-0">
@@ -47,6 +65,11 @@
             <table class="table table-hover" id="messages-table">
                 <thead>
                     <tr>
+                        <th>
+                            <div class="form-check">
+                                <input class="form-check-input bulk-check-all" type="checkbox" value="" id="check-all-messages">
+                            </div>
+                        </th>
                         <th>From/To</th>
                         <th>Message</th>
                         <th>Thread</th>
@@ -60,6 +83,11 @@
                     {% if messages.items %}
                         {% for message in messages.items %}
                         <tr data-id="{{ message.id }}">
+                            <td>
+                                <div class="form-check">
+                                    <input class="form-check-input bulk-check-item" type="checkbox" value="{{ message.id }}">
+                                </div>
+                            </td>
                             <td>{{ message.sender.number }}</td>
                             <td>
                                 {{ message.content|truncate(40) }}
@@ -96,7 +124,7 @@
                         {% endfor %}
                     {% else %}
                         <tr>
-                            <td colspan="7" class="text-center py-3">No messages found</td>
+                            <td colspan="8" class="text-center py-3">No messages found</td>
                         </tr>
                     {% endif %}
                 </tbody>
@@ -165,8 +193,63 @@
         // Re-initialize feather icons for dynamic content
         feather.replace();
         
-        // Initialize bulk actions for messages table
-        setupBulkActions('messages-table', 'messages');
+        // Handle bulk actions for messages
+        const messagesTable = document.getElementById('messages-table');
+        const bulkActionContainer = document.getElementById('bulk-action-container');
+        const selectedCountEl = document.getElementById('selected-count');
+        const bulkDeleteBtn = document.getElementById('bulk-delete-btn');
+        const bulkCancelBtn = document.getElementById('bulk-cancel-btn');
+        const checkAllBox = document.getElementById('check-all-messages');
+        
+        if (messagesTable && bulkActionContainer) {
+            // Update selected count and visibility of bulk actions container
+            function updateBulkUI() {
+                const selectedItems = messagesTable.querySelectorAll('.bulk-check-item:checked');
+                const count = selectedItems.length;
+                
+                selectedCountEl.textContent = count;
+                bulkActionContainer.style.display = count > 0 ? 'block' : 'none';
+                
+                // Update check all state
+                const allCheckboxes = messagesTable.querySelectorAll('.bulk-check-item');
+                checkAllBox.checked = count > 0 && count === allCheckboxes.length;
+                checkAllBox.indeterminate = count > 0 && count < allCheckboxes.length;
+            }
+            
+            // Check all handler
+            checkAllBox.addEventListener('change', function() {
+                const checkboxes = messagesTable.querySelectorAll('.bulk-check-item');
+                checkboxes.forEach(cb => cb.checked = this.checked);
+                updateBulkUI();
+            });
+            
+            // Individual checkbox change handler
+            messagesTable.addEventListener('change', function(e) {
+                if (e.target.classList.contains('bulk-check-item')) {
+                    updateBulkUI();
+                }
+            });
+            
+            // Bulk delete button
+            bulkDeleteBtn.addEventListener('click', function() {
+                const selectedItems = messagesTable.querySelectorAll('.bulk-check-item:checked');
+                const ids = Array.from(selectedItems).map(cb => cb.value);
+                
+                bulkDelete('messages', ids, function() {
+                    // Reload page after successful deletion
+                    setTimeout(() => window.location.reload(), 1000);
+                });
+            });
+            
+            // Cancel button
+            bulkCancelBtn.addEventListener('click', function() {
+                // Uncheck all checkboxes
+                messagesTable.querySelectorAll('.bulk-check-item').forEach(cb => cb.checked = false);
+                checkAllBox.checked = false;
+                checkAllBox.indeterminate = false;
+                updateBulkUI();
+            });
+        }
     });
 </script>
 {% endblock %}
