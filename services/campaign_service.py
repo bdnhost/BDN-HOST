@@ -1073,3 +1073,105 @@ def get_campaign_templates(campaign_type):
     """
     # Look for templates with matching category
     return Template.query.filter_by(category=campaign_type, is_active=True).all()
+
+
+def add_recipient_to_campaign_by_type(campaign_type, lead_id=None, customer_id=None):
+    """
+    Add a recipient to a campaign based on the campaign type
+    Useful for external integrations that need to add leads to specific campaigns
+    
+    Args:
+        campaign_type (str): The type of campaign to add to (e.g., 'real_estate_alerts')
+        lead_id (int): ID of the lead to add (optional)
+        customer_id (int): ID of the customer to add (optional)
+        
+    Returns:
+        bool: True if added successfully, False otherwise
+    """
+    try:
+        # Either lead_id or customer_id must be provided
+        if not lead_id and not customer_id:
+            logger.error("Either lead_id or customer_id must be provided")
+            return False
+            
+        # Find active campaigns of the specified type
+        campaigns = Campaign.query.filter_by(
+            campaign_type=campaign_type,
+            status=CampaignStatus.ACTIVE
+        ).all()
+        
+        if not campaigns:
+            # Look for scheduled campaigns if no active ones found
+            campaigns = Campaign.query.filter_by(
+                campaign_type=campaign_type,
+                status=CampaignStatus.SCHEDULED
+            ).all()
+            
+        if not campaigns:
+            logger.warning(f"No active or scheduled campaigns found for type: {campaign_type}")
+            return False
+            
+        # Use the first matching campaign
+        campaign = campaigns[0]
+        
+        # Get the phone number ID
+        phone_number_id = None
+        recipient_name = None
+        
+        if lead_id:
+            lead = Lead.query.get(lead_id)
+            if not lead:
+                logger.error(f"Lead {lead_id} not found")
+                return False
+                
+            phone_number_id = lead.phone_number_id
+            recipient_name = lead.name or 'Recipient'
+            
+        elif customer_id:
+            customer = Customer.query.get(customer_id)
+            if not customer:
+                logger.error(f"Customer {customer_id} not found")
+                return False
+                
+            phone_number_id = customer.phone_number_id
+            recipient_name = customer.name
+            
+        # Check if already in the campaign
+        existing = CampaignRecipient.query.filter_by(
+            campaign_id=campaign.id,
+            phone_number_id=phone_number_id
+        ).first()
+        
+        if existing:
+            logger.info(f"Recipient already in campaign {campaign.id}")
+            return True
+            
+        # Custom fields for template variables
+        cf = {'name': recipient_name}
+        
+        # Create the recipient
+        recipient = CampaignRecipient(
+            campaign_id=campaign.id,
+            phone_number_id=phone_number_id,
+            lead_id=lead_id,
+            customer_id=customer_id,
+            status='pending',
+            current_sequence=0,
+            custom_fields=json.dumps(cf)
+        )
+        
+        db.session.add(recipient)
+        
+        # Update campaign tracking data
+        tracking_data = json.loads(campaign.tracking_data) if campaign.tracking_data else {}
+        tracking_data['total_recipients'] = tracking_data.get('total_recipients', 0) + 1
+        campaign.tracking_data = json.dumps(tracking_data)
+        
+        db.session.commit()
+        logger.info(f"Added recipient to campaign {campaign.id} ({campaign_type})")
+        return True
+        
+    except Exception as e:
+        db.session.rollback()
+        logger.error(f"Error adding recipient to campaign by type {campaign_type}: {str(e)}")
+        return False
