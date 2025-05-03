@@ -136,7 +136,7 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
-                <form id="createCampaignForm">
+                <form id="createCampaignForm" action="{{ url_for('create_campaign') }}" method="post">
                     <div class="mb-3">
                         <label for="campaignName" class="form-label">שם הקמפיין</label>
                         <input type="text" class="form-control" id="campaignName" name="name" required>
@@ -149,9 +149,9 @@
                         <div class="col-md-6">
                             <label for="campaignType" class="form-label">תחום עסקי</label>
                             <select class="form-select" id="campaignType" name="campaign_type" required>
-                                {% for type in campaign_types %}
-                                <option value="{{ type.id }}">{{ type.name }}</option>
-                                {% endfor %}
+                                <option value="real_estate">נדל"ן</option>
+                                <option value="web_development">פיתוח אתרים</option>
+                                <option value="education">הדרכות</option>
                             </select>
                         </div>
                         <div class="col-md-6">
@@ -284,10 +284,53 @@
             return;
         }
         
-        // TODO: Implement campaign creation via AJAX
-        alert('הקמפיין נוצר בהצלחה. אתה יכול כעת להוסיף נמענים ולהפעיל אותו.');
-        var modal = bootstrap.Modal.getInstance(document.getElementById('createCampaignModal'));
-        modal.hide();
+        // Get form data
+        const formData = new FormData(form);
+        
+        // Handle date and time combination for scheduled start
+        if (document.getElementById('campaignSchedule').checked) {
+            const startDate = document.getElementById('campaignStartDate').value;
+            const startTime = document.getElementById('campaignStartTime').value;
+            if (startDate && startTime) {
+                formData.set('scheduled_start', `${startDate}T${startTime}:00`);
+            }
+        }
+        
+        // Send AJAX request
+        fetch(form.action, {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                // Show success message
+                alert('הקמפיין נוצר בהצלחה. אתה יכול כעת להוסיף נמענים ולהפעיל אותו.');
+                
+                // Redirect to the campaign detail page
+                if (data.redirect) {
+                    window.location.href = data.redirect;
+                } else {
+                    // Reload the current page to show the new campaign
+                    window.location.reload();
+                }
+            } else {
+                // Show error message
+                alert('שגיאה: ' + (data.message || 'לא ניתן ליצור את הקמפיין'));
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('שגיאה: לא ניתן ליצור את הקמפיין. נא לנסות שוב מאוחר יותר.');
+        })
+        .finally(() => {
+            // Close the modal
+            var modal = bootstrap.Modal.getInstance(document.getElementById('createCampaignModal'));
+            modal.hide();
+        });
     });
 </script>
 {% endblock %}
