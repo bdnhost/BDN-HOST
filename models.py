@@ -30,12 +30,70 @@ class Thread(db.Model):
     status = db.Column(db.String(20), default='active')  # active, closed, archived
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
-    ticket_id = db.Column(db.String(100))  # SMS-XXXX format reference number
-    business_category = db.Column(db.String(50))  # real_estate, web_development, education, general
-    summary = db.Column(db.Text)  # AI-generated summary of the conversation
+    
+    # Dynamic property fields - not actually columns in the database
+    # These are used for API compatibility but not stored directly in the database
+    # Use the @property decorators to provide values from other sources
+    _ticket_id = None
+    _business_category = None
+    _summary = None
     
     # Relationships
     messages = db.relationship('Message', backref='thread', lazy='dynamic')
+    
+    @property
+    def ticket_id(self):
+        """Get ticket_id from associated messages or cached value"""
+        if self._ticket_id is not None:
+            return self._ticket_id
+            
+        # Try to find ticket ID from messages
+        try:
+            for message in Message.query.filter_by(thread_id=self.id).order_by(Message.sent_at.desc()).limit(10):
+                if message.ticket_id:
+                    self._ticket_id = message.ticket_id
+                    return self._ticket_id
+        except Exception as e:
+            logging.warning(f"Error getting ticket_id from messages: {str(e)}")
+        
+        return None
+    
+    @ticket_id.setter
+    def ticket_id(self, value):
+        """Set the cached ticket_id value"""
+        self._ticket_id = value
+    
+    @property
+    def business_category(self):
+        """Get business_category from associated messages or cached value"""
+        if self._business_category is not None:
+            return self._business_category
+            
+        # Try to find business category from messages
+        try:
+            for message in Message.query.filter_by(thread_id=self.id).order_by(Message.sent_at.desc()).limit(10):
+                if message.business_category:
+                    self._business_category = message.business_category
+                    return self._business_category
+        except Exception as e:
+            logging.warning(f"Error getting business_category from messages: {str(e)}")
+        
+        return None
+    
+    @business_category.setter
+    def business_category(self, value):
+        """Set the cached business_category value"""
+        self._business_category = value
+    
+    @property
+    def summary(self):
+        """Get the cached summary value"""
+        return self._summary
+    
+    @summary.setter
+    def summary(self, value):
+        """Set the cached summary value"""
+        self._summary = value
     
     def __repr__(self):
         return f'<Thread {self.id} with {self.phone_number.number}>'
