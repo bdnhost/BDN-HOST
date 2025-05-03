@@ -7,7 +7,7 @@ from app import db
 from models import Setting, Template, APIKey
 from services.integration_service import forward_event_to_webhook, receive_external_message, get_registered_webhooks
 from services.log_service import log_sms_event
-from services.api_key_service import validate_api_key, get_api_key_permissions
+from services.api_key_service import validate_api_key
 
 logger = logging.getLogger(__name__)
 
@@ -200,41 +200,45 @@ def register_integration_routes(app):
                     return jsonify({'status': 'error', 'message': f'Missing required field: {field}'}), 400
             
             # Import here to avoid circular imports
-            from routes import send_sms_api
+            from services.sms_service import send_sms
             
-            # Create a mock form request
-            class MockForm:
-                def __init__(self, data):
-                    self.data = data
-                
-                def get(self, key, default=None):
-                    return self.data.get(key, default)
-                    
-            # Prepare form data expected by send_sms_api
-            form_data = {
-                'phone_number': data.get('to'),
-                'message': data.get('message'),
-                'thread_id': data.get('thread_id'),
-                'template_id': data.get('template_id')
-            }
+            # Extract data for sending SMS
+            to_number = data.get('to')
+            message = data.get('message')
+            thread_id = data.get('thread_id')
+            template_id = data.get('template_id')
             
-            # Add template variables if provided
+            # Template variables handling
+            template_vars = {}
             if 'template_vars' in data and isinstance(data['template_vars'], dict):
-                for var_name, var_value in data['template_vars'].items():
-                    form_data[f'var_{var_name}'] = var_value
+                template_vars = data['template_vars']
+                
+            # If template ID is provided, use the template system
+            if template_id:
+                from services.template_service import render_template
+                from models import Template
+                
+                template = Template.query.get(template_id)
+                if not template:
+                    return jsonify({'status': 'error', 'message': f'Template ID {template_id} not found'}), 404
+                    
+                # Render the template with variables
+                message = render_template(template.content, template_vars)
             
-            # Override request.form with our mock
-            original_form = getattr(request, 'form', None)
-            setattr(request, 'form', MockForm(form_data))
+            # Send the SMS
+            result = send_sms(to_number, message, thread_id=thread_id)
             
-            try:
-                # Call the SMS sending function
-                result = send_sms_api()
-                return result
-            finally:
-                # Restore original request.form
-                if original_form is not None:
-                    setattr(request, 'form', original_form)
+            if result.get('status') == 'success':
+                return jsonify({
+                    'status': 'success',
+                    'message': 'SMS sent successfully',
+                    'message_id': result.get('message_id')
+                })
+            else:
+                return jsonify({
+                    'status': 'error',
+                    'message': result.get('message', 'Failed to send SMS')
+                }), 400
                 
         except Exception as e:
             logger.error(f"Error processing external send request: {str(e)}")
