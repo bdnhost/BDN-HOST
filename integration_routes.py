@@ -635,6 +635,9 @@ def register_integration_routes(app):
             sms_id = None
             if message and lead:
                 from services.integration_service import receive_external_message
+                from services.sms_service import send_sms
+                from datetime import datetime
+                from models import Response, Message, PhoneNumber, Thread
                 
                 sms_data = {
                     'from': data.get('phone_number'),
@@ -646,11 +649,53 @@ def register_integration_routes(app):
                 # Process as incoming SMS
                 sms_result = receive_external_message(sms_data)
                 if sms_result.get('success'):
-                    sms_id = sms_result.get('message_id')
+                    sms_id = sms_result.get('details', {}).get('message_id')
+                    
+                    # Now send an auto-response
+                    phone_number = data.get('phone_number')
+                    # Get the phone object
+                    phone_obj = PhoneNumber.query.filter_by(number=phone_number).first()
+                    if phone_obj:
+                        # Get the thread for this phone number
+                        thread = Thread.query.filter_by(phone_number_id=phone_obj.id).first()
+                        if thread:
+                            # Get the message we just created
+                            message_obj = Message.query.filter_by(thread_id=thread.id).order_by(Message.id.desc()).first()
+                            if message_obj:
+                                # Create a response
+                                response_text = f"שלום {name or 'לקוח יקר'}, תודה על פנייתך בנושא נדל\"ן. נחזור אליך בהקדם. לפרטים נוספים: 054-4995151"
+                                
+                                # Send the SMS
+                                sms_response = send_sms(phone_number, response_text)
+                                
+                                if sms_response and sms_response.get('success'):
+                                    # Save the response
+                                    response = Response(
+                                        message_id=message_obj.id,
+                                        content=response_text,
+                                        method='template',
+                                        sent_at=datetime.utcnow(),
+                                        status='sent',
+                                        external_id=sms_response.get('id')
+                                    )
+                                    db.session.add(response)
+                                    
+                                    # Create outbound message
+                                    outbound = Message(
+                                        thread_id=thread.id,
+                                        sender_id=phone_obj.id,
+                                        content=response_text,
+                                        direction='outbound',
+                                        status='sent',
+                                        external_id=sms_response.get('id'),
+                                        business_category='real_estate'
+                                    )
+                                    db.session.add(outbound)
+                                    db.session.commit()
             
             return jsonify({
                 'status': 'success',
-                'message': 'הליד נוצר בהצלחה',
+                'message': 'הליד נוצר בהצלחה ונשלחה הודעת אישור',
                 'lead_id': lead.id if lead else None,
                 'sms_id': sms_id
             })
