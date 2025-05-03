@@ -369,26 +369,45 @@ def receive_external_message(data):
             "message_length": len(data.get('message', ''))
         })
         
-        # Import here to avoid circular imports
-        from routes import incoming_sms
+        # The standard flow is to use the incoming webhook, but there's no way for us to call it directly
+        # because it's registered by register_routes. Let's use a more direct approach.
         
-        # Create a mock request object with the webhook data
-        class MockRequest:
-            def __init__(self, json_data):
-                self.json = json_data
-                self._json = json_data
-                
-            def get_json(self):
-                return self._json
-                
-            @property
-            def is_json(self):
-                return True
-                
-        mock_request = MockRequest(webhook_data)
+        # Process the message more directly
+        from services.sms_service import parse_incoming_sms
+        from services.lead_service import process_incoming_message as process_lead
+        from models import PhoneNumber, Thread, Message
+        from app import db
+        from datetime import datetime
         
-        # Call the incoming SMS handler
-        result, status_code = incoming_sms(mock_request)
+        # Format the data as expected by parse_incoming_sms
+        sms_data = {
+            'from': webhook_data['sender'],
+            'message': webhook_data['msg'],
+            'id': datetime.now().timestamp()
+        }
+        
+        # Parse and save incoming message
+        result = parse_incoming_sms(sms_data)
+        if isinstance(result, tuple) and len(result) >= 3:
+            phone, thread, message = result
+        else:
+            # Handle error case
+            return {
+                "success": False,
+                "error": "Failed to parse incoming SMS properly"
+            }
+        
+        # Set business category if provided
+        if business_category:
+            message.business_category = business_category
+            db.session.commit()
+        
+        # Process for lead generation
+        process_lead(message)
+        
+        # Create a fake result that matches what would have been returned
+        result = {'status': 'success', 'message_id': message.id}
+        status_code = 200
         
         # Return the result
         return {
