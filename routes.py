@@ -1875,15 +1875,22 @@ def register_routes(app):
                     # Special handling for different tables
                     if table_name == 'leads':
                         # Mark messages as orphaned
-                        Message.query.filter_by(phone_number_id=item.phone_number_id).update({"is_orphaned": True})
+                        # Need to get the phone number's ID first
+                        phone_number = PhoneNumber.query.get(item.phone_number_id)
+                        if phone_number:
+                            # Update messages with this phone number as sender
+                            Message.query.filter_by(sender_id=phone_number.id).update({"is_orphaned": True})
                     
                     elif table_name == 'customers':
                         # Update related leads
                         Lead.query.filter_by(converted_to_customer_id=item.id).update({"status": "active", "converted_to_customer_id": None})
                         # Mark messages as orphaned
-                        Message.query.filter_by(phone_number_id=item.phone_number_id).update({"is_orphaned": True})
-                        # Remove from campaigns
-                        CampaignRecipient.query.filter_by(phone_number_id=item.phone_number_id).delete()
+                        phone_number = PhoneNumber.query.get(item.phone_number_id)
+                        if phone_number:
+                            # Update messages with this phone number as sender
+                            Message.query.filter_by(sender_id=phone_number.id).update({"is_orphaned": True})
+                            # Remove from campaigns
+                            CampaignRecipient.query.filter_by(phone_number_id=item.phone_number_id).delete()
                     
                     elif table_name == 'campaigns':
                         # Delete related campaign messages and recipients
@@ -1947,9 +1954,11 @@ def register_routes(app):
             
             # Mark all related messages as orphaned instead of deleting them
             # This preserves message history while removing the customer
-            messages = Message.query.filter_by(phone_number_id=customer.phone_number_id).all()
-            for message in messages:
-                message.is_orphaned = True
+            phone_number = PhoneNumber.query.get(customer.phone_number_id)
+            if phone_number:
+                messages = Message.query.filter_by(sender_id=phone_number.id).all()
+                for message in messages:
+                    message.is_orphaned = True
             
             # Remove from any campaign recipients
             CampaignRecipient.query.filter_by(phone_number_id=customer.phone_number_id).delete()
