@@ -340,6 +340,10 @@
                         {% endif %}
                         
                         {% if campaign.status != 'completed' and campaign.status != 'cancelled' %}
+                        <a href="{{ url_for('execute_campaign_now', campaign_id=campaign.id) }}" class="list-group-item list-group-item-action bg-dark text-primary">
+                            <i class="bi bi-lightning-fill me-2"></i> הרץ קמפיין עכשיו
+                        </a>
+                        
                         <a href="{{ url_for('complete_campaign', campaign_id=campaign.id) }}" class="list-group-item list-group-item-action bg-dark text-info">
                             <i class="bi bi-check-circle me-2"></i> סמן כהושלם
                         </a>
