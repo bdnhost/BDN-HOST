@@ -426,7 +426,18 @@
 {% endblock %}
 
 {% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
 <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialize bulk actions for leads table
+        setupBulkActions('leads-table', 'leads');
+        
+        // Re-initialize feather icons
+        if (typeof feather !== 'undefined') {
+            feather.replace();
+        }
+    });
+    
     // Function to open convert lead modal and pre-fill data
     function openConvertLeadModal(leadId) {
         document.getElementById('convertLeadId').value = leadId;
@@ -455,6 +466,23 @@
     document.getElementById('convertLeadBtn').addEventListener('click', function() {
         // Submit the form directly
         document.getElementById('convertLeadForm').submit();
+    });
+    
+    // Update the delete link in the dropdown to use the bulk delete function
+    document.querySelectorAll('.text-danger').forEach(function(link) {
+        if (link.textContent.trim() === 'מחק') {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const row = this.closest('tr');
+                if (row && row.dataset.id) {
+                    if (confirm('האם למחוק ליד זה? פעולה זו אינה ניתנת לביטול.')) {
+                        bulkDelete('leads', [row.dataset.id], function() {
+                            row.remove();
+                        });
+                    }
+                }
+            });
+        }
     });
 </script>
 {% endblock %}

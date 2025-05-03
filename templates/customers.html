@@ -112,7 +112,7 @@
                 <div class="card-body">
                     {% if customers %}
                     <div class="table-responsive">
-                        <table class="table table-hover table-striped align-middle" dir="rtl">
+                        <table class="table table-hover table-striped align-middle" dir="rtl" id="customers-table">
                             <thead>
                                 <tr>
                                     <th scope="col">שם</th>
@@ -127,7 +127,7 @@
                             </thead>
                             <tbody>
                                 {% for customer in customers %}
-                                <tr>
+                                <tr data-id="{{ customer.id }}">
                                     <td>
                                         <div class="d-flex align-items-center">
                                             <div class="avatar-circle me-2 {% if customer.status == 'active' %}bg-success{% elif customer.status == 'inactive' %}bg-warning{% elif customer.status == 'former' %}bg-danger{% else %}bg-secondary{% endif %}">
@@ -304,7 +304,35 @@
 {% endblock %}
 
 {% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
 <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialize bulk actions for customers table
+        setupBulkActions('customers-table', 'customers');
+        
+        // Re-initialize feather icons
+        if (typeof feather !== 'undefined') {
+            feather.replace();
+        }
+        
+        // Update the delete/inactive link in dropdown to use the bulk delete function
+        document.querySelectorAll('.text-danger').forEach(function(link) {
+            if (link.textContent.trim() === 'שנה סטטוס ל"לא פעיל"') {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const row = this.closest('tr');
+                    if (row && row.dataset.id) {
+                        if (confirm('האם למחוק לקוח זה? פעולה זו אינה ניתנת לביטול.')) {
+                            bulkDelete('customers', [row.dataset.id], function() {
+                                row.remove();
+                            });
+                        }
+                    }
+                });
+            }
+        });
+    });
+    
     // Save customer button click handler
     document.getElementById('saveCustomerBtn').addEventListener('click', function() {
         // TODO: Implement customer saving via AJAX
