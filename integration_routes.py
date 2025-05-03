@@ -730,29 +730,37 @@ def register_integration_routes(app):
             if property_id:
                 message = f"[נכס {property_id}] {message}"
             
+            # We need to reformat the data to match what receive_external_message expects
             sms_data = {
-                'from': data.get('phone_number'),
+                'from': data.get('phone_number'),  # This is the key field that needs to match
                 'name': name,
                 'message': message,
                 'business_category': 'real_estate',
                 'source': 'website_chat',
-                'property_id': property_id
+                'property_id': property_id,
+                'to': '0532062346'  # Default system number
             }
             
             # Process as incoming SMS to create thread and message
+            # Add extra logging to debug the issue
+            logger.debug(f"Sending to receive_external_message: {sms_data}")
+            
             result = receive_external_message(sms_data)
+            logger.debug(f"Result from receive_external_message: {result}")
             
             if result.get('success'):
                 return jsonify({
                     'status': 'success',
                     'message': 'ההודעה נשלחה בהצלחה',
-                    'message_id': result.get('message_id'),
-                    'thread_id': result.get('thread_id')
+                    'message_id': result.get('details', {}).get('message_id'),
+                    'thread_id': result.get('details', {}).get('thread_id')
                 })
             else:
+                error_msg = result.get('error') or result.get('message', 'אירעה שגיאה בשליחת ההודעה')
+                logger.error(f"Error in chat integration: {error_msg}")
                 return jsonify({
                     'status': 'error',
-                    'message': result.get('message', 'אירעה שגיאה בשליחת ההודעה')
+                    'message': error_msg
                 }), 400
                 
         except Exception as e:

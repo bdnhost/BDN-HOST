@@ -386,15 +386,54 @@ def receive_external_message(data):
             'id': datetime.now().timestamp()
         }
         
-        # Parse and save incoming message
-        result = parse_incoming_sms(sms_data)
-        if isinstance(result, tuple) and len(result) >= 3:
-            phone, thread, message = result
-        else:
-            # Handle error case
+        # Parse and save incoming message directly without using parse_incoming_sms
+        # This is a more direct approach to avoid compatibility issues
+        from models import PhoneNumber, Thread, Message
+        from app import db
+        from datetime import datetime
+        
+        try:
+            # Get or create the phone number
+            phone_number = data.get('from')
+            phone = PhoneNumber.query.filter_by(number=phone_number).first()
+            if not phone:
+                phone = PhoneNumber(number=phone_number)
+                db.session.add(phone)
+                db.session.commit()
+                
+            # Get or create thread
+            thread = Thread.query.filter_by(phone_number_id=phone.id).first()
+            if not thread:
+                thread = Thread(
+                    phone_number_id=phone.id,
+                    subject="SMS Thread",
+                    status="active"
+                )
+                db.session.add(thread)
+                db.session.commit()
+                
+            # Create the message
+            message = Message(
+                thread_id=thread.id,
+                sender_id=phone.id,
+                content=data.get('message'),
+                direction='inbound',
+                status='received',
+                external_id=str(datetime.now().timestamp())
+            )
+            db.session.add(message)
+            db.session.commit()
+            
+            # Add thread info to response for reference
+            result_details = {
+                'message_id': message.id,
+                'thread_id': thread.id
+            }
+        except Exception as e:
+            logger.error(f"Error processing SMS data directly: {str(e)}")
             return {
                 "success": False,
-                "error": "Failed to parse incoming SMS properly"
+                "error": f"Failed to process SMS: {str(e)}"
             }
         
         # Set business category if provided
@@ -405,8 +444,12 @@ def receive_external_message(data):
         # Process for lead generation
         process_lead(message, phone_number=phone.number)
         
-        # Create a fake result that matches what would have been returned
-        result = {'status': 'success', 'message_id': message.id}
+        # Create a result that matches the expected format
+        result = {
+            'status': 'success', 
+            'message_id': message.id,
+            'thread_id': thread.id
+        }
         status_code = 200
         
         # Return the result
