@@ -1,5 +1,5 @@
 <div class="table-responsive">
-    <table class="table table-hover align-middle" dir="rtl">
+    <table class="table table-hover align-middle campaign-table" dir="rtl" id="campaigns-table">
         <thead class="table-light">
             <tr>
                 <th scope="col">שם הקמפיין</th>
@@ -13,7 +13,7 @@
         </thead>
         <tbody>
             {% for campaign in campaigns %}
-            <tr>
+            <tr data-id="{{ campaign.id }}">
                 <td>{{ campaign.name }}</td>
                 <td>
                     <span class="badge rounded-pill {% if campaign.campaign_type == 'real_estate' %}bg-real-estate{% elif campaign.campaign_type == 'web_development' %}bg-web-dev{% elif campaign.campaign_type == 'education' %}bg-education{% else %}bg-secondary{% endif %}">

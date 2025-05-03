@@ -259,7 +259,38 @@
 {% endblock %}
 
 {% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
 <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialize bulk actions for campaigns table
+        document.querySelectorAll('.campaign-table').forEach(function(table) {
+            setupBulkActions(table.id, 'campaigns');
+        });
+        
+        // Re-initialize feather icons
+        if (typeof feather !== 'undefined') {
+            feather.replace();
+        }
+        
+        // Add bulk delete functionality to the 'cancel campaign' button in each row
+        document.querySelectorAll('.text-danger').forEach(function(link) {
+            if (link.textContent.trim() === 'בטל קמפיין') {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const row = this.closest('tr');
+                    if (row && row.dataset.id) {
+                        if (confirm('האם למחוק קמפיין זה? פעולה זו אינה ניתנת לביטול.')) {
+                            bulkDelete('campaigns', [row.dataset.id], function() {
+                                row.remove();
+                            });
+                        }
+                    }
+                    return false;
+                });
+            }
+        });
+    });
+    
     // Toggle schedule options visibility
     document.getElementById('campaignSchedule').addEventListener('change', function() {
         document.getElementById('scheduleOptions').classList.toggle('d-none', !this.checked);
