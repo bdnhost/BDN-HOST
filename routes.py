@@ -917,13 +917,30 @@ def register_routes(app):
         # Get sent messages in this campaign
         sent_messages = SentCampaignMessage.query.filter_by(campaign_id=campaign_id).order_by(SentCampaignMessage.sent_at.desc()).all()
         
+        # Count responses directly from sent_messages for accuracy
+        responses_received = sum(1 for m in sent_messages if m.response_received)
+        
         # Get campaign stats
         stats = {
             'total_recipients': len(recipients),
             'messages_sent': len(sent_messages),
-            'total_responses': sum(1 for r in recipients if r.total_responses and r.total_responses > 0),
-            'completion_rate': len(recipients) and round(len([r for r in recipients if getattr(r, 'status', '') == 'completed']) / len(recipients) * 100, 1) or 0
+            'total_responses': responses_received,
+            'response_rate': len(sent_messages) > 0 and round((responses_received / len(sent_messages)) * 100, 1) or 0,
+            'completion_rate': len(recipients) > 0 and round(len([r for r in recipients if getattr(r, 'status', '') == 'completed']) / len(recipients) * 100, 1) or 0
         }
+        
+        # Update campaign tracking data for consistency
+        try:
+            tracking_data = json.loads(campaign.tracking_data) if isinstance(campaign.tracking_data, str) else campaign.tracking_data
+            tracking_data['messages_sent'] = len(sent_messages)
+            tracking_data['responses_received'] = responses_received
+            if len(sent_messages) > 0:
+                tracking_data['response_rate'] = (responses_received / len(sent_messages)) * 100
+            campaign.tracking_data = json.dumps(tracking_data)
+            db.session.commit()
+        except Exception as e:
+            logger.warning(f"Could not update campaign tracking data: {str(e)}")
+            db.session.rollback()
         
         # Today's date for display logic
         today = date.today()

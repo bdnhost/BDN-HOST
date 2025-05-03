@@ -404,11 +404,12 @@ def process_campaigns():
             continue
         
         # Get recipients that need messages sent
+        from sqlalchemy import or_
         recipients = CampaignRecipient.query.filter(
             CampaignRecipient.campaign_id == campaign.id,
-            CampaignRecipient.status.in_(['pending', 'active']),
-            (CampaignRecipient.next_message_scheduled <= now) | 
-            (CampaignRecipient.next_message_scheduled == None)
+            CampaignRecipient.status.in_(['pending', 'active', 'responded']),
+            or_(CampaignRecipient.next_message_scheduled <= now, 
+                CampaignRecipient.next_message_scheduled == None)
         ).all()
         
         for recipient in recipients:
@@ -686,8 +687,36 @@ def run_campaign_batch(campaign, batch_size=None):
                 error_count += 1
                 continue
         
-        # Update campaign tracking data
+        # Update campaign tracking data with current values
+        tracking_data.update({
+            "messages_sent": sent_count + error_count,
+            "delivered": sent_count,
+            "failed": error_count,
+            "responses_received": tracking_data.get("responses_received", 0)
+        })
+        
+        # Add response rate calculation if we have messages sent
+        messages_sent = tracking_data.get("messages_sent", 0)
+        if messages_sent > 0:
+            responses_received = tracking_data.get("responses_received", 0)
+            tracking_data["response_rate"] = round((responses_received / messages_sent) * 100, 2)
+        
         campaign.tracking_data = json.dumps(tracking_data)
+        db.session.commit()
+        
+        # Log update for debugging
+        logger.info(f"Updated campaign tracking data: {tracking_data}")
+        
+        # Also count existing sent messages and responses for this campaign
+        # to make sure the campaign view page shows accurate counts
+        try:
+            all_sent = SentCampaignMessage.query.filter_by(campaign_id=campaign.id).all()
+            all_responses = [m for m in all_sent if m.response_received]
+            
+            logger.info(f"Campaign {campaign.id} now has {len(all_sent)} sent messages and {len(all_responses)} responses")
+        except Exception as e:
+            logger.warning(f"Could not count sent messages and responses: {str(e)}")
+            
         db.session.commit()
         
         return {
@@ -720,9 +749,8 @@ def handle_campaign_response(message):
     
     # Find active campaign recipients for this phone number
     recipients = CampaignRecipient.query.filter_by(
-        phone_number_id=phone.id,
-        status='active'
-    ).all()
+        phone_number_id=phone.id
+    ).all()  # Check all recipients, not just active ones
     
     if not recipients:
         return False
@@ -731,27 +759,63 @@ def handle_campaign_response(message):
     was_campaign_response = False
     
     for recipient in recipients:
-        sent_message = SentCampaignMessage.query.filter_by(
+        # Query all sent messages for this recipient (not just the latest one)
+        sent_messages = SentCampaignMessage.query.filter_by(
             recipient_id=recipient.id
-        ).order_by(SentCampaignMessage.sent_at.desc()).first()
+        ).order_by(SentCampaignMessage.sent_at.desc()).all()
         
-        if sent_message and not sent_message.response_received:
+        # Check each sent message to see if this could be a response to it
+        for sent_message in sent_messages:
+            # Skip messages that already have responses
+            if sent_message.response_received:
+                continue
+                
             # Mark this as a response to the campaign message
             sent_message.response_received = True
             sent_message.response_message_id = message.id
+            sent_message.response_content = message.content
+            sent_message.response_received_at = datetime.utcnow()
+            
+            # Set business category on the message based on campaign type
+            if not message.business_category or message.business_category == 'general':
+                campaign = Campaign.query.get(recipient.campaign_id)
+                if campaign and campaign.campaign_type:
+                    message.business_category = campaign.campaign_type
             
             # Update campaign tracking data
             campaign = Campaign.query.get(recipient.campaign_id)
             if campaign:
-                tracking_data = json.loads(campaign.tracking_data)
-                tracking_data['responses_received'] += 1
-                campaign.tracking_data = json.dumps(tracking_data)
+                try:
+                    tracking_data = json.loads(campaign.tracking_data) if isinstance(campaign.tracking_data, str) else campaign.tracking_data
+                    tracking_data['responses_received'] = tracking_data.get('responses_received', 0) + 1
+                    
+                    # Calculate response rate
+                    messages_sent = tracking_data.get('messages_sent', 0) 
+                    if messages_sent > 0:
+                        tracking_data['response_rate'] = (tracking_data.get('responses_received', 0) / messages_sent) * 100
+                    
+                    campaign.tracking_data = json.dumps(tracking_data)
+                    
+                    # Also update the recipient status to indicate engagement
+                    recipient.last_activity = datetime.utcnow()
+                    recipient.status = 'responded'  # Add a new status to track responses
+                    
+                except Exception as e:
+                    logger.error(f"Error updating campaign tracking data: {str(e)}", exc_info=True)
             
             was_campaign_response = True
-            logger.info(f"Received response to campaign {recipient.campaign_id} from {phone.number}")
+            logger.info(f"Received response to campaign {recipient.campaign_id} from {phone.number} for message {sent_message.id}")
+            
+            # Exit the inner loop after marking the first matching message
+            break
     
     if was_campaign_response:
-        db.session.commit()
+        try:
+            db.session.commit()
+            logger.info("Successfully updated campaign response data")
+        except Exception as e:
+            logger.error(f"Error committing campaign response updates: {str(e)}", exc_info=True)
+            db.session.rollback()
     
     return was_campaign_response
 
