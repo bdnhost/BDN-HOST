@@ -55,7 +55,8 @@ def analyze_message(message, context=None):
           1. "real_estate" - Assign this category when the message mentions ANY of the following topics:
              - The phrase "נדלן בכפר" or "נדל"ן בכפר" (real estate in the village)
              - Properties in the Galilee or Western Galilee
-             - Houses, apartments, land, plots for sale or rent
+             - Houses, apartments (דירה, דירות), land, plots for sale or rent (להשכרה, למכירה)
+             - Mentions of specific locations like Acre (עכו), Nahariya (נהריה), etc.
              - Property investments, buying or selling real estate
              - Real estate agents, property viewings, property market
              - Rural properties, village housing
@@ -63,6 +64,7 @@ def analyze_message(message, context=None):
              - Rental properties, vacation rentals
              - Real estate consulting services
              - Property taxation or regulations
+             - ANY questions about apartments, houses, or properties in ANY location
           
           2. "web_development" - Assign this category when the message mentions ANY of the following topics:
              - The name "BDNHOST" or website hosting services
@@ -105,7 +107,7 @@ def analyze_message(message, context=None):
         
         if not response:
             logger.warning("Failed to get response from DeepSeek API")
-            return default_analysis_result()
+            return default_analysis_result(message)
             
         # Extract and parse the JSON from the response
         try:
@@ -146,24 +148,24 @@ def analyze_message(message, context=None):
                     normalized_analysis[db_field] = analysis[new_field]
                 else:
                     logger.warning(f"Missing field in analysis result: {new_field}")
-                    if db_field in default_analysis_result():
-                        normalized_analysis[db_field] = default_analysis_result()[db_field]
+                    if db_field in default_analysis_result(message):
+                        normalized_analysis[db_field] = default_analysis_result(message)[db_field]
                     
             # Ensure all required fields from the old schema are present
             required_fields = ['sentiment', 'intent', 'category', 'is_urgent', 'summary']
             for field in required_fields:
                 if field not in normalized_analysis:
-                    normalized_analysis[field] = default_analysis_result()[field]
+                    normalized_analysis[field] = default_analysis_result(message)[field]
                     
             return normalized_analysis
             
         except Exception as e:
             logger.error(f"Error parsing analysis result: {str(e)}", exc_info=True)
-            return default_analysis_result()
+            return default_analysis_result(message)
         
     except Exception as e:
         logger.error(f"Error in message analysis: {str(e)}", exc_info=True)
-        return default_analysis_result()
+        return default_analysis_result(message)
 
 
 def generate_response(message, analysis=None, ticket_id=None):
@@ -311,15 +313,18 @@ def generate_response(message, analysis=None, ticket_id=None):
             # Provide a default response based on the business category
             if analysis and 'business_category' in analysis:
                 business_category = analysis.get('business_category')
+            else:
+                # If no analysis available, try to classify the message locally
+                business_category = classify_message_locally(message)
+                logger.info(f"Locally classified message as: {business_category}")
                 
-                if business_category == 'real_estate':
-                    return "תודה על פנייתך בנושא נדל\"ן. אנו נחזור אליך בהקדם. לפרטים: 054-4995151 או באתר nadlanbkfar.top"
-                elif business_category == 'web_development':
-                    return "תודה על פנייתך בנושא פיתוח אתרים. נחזור אליך בהקדם. לפרטים: 054-4995151 או באתר bdnhost.net"
-                elif business_category == 'education':
-                    return "תודה על פנייתך בנושא הדרכות. נחזור אליך בהקדם. לפרטים: 054-4995151 או באתר yaaqovbaydani.top"
-                else:
-                    return "תודה על פנייתך. אנו נחזור אליך בהקדם האפשרי. לפרטים: 054-4995151"
+            # Generate appropriate response based on business category
+            if business_category == 'real_estate':
+                return "תודה על פנייתך בנושא נדל\"ן. אנו נחזור אליך בהקדם. לפרטים: 054-4995151 או באתר nadlanbkfar.top"
+            elif business_category == 'web_development':
+                return "תודה על פנייתך בנושא פיתוח אתרים. נחזור אליך בהקדם. לפרטים: 054-4995151 או באתר bdnhost.net"
+            elif business_category == 'education':
+                return "תודה על פנייתך בנושא הדרכות. נחזור אליך בהקדם. לפרטים: 054-4995151 או באתר yaaqovbaydani.top"
             else:
                 return "תודה על פנייתך. אנו נחזור אליך בהקדם האפשרי. לפרטים: 054-4995151"
             
@@ -425,9 +430,68 @@ def call_deepseek_api(prompt):
         return None
 
 
-def default_analysis_result():
+def classify_message_locally(message):
+    """
+    Perform basic classification of a message when the API fails
+    to ensure critical messages are properly categorized
+    
+    Args:
+        message (str): The message text to classify
+        
+    Returns:
+        str: The business category
+    """
+    message_lower = message.lower()
+    
+    # Real estate keywords in Hebrew and English
+    real_estate_keywords = [
+        'דירה', 'דירות', 'נדל"ן', 'נדלן', 'להשכרה', 'למכירה', 
+        'בית', 'נכס', 'מגרש', 'קרקע', 'יחידה', 'יחידות', 'מטר', 
+        'חדרים', 'חדר', 'סוויטה', 'מגורים', 'עכו', 'נהריה', 'כפר', 
+        'גליל', 'צפון', 'מחיר', 'שכירות', 'רכישה', 'מכירה',
+        'apartment', 'house', 'property', 'rent', 'sale', 'real estate',
+        'acre', 'nahariya', 'galilee'
+    ]
+    
+    # Web development keywords in Hebrew and English
+    # Web development keywords in Hebrew and English
+    web_dev_keywords = [
+        'אתר', 'אינטרנט', 'דומיין', 'אחסון', 'פיתוח', 'תכנות', 'מתכנת',
+        'אפליקציה', 'אפליקצייה', 'תוכנה', 'קידום', 'פרסום', 'מערכת',
+        'בינה מלאכותית', 'צאטבוט', 'בוט', 'api',
+        'website', 'hosting', 'domain', 'development', 'programming', 'software',
+        'app', 'application', 'seo', 'ai', 'chatbot', 'bdnhost'
+    ]
+    
+    # Education keywords in Hebrew and English
+    education_keywords = [
+        'קורס', 'קורסים', 'הדרכה', 'הדרכות', 'לימוד', 'לימודים', 'סדנה',
+        'סדנאות', 'הרצאה', 'הרצאות', 'מורה', 'מרצה', 'שיעור', 'שיעורים',
+        'למידה', 'השתלמות', 'תעודה', 'הכשרה', 'מקצועי',
+        'course', 'training', 'workshop', 'lecture', 'learn', 'teacher',
+        'education', 'class', 'certification'
+    ]
+    
+    # Check for specific keywords in each category
+    for keyword in real_estate_keywords:
+        if keyword in message_lower:
+            return 'real_estate'
+            
+    for keyword in web_dev_keywords:
+        if keyword in message_lower:
+            return 'web_development'
+            
+    for keyword in education_keywords:
+        if keyword in message_lower:
+            return 'education'
+    
+    # Default to general if no keywords match
+    return 'general'
+
+
+def default_analysis_result(message=None):
     """Return default analysis result when API fails"""
-    return {
+    result = {
         'sentiment': 'neutral',
         'intent': 'general',
         'secondary_intent': 'none',
@@ -442,3 +506,12 @@ def default_analysis_result():
         'language': 'en',
         'business_category': 'general'
     }
+    
+    # Try to classify the message locally if provided
+    if message:
+        result['business_category'] = classify_message_locally(message)
+        # Set the language to Hebrew if message contains Hebrew characters
+        if any('\u0590' <= c <= '\u05FF' for c in message):
+            result['language'] = 'he'
+    
+    return result
