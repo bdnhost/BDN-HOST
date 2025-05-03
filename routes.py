@@ -14,6 +14,7 @@ from services.log_service import get_file_logs, get_recent_logs
 from services.integration_service import forward_event_to_webhook
 from services.lead_service import process_incoming_message as process_lead
 from services.campaign_service import handle_campaign_response
+from services.ticket_service import extract_ticket_ids, get_ticket_info, create_followup_response
 from config import Config
 
 logger = logging.getLogger(__name__)
