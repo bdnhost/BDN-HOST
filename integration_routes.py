@@ -1,13 +1,65 @@
 import logging
+import functools
 from flask import request, jsonify
 from datetime import datetime
 
 from app import db
-from models import Setting, Template
+from models import Setting, Template, APIKey
 from services.integration_service import forward_event_to_webhook, receive_external_message, get_registered_webhooks
 from services.log_service import log_sms_event
+from services.api_key_service import validate_api_key, get_api_key_permissions
 
 logger = logging.getLogger(__name__)
+
+def require_api_key(permission=None):
+    """
+    Decorator to require API key authentication for routes
+    
+    Args:
+        permission (str, optional): Required permission (e.g., 'send_sms')
+    """
+    def decorator(f):
+        @functools.wraps(f)
+        def decorated_function(*args, **kwargs):
+            # Get API key from header
+            api_key = request.headers.get('X-API-Key')
+            if not api_key:
+                # Try to get it from query parameters
+                api_key = request.args.get('api_key')
+            
+            if not api_key:
+                logger.warning('API request denied: No API key provided')
+                return jsonify({
+                    'status': 'error',
+                    'message': 'API key required'
+                }), 401
+            
+            # Validate the API key
+            api_key_obj = validate_api_key(api_key)
+            if not api_key_obj:
+                logger.warning(f'API request denied: Invalid API key: {api_key[:8]}...')
+                return jsonify({
+                    'status': 'error',
+                    'message': 'Invalid API key'
+                }), 401
+            
+            # Check permission if required
+            if permission:
+                permissions = api_key_obj.permissions
+                if not permissions or permission not in permissions:
+                    logger.warning(f'API request denied: Insufficient permissions for {permission}')
+                    return jsonify({
+                        'status': 'error',
+                        'message': f'API key does not have {permission} permission'
+                    }), 403
+            
+            # Store the validated API key for use in route handler
+            request.api_key = api_key_obj
+            return f(*args, **kwargs)
+            
+        return decorated_function
+    return decorator
+
 
 def register_integration_routes(app):
     """

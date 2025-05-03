@@ -1,5 +1,6 @@
 import json
 import logging
+import secrets
 from datetime import datetime
 from enum import Enum
 from app import db
@@ -281,6 +282,29 @@ class Setting(db.Model):
     
     def __repr__(self):
         return f'<Setting {self.key}>'
+
+
+class APIKey(db.Model):
+    """API keys for third-party integrations"""
+    id = db.Column(db.Integer, primary_key=True)
+    key = db.Column(db.String(64), unique=True, nullable=False, index=True)
+    name = db.Column(db.String(100), nullable=False)  # Descriptive name (e.g., "Nadlan BaKfar Website")
+    source = db.Column(db.String(50), nullable=False)  # Source system (e.g., "website", "mobile_app")
+    type = db.Column(db.String(50), nullable=False, default='client')  # client, admin, etc.
+    permissions = db.Column(db.JSON)  # List of allowed operations
+    business_category = db.Column(db.String(50))  # If this key is restricted to a specific business category
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    expires_at = db.Column(db.DateTime, nullable=True)  # Optional expiration date
+    last_used_at = db.Column(db.DateTime, nullable=True)
+    is_active = db.Column(db.Boolean, default=True)
+    
+    @staticmethod
+    def generate_key(length=32):
+        """Generate a secure random API key"""
+        return secrets.token_hex(length)
+    
+    def __repr__(self):
+        return f'<APIKey {self.id} - {self.name}>'
 
 
 class Analytics(db.Model):
