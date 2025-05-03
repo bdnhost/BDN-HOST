@@ -1,0 +1,250 @@
+הבנתי את הבקשה שלך לשילוב מערכת ה-SMS עם אתר נדל"ן בכפר. בואו נעבור על המידע ונגבש תוכנית עבודה מפורטת לסנכרון המערכות.
+
+סקירת הדרישות
+מההנחיות שקיבלתי, אני מבין שנדרש לבצע אינטגרציה עם מערכת SMS AI Dashboard שתאפשר:
+
+יצירת לידים חדשים - כאשר משתמש שולח טופס יצירת קשר באתר
+רישום להתראות נכסים - אפשרות לקבל התראות על נכסים חדשים שעומדים בקריטריונים מסוימים
+ממשק צ'אט SMS - לאפשר ללקוחות לשלוח הודעות SMS ישירות מהאתר
+הוספת לידים לקמפיינים - אפשרות להוסיף לידים קיימים לקמפיינים שיווקיים
+סיעור מוחות ותכנון האינטגרציה
+1. שאלות ונקודות לבירור:
+שאלה: האם כבר יש לך את מפתח ה-API למערכת ה-SMS?
+שאלה: האם כתובת ה-API שמופיעה (https://your-sms-dashboard.com) היא הכתובת האמיתית, או שצריך להשתמש בכתובת אחרת?
+שאלה: האם להשתמש במערכת אימות מסוימת לשמירת מפתח ה-API?
+שאלה: האם יש צורך בתמיכה ב-Webhooks למערכת ה-SMS, כלומר לקבל עדכונים בזמן אמת על תגובות לקוחות?
+2. אסטרטגיית מימוש כללית:
+אני מציע את הגישה הבאה:
+
+שכבת אינטגרציה שרת: נפתח מודול אינטגרציה בצד השרת שיטפל בכל התקשורת עם מערכת ה-SMS
+שכבת חזית (frontend): נעדכן את הממשק בצד הלקוח כדי לאפשר את הפונקציונליות החדשה
+אחסון וניהול מפתחות: נגדיר מנגנון לניהול מאובטח של מפתח ה-API
+בדיקות: נפתח מערכת בדיקות מקיפה לוודא שהאינטגרציה עובדת כראוי
+תוכנית עבודה מפורטת
+שלב 1: הגדרת התשתית (1-2 ימי עבודה)
+יצירת מודול אינטגרציה שרת:
+
+יצירת קובץ server/services/smsService.ts שיכיל את כל הפונקציות לתקשורת עם מערכת ה-SMS
+יצירת ממשק טיפוסים shared/schema.ts לכל הישויות הקשורות למערכת ה-SMS
+הגדרת ניהול מפתחות:
+
+יצירת מנגנון לאחסון מאובטח של מפתח ה-API
+שימוש במשתני סביבה להגדרת מפתח ה-API
+יצירת נקודות קצה API חדשות בשרת:
+
+POST /api/sms/contact - לשליחת טופס יצירת קשר
+POST /api/sms/alerts - לרישום להתראות נכסים
+POST /api/sms/chat - לשליחת הודעות צ'אט
+POST /api/sms/campaign - להוספת ליד לקמפיין
+שלב 2: מימוש פונקציונליות יצירת קשר (2-3 ימי עבודה)
+עדכון טופס יצירת קשר קיים:
+
+שדרוג קומפוננטת ContactForm כך שתשלח את הנתונים גם למערכת ה-SMS
+הוספת אימות נתונים לטופס
+הוספת הודעות תגובה מתאימות למשתמש
+עדכון דף פרטי נכס:
+
+הוספת כפתור "שלח SMS לבירור פרטים" בדף פרטי הנכס
+יצירת מודאל לשליחת פנייה ספציפית לנכס
+שלב 3: מימוש התראות נכסים (3-4 ימי עבודה)
+יצירת טופס להתראות נכסים:
+
+פיתוח קומפוננטה חדשה PropertyAlertsForm
+יצירת דף או מודאל לרישום להתראות
+הגדרת בחירת קריטריונים לחיפוש נכסים
+עדכון הממשק בדף הנכסים:
+
+הוספת אפשרות להרשמה להתראות נכסים בדף רשימת הנכסים
+יצירת אייקון/כפתור מתאים לתכונה זו
+שלב 4: מימוש צ'אט SMS (4-5 ימי עבודה)
+פיתוח ממשק צ'אט:
+
+יצירת קומפוננטת SMSChat שתאפשר שליחה וקבלה של הודעות
+עיצוב ממשק ידידותי למשתמש
+מימוש לוגיקת שליחה וקבלת הודעות
+אינטגרציה עם API הצ'אט:
+
+יצירת מנגנון לשליחת הודעות למערכת ה-SMS
+פיתוח אופציות להיסטוריית שיחות (אם נדרש)
+שלב 5: מימוש קמפיינים (2-3 ימי עבודה)
+פיתוח ממשק ניהול קמפיינים:
+
+אם נדרש, יצירת ממשק ניהול לקמפיינים באזור מנהל
+אפשרות להוספת לידים לקמפיינים שונים
+אינטגרציה אוטומטית:
+
+הוספת אפשרות לרישום אוטומטי לקמפיינים בהתאם להתנהגות משתמש
+שלב 6: בדיקות והטמעה (2-3 ימי עבודה)
+בדיקות יסודיות:
+
+בדיקת כל תרחישי המשתמש
+בדיקת תגובות שגיאה וטיפול במקרי קצה
+הטמעה ותיעוד:
+
+עדכון המסמכים הטכניים
+יצירת מדריך למשתמש להכרת התכונות החדשות
+דוגמאות קוד ספציפיות לפרויקט שלנו
+להלן כמה דוגמאות קוד שמותאמות למבנה הפרויקט הקיים:
+
+1. שירות SMS בצד השרת
+// server/services/smsService.ts
+import fetch from 'node-fetch';
+import { ContactFormData, PropertyFilters } from '../../shared/schema';
+const SMS_API_BASE_URL = process.env.SMS_API_BASE_URL || 'https://your-sms-dashboard.com';
+const SMS_API_KEY = process.env.SMS_API_KEY;
+// בדיקה שמפתח API קיים
+if (!SMS_API_KEY) {
+  console.warn('SMS_API_KEY לא הוגדר. מערכת SMS לא תפעל כראוי.');
+}
+// פונקציה ליצירת ליד מטופס צור קשר
+export async function sendContactFormToSMS(formData: ContactFormData, propertyId?: string): Promise<any> {
+  try {
+    const response = await fetch(`${SMS_API_BASE_URL}/api/integration/realestate/contact`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-API-Key': SMS_API_KEY || ''
+      },
+      body: JSON.stringify({
+        phone_number: formData.phone,
+        name: formData.fullName,
+        email: formData.email || '',
+        message: formData.message || '',
+        property_id: propertyId || null,
+        property_notes: '',
+        source: 'website_contact'
+      })
+    });
+    
+    return await response.json();
+  } catch (error) {
+    console.error('Error sending contact form to SMS:', error);
+    throw new Error('תקלה בשליחת הטופס למערכת SMS');
+  }
+}
+// פונקציה לרישום להתראות נכסים
+export async function registerPropertyAlerts(
+  phoneNumber: string, 
+  name: string,
+  email: string,
+  filters: PropertyFilters
+): Promise<any> {
+  try {
+    const response = await fetch(`${SMS_API_BASE_URL}/api/integration/realestate/alerts`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-API-Key': SMS_API_KEY || ''
+      },
+      body: JSON.stringify({
+        phone_number: phoneNumber,
+        name: name,
+        email: email,
+        property_criteria: {
+          area: filters.location,
+          property_type: filters.propertyType,
+          rooms_min: parseInt(filters.minRooms || '0'),
+          rooms_max: parseInt(filters.maxRooms || '0'),
+          price_min: parseInt(filters.minPrice || '0'),
+          price_max: parseInt(filters.maxPrice || '0'),
+          features: []
+        },
+        frequency: 'immediate'
+      })
+    });
+    
+    return await response.json();
+  } catch (error) {
+    console.error('Error registering property alerts:', error);
+    throw new Error('תקלה ברישום להתראות נכסים');
+  }
+}
+// פונקציות נוספות לשאר פונקציונליות ה-SMS...
+2. עדכון נתיבי API בשרת
+// server/routes.ts (הוספה לקובץ הקיים)
+import * as smsService from './services/smsService';
+// ...קוד קיים...
+// נתיבי SMS חדשים
+app.post('/api/sms/contact', async (req: Request, res: Response) => {
+  try {
+    const result = await smsService.sendContactFormToSMS(req.body, req.body.propertyId);
+    res.json(result);
+  } catch (error) {
+    res.status(500).json({ error: 'שגיאה בשליחת טופס יצירת קשר' });
+  }
+});
+app.post('/api/sms/alerts', async (req: Request, res: Response) => {
+  try {
+    const { phoneNumber, name, email, filters } = req.body;
+    const result = await smsService.registerPropertyAlerts(phoneNumber, name, email, filters);
+    res.json(result);
+  } catch (error) {
+    res.status(500).json({ error: 'שגיאה ברישום להתראות נכסים' });
+  }
+});
+// הוספת נתיבים נוספים עבור צ'אט ורישום לקמפיינים...
+3. עדכון טופס יצירת קשר
+// client/src/components/home/ContactForm.tsx
+import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { apiRequest } from '@/lib/queryClient';
+import { FormData } from '@/lib/types';
+import { useToast } from '@/hooks/use-toast';
+// ...קוד קיים...
+const ContactForm = () => {
+  const { toast } = useToast();
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  
+  const form = useForm<FormData>({
+    defaultValues: initialFormData,
+    resolver: zodResolver(contactFormSchema)
+  });
+  
+  const onSubmit = async (data: FormData) => {
+    setIsSubmitting(true);
+    
+    try {
+      // שליחת הטופס למערכת המקומית
+      const contactResult = await apiRequest('/api/contacts', {
+        method: 'POST',
+        body: JSON.stringify(data)
+      });
+      
+      // שליחת הטופס גם למערכת SMS
+      await apiRequest('/api/sms/contact', {
+        method: 'POST',
+        body: JSON.stringify(data)
+      });
+      
+      toast({
+        title: 'תודה על פנייתך',
+        description: 'הפרטים נקלטו בהצלחה. נחזור אליך בהקדם.',
+        variant: 'success'
+      });
+      
+      form.reset();
+    } catch (error) {
+      console.error('Error submitting form:', error);
+      toast({
+        title: 'שגיאה בשליחת הטופס',
+        description: 'אירעה שגיאה בעת שליחת הטופס. אנא נסה שוב מאוחר יותר.',
+        variant: 'destructive'
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+  
+  // ...המשך קוד טופס קיים...
+};
+צעדים הבאים והמלצות
+אבטחה וחשאיות: יש להקפיד על שמירת מפתח ה-API בצורה מאובטחת ולא לחשוף אותו ללקוח.
+
+העמסת שרת: כדאי לשקול מנגנון של תור משימות (queue) אם היקף הפניות צפוי להיות גדול.
+
+ניטור ודיווח: כדאי להוסיף מערכת לוגים ודיווח שגיאות לזיהוי בעיות.
+
+התאמת ממשק: יש לוודא שהתכונות החדשות משתלבות היטב בעיצוב הקיים של האתר.
+
+מה דעתך על התוכנית המוצעת? האם יש לך נקודות נוספות שחשובות לך בתהליך אינטגרציה זה?
