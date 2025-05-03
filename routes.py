@@ -1,7 +1,7 @@
 import logging
 import json
 from datetime import datetime, date, timedelta
-from flask import render_template, request, jsonify, redirect, url_for, flash
+from flask import render_template, request, jsonify, redirect, url_for, flash, abort
 from sqlalchemy import func, desc
 
 from app import db
@@ -60,8 +60,14 @@ def register_routes(app):
         # Get recent messages
         recent_messages = Message.query.order_by(Message.sent_at.desc()).limit(5).all()
         
-        # Get active threads
-        active_threads = Thread.query.filter_by(status='active').count()
+        # Get active threads, use custom count to avoid ORM mapping issues with missing columns
+        try:
+            from sqlalchemy import text
+            active_threads_result = db.session.execute(text("SELECT COUNT(*) FROM thread WHERE status = 'active'"))
+            active_threads = active_threads_result.scalar()
+        except Exception as e:
+            logger.error(f"Error counting active threads: {str(e)}")
+            active_threads = 0
         
         # Get total phone numbers
         total_numbers = PhoneNumber.query.count()
@@ -114,11 +120,63 @@ def register_routes(app):
     @app.route('/thread/<int:thread_id>')
     def view_thread(thread_id):
         """View a specific conversation thread"""
-        thread = Thread.query.get_or_404(thread_id)
-        messages = Message.query.filter_by(thread_id=thread_id).order_by(Message.sent_at).all()
-        templates = Template.query.filter_by(is_active=True).all()
-        
-        return render_template('thread.html', thread=thread, messages=messages, templates=templates)
+        try:
+            # Use more basic query to avoid issues with missing columns
+            from sqlalchemy import text
+            thread_query = text("SELECT id, phone_number_id, subject, status, created_at, updated_at FROM thread WHERE id = :thread_id")
+            thread_result = db.session.execute(thread_query, {"thread_id": thread_id}).first()
+            
+            if not thread_result:
+                abort(404)
+                
+            # Create a Thread-like object with only the available columns
+            class ThreadLike:
+                pass
+                
+            thread = ThreadLike()
+            thread.id = thread_result[0]
+            thread.phone_number_id = thread_result[1]
+            thread.subject = thread_result[2]
+            thread.status = thread_result[3]
+            thread.created_at = thread_result[4]
+            thread.updated_at = thread_result[5]
+            
+            # Check if phone_number relationship still works
+            try:
+                phone = PhoneNumber.query.get(thread.phone_number_id)
+                thread.phone_number = phone
+            except Exception as e:
+                logger.warning(f"Could not retrieve phone number: {str(e)}")
+                thread.phone_number = None
+            
+            messages = Message.query.filter_by(thread_id=thread_id).order_by(Message.sent_at).all()
+            templates = Template.query.filter_by(is_active=True).all()
+            
+            # Try to find a ticket ID for this thread
+            try:
+                # Look for ticket ID pattern in messages
+                thread_ticket_id = None
+                for msg in messages:
+                    if msg.ticket_id:
+                        thread_ticket_id = msg.ticket_id
+                        break
+                    else:
+                        # Look for ticket ID in message content
+                        ticket_ids = extract_ticket_ids(msg.content)
+                        if ticket_ids:
+                            thread_ticket_id = ticket_ids[0]
+                            break
+                            
+                thread.ticket_id = thread_ticket_id
+            except Exception as e:
+                logger.warning(f"Error finding ticket ID: {str(e)}")
+                thread.ticket_id = None
+            
+            return render_template('thread.html', thread=thread, messages=messages, templates=templates)
+            
+        except Exception as e:
+            logger.error(f"Error viewing thread {thread_id}: {str(e)}", exc_info=True)
+            abort(500)
     
     
     @app.route('/templates')
@@ -301,20 +359,18 @@ def register_routes(app):
                 logger.info(f"Message references ticket IDs: {existing_ticket_ids}")
                 # Try to find a thread with any of these ticket IDs
                 for ticket_id in existing_ticket_ids:
-                    # Look for a thread with this ticket ID
-                    thread_with_ticket = Thread.query.filter_by(ticket_id=ticket_id).first()
-                    if thread_with_ticket:
-                        referenced_thread = thread_with_ticket
-                        logger.info(f"Found referenced thread with ticket ID {ticket_id}: Thread #{referenced_thread.id}")
-                        break
-                        
-                    # If not found directly, check for messages containing this ticket ID
-                    message_with_ticket = Message.query.filter(Message.content.contains(ticket_id)).first()
-                    if message_with_ticket and message_with_ticket.thread_id:
-                        referenced_thread = Thread.query.get(message_with_ticket.thread_id)
-                        if referenced_thread:
-                            logger.info(f"Found referenced thread through message content: Thread #{referenced_thread.id}")
-                            break
+                    # Check if thread has ticket_id attribute before querying
+                    try:
+                        # Look for messages containing this ticket ID since we might not have the ticket_id column yet
+                        message_with_ticket = Message.query.filter(Message.content.contains(ticket_id)).first()
+                        if message_with_ticket and message_with_ticket.thread_id:
+                            referenced_thread = Thread.query.get(message_with_ticket.thread_id)
+                            if referenced_thread:
+                                logger.info(f"Found referenced thread through message content: Thread #{referenced_thread.id}")
+                                break
+                    except Exception as e:
+                        logger.warning(f"Error finding thread with ticket ID {ticket_id}: {str(e)}")
+                        continue
             
             # Find active thread or create new one
             thread = Thread.query.filter_by(phone_number_id=phone.id, status='active').first()

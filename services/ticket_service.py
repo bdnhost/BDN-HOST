@@ -44,6 +44,7 @@ def get_ticket_info(ticket_id, db):
         dict: Information about the ticket or None if not found
     """
     from models import Message, Thread
+    from sqlalchemy import inspect
     
     try:
         # Clean the ticket ID format
@@ -53,34 +54,55 @@ def get_ticket_info(ticket_id, db):
             numeric_id = ticket_id
             ticket_id = f"SMS-{numeric_id}"
         
-        # Search for threads with this ticket ID
-        thread = db.session.query(Thread).filter_by(ticket_id=ticket_id).first()
+        thread = None
+        # Check if Thread has ticket_id column
+        has_ticket_id = 'ticket_id' in inspect(Thread).columns
+        has_business_category = 'business_category' in inspect(Thread).columns
+        has_summary = 'summary' in inspect(Thread).columns
+        
+        if has_ticket_id:
+            # Search for threads with this ticket ID
+            thread = db.session.query(Thread).filter_by(ticket_id=ticket_id).first()
         
         if not thread:
-            # If not found by ticket_id, try looking for messages that contain this ticket ID
+            # If not found by ticket_id or ticket_id column doesn't exist,
+            # try looking for messages that contain this ticket ID
             message = db.session.query(Message).filter(Message.content.contains(ticket_id)).first()
-            if message and message.thread:
-                thread = message.thread
-            else:
-                return None
+            if message and message.thread_id:
+                thread = db.session.query(Thread).get(message.thread_id)
+            
+        if not thread:
+            # If no thread found by either method
+            return None
                 
         # Get all messages in this thread
         messages = db.session.query(Message).filter_by(
             thread_id=thread.id
         ).order_by(Message.sent_at).all()
         
-        # Build ticket info structure
+        # Get business category from thread or messages
+        business_category = 'general'
+        if has_business_category and thread.business_category:
+            business_category = thread.business_category
+        else:
+            # Try to get business category from the most recent message
+            for msg in reversed(messages):
+                if msg.business_category:
+                    business_category = msg.business_category
+                    break
+        
+        # Build ticket info structure based on available columns
         ticket_info = {
-            'ticket_id': thread.ticket_id,
+            'ticket_id': getattr(thread, 'ticket_id', ticket_id) if has_ticket_id else ticket_id,
             'thread_id': thread.id,
             'status': thread.status,
             'created_at': thread.created_at,
             'updated_at': thread.updated_at,
-            'business_category': thread.business_category or 'general',
+            'business_category': business_category,
             'message_count': len(messages),
             'last_message_at': messages[-1].sent_at if messages else None,
-            'phone_number': messages[0].phone_number.number if messages and messages[0].phone_number else None,
-            'summary': thread.summary
+            'phone_number': messages[0].phone_number.number if messages and hasattr(messages[0], 'phone_number') and messages[0].phone_number else None,
+            'summary': getattr(thread, 'summary', None) if has_summary else None
         }
         
         return ticket_info
@@ -106,19 +128,31 @@ def create_followup_response(ticket_info):
     status = ticket_info.get('status', 'open')
     ticket_id = ticket_info.get('ticket_id')
     business_category = ticket_info.get('business_category', 'general')
+    message_count = ticket_info.get('message_count', 0)
+    
+    # Treat business categories consistently
+    if business_category in ['real_estate', 'nadlan', 'realestate', 'נדלן']:
+        business_category = 'real_estate'
+    elif business_category in ['webdev', 'development', 'web', 'אתרים', 'פיתוח']:
+        business_category = 'web_development'
+    elif business_category in ['training', 'course', 'הדרכה', 'לימוד', 'קורס']:
+        business_category = 'education'
     
     # Build appropriate response based on status
     if status == 'closed':
-        return f"פנייתך מספר {ticket_id} סגורה. נפתחה פנייה חדשה, ונטפל בה בהקדם."
+        return f"שלום, ראיתי שאתה מתייחס לפנייה מספר {ticket_id} שכבר נסגרה. פתחתי פנייה חדשה עבורך ואטפל בבקשתך בהקדם. תוכל להתייחס למספר הפנייה החדש בהמשך."
     elif status == 'resolved':
-        return f"פנייתך מספר {ticket_id} טופלה וסומנה כפתורה. האם ברצונך לפתוח פנייה חדשה?"
+        return f"שלום, פנייתך מספר {ticket_id} סומנה בעבר כפתורה. האם יש משהו נוסף שאוכל לעזור לך בו? אשמח לסייע."
     else:  # open or in_progress
         # Customize by business category
         if business_category == 'real_estate':
-            return f"פנייתך מספר {ticket_id} בנושא נדל\"ן נמצאת בטיפול. נחזור אליך בהקדם. לפרטים: 054-4995151 או באתר nadlanbkfar.top"
+            return f"שלום, פנייתך מספר {ticket_id} בנושא נדל\"ן נמצאת עדיין בטיפול. מומחה הנדל\"ן שלנו ייצור איתך קשר בהקדם. לשאלות נוספות: 054-4995151 או באתר nadlanbkfar.top"
         elif business_category == 'web_development':
-            return f"פנייתך מספר {ticket_id} בנושא פיתוח אתרים עדיין בטיפול. נחזור אליך בהקדם. לפרטים: 054-4995151 או באתר bdnhost.net"
+            return f"שלום, פנייתך מספר {ticket_id} בנושא פיתוח אתרים רשומה במערכת וממתינה לטיפול. מפתח האתרים שלנו ייצור איתך קשר. לפרטים נוספים: 054-4995151 או באתר bdnhost.net"
         elif business_category == 'education':
-            return f"פנייתך מספר {ticket_id} בנושא הדרכות נמצאת בטיפול. נחזור אליך בהקדם. לפרטים: 054-4995151 או באתר yaaqovbaydani.top"
+            if message_count > 5:  # הודעה מותאמת לשיחות ארוכות
+                return f"שלום, אני רואה שהשיחה {ticket_id} בנושא הדרכות היא ארוכה. האם תרצה שנתקשר במקום? המומחה שלנו זמין עבורך. לפרטים: 054-4995151 או באתר yaaqovbaydani.top"
+            else:
+                return f"שלום, פנייתך מספר {ticket_id} בנושא הדרכות נמצאת בטיפול. המדריך שלנו ייצור איתך קשר בהקדם. לפרטים: 054-4995151 או באתר yaaqovbaydani.top"
         else:
-            return f"פנייתך מספר {ticket_id} עדיין בטיפול. אנו נחזור אליך בהקדם האפשרי. לפרטים: 054-4995151"
+            return f"שלום, פנייתך מספר {ticket_id} עדיין בטיפול במערכת שלנו. אנו נחזור אליך בהקדם האפשרי. לפרטים: 054-4995151"

@@ -30,6 +30,9 @@ class Thread(db.Model):
     status = db.Column(db.String(20), default='active')  # active, closed, archived
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    ticket_id = db.Column(db.String(100))  # SMS-XXXX format reference number
+    business_category = db.Column(db.String(50))  # real_estate, web_development, education, general
+    summary = db.Column(db.Text)  # AI-generated summary of the conversation
     
     # Relationships
     messages = db.relationship('Message', backref='thread', lazy='dynamic')
