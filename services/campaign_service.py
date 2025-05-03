@@ -685,6 +685,101 @@ def add_filtered_recipients_to_campaign(campaign_id, recipient_type='leads', bus
     return added_count
 
 
+def add_manual_recipients_to_campaign(campaign_id, phone_numbers, custom_fields=None):
+    """
+    Add recipients to a campaign by manually entering phone numbers
+    
+    Args:
+        campaign_id (int): The campaign ID
+        phone_numbers (list): List of phone numbers to add as recipients
+        custom_fields (dict): Optional custom fields for template rendering
+        
+    Returns:
+        int: Number of recipients added
+    """
+    campaign = Campaign.query.get(campaign_id)
+    if not campaign:
+        raise ValueError(f"Campaign {campaign_id} not found")
+    
+    # Get existing recipient phone numbers to avoid duplicates
+    existing_recipients = CampaignRecipient.query.filter_by(campaign_id=campaign_id).all()
+    existing_phone_ids = [r.phone_number_id for r in existing_recipients]
+    
+    added_count = 0
+    
+    for phone_number in phone_numbers:
+        # Normalize the phone number
+        phone_number = phone_number.strip()
+        
+        # Skip empty numbers
+        if not phone_number:
+            continue
+        
+        # Find or create phone number record
+        phone_record = PhoneNumber.query.filter_by(number=phone_number).first()
+        if not phone_record:
+            # Create new phone record
+            phone_record = PhoneNumber(
+                number=phone_number,
+                provider='manual',
+                is_verified=True,
+                created_at=datetime.utcnow()
+            )
+            db.session.add(phone_record)
+            db.session.flush()  # Get the ID of the newly created record
+        
+        # Skip if this phone is already a recipient
+        if phone_record.id in existing_phone_ids:
+            continue
+        
+        # Try to find a lead or customer for this phone number
+        lead = Lead.query.filter_by(phone_number_id=phone_record.id).first()
+        customer = Customer.query.filter_by(phone_number_id=phone_record.id).first()
+        
+        # Create a new recipient
+        recipient = CampaignRecipient(
+            campaign_id=campaign_id,
+            phone_number_id=phone_record.id,
+            status='pending',
+            current_sequence=0
+        )
+        
+        # Set entity references
+        if lead:
+            recipient.lead_id = lead.id
+        if customer:
+            recipient.customer_id = customer.id
+        
+        # Apply custom fields
+        if custom_fields:
+            recipient.custom_fields = json.dumps(custom_fields)
+        elif lead or customer:
+            # Default custom fields from lead or customer
+            cf = {}
+            if lead:
+                cf['name'] = lead.name
+                cf['lead_name'] = lead.name
+                cf['business_category'] = lead.business_category
+            if customer:
+                cf['name'] = customer.name
+                cf['customer_name'] = customer.name
+                cf['company'] = customer.company_name
+                cf['business_category'] = customer.business_category
+            recipient.custom_fields = json.dumps(cf)
+        
+        db.session.add(recipient)
+        added_count += 1
+    
+    # Update campaign tracking data
+    tracking_data = json.loads(campaign.tracking_data) if campaign.tracking_data else {}
+    tracking_data['total_recipients'] = tracking_data.get('total_recipients', 0) + added_count
+    campaign.tracking_data = json.dumps(tracking_data)
+    
+    db.session.commit()
+    logger.info(f"Added {added_count} manual recipients to campaign {campaign_id}")
+    return added_count
+
+
 def run_campaign_batch(campaign, batch_size=None):
     """
     Run a batch of campaign messages immediately

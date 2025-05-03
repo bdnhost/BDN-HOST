@@ -1010,6 +1010,39 @@ def register_routes(app):
             flash(f'שגיאה בהוספת נמענים: {str(e)}', 'danger')
             return redirect(url_for('add_recipients', campaign_id=campaign_id))
     
+    @app.route('/add_recipients_manual/<int:campaign_id>', methods=['POST'])
+    def add_recipients_manual(campaign_id):
+        """Add recipients to a campaign manually"""
+        from services.campaign_service import add_manual_recipients_to_campaign
+        
+        try:
+            campaign = Campaign.query.get_or_404(campaign_id)
+            
+            # Get phone numbers from textarea (one per line)
+            phone_numbers_text = request.form.get('phone_numbers', '')
+            phone_numbers = [pn.strip() for pn in phone_numbers_text.split('\n') if pn.strip()]
+            
+            # Get custom fields
+            custom_fields = {}
+            for key, value in request.form.items():
+                if key.startswith('var_'):
+                    field_name = key[4:]  # Remove 'var_' prefix
+                    custom_fields[field_name] = value
+            
+            # Add the recipients
+            added_count = add_manual_recipients_to_campaign(
+                campaign_id=campaign_id,
+                phone_numbers=phone_numbers,
+                custom_fields=custom_fields
+            )
+            
+            flash(f'{added_count} נמענים נוספו לקמפיין בהצלחה', 'success')
+            return redirect(url_for('view_campaign', campaign_id=campaign_id))
+            
+        except Exception as e:
+            flash(f'שגיאה בהוספת נמענים: {str(e)}', 'danger')
+            return redirect(url_for('add_recipients', campaign_id=campaign_id))
+    
     @app.route('/schedule_campaign/<int:campaign_id>')
     def schedule_campaign(campaign_id):
         """Schedule a campaign"""
