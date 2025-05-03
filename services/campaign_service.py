@@ -658,12 +658,10 @@ def run_campaign_batch(campaign, batch_size=None):
                     campaign_message_id=initial_message.id,
                     sequence_order=0,
                     recipient_id=recipient.id,
-                    recipient_phone_number=recipient.phone_number.number,
-                    message_content=message_text,
                     sent_at=datetime.utcnow(),
-                    delivered=is_success,
-                    external_id=message_id,
-                    response_required=initial_message.response_required
+                    status='delivered' if is_success else 'failed',
+                    tracking_id=message_id,
+                    rendered_content=message_text
                 )
                 db.session.add(sent_message)
                 
@@ -700,7 +698,7 @@ def run_campaign_batch(campaign, batch_size=None):
         messages_sent = tracking_data.get("messages_sent", 0)
         if messages_sent > 0:
             responses_received = tracking_data.get("responses_received", 0)
-            tracking_data["response_rate"] = round((responses_received / messages_sent) * 100, 2)
+            tracking_data["response_rate"] = int(round((responses_received / messages_sent) * 100))
         
         campaign.tracking_data = json.dumps(tracking_data)
         db.session.commit()
@@ -774,8 +772,9 @@ def handle_campaign_response(message):
             # Mark this as a response to the campaign message
             sent_message.response_received = True
             sent_message.response_message_id = message.id
-            sent_message.response_content = message.content
-            sent_message.response_received_at = datetime.utcnow()
+            # Update response received time
+            delta = datetime.utcnow() - sent_message.sent_at
+            sent_message.response_time = int(delta.total_seconds())
             
             # Set business category on the message based on campaign type
             if not message.business_category or message.business_category == 'general':
@@ -793,7 +792,7 @@ def handle_campaign_response(message):
                     # Calculate response rate
                     messages_sent = tracking_data.get('messages_sent', 0) 
                     if messages_sent > 0:
-                        tracking_data['response_rate'] = (tracking_data.get('responses_received', 0) / messages_sent) * 100
+                        tracking_data['response_rate'] = int(round((tracking_data.get('responses_received', 0) / messages_sent) * 100))
                     
                     campaign.tracking_data = json.dumps(tracking_data)
                     
