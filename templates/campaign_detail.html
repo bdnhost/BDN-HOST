@@ -340,7 +340,7 @@
                         {% endif %}
                         
                         {% if campaign.status != 'completed' and campaign.status != 'cancelled' %}
-                        <a href="{{ url_for('execute_campaign_now', campaign_id=campaign.id) }}" class="list-group-item list-group-item-action bg-dark text-primary">
+                        <a href="javascript:void(0);" onclick="executeCampaignNow({{ campaign.id }})" class="list-group-item list-group-item-action bg-dark text-primary">
                             <i class="bi bi-lightning-fill me-2"></i> הרץ קמפיין עכשיו
                         </a>
                         
@@ -400,6 +400,45 @@
     function pauseCampaign(campaignId) {
         if (confirm('האם אתה בטוח שברצונך להשהות את הקמפיין?')) {
             window.location.href = `/campaigns/pause/${campaignId}`;
+        }
+    }
+    
+    function executeCampaignNow(campaignId) {
+        if (confirm('האם אתה בטוח שברצונך להריץ את הקמפיין עכשיו? הודעות יישלחו מיידית לכל הנמענים.')) {
+            // Create status element and add loading spinner
+            const statusElem = document.createElement('div');
+            statusElem.className = 'alert alert-info mt-3';
+            statusElem.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span> מבצע קמפיין... אנא המתן';
+            
+            // Add status element to page
+            document.querySelector('.card-body').prepend(statusElem);
+            
+            // Execute campaign via AJAX
+            fetch(`{{ url_for('execute_campaign_now', campaign_id=0) }}`.replace('0', campaignId), {
+                method: 'GET',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    statusElem.className = 'alert alert-success mt-3';
+                    statusElem.innerHTML = '<i class="bi bi-check-circle me-2"></i> ' + data.message;
+                    
+                    // Reload page after a short delay to show updated stats
+                    setTimeout(function() {
+                        window.location.reload();
+                    }, 2000);
+                } else {
+                    throw new Error(data.message || 'שגיאה בלתי ידועה');
+                }
+            })
+            .catch(error => {
+                console.error('Error executing campaign:', error);
+                statusElem.className = 'alert alert-danger mt-3';
+                statusElem.innerHTML = '<i class="bi bi-exclamation-triangle-fill me-2"></i> שגיאה בביצוע הקמפיין: ' + error.message;
+            });
         }
     }
     
