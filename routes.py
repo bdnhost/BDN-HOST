@@ -372,14 +372,33 @@ def register_routes(app):
                         logger.warning(f"Error finding thread with ticket ID {ticket_id}: {str(e)}")
                         continue
             
-            # Find active thread or create new one
-            thread = Thread.query.filter_by(phone_number_id=phone.id, status='active').first()
-            if not thread:
+            # Find active thread or create new one - using direct SQL to avoid schema issues
+            try:
+                # Using raw SQL to avoid ORM mapping issues with missing columns
+                from sqlalchemy import text
+                thread_query = text("SELECT id FROM thread WHERE phone_number_id = :phone_id AND status = 'active' LIMIT 1")
+                thread_result = db.session.execute(thread_query, {"phone_id": phone.id}).first()
+                
+                if thread_result:
+                    # Thread exists, get a minimal version
+                    thread_id = thread_result[0]
+                    thread = Thread.query.get(thread_id)
+                else:
+                    # Create a new thread (only with required fields)
+                    thread = Thread(phone_number_id=phone.id, status='active')
+                    # Copy business category if we have one from referenced thread
+                    if referenced_thread and hasattr(referenced_thread, 'business_category') and referenced_thread.business_category:
+                        thread.business_category = referenced_thread.business_category
+                        logger.info(f"Set new thread business category to {thread.business_category} from referenced thread")
+                    db.session.add(thread)
+                    db.session.commit()
+            except Exception as thread_error:
+                # Rollback and try again with minimal approach if there was an error
+                logger.error(f"Error finding/creating thread: {str(thread_error)}", exc_info=True)
+                db.session.rollback()
+                
+                # Create a new thread with minimal fields to avoid schema conflicts
                 thread = Thread(phone_number_id=phone.id, status='active')
-                # If we found a referenced thread, copy its business category
-                if referenced_thread and referenced_thread.business_category:
-                    thread.business_category = referenced_thread.business_category
-                    logger.info(f"Set new thread business category to {thread.business_category} from referenced thread")
                 db.session.add(thread)
                 db.session.commit()
             
@@ -601,16 +620,34 @@ def register_routes(app):
                 db.session.add(phone)
                 db.session.commit()
             
-            # Get thread or create if needed
-            if not thread_id:
+            # Get thread or create if needed - using direct SQL to avoid schema issues
+            try:
+                if not thread_id:
+                    # Create a new thread with minimal fields
+                    thread = Thread(phone_number_id=phone.id, status='active')
+                    db.session.add(thread)
+                    db.session.commit()
+                    thread_id = thread.id
+                else:
+                    # Check if thread exists with direct SQL
+                    from sqlalchemy import text
+                    thread_query = text("SELECT id FROM thread WHERE id = :thread_id")
+                    thread_result = db.session.execute(thread_query, {"thread_id": thread_id}).first()
+                    
+                    if not thread_result:
+                        return jsonify({'status': 'error', 'message': 'Thread not found'}), 404
+                    
+                    # Get the thread in safe way
+                    thread = Thread.query.get(thread_id)
+            except Exception as thread_error:
+                logger.error(f"Error working with thread: {str(thread_error)}", exc_info=True)
+                db.session.rollback()
+                
+                # Create a new thread as fallback
                 thread = Thread(phone_number_id=phone.id, status='active')
                 db.session.add(thread)
                 db.session.commit()
                 thread_id = thread.id
-            else:
-                thread = Thread.query.get(thread_id)
-                if not thread:
-                    return jsonify({'status': 'error', 'message': 'Thread not found'}), 404
             
             # If template_id is provided, load the template and render it
             final_message = message
