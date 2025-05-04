@@ -5,7 +5,7 @@ from flask import render_template, request, jsonify, redirect, url_for, flash, a
 from sqlalchemy import func, desc
 
 from app import db
-from models import PhoneNumber, Thread, Message, Response, Template, Analytics, Setting, Lead, Customer, Campaign, CampaignMessage, CampaignRecipient, SentCampaignMessage
+from models import PhoneNumber, Thread, Message, Response, Template, Analytics, Setting, Lead, Customer, Campaign, CampaignMessage, CampaignRecipient, SentCampaignMessage, Quote, Order, Appointment, Product, QuoteItem, OrderItem
 from services.sms_service import parse_incoming_sms, send_sms
 from services.llm_service import analyze_message
 from services.sms_auto_response import get_auto_response
@@ -17,6 +17,14 @@ from services.campaign_service import handle_campaign_response
 from services.ticket_service import extract_ticket_ids, get_ticket_info, create_followup_response
 from services.datetime_service import get_local_time, format_timestamp
 from services.lead_import_service import LeadImportService
+
+# New services for enhanced customer features
+from services.customer_service import (get_customer_by_id, update_customer, update_customer_preferences,
+                                     add_customer_tag, remove_customer_tag, delete_customer)
+from services.quote_service import get_quotes_for_customer, create_quote, delete_quote
+from services.order_service import get_orders_for_customer, create_order_from_quote, delete_order
+from services.appointment_service import get_appointments_for_customer, create_appointment, delete_appointment
+from services.product_service import get_products_by_business_category
 from config import Config
 
 logger = logging.getLogger(__name__)
@@ -2085,3 +2093,418 @@ def register_routes(app):
             
             flash(f'שגיאה במחיקת הלקוח: {str(e)}', 'danger')
             return redirect(url_for('customers_page'))
+    
+    # Enhanced Customer Routes for CRM Features
+    
+    @app.route('/customer/<int:customer_id>', methods=['GET'])
+    def customer_detail(customer_id):
+        """Display customer detail page with quotes, orders and appointments"""
+        customer = get_customer_by_id(customer_id)
+        if not customer:
+            flash('לקוח לא נמצא', 'error')
+            return redirect(url_for('customers_page'))
+        
+        # Get data for related tabs
+        quotes = get_quotes_for_customer(customer_id)
+        orders = get_orders_for_customer(customer_id)
+        appointments = get_appointments_for_customer(customer_id, include_past=True)
+        
+        # Products related to this customer's business category
+        products = []
+        if customer.business_category:
+            products = get_products_by_business_category(customer.business_category)
+        
+        today = datetime.now().date()
+        
+        return render_template('customer_detail.html', 
+                            customer=customer,
+                            quotes=quotes,
+                            orders=orders,
+                            appointments=appointments,
+                            products=products,
+                            today=today)
+    
+    
+    @app.route('/customer/<int:customer_id>/edit', methods=['POST'])
+    def edit_customer_details(customer_id):
+        """Edit customer information"""
+        try:
+            customer = get_customer_by_id(customer_id)
+            if not customer:
+                flash('לקוח לא נמצא', 'error')
+                return redirect(url_for('customers_page'))
+            
+            # Get form data
+            name = request.form.get('name')
+            email = request.form.get('email')
+            phone_number = request.form.get('phone_number')
+            business_category = request.form.get('business_category')
+            customer_type = request.form.get('customer_type')
+            company_name = request.form.get('company_name')
+            address = request.form.get('address')
+            notes = request.form.get('notes')
+            
+            # Update customer
+            success, error = update_customer(
+                customer_id,
+                name=name,
+                email=email,
+                business_category=business_category,
+                customer_type=customer_type,
+                company_name=company_name,
+                address=address,
+                notes=notes
+            )
+            
+            if not success:
+                flash(f'שגיאה בעדכון פרטי לקוח: {error}', 'danger')
+                return redirect(url_for('customer_detail', customer_id=customer_id))
+            
+            # Handle phone number update if needed
+            if phone_number and phone_number != customer.phone_number.number:
+                # TODO: Implement phone number update logic
+                pass
+            
+            flash('פרטי הלקוח עודכנו בהצלחה', 'success')
+            return redirect(url_for('customer_detail', customer_id=customer_id))
+        
+        except Exception as e:
+            flash(f'שגיאה בעדכון פרטי לקוח: {str(e)}', 'danger')
+            return redirect(url_for('customer_detail', customer_id=customer_id))
+    
+    
+    @app.route('/customer/<int:customer_id>/preferences', methods=['POST'])
+    def update_customer_prefs(customer_id):
+        """Update customer preferences"""
+        try:
+            customer = get_customer_by_id(customer_id)
+            if not customer:
+                return jsonify({'status': 'error', 'message': 'לקוח לא נמצא'}), 404
+            
+            preferences_data = request.json
+            if not preferences_data:
+                return jsonify({'status': 'error', 'message': 'לא התקבלו העדפות לעדכון'}), 400
+            
+            success, error = update_customer_preferences(customer_id, preferences_data)
+            
+            if not success:
+                return jsonify({'status': 'error', 'message': f'שגיאה בעדכון העדפות: {error}'}), 500
+            
+            return jsonify({'status': 'success', 'message': 'העדפות עודכנו בהצלחה'})
+        
+        except Exception as e:
+            return jsonify({'status': 'error', 'message': f'שגיאה בעדכון העדפות: {str(e)}'}), 500
+    
+    
+    @app.route('/customer/<int:customer_id>/tags/add', methods=['POST'])
+    def add_customer_tag_route(customer_id):
+        """Add a tag to a customer"""
+        try:
+            customer = get_customer_by_id(customer_id)
+            if not customer:
+                return jsonify({'status': 'error', 'message': 'לקוח לא נמצא'}), 404
+            
+            tag = request.json.get('tag')
+            if not tag:
+                return jsonify({'status': 'error', 'message': 'לא התקבל תג להוספה'}), 400
+            
+            success, error = add_customer_tag(customer_id, tag)
+            
+            if not success:
+                return jsonify({'status': 'error', 'message': f'שגיאה בהוספת תג: {error}'}), 500
+            
+            return jsonify({'status': 'success', 'message': 'תג נוסף בהצלחה', 'tag': tag})
+        
+        except Exception as e:
+            return jsonify({'status': 'error', 'message': f'שגיאה בהוספת תג: {str(e)}'}), 500
+    
+    
+    @app.route('/customer/<int:customer_id>/tags/remove', methods=['POST'])
+    def remove_customer_tag_route(customer_id):
+        """Remove a tag from a customer"""
+        try:
+            customer = get_customer_by_id(customer_id)
+            if not customer:
+                return jsonify({'status': 'error', 'message': 'לקוח לא נמצא'}), 404
+            
+            tag = request.json.get('tag')
+            if not tag:
+                return jsonify({'status': 'error', 'message': 'לא התקבל תג להסרה'}), 400
+            
+            success, error = remove_customer_tag(customer_id, tag)
+            
+            if not success:
+                return jsonify({'status': 'error', 'message': f'שגיאה בהסרת תג: {error}'}), 500
+            
+            return jsonify({'status': 'success', 'message': 'תג הוסר בהצלחה'})
+        
+        except Exception as e:
+            return jsonify({'status': 'error', 'message': f'שגיאה בהסרת תג: {str(e)}'}), 500
+    
+    
+    # Quote Routes
+    @app.route('/customer/<int:customer_id>/quotes/new', methods=['GET', 'POST'])
+    def new_quote(customer_id):
+        """Create a new quote for a customer"""
+        customer = get_customer_by_id(customer_id)
+        if not customer:
+            flash('לקוח לא נמצא', 'error')
+            return redirect(url_for('customers_page'))
+        
+        if request.method == 'POST':
+            try:
+                # Get form data
+                title = request.form.get('title')
+                valid_days = int(request.form.get('valid_days', 30))
+                notes = request.form.get('notes')
+                terms = request.form.get('terms')
+                business_category = request.form.get('business_category') or customer.business_category
+                
+                # Get items from form
+                items = []
+                item_descriptions = request.form.getlist('item_description[]')
+                item_quantities = request.form.getlist('item_quantity[]')
+                item_prices = request.form.getlist('item_price[]')
+                
+                for i in range(len(item_descriptions)):
+                    if item_descriptions[i].strip():  # Only add non-empty items
+                        items.append({
+                            'description': item_descriptions[i],
+                            'quantity': float(item_quantities[i]) if item_quantities[i] else 1.0,
+                            'unit_price': float(item_prices[i]) if item_prices[i] else 0.0
+                        })
+                
+                # Create quote
+                quote, error = create_quote(
+                    customer_id=customer_id,
+                    title=title,
+                    items=items,
+                    valid_days=valid_days,
+                    notes=notes,
+                    terms=terms,
+                    business_category=business_category
+                )
+                
+                if not quote:
+                    flash(f'שגיאה ביצירת הצעת מחיר: {error}', 'danger')
+                    return redirect(url_for('customer_detail', customer_id=customer_id))
+                
+                flash('הצעת מחיר נוצרה בהצלחה', 'success')
+                return redirect(url_for('customer_detail', customer_id=customer_id))
+            
+            except Exception as e:
+                flash(f'שגיאה ביצירת הצעת מחיר: {str(e)}', 'danger')
+                return redirect(url_for('customer_detail', customer_id=customer_id))
+        
+        # GET method - display form
+        products = []
+        if customer.business_category:
+            products = get_products_by_business_category(customer.business_category)
+        
+        return render_template('new_quote.html', customer=customer, products=products)
+    
+    
+    @app.route('/quote/<int:quote_id>/delete', methods=['POST'])
+    def delete_quote_route(quote_id):
+        """Delete a quote"""
+        try:
+            quote = Quote.query.get(quote_id)
+            if not quote:
+                if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+                    return jsonify({'status': 'error', 'message': 'הצעת מחיר לא נמצאה'}), 404
+                flash('הצעת מחיר לא נמצאה', 'error')
+                return redirect(url_for('customers_page'))
+            
+            customer_id = quote.customer_id
+            success, error = delete_quote(quote_id)
+            
+            if not success:
+                if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+                    return jsonify({'status': 'error', 'message': f'שגיאה במחיקת הצעת מחיר: {error}'}), 500
+                flash(f'שגיאה במחיקת הצעת מחיר: {error}', 'danger')
+                return redirect(url_for('customer_detail', customer_id=customer_id))
+            
+            if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+                return jsonify({'status': 'success', 'message': 'הצעת מחיר נמחקה בהצלחה'})
+            
+            flash('הצעת מחיר נמחקה בהצלחה', 'success')
+            return redirect(url_for('customer_detail', customer_id=customer_id))
+        
+        except Exception as e:
+            if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+                return jsonify({'status': 'error', 'message': f'שגיאה במחיקת הצעת מחיר: {str(e)}'}), 500
+            
+            flash(f'שגיאה במחיקת הצעת מחיר: {str(e)}', 'danger')
+            try:
+                return redirect(url_for('customer_detail', customer_id=quote.customer_id))
+            except:
+                return redirect(url_for('customers_page'))
+    
+    
+    # Appointment Routes
+    @app.route('/customer/<int:customer_id>/appointments/new', methods=['GET', 'POST'])
+    def new_appointment(customer_id):
+        """Create a new appointment for a customer"""
+        customer = get_customer_by_id(customer_id)
+        if not customer:
+            flash('לקוח לא נמצא', 'error')
+            return redirect(url_for('customers_page'))
+        
+        if request.method == 'POST':
+            try:
+                # Get form data
+                title = request.form.get('title')
+                description = request.form.get('description')
+                start_date = request.form.get('start_date')
+                start_time = request.form.get('start_time')
+                duration = int(request.form.get('duration', 60))
+                location = request.form.get('location')
+                meeting_link = request.form.get('meeting_link')
+                business_category = request.form.get('business_category') or customer.business_category
+                notes = request.form.get('notes')
+                
+                # Parse date and time
+                start_datetime = None
+                if start_date and start_time:
+                    start_str = f"{start_date} {start_time}"
+                    start_datetime = datetime.strptime(start_str, '%Y-%m-%d %H:%M')
+                
+                # Create appointment
+                appointment, error = create_appointment(
+                    customer_id=customer_id,
+                    title=title,
+                    description=description,
+                    start_time=start_datetime,
+                    duration_minutes=duration,
+                    location=location,
+                    meeting_link=meeting_link,
+                    business_category=business_category,
+                    notes=notes
+                )
+                
+                if not appointment:
+                    flash(f'שגיאה ביצירת פגישה: {error}', 'danger')
+                    return redirect(url_for('customer_detail', customer_id=customer_id))
+                
+                flash('פגישה נוצרה בהצלחה', 'success')
+                return redirect(url_for('customer_detail', customer_id=customer_id))
+            
+            except Exception as e:
+                flash(f'שגיאה ביצירת פגישה: {str(e)}', 'danger')
+                return redirect(url_for('customer_detail', customer_id=customer_id))
+        
+        # GET method - display form
+        return render_template('new_appointment.html', customer=customer)
+    
+    
+    @app.route('/appointment/<int:appointment_id>/delete', methods=['POST'])
+    def delete_appointment_route(appointment_id):
+        """Delete an appointment"""
+        try:
+            appointment = Appointment.query.get(appointment_id)
+            if not appointment:
+                if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+                    return jsonify({'status': 'error', 'message': 'פגישה לא נמצאה'}), 404
+                flash('פגישה לא נמצאה', 'error')
+                return redirect(url_for('customers_page'))
+            
+            customer_id = appointment.customer_id
+            success, error = delete_appointment(appointment_id)
+            
+            if not success:
+                if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+                    return jsonify({'status': 'error', 'message': f'שגיאה במחיקת פגישה: {error}'}), 500
+                flash(f'שגיאה במחיקת פגישה: {error}', 'danger')
+                return redirect(url_for('customer_detail', customer_id=customer_id))
+            
+            if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+                return jsonify({'status': 'success', 'message': 'פגישה נמחקה בהצלחה'})
+            
+            flash('פגישה נמחקה בהצלחה', 'success')
+            return redirect(url_for('customer_detail', customer_id=customer_id))
+        
+        except Exception as e:
+            if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+                return jsonify({'status': 'error', 'message': f'שגיאה במחיקת פגישה: {str(e)}'}), 500
+            
+            flash(f'שגיאה במחיקת פגישה: {str(e)}', 'danger')
+            try:
+                return redirect(url_for('customer_detail', customer_id=appointment.customer_id))
+            except:
+                return redirect(url_for('customers_page'))
+    
+    
+    # Order Routes
+    @app.route('/quote/<int:quote_id>/create-order', methods=['POST'])
+    def create_order_from_quote_route(quote_id):
+        """Create an order from an existing quote"""
+        try:
+            # Get the quote
+            quote = Quote.query.get(quote_id)
+            if not quote:
+                flash('הצעת מחיר לא נמצאה', 'error')
+                return redirect(url_for('customers_page'))
+            
+            # Get form data
+            payment_method = request.form.get('payment_method')
+            payment_status = request.form.get('payment_status', 'unpaid')
+            shipping_address = request.form.get('shipping_address')
+            
+            # Create order
+            order, error = create_order_from_quote(
+                quote_id=quote_id,
+                payment_method=payment_method,
+                payment_status=payment_status,
+                shipping_address=shipping_address
+            )
+            
+            if not order:
+                flash(f'שגיאה ביצירת הזמנה: {error}', 'danger')
+                return redirect(url_for('customer_detail', customer_id=quote.customer_id))
+            
+            flash('הזמנה נוצרה בהצלחה מהצעת המחיר', 'success')
+            return redirect(url_for('customer_detail', customer_id=quote.customer_id))
+        
+        except Exception as e:
+            flash(f'שגיאה ביצירת הזמנה: {str(e)}', 'danger')
+            if 'quote' in locals() and quote:
+                return redirect(url_for('customer_detail', customer_id=quote.customer_id))
+            return redirect(url_for('customers_page'))
+    
+    
+    @app.route('/order/<int:order_id>/delete', methods=['POST'])
+    def delete_order_route(order_id):
+        """Delete an order"""
+        try:
+            order = Order.query.get(order_id)
+            if not order:
+                if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+                    return jsonify({'status': 'error', 'message': 'הזמנה לא נמצאה'}), 404
+                flash('הזמנה לא נמצאה', 'error')
+                return redirect(url_for('customers_page'))
+            
+            customer_id = order.customer_id
+            success, error = delete_order(order_id)
+            
+            if not success:
+                if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+                    return jsonify({'status': 'error', 'message': f'שגיאה במחיקת הזמנה: {error}'}), 500
+                flash(f'שגיאה במחיקת הזמנה: {error}', 'danger')
+                return redirect(url_for('customer_detail', customer_id=customer_id))
+            
+            if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+                return jsonify({'status': 'success', 'message': 'הזמנה נמחקה בהצלחה'})
+            
+            flash('הזמנה נמחקה בהצלחה', 'success')
+            return redirect(url_for('customer_detail', customer_id=customer_id))
+        
+        except Exception as e:
+            if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+                return jsonify({'status': 'error', 'message': f'שגיאה במחיקת הזמנה: {str(e)}'}), 500
+            
+            flash(f'שגיאה במחיקת הזמנה: {str(e)}', 'danger')
+            try:
+                return redirect(url_for('customer_detail', customer_id=order.customer_id))
+            except:
+                return redirect(url_for('customers_page'))
+    

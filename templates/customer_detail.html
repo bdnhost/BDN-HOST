@@ -1,289 +1,527 @@
-{% extends 'layout.html' %}
+{% extends "base.html" %}
+
+{% block title %}פרטי לקוח - {{ customer.name }}{% endblock %}
 
 {% block content %}
-<div class="container-fluid">
-    <div class="row mb-4">
-        <div class="col-12">
-            <nav aria-label="breadcrumb">
-                <ol class="breadcrumb">
-                    <li class="breadcrumb-item"><a href="{{ url_for('customers_page') }}">לקוחות</a></li>
-                    <li class="breadcrumb-item active" aria-current="page">{{ customer.name }}</li>
-                </ol>
-            </nav>
-        </div>
-    </div>
-    
-    <div class="row mb-4">
-        <div class="col-md-8">
-            <div class="d-flex justify-content-between align-items-center">
-                <div>
-                    <h2 class="mb-0">{{ customer.name }}</h2>
-                    <div class="mt-2">
-                        <span class="badge rounded-pill {% if customer.status == 'active' %}bg-success{% elif customer.status == 'inactive' %}bg-warning{% elif customer.status == 'former' %}bg-danger{% else %}bg-secondary{% endif %}">
-                            {% if customer.status == 'active' %}
-                            פעיל
-                            {% elif customer.status == 'inactive' %}
-                            לא פעיל
-                            {% elif customer.status == 'former' %}
-                            לשעבר
-                            {% else %}
-                            {{ customer.status }}
-                            {% endif %}
-                        </span>
-                        <span class="badge rounded-pill {% if customer.business_category == 'real_estate' %}bg-real-estate{% elif customer.business_category == 'web_development' %}bg-web-dev{% elif customer.business_category == 'education' %}bg-education{% else %}bg-secondary{% endif %} ms-2">
-                            {% if customer.business_category == 'real_estate' %}
-                            נדל"ן
-                            {% elif customer.business_category == 'web_development' %}
-                            פיתוח אתרים
-                            {% elif customer.business_category == 'education' %}
-                            הדרכות
-                            {% else %}
-                            כללי
-                            {% endif %}
-                        </span>
-                        <span class="badge rounded-pill bg-secondary ms-2">
-                            {% if customer.customer_type == 'individual' %}
-                            פרטי
-                            {% elif customer.customer_type == 'business' %}
-                            עסקי
-                            {% elif customer.customer_type == 'government' %}
-                            ממשלתי
-                            {% elif customer.customer_type == 'educational' %}
-                            חינוכי
-                            {% else %}
-                            {{ customer.customer_type }}
-                            {% endif %}
-                        </span>
-                    </div>
-                </div>
-                <div class="btn-group">
-                    <button class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#editCustomerModal">
-                        <i class="bi bi-pencil"></i> ערוך
-                    </button>
-                    <button class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#createCampaignModal">
-                        <i class="bi bi-send"></i> צור קמפיין
-                    </button>
-                    <button class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteCustomerModal">
-                        <i class="bi bi-trash"></i> מחק
-                    </button>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-4 text-md-end">
-            <p class="mb-1">
-                <i class="bi bi-telephone me-2"></i>
-                <a href="tel:{{ customer.phone_number.number }}" class="text-decoration-none">{{ customer.phone_number.number }}</a>
-            </p>
-            {% if customer.email %}
-            <p class="mb-1">
-                <i class="bi bi-envelope me-2"></i>
-                <a href="mailto:{{ customer.email }}" class="text-decoration-none">{{ customer.email }}</a>
-            </p>
-            {% endif %}
-            <p class="text-muted mb-0">לקוח מתאריך {{ customer.created_at.strftime('%d/%m/%Y') }}</p>
-        </div>
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>פרטי לקוח</h1>
+        <a href="{{ url_for('customers_page') }}" class="btn btn-outline-primary">
+            <i class="bi bi-arrow-right me-1"></i> חזרה ללקוחות
+        </a>
     </div>
     
     <div class="row">
         <div class="col-md-8">
-            <!-- Customer Details Card -->
-            <div class="card bg-dark mb-4">
-                <div class="card-header">
-                    <h5 class="card-title">פרטי לקוח</h5>
-                </div>
-                <div class="card-body">
-                    <div class="row mb-4">
-                        <div class="col-md-6">
-                            <h6>חברה</h6>
-                            <p>{{ customer.company_name or 'לא רלוונטי' }}</p>
-                        </div>
-                        <div class="col-md-6">
-                            <h6>ערך כולל</h6>
-                            <p>₪{{ '{:,.0f}'.format(customer.lifetime_value or 0) }}</p>
-                        </div>
-                    </div>
-                    
-                    {% if customer.address %}
-                    <div class="mb-4">
-                        <h6>כתובת</h6>
-                        <p>{{ customer.address }}</p>
-                    </div>
-                    {% endif %}
-                    
-                    {% if customer.last_contact %}
-                    <div class="row mb-4">
-                        <div class="col-md-6">
-                            <h6>תקשורת אחרונה</h6>
-                            <p>
-                                <i class="bi bi-calendar-event me-2"></i>
-                                {{ customer.last_contact.strftime('%d/%m/%Y') }}
-                            </p>
-                        </div>
-                    </div>
-                    {% endif %}
-                    
-                    {% if customer.notes %}
-                    <div class="mb-4">
-                        <h6>הערות</h6>
-                        <div class="p-3 bg-dark border rounded">
-                            <p class="mb-0">{{ customer.notes }}</p>
-                        </div>
-                    </div>
-                    {% endif %}
-                    
-                    {% if customer.custom_fields %}
-                    <div class="mb-4">
-                        <h6>שדות מותאמים אישית</h6>
-                        <div class="table-responsive">
-                            <table class="table table-sm table-borderless" dir="rtl">
-                                <tbody>
-                                    {% for key, value in customer.custom_fields.items() %}
-                                    <tr>
-                                        <td class="text-muted" style="width: 40%;">{{ key }}</td>
-                                        <td>{{ value }}</td>
-                                    </tr>
-                                    {% endfor %}
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                    {% endif %}
-                </div>
-            </div>
-            
-            <!-- Communication History -->
+            <!-- Customer Info Card -->
             <div class="card bg-dark mb-4">
                 <div class="card-header d-flex justify-content-between align-items-center">
-                    <h5 class="card-title">היסטוריית תקשורת</h5>
-                    <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#sendMessageModal">
-                        <i class="bi bi-chat-text"></i> שלח הודעה
+                    <h5 class="card-title mb-0">{{ customer.name }}</h5>
+                    <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#editCustomerModal">
+                        <i class="bi bi-pencil me-1"></i> ערוך
                     </button>
                 </div>
                 <div class="card-body">
-                    {% if customer.phone_number.messages_sent %}
-                    <div class="message-history">
-                        {% for thread in customer.phone_number.threads %}
-                            {% for message in thread.messages %}
-                                <div class="message-item {% if message.direction == 'outbound' %}outbound{% else %}inbound{% endif %}">
-                                    <div class="message-content">
-                                        <div class="message-text">{{ message.content }}</div>
-                                        <div class="message-meta">
-                                            <span class="message-time">{{ message.sent_at.strftime('%d/%m/%Y %H:%M') }}</span>
-                                            {% if message.direction == 'outbound' %}
-                                            <span class="message-status">
-                                                {% if message.status == 'sent' %}
-                                                <i class="bi bi-check text-muted" title="נשלח"></i>
-                                                {% elif message.status == 'delivered' %}
-                                                <i class="bi bi-check-all text-info" title="נמסר"></i>
-                                                {% elif message.status == 'failed' %}
-                                                <i class="bi bi-exclamation-triangle text-danger" title="נכשל"></i>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p class="mb-1"><strong>טלפון:</strong> {{ customer.phone_number.number }}</p>
+                            {% if customer.email %}
+                            <p class="mb-1"><strong>אימייל:</strong> {{ customer.email }}</p>
+                            {% endif %}
+                            {% if customer.company_name %}
+                            <p class="mb-1"><strong>חברה:</strong> {{ customer.company_name }}</p>
+                            {% endif %}
+                            {% if customer.address %}
+                            <p class="mb-1"><strong>כתובת:</strong> {{ customer.address }}</p>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <p class="mb-1"><strong>סוג לקוח:</strong> 
+                                {% if customer.customer_type == 'individual' %}
+                                פרטי
+                                {% elif customer.customer_type == 'business' %}
+                                עסקי
+                                {% elif customer.customer_type == 'government' %}
+                                ממשלתי
+                                {% elif customer.customer_type == 'educational' %}
+                                חינוכי
+                                {% else %}
+                                {{ customer.customer_type }}
+                                {% endif %}
+                            </p>
+                            <p class="mb-1"><strong>תחום עסקי:</strong> 
+                                {% if customer.business_category == 'real_estate' %}
+                                נדל"ן
+                                {% elif customer.business_category == 'web_development' %}
+                                פיתוח אתרים
+                                {% elif customer.business_category == 'education' %}
+                                הדרכות
+                                {% else %}
+                                {{ customer.business_category or 'כללי' }}
+                                {% endif %}
+                            </p>
+                            <p class="mb-1"><strong>לקוח מאז:</strong> {{ customer.created_at|localtime('%d/%m/%Y') }}</p>
+                            <p class="mb-1"><strong>שווי חיים:</strong> {{ '%.2f'|format(customer.lifetime_value or 0) }} ₪</p>
+                        </div>
+                    </div>
+                    
+                    {% if customer.notes %}
+                    <div class="mt-3">
+                        <h6>הערות:</h6>
+                        <p class="text-muted">{{ customer.notes }}</p>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Customer Tags -->
+                    <div class="mt-3">
+                        <h6>תגיות:</h6>
+                        <div class="tags-container" id="tagsContainer">
+                            {% if customer.tags %}
+                                {% for tag in customer.tags|fromjson %}
+                                <span class="badge bg-secondary me-1 mb-1 tag-item">
+                                    {{ tag }}
+                                    <i class="bi bi-x ms-1 tag-remove" data-tag="{{ tag }}"></i>
+                                </span>
+                                {% endfor %}
+                            {% endif %}
+                            <button type="button" class="btn btn-sm btn-outline-primary" id="addTagBtn">
+                                <i class="bi bi-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Tabs for quotes, orders, etc. -->
+            <div class="card bg-dark">
+                <div class="card-header">
+                    <ul class="nav nav-tabs card-header-tabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="quotes-tab" data-bs-toggle="tab" data-bs-target="#quotes" type="button" role="tab">הצעות מחיר</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="orders-tab" data-bs-toggle="tab" data-bs-target="#orders" type="button" role="tab">הזמנות</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="appointments-tab" data-bs-toggle="tab" data-bs-target="#appointments" type="button" role="tab">פגישות</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="communication-tab" data-bs-toggle="tab" data-bs-target="#communication" type="button" role="tab">היסטוריית תקשורת</button>
+                        </li>
+                    </ul>
+                </div>
+                <div class="card-body">
+                    <div class="tab-content">
+                        <!-- Quotes Tab -->
+                        <div class="tab-pane fade show active" id="quotes" role="tabpanel">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h5>הצעות מחיר</h5>
+                                <a href="{{ url_for('new_quote', customer_id=customer.id) }}" class="btn btn-sm btn-primary">
+                                    <i class="bi bi-plus-lg me-1"></i> הצעת מחיר חדשה
+                                </a>
+                            </div>
+                            
+                            {% if quotes %}
+                            <div class="table-responsive">
+                                <table class="table table-hover table-dark">
+                                    <thead>
+                                        <tr>
+                                            <th>מספר</th>
+                                            <th>כותרת</th>
+                                            <th>תאריך</th>
+                                            <th>תוקף עד</th>
+                                            <th>סכום</th>
+                                            <th>סטטוס</th>
+                                            <th>פעולות</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for quote in quotes %}
+                                        <tr>
+                                            <td>{{ quote.quote_number }}</td>
+                                            <td>{{ quote.title }}</td>
+                                            <td>{{ quote.created_at|localtime('%d/%m/%Y') }}</td>
+                                            <td>{{ quote.valid_until|localtime('%d/%m/%Y') }}</td>
+                                            <td>{{ '%.2f'|format(quote.total) }} ₪</td>
+                                            <td>
+                                                {% if quote.status == 'draft' %}
+                                                <span class="badge bg-secondary">טיוטה</span>
+                                                {% elif quote.status == 'sent' %}
+                                                <span class="badge bg-info">נשלחה</span>
+                                                {% elif quote.status == 'viewed' %}
+                                                <span class="badge bg-primary">נצפתה</span>
+                                                {% elif quote.status == 'accepted' %}
+                                                <span class="badge bg-success">התקבלה</span>
+                                                {% elif quote.status == 'rejected' %}
+                                                <span class="badge bg-danger">נדחתה</span>
+                                                {% elif quote.status == 'expired' %}
+                                                <span class="badge bg-warning text-dark">פג תוקף</span>
                                                 {% endif %}
-                                            </span>
-                                            {% endif %}
+                                            </td>
+                                            <td>
+                                                <div class="btn-group" role="group">
+                                                    <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#viewQuoteModal{{ quote.id }}">
+                                                        <i class="bi bi-eye"></i>
+                                                    </button>
+                                                    {% if quote.status != 'accepted' %}
+                                                    <button type="button" class="btn btn-sm btn-danger delete-quote" data-quote-id="{{ quote.id }}">
+                                                        <i class="bi bi-trash"></i>
+                                                    </button>
+                                                    {% endif %}
+                                                    {% if quote.status != 'accepted' %}
+                                                    <button type="button" class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#createOrderModal{{ quote.id }}">
+                                                        <i class="bi bi-check2"></i>
+                                                    </button>
+                                                    {% endif %}
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                            {% else %}
+                            <div class="text-center py-4">
+                                <p class="text-muted">אין הצעות מחיר</p>
+                                <a href="{{ url_for('new_quote', customer_id=customer.id) }}" class="btn btn-primary mt-2">
+                                    <i class="bi bi-plus-lg me-1"></i> צור הצעת מחיר חדשה
+                                </a>
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Orders Tab -->
+                        <div class="tab-pane fade" id="orders" role="tabpanel">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h5>הזמנות</h5>
+                            </div>
+                            
+                            {% if orders %}
+                            <div class="table-responsive">
+                                <table class="table table-hover table-dark">
+                                    <thead>
+                                        <tr>
+                                            <th>מספר</th>
+                                            <th>תאריך</th>
+                                            <th>סכום</th>
+                                            <th>סטטוס</th>
+                                            <th>תשלום</th>
+                                            <th>פעולות</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for order in orders %}
+                                        <tr>
+                                            <td>{{ order.order_number }}</td>
+                                            <td>{{ order.created_at|localtime('%d/%m/%Y') }}</td>
+                                            <td>{{ '%.2f'|format(order.total) }} ₪</td>
+                                            <td>
+                                                {% if order.status == 'pending' %}
+                                                <span class="badge bg-warning text-dark">בהמתנה</span>
+                                                {% elif order.status == 'processing' %}
+                                                <span class="badge bg-info">בטיפול</span>
+                                                {% elif order.status == 'completed' %}
+                                                <span class="badge bg-success">הושלם</span>
+                                                {% elif order.status == 'cancelled' %}
+                                                <span class="badge bg-danger">בוטל</span>
+                                                {% elif order.status == 'refunded' %}
+                                                <span class="badge bg-secondary">זוכה</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                {% if order.payment_status == 'paid' %}
+                                                <span class="badge bg-success">שולם</span>
+                                                {% elif order.payment_status == 'partially_paid' %}
+                                                <span class="badge bg-info">שולם חלקית</span>
+                                                {% elif order.payment_status == 'unpaid' %}
+                                                <span class="badge bg-danger">לא שולם</span>
+                                                {% elif order.payment_status == 'refunded' %}
+                                                <span class="badge bg-secondary">הוחזר</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                <div class="btn-group" role="group">
+                                                    <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#viewOrderModal{{ order.id }}">
+                                                        <i class="bi bi-eye"></i>
+                                                    </button>
+                                                    {% if order.status != 'completed' and order.status != 'refunded' %}
+                                                    <button type="button" class="btn btn-sm btn-danger delete-order" data-order-id="{{ order.id }}">
+                                                        <i class="bi bi-trash"></i>
+                                                    </button>
+                                                    {% endif %}
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                            {% else %}
+                            <div class="text-center py-4">
+                                <p class="text-muted">אין הזמנות</p>
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Appointments Tab -->
+                        <div class="tab-pane fade" id="appointments" role="tabpanel">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h5>פגישות</h5>
+                                <a href="{{ url_for('new_appointment', customer_id=customer.id) }}" class="btn btn-sm btn-primary">
+                                    <i class="bi bi-plus-lg me-1"></i> פגישה חדשה
+                                </a>
+                            </div>
+                            
+                            {% if appointments %}
+                            <div class="table-responsive">
+                                <table class="table table-hover table-dark">
+                                    <thead>
+                                        <tr>
+                                            <th>כותרת</th>
+                                            <th>תאריך</th>
+                                            <th>שעה</th>
+                                            <th>משך</th>
+                                            <th>מיקום</th>
+                                            <th>סטטוס</th>
+                                            <th>פעולות</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for appointment in appointments %}
+                                        <tr class="{% if appointment.start_time.date() < today %}table-secondary{% elif appointment.start_time.date() == today %}table-success{% endif %}">
+                                            <td>{{ appointment.title }}</td>
+                                            <td>{{ appointment.start_time|localtime('%d/%m/%Y') }}</td>
+                                            <td>{{ appointment.start_time|localtime('%H:%M') }}</td>
+                                            <td>{{ ((appointment.end_time - appointment.start_time).total_seconds() / 60)|int }} דקות</td>
+                                            <td>{{ appointment.location or 'לא צוין' }}</td>
+                                            <td>
+                                                {% if appointment.status == 'scheduled' %}
+                                                <span class="badge bg-info">מתוכנן</span>
+                                                {% elif appointment.status == 'confirmed' %}
+                                                <span class="badge bg-primary">מאושר</span>
+                                                {% elif appointment.status == 'completed' %}
+                                                <span class="badge bg-success">הושלם</span>
+                                                {% elif appointment.status == 'cancelled' %}
+                                                <span class="badge bg-danger">בוטל</span>
+                                                {% elif appointment.status == 'rescheduled' %}
+                                                <span class="badge bg-warning text-dark">נדחה</span>
+                                                {% elif appointment.status == 'no_show' %}
+                                                <span class="badge bg-secondary">לא הגיע</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                <div class="btn-group" role="group">
+                                                    <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#viewAppointmentModal{{ appointment.id }}">
+                                                        <i class="bi bi-eye"></i>
+                                                    </button>
+                                                    {% if appointment.status != 'completed' and appointment.status != 'cancelled' and appointment.status != 'no_show' %}
+                                                    <button type="button" class="btn btn-sm btn-danger delete-appointment" data-appointment-id="{{ appointment.id }}">
+                                                        <i class="bi bi-trash"></i>
+                                                    </button>
+                                                    {% endif %}
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                            {% else %}
+                            <div class="text-center py-4">
+                                <p class="text-muted">אין פגישות</p>
+                                <a href="{{ url_for('new_appointment', customer_id=customer.id) }}" class="btn btn-primary mt-2">
+                                    <i class="bi bi-plus-lg me-1"></i> קבע פגישה חדשה
+                                </a>
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Communication History Tab -->
+                        <div class="tab-pane fade" id="communication" role="tabpanel">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h5>היסטוריית תקשורת</h5>
+                                <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#sendMessageModal">
+                                    <i class="bi bi-chat-text me-1"></i> שלח הודעה חדשה
+                                </button>
+                            </div>
+                            
+                            {% if customer.phone_number.messages|length > 0 %}
+                            <div class="message-filters mb-3">
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <div class="d-flex align-items-center">
+                                            <label class="me-2">מיין לפי:</label>
+                                            <select class="form-select form-select-sm" id="messageSortOrder">
+                                                <option value="newest" selected>חדש לישן</option>
+                                                <option value="oldest">ישן לחדש</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-8">
+                                        <div class="input-group">
+                                            <span class="input-group-text"><i class="bi bi-search"></i></span>
+                                            <input type="text" class="form-control form-control-sm" id="messageSearchInput" placeholder="חיפוש בהודעות...">
                                         </div>
                                     </div>
                                 </div>
-                            {% endfor %}
-                        {% endfor %}
-                    </div>
-                    {% else %}
-                    <div class="text-center py-4">
-                        <p class="text-muted">אין היסטוריית תקשורת</p>
-                        <button class="btn btn-outline-primary mt-2" data-bs-toggle="modal" data-bs-target="#sendMessageModal">
-                            <i class="bi bi-chat-text"></i> שלח הודעה ראשונה
-                        </button>
-                    </div>
-                    {% endif %}
-                </div>
-            </div>
-            
-            <!-- Campaign History -->
-            <div class="card bg-dark mb-4">
-                <div class="card-header d-flex justify-content-between align-items-center">
-                    <h5 class="card-title">קמפיינים</h5>
-                    <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#createCampaignModal">
-                        <i class="bi bi-plus"></i> צור קמפיין
-                    </button>
-                </div>
-                <div class="card-body">
-                    {% if customer.campaign_interactions %}
-                    <div class="table-responsive">
-                        <table class="table table-hover table-striped align-middle" dir="rtl">
-                            <thead>
-                                <tr>
-                                    <th scope="col">שם קמפיין</th>
-                                    <th scope="col">תחום</th>
-                                    <th scope="col">סטטוס</th>
-                                    <th scope="col">הודעות</th>
-                                    <th scope="col">תגובות</th>
-                                    <th scope="col">תאריך</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {% for interaction in customer.campaign_interactions %}
-                                <tr>
-                                    <td>
-                                        <a href="{{ url_for('view_campaign', campaign_id=interaction.campaign_id) }}">
-                                            {{ interaction.campaign.name }}
-                                        </a>
-                                    </td>
-                                    <td>
-                                        <span class="badge rounded-pill {% if interaction.campaign.campaign_type == 'real_estate' %}bg-real-estate{% elif interaction.campaign.campaign_type == 'web_development' %}bg-web-dev{% elif interaction.campaign.campaign_type == 'education' %}bg-education{% else %}bg-secondary{% endif %}">
-                                            {% if interaction.campaign.campaign_type == 'real_estate' %}
-                                            נדל"ן
-                                            {% elif interaction.campaign.campaign_type == 'web_development' %}
-                                            פיתוח אתרים
-                                            {% elif interaction.campaign.campaign_type == 'education' %}
-                                            הדרכות
-                                            {% else %}
-                                            כללי
-                                            {% endif %}
-                                        </span>
-                                    </td>
-                                    <td>
-                                        <span class="badge rounded-pill campaign-status-{{ interaction.status }}">
-                                            {% if interaction.status == 'pending' %}
-                                            בהמתנה
-                                            {% elif interaction.status == 'active' %}
-                                            פעיל
-                                            {% elif interaction.status == 'completed' %}
-                                            הושלם
-                                            {% elif interaction.status == 'opted_out' %}
-                                            התבטל
-                                            {% else %}
-                                            {{ interaction.status }}
-                                            {% endif %}
-                                        </span>
-                                    </td>
-                                    <td>{{ interaction.current_sequence }}</td>
-                                    <td>
-                                        {% if interaction.received_messages|selectattr('response_received', 'equalto', true)|list|length > 0 %}
-                                        <span class="badge rounded-pill bg-success">יש</span>
-                                        {% else %}
-                                        <span class="badge rounded-pill bg-secondary">אין</span>
-                                        {% endif %}
-                                    </td>
-                                    <td>{{ interaction.campaign.created_at.strftime('%d/%m/%Y') }}</td>
-                                </tr>
+                            </div>
+                            
+                            <div class="message-history" id="messageHistoryContainer">
+                                {% for thread in customer.phone_number.threads %}
+                                    {% for message in thread.messages|sort(attribute='sent_at', reverse=True) %}
+                                        <div class="message-item {% if message.direction == 'outbound' %}outbound{% else %}inbound{% endif %}" data-message-id="{{ message.id }}" data-message-date="{{ message.sent_at.strftime('%Y-%m-%d %H:%M:%S') }}">
+                                            <div class="message-content">
+                                                <div class="message-text">{{ message.content }}</div>
+                                                <div class="message-meta">
+                                                    <span class="message-time">{{ message.sent_at|localtime }}</span>
+                                                    {% if message.direction == 'outbound' %}
+                                                    <span class="message-status">
+                                                        {% if message.status == 'sent' %}
+                                                        <i class="bi bi-check text-muted" title="נשלח"></i>
+                                                        {% elif message.status == 'delivered' %}
+                                                        <i class="bi bi-check-all text-info" title="נמסר"></i>
+                                                        {% elif message.status == 'failed' %}
+                                                        <i class="bi bi-exclamation-triangle text-danger" title="נכשל"></i>
+                                                        {% endif %}
+                                                    </span>
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    {% endfor %}
                                 {% endfor %}
-                            </tbody>
-                        </table>
+                            </div>
+                            {% else %}
+                            <div class="text-center py-4">
+                                <p class="text-muted">אין היסטוריית תקשורת</p>
+                                <button class="btn btn-primary mt-2" data-bs-toggle="modal" data-bs-target="#sendMessageModal">
+                                    <i class="bi bi-chat-text me-1"></i> שלח הודעה ראשונה
+                                </button>
+                            </div>
+                            {% endif %}
+                        </div>
                     </div>
-                    {% else %}
-                    <div class="text-center py-4">
-                        <p class="text-muted">לקוח זה לא השתתף בקמפיינים עדיין</p>
-                        <button class="btn btn-outline-primary mt-2" data-bs-toggle="modal" data-bs-target="#createCampaignModal">
-                            <i class="bi bi-plus"></i> צור קמפיין חדש
-                        </button>
-                    </div>
-                    {% endif %}
                 </div>
             </div>
         </div>
         
         <div class="col-md-4">
-            <!-- Activity Card -->
+            <!-- Customer Preferences Card -->
             <div class="card bg-dark mb-4">
+                <div class="card-header">
+                    <h5 class="card-title">העדפות לקוח</h5>
+                </div>
+                <div class="card-body">
+                    <form id="preferencesForm">
+                        <div class="mb-3">
+                            <label class="form-label">תדירות תקשורת מועדפת</label>
+                            <select class="form-select" id="commFrequency" name="communication_frequency">
+                                <option value="weekly" {% if customer.preferences and customer.preferences.communication_frequency == 'weekly' %}selected{% endif %}>שבועי</option>
+                                <option value="monthly" {% if customer.preferences and customer.preferences.communication_frequency == 'monthly' %}selected{% endif %}>חודשי</option>
+                                <option value="quarterly" {% if customer.preferences and customer.preferences.communication_frequency == 'quarterly' %}selected{% endif %}>רבעוני</option>
+                                <option value="as_needed" {% if not customer.preferences or not customer.preferences.communication_frequency or customer.preferences.communication_frequency == 'as_needed' %}selected{% endif %}>לפי הצורך בלבד</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">ערוץ תקשורת מועדף</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="prefSms" name="preferred_channels" value="sms" {% if customer.preferences and customer.preferences.preferred_channels and 'sms' in customer.preferences.preferred_channels|fromjson %}checked{% endif %}>
+                                <label class="form-check-label" for="prefSms">SMS</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="prefEmail" name="preferred_channels" value="email" {% if customer.preferences and customer.preferences.preferred_channels and 'email' in customer.preferences.preferred_channels|fromjson %}checked{% endif %}>
+                                <label class="form-check-label" for="prefEmail">אימייל</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="prefPhone" name="preferred_channels" value="phone" {% if customer.preferences and customer.preferences.preferred_channels and 'phone' in customer.preferences.preferred_channels|fromjson %}checked{% endif %}>
+                                <label class="form-check-label" for="prefPhone">שיחת טלפון</label>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">העדפות שפה</label>
+                            <select class="form-select" id="langPreference" name="language_preference">
+                                <option value="he" {% if not customer.language_preference or customer.language_preference == 'he' %}selected{% endif %}>עברית</option>
+                                <option value="en" {% if customer.language_preference == 'en' %}selected{% endif %}>אנגלית</option>
+                                <option value="ar" {% if customer.language_preference == 'ar' %}selected{% endif %}>ערבית</option>
+                                <option value="ru" {% if customer.language_preference == 'ru' %}selected{% endif %}>רוסית</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">תחומי עניין</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="intRealEstate" name="interests" value="real_estate" {% if customer.preferences and customer.preferences.interests and 'real_estate' in customer.preferences.interests|fromjson %}checked{% endif %}>
+                                <label class="form-check-label" for="intRealEstate">נדל"ן</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="intWebDev" name="interests" value="web_development" {% if customer.preferences and customer.preferences.interests and 'web_development' in customer.preferences.interests|fromjson %}checked{% endif %}>
+                                <label class="form-check-label" for="intWebDev">פיתוח אתרים</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="intTraining" name="interests" value="education" {% if customer.preferences and customer.preferences.interests and 'education' in customer.preferences.interests|fromjson %}checked{% endif %}>
+                                <label class="form-check-label" for="intTraining">הדרכות</label>
+                            </div>
+                        </div>
+                        
+                        <button type="button" id="savePreferencesBtn" class="btn btn-primary">
+                            <i class="bi bi-save me-1"></i> שמור העדפות
+                        </button>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Activity Summary Card -->
+            <div class="card bg-dark mb-4">
+                <div class="card-header">
+                    <h5 class="card-title">סיכום פעילות</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="icon-container bg-primary-subtle me-3">
+                            <i class="bi bi-chat-dots"></i>
+                        </div>
+                        <div>
+                            <h6 class="mb-0">הודעות</h6>
+                            <p class="mb-0">{{ customer.phone_number.messages|default([])|length }}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="icon-container bg-success-subtle me-3">
+                            <i class="bi bi-currency-dollar"></i>
+                        </div>
+                        <div>
+                            <h6 class="mb-0">הזמנות</h6>
+                            <p class="mb-0">{{ orders|default([])|length }}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="icon-container bg-info-subtle me-3">
+                            <i class="bi bi-file-earmark-text"></i>
+                        </div>
+                        <div>
+                            <h6 class="mb-0">הצעות מחיר</h6>
+                            <p class="mb-0">{{ quotes|default([])|length }}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex align-items-center">
+                        <div class="icon-container bg-warning-subtle me-3">
+                            <i class="bi bi-calendar-check"></i>
+                        </div>
+                        <div>
+                            <h6 class="mb-0">פגישות</h6>
+                            <p class="mb-0">{{ appointments|default([])|length }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Quick Actions Card -->
+            <div class="card bg-dark">
                 <div class="card-header">
                     <h5 class="card-title">פעולות מהירות</h5>
                 </div>
@@ -293,106 +531,45 @@
                             <i class="bi bi-chat-text me-2"></i> שלח הודעת SMS
                         </button>
                         
-                        <button class="list-group-item list-group-item-action bg-dark" data-bs-toggle="modal" data-bs-target="#createCampaignModal">
-                            <i class="bi bi-send me-2"></i> צור קמפיין חדש
+                        <a href="{{ url_for('new_quote', customer_id=customer.id) }}" class="list-group-item list-group-item-action bg-dark">
+                            <i class="bi bi-file-earmark-text me-2"></i> צור הצעת מחיר
+                        </a>
+                        
+                        <a href="{{ url_for('new_appointment', customer_id=customer.id) }}" class="list-group-item list-group-item-action bg-dark">
+                            <i class="bi bi-calendar-plus me-2"></i> קבע פגישה
+                        </a>
+                        
+                        <button class="list-group-item list-group-item-action bg-dark" data-bs-toggle="modal" data-bs-target="#addToCampaignModal">
+                            <i class="bi bi-megaphone me-2"></i> הוסף לקמפיין
                         </button>
                         
-                        <button class="list-group-item list-group-item-action bg-dark" data-bs-toggle="modal" data-bs-target="#scheduleFollowUpModal">
-                            <i class="bi bi-calendar-plus me-2"></i> תזמן מעקב
-                        </button>
-                        
-                        <button class="list-group-item list-group-item-action bg-dark" data-bs-toggle="modal" data-bs-target="#editCustomerModal">
-                            <i class="bi bi-pencil me-2"></i> ערוך פרטים
+                        <button class="list-group-item list-group-item-action bg-danger text-white" data-bs-toggle="modal" data-bs-target="#deleteCustomerModal">
+                            <i class="bi bi-trash me-2"></i> מחק לקוח
                         </button>
                     </div>
                 </div>
             </div>
-            
-            <!-- Customer Stats -->
-            <div class="card bg-dark mb-4">
-                <div class="card-header">
-                    <h5 class="card-title">סטטיסטיקות</h5>
-                </div>
-                <div class="card-body">
-                    <div class="d-flex align-items-center mb-3">
-                        <div class="icon-container bg-primary-subtle me-3">
-                            <i class="bi bi-chat-dots"></i>
-                        </div>
-                        <div>
-                            <h6 class="mb-0">הודעות</h6>
-                            <p class="mb-0">{{ customer.phone_number.messages_sent|default(0)|length }}</p>
-                        </div>
-                    </div>
-                    
-                    <div class="d-flex align-items-center mb-3">
-                        <div class="icon-container bg-success-subtle me-3">
-                            <i class="bi bi-calendar-check"></i>
-                        </div>
-                        <div>
-                            <h6 class="mb-0">לקוח מאז</h6>
-                            <p class="mb-0">{{ ((today - customer.created_at.date()).days // 30)|round|int }} חודשים</p>
-                        </div>
-                    </div>
-                    
-                    <div class="d-flex align-items-center mb-3">
-                        <div class="icon-container bg-info-subtle me-3">
-                            <i class="bi bi-send"></i>
-                        </div>
-                        <div>
-                            <h6 class="mb-0">קמפיינים</h6>
-                            <p class="mb-0">{{ customer.campaign_interactions|default([])|length }}</p>
-                        </div>
-                    </div>
-                    
-                    <div class="d-flex align-items-center">
-                        <div class="icon-container bg-warning-subtle me-3">
-                            <i class="bi bi-currency-dollar"></i>
-                        </div>
-                        <div>
-                            <h6 class="mb-0">ערך הלקוח</h6>
-                            <p class="mb-0">₪{{ '{:,.0f}'.format(customer.lifetime_value or 0) }}</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            
-            {% if customer.original_lead %}
-            <!-- Lead Origin Card -->
-            <div class="card bg-dark mb-4">
-                <div class="card-header">
-                    <h5 class="card-title">מקור הליד</h5>
-                </div>
-                <div class="card-body">
-                    <p><strong>מקור:</strong> {{ customer.original_lead.source or 'לא ידוע' }}</p>
-                    <p><strong>המרה בתאריך:</strong> {{ customer.created_at.strftime('%d/%m/%Y') }}</p>
-                    
-                    <a href="{{ url_for('view_lead', lead_id=customer.original_lead.id) }}" class="btn btn-sm btn-outline-secondary mt-2">
-                        צפה בליד המקורי
-                    </a>
-                </div>
-            </div>
-            {% endif %}
         </div>
     </div>
 </div>
 
 <!-- Edit Customer Modal -->
 <div class="modal fade" id="editCustomerModal" tabindex="-1" aria-labelledby="editCustomerModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg">
+    <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="editCustomerModalLabel">עריכת לקוח</h5>
+                <h5 class="modal-title" id="editCustomerModalLabel">עריכת פרטי לקוח</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
-                <form id="editCustomerForm" action="/api/customers/{{ customer.id }}" method="post">
+                <form id="editCustomerForm" action="{{ url_for('edit_customer_details', customer_id=customer.id) }}" method="post">
                     <div class="row mb-3">
                         <div class="col-md-6">
                             <label for="customerName" class="form-label">שם</label>
                             <input type="text" class="form-control" id="customerName" name="name" value="{{ customer.name }}" required>
                         </div>
                         <div class="col-md-6">
-                            <label for="customerPhone" class="form-label">מספר טלפון</label>
+                            <label for="customerPhone" class="form-label">טלפון</label>
                             <input type="tel" class="form-control" id="customerPhone" name="phone_number" value="{{ customer.phone_number.number }}">
                             <small class="text-muted">* עדכון מספר טלפון ישפיע על כל ההודעות המקושרות</small>
                         </div>
@@ -414,7 +591,7 @@
                     </div>
                     <div class="row mb-3">
                         <div class="col-md-6">
-                            <label for="customerCompany" class="form-label">שם חברה</label>
+                            <label for="customerCompany" class="form-label">חברה</label>
                             <input type="text" class="form-control" id="customerCompany" name="company_name" value="{{ customer.company_name or '' }}">
                         </div>
                         <div class="col-md-6">
@@ -423,41 +600,13 @@
                                 <option value="real_estate" {% if customer.business_category == 'real_estate' %}selected{% endif %}>נדל"ן</option>
                                 <option value="web_development" {% if customer.business_category == 'web_development' %}selected{% endif %}>פיתוח אתרים</option>
                                 <option value="education" {% if customer.business_category == 'education' %}selected{% endif %}>הדרכות</option>
-                                <option value="general" {% if customer.business_category == 'general' or not customer.business_category %}selected{% endif %}>כללי</option>
-                            </select>
-                        </div>
-                    </div>
-                    <div class="row mb-3">
-                        <div class="col-md-6">
-                            <label for="customerStatus" class="form-label">סטטוס</label>
-                            <select class="form-select" id="customerStatus" name="status">
-                                <option value="active" {% if customer.status == 'active' %}selected{% endif %}>פעיל</option>
-                                <option value="inactive" {% if customer.status == 'inactive' %}selected{% endif %}>לא פעיל</option>
-                                <option value="former" {% if customer.status == 'former' %}selected{% endif %}>לשעבר</option>
-                            </select>
-                        </div>
-                        <div class="col-md-6">
-                            <label for="customerSource" class="form-label">מקור</label>
-                            <select class="form-select" id="customerSource" name="source">
-                                <option value="lead_conversion" {% if customer.source == 'lead_conversion' %}selected{% endif %}>המרת ליד</option>
-                                <option value="direct" {% if customer.source == 'direct' %}selected{% endif %}>ישיר</option>
-                                <option value="referral" {% if customer.source == 'referral' %}selected{% endif %}>הפניה</option>
-                                <option value="website" {% if customer.source == 'website' %}selected{% endif %}>אתר אינטרנט</option>
-                                <option value="campaign" {% if customer.source == 'campaign' %}selected{% endif %}>קמפיין</option>
-                                <option value="other" {% if customer.source == 'other' or not customer.source %}selected{% endif %}>אחר</option>
+                                <option value="general" {% if not customer.business_category or customer.business_category == 'general' %}selected{% endif %}>כללי</option>
                             </select>
                         </div>
                     </div>
                     <div class="mb-3">
                         <label for="customerAddress" class="form-label">כתובת</label>
                         <textarea class="form-control" id="customerAddress" name="address" rows="2">{{ customer.address or '' }}</textarea>
-                    </div>
-                    <div class="mb-3">
-                        <label for="customerValue" class="form-label">ערך משוער</label>
-                        <div class="input-group">
-                            <span class="input-group-text">₪</span>
-                            <input type="number" class="form-control" id="customerValue" name="lifetime_value" min="0" step="100" value="{{ customer.lifetime_value or 0 }}">
-                        </div>
                     </div>
                     <div class="mb-3">
                         <label for="customerNotes" class="form-label">הערות</label>
@@ -467,7 +616,7 @@
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ביטול</button>
-                <button type="button" class="btn btn-primary" id="saveCustomerBtn">שמור</button>
+                <button type="submit" form="editCustomerForm" class="btn btn-primary">שמור</button>
             </div>
         </div>
     </div>
@@ -478,35 +627,41 @@
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="sendMessageModalLabel">שלח הודעת SMS</h5>
+                <h5 class="modal-title" id="sendMessageModalLabel">שליחת הודעה</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
-                <form id="sendMessageForm" action="/api/sms/send" method="post">
-                    <input type="hidden" name="phone" value="{{ customer.phone_number.number }}">
+                <form id="sendMessageForm" action="{{ url_for('send_message') }}" method="post">
+                    <input type="hidden" name="phone_number" value="{{ customer.phone_number.number }}">
+                    <input type="hidden" name="redirect_url" value="{{ url_for('customer_detail', customer_id=customer.id) }}">
+                    
                     <div class="mb-3">
-                        <label for="messageTemplate" class="form-label">תבנית</label>
-                        <select class="form-select" id="messageTemplate">
-                            <option value="">-- בחר תבנית --</option>
-                            <option value="personal">-- הודעה אישית --</option>
-                            <!-- Templates will be loaded here -->
+                        <label for="messageTemplate" class="form-label">תבנית הודעה</label>
+                        <select class="form-select" id="messageTemplate" name="template_id">
+                            <option value="">בחר תבנית...</option>
+                            <option value="personal">הודעה מותאמת אישית</option>
+                            <!-- Templates will be loaded via JavaScript -->
                         </select>
                     </div>
+                    
                     <div class="mb-3">
-                        <label for="messageContent" class="form-label">תוכן ההודעה</label>
-                        <textarea class="form-control" id="messageContent" name="message" rows="5" required></textarea>
-                        <div class="d-flex justify-content-between align-items-center mt-2">
-                            <small class="text-muted character-count">0/160 תווים</small>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <label for="messageContent" class="form-label">תוכן ההודעה</label>
                             <button type="button" class="btn btn-sm btn-outline-secondary" id="insertVariablesBtn">
-                                <i class="bi bi-braces"></i> הוסף משתנים
+                                <i class="bi bi-code-square me-1"></i> הוסף משתנה
                             </button>
+                        </div>
+                        <textarea class="form-control" id="messageContent" name="content" rows="5" required></textarea>
+                        <div class="d-flex justify-content-between align-items-center mt-1">
+                            <small class="text-muted character-count">0/160 תווים</small>
+                            <small class="text-muted">ניתן להוסיף משתנים כמו {{name}}</small>
                         </div>
                     </div>
                 </form>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ביטול</button>
-                <button type="button" class="btn btn-primary" id="sendMessageBtn">שלח</button>
+                <button type="submit" form="sendMessageForm" class="btn btn-primary">שלח</button>
             </div>
         </div>
     </div>
@@ -516,215 +671,157 @@
 <div class="modal fade" id="deleteCustomerModal" tabindex="-1" aria-labelledby="deleteCustomerModalLabel" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
-            <div class="modal-header bg-danger text-white">
+            <div class="modal-header">
                 <h5 class="modal-title" id="deleteCustomerModalLabel">מחיקת לקוח</h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
-                <div class="alert alert-warning">
-                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
-                    אתה עומד למחוק את הלקוח <strong>{{ customer.name }}</strong>.
-                    פעולה זו אינה ניתנת לשחזור.
-                </div>
-                <p>הלידים שהומרו ללקוח זה יוחזרו למצב פעיל. האם אתה בטוח שברצונך להמשיך?</p>
+                <p>האם אתה בטוח שברצונך למחוק את הלקוח <strong>{{ customer.name }}</strong>?</p>
+                <p class="text-danger">פעולה זו תמחק גם את כל ההצעות, ההזמנות והפגישות הקשורות ללקוח זה ואינה ניתנת לביטול.</p>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ביטול</button>
-                <button type="button" class="btn btn-danger" id="confirmDeleteCustomerBtn">
-                    <i class="bi bi-trash me-1"></i> מחק
-                </button>
+                <button type="button" id="confirmDeleteCustomerBtn" class="btn btn-danger">מחק לקוח</button>
             </div>
         </div>
     </div>
 </div>
 
-<!-- Create Campaign Modal -->
-<div class="modal fade" id="createCampaignModal" tabindex="-1" aria-labelledby="createCampaignModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg">
+<!-- Add to Campaign Modal -->
+<div class="modal fade" id="addToCampaignModal" tabindex="-1" aria-labelledby="addToCampaignModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="createCampaignModalLabel">צור קמפיין חדש</h5>
+                <h5 class="modal-title" id="addToCampaignModalLabel">הוספה לקמפיין</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
-                <form id="createCampaignForm" action="/api/campaigns" method="post">
+                <form id="addToCampaignForm" action="{{ url_for('add_customer_to_campaign') }}" method="post">
                     <input type="hidden" name="customer_id" value="{{ customer.id }}">
+                    <input type="hidden" name="redirect_url" value="{{ url_for('customer_detail', customer_id=customer.id) }}">
+                    
                     <div class="mb-3">
-                        <label for="campaignName" class="form-label">שם הקמפיין</label>
-                        <input type="text" class="form-control" id="campaignName" name="name" required>
-                    </div>
-                    <div class="mb-3">
-                        <label for="campaignDescription" class="form-label">תיאור</label>
-                        <textarea class="form-control" id="campaignDescription" name="description" rows="2"></textarea>
-                    </div>
-                    <div class="row mb-3">
-                        <div class="col-md-6">
-                            <label for="campaignType" class="form-label">תחום עסקי</label>
-                            <select class="form-select" id="campaignType" name="campaign_type" required>
-                                <option value="real_estate" {% if customer.business_category == 'real_estate' %}selected{% endif %}>נדל"ן</option>
-                                <option value="web_development" {% if customer.business_category == 'web_development' %}selected{% endif %}>פיתוח אתרים</option>
-                                <option value="education" {% if customer.business_category == 'education' %}selected{% endif %}>הדרכות</option>
-                                <option value="general" {% if customer.business_category == 'general' or not customer.business_category %}selected{% endif %}>כללי</option>
-                            </select>
-                        </div>
-                        <div class="col-md-6">
-                            <label for="campaignTemplate" class="form-label">תבנית הודעה</label>
-                            <select class="form-select" id="campaignTemplate" name="template_id" required>
-                                <option value="">-- בחר תבנית --</option>
-                                <!-- Templates will be loaded here -->
-                            </select>
-                        </div>
-                    </div>
-                    <div class="row mb-3">
-                        <div class="col-md-6">
-                            <label for="campaignSenderNumber" class="form-label">מספר שולח</label>
-                            <input type="tel" class="form-control" id="campaignSenderNumber" name="sender_number" value="0532062346" required>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="form-check mt-4">
-                                <input class="form-check-input" type="checkbox" id="campaignSchedule" name="schedule">
-                                <label class="form-check-label" for="campaignSchedule">
-                                    תזמון שליחה
-                                </label>
-                            </div>
-                        </div>
-                    </div>
-                    <div id="scheduleOptions" class="row mb-3 d-none">
-                        <div class="col-md-6">
-                            <label for="campaignStartDate" class="form-label">תאריך התחלה</label>
-                            <input type="date" class="form-control" id="campaignStartDate" name="scheduled_start">
-                        </div>
-                        <div class="col-md-6">
-                            <label for="campaignStartTime" class="form-label">שעת התחלה</label>
-                            <input type="time" class="form-control" id="campaignStartTime" name="scheduled_start_time">
-                        </div>
+                        <label for="campaignSelect" class="form-label">בחר קמפיין</label>
+                        <select class="form-select" id="campaignSelect" name="campaign_id" required>
+                            <option value="">בחר קמפיין...</option>
+                            <!-- TODO: Load active campaigns here -->
+                        </select>
                     </div>
                 </form>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ביטול</button>
-                <button type="button" class="btn btn-primary" id="createCampaignBtn">צור קמפיין</button>
+                <button type="submit" form="addToCampaignForm" class="btn btn-primary">הוסף לקמפיין</button>
             </div>
         </div>
     </div>
 </div>
 
-{% endblock %}
-
-{% block scripts %}
+<!-- JavaScript for tags, preferences, etc. -->
 <script>
-    // Save customer button click handler
-    document.getElementById('saveCustomerBtn').addEventListener('click', function() {
-        const form = document.getElementById('editCustomerForm');
-        const formData = new FormData(form);
+    // Handle saving preferences
+    document.getElementById('savePreferencesBtn').addEventListener('click', function() {
+        // Collect preferences data
+        const preferences = {
+            communication_frequency: document.getElementById('commFrequency').value,
+            preferred_channels: Array.from(document.querySelectorAll('input[name="preferred_channels"]:checked')).map(el => el.value),
+            interests: Array.from(document.querySelectorAll('input[name="interests"]:checked')).map(el => el.value),
+            language_preference: document.getElementById('langPreference').value
+        };
         
-        fetch(form.action, {
+        // Send AJAX request
+        fetch('{{ url_for("update_customer_prefs", customer_id=customer.id) }}', {
             method: 'POST',
-            body: formData,
             headers: {
+                'Content-Type': 'application/json',
                 'X-Requested-With': 'XMLHttpRequest'
-            }
+            },
+            body: JSON.stringify(preferences)
         })
         .then(response => response.json())
         .then(data => {
             if (data.status === 'success') {
                 // Show success message
-                alert(data.message || 'הלקוח נשמר בהצלחה!');
-                
-                // Close the modal
-                const modal = bootstrap.Modal.getInstance(document.getElementById('editCustomerModal'));
-                modal.hide();
-                
-                // Reload the page to show updated data
-                setTimeout(() => window.location.reload(), 500);
+                alert('העדפות נשמרו בהצלחה');
             } else {
                 // Show error message
-                alert('שגיאה: ' + (data.message || 'לא ניתן לשמור את הלקוח'));
+                alert('שגיאה בשמירת העדפות: ' + data.message);
             }
         })
         .catch(error => {
-            console.error('Error updating customer:', error);
-            alert('שגיאה בעדכון הלקוח');
+            console.error('Error saving preferences:', error);
+            alert('שגיאה בשמירת העדפות');
         });
     });
     
-    // Send message button click handler
-    document.getElementById('sendMessageBtn').addEventListener('click', function() {
-        // TODO: Implement SMS sending via AJAX
-        alert('ההודעה נשלחה בהצלחה!'); // Placeholder
-        var modal = bootstrap.Modal.getInstance(document.getElementById('sendMessageModal'));
-        modal.hide();
-    });
-    
-    // Create campaign button click handler
-    document.getElementById('createCampaignBtn').addEventListener('click', function() {
-        // TODO: Implement campaign creation via AJAX
-        alert('הקמפיין נוצר בהצלחה!'); // Placeholder
-        var modal = bootstrap.Modal.getInstance(document.getElementById('createCampaignModal'));
-        modal.hide();
-    });
-    
-    // Toggle schedule options visibility
-    document.getElementById('campaignSchedule').addEventListener('change', function() {
-        document.getElementById('scheduleOptions').classList.toggle('d-none', !this.checked);
-    });
-    
-    // Character count for SMS message
-    document.getElementById('messageContent').addEventListener('input', function() {
-        var charCount = this.value.length;
-        document.querySelector('.character-count').textContent = charCount + '/160 תווים';
-        
-        // Add warning class if over limit
-        if (charCount > 160) {
-            document.querySelector('.character-count').classList.add('text-danger');
-        } else {
-            document.querySelector('.character-count').classList.remove('text-danger');
+    // Add tag functionality
+    document.getElementById('addTagBtn').addEventListener('click', function() {
+        const tagName = prompt('הכנס שם תג חדש:');
+        if (tagName && tagName.trim()) {
+            // Send AJAX request to add tag
+            fetch('{{ url_for("add_customer_tag_route", customer_id=customer.id) }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify({ tag: tagName.trim() })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    // Add tag to UI
+                    const tagsContainer = document.getElementById('tagsContainer');
+                    const tagElement = document.createElement('span');
+                    tagElement.className = 'badge bg-secondary me-1 mb-1 tag-item';
+                    tagElement.innerHTML = data.tag + ' <i class="bi bi-x ms-1 tag-remove" data-tag="' + data.tag + '"></i>';
+                    tagsContainer.insertBefore(tagElement, document.getElementById('addTagBtn'));
+                } else {
+                    alert('שגיאה בהוספת תג: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error adding tag:', error);
+                alert('שגיאה בהוספת תג');
+            });
         }
     });
     
-    // Load templates on modal open
-    document.getElementById('sendMessageModal').addEventListener('show.bs.modal', function() {
-        // TODO: Load templates via AJAX
-        // Placeholder implementation
-        const templateSelect = document.getElementById('messageTemplate');
-        // Clear existing options except the default ones
-        while (templateSelect.options.length > 2) {
-            templateSelect.remove(2);
-        }
-        
-        // Add placeholder templates
-        const dummyTemplates = [
-            { id: 1, name: 'תבנית לקוחות נדל"ן', content: 'שלום {{name}}, נשמח להודיע לך על נכסים חדשים שנכנסו היום למאגר שלנו. נשמח להציג לך אותם.' },
-            { id: 2, name: 'תבנית לקוחות פיתוח אתרים', content: 'שלום {{name}}, נשמח להזכיר לך כי האתר שלך ב BDNHost יתחדש בקרוב. נא ליידע אם יש שינויים שתרצה להכניס.' },
-            { id: 3, name: 'תבנית לקוחות הדרכות', content: 'שלום {{name}}, נשמח להודיע כי נפתח קורס חדש בתחום התעניינות שלך. לנרשמים מוקדמים - הנחה מיוחדת.' }
-        ];
-        
-        dummyTemplates.forEach(template => {
-            const option = document.createElement('option');
-            option.value = template.id;
-            option.textContent = template.name;
-            option.dataset.content = template.content;
-            templateSelect.appendChild(option);
-        });
-    });
-    
-    // Handle template selection
-    document.getElementById('messageTemplate').addEventListener('change', function() {
-        const selectedOption = this.options[this.selectedIndex];
-        if (selectedOption.dataset.content) {
-            document.getElementById('messageContent').value = selectedOption.dataset.content;
-            // Trigger input event to update character count
-            document.getElementById('messageContent').dispatchEvent(new Event('input'));
-        } else if (this.value === 'personal') {
-            document.getElementById('messageContent').value = '';
-            document.getElementById('messageContent').dispatchEvent(new Event('input'));
+    // Remove tag functionality
+    document.addEventListener('click', function(e) {
+        if (e.target.classList.contains('tag-remove')) {
+            const tag = e.target.dataset.tag;
+            const tagElement = e.target.closest('.tag-item');
+            
+            // Send AJAX request to remove tag
+            fetch('{{ url_for("remove_customer_tag_route", customer_id=customer.id) }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify({ tag: tag })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    // Remove tag from UI
+                    tagElement.remove();
+                } else {
+                    alert('שגיאה בהסרת תג: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error removing tag:', error);
+                alert('שגיאה בהסרת תג');
+            });
         }
     });
     
-    // Delete customer button click handler
+    // Delete functionality
     document.getElementById('confirmDeleteCustomerBtn').addEventListener('click', function() {
-        this.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> מוחק...';
         this.disabled = true;
+        this.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> מוחק...';
         
         fetch('{{ url_for("delete_customer", customer_id=customer.id) }}', {
             method: 'POST',
@@ -735,20 +832,242 @@
         .then(response => response.json())
         .then(data => {
             if (data.status === 'success') {
-                // Redirect to customers page with success message
                 window.location.href = '{{ url_for("customers_page") }}';
             } else {
-                throw new Error(data.message || 'שגיאה בלתי ידועה');
+                this.disabled = false;
+                this.innerHTML = 'מחק לקוח';
+                alert('שגיאה במחיקת לקוח: ' + data.message);
             }
         })
         .catch(error => {
             console.error('Error deleting customer:', error);
-            alert('שגיאה במחיקת הלקוח: ' + error.message);
-            
-            // Reset button
-            this.innerHTML = '<i class="bi bi-trash me-1"></i> מחק';
             this.disabled = false;
+            this.innerHTML = 'מחק לקוח';
+            alert('שגיאה במחיקת לקוח');
         });
     });
+    
+    // Message character count
+    document.getElementById('messageContent').addEventListener('input', function() {
+        const charCount = this.value.length;
+        const countElement = document.querySelector('.character-count');
+        countElement.textContent = `${charCount}/160 תווים`;
+        
+        if (charCount > 160) {
+            countElement.classList.add('text-danger');
+        } else {
+            countElement.classList.remove('text-danger');
+        }
+    });
+    
+    // Message history sorting and filtering
+    if (document.getElementById('messageSortOrder')) {
+        document.getElementById('messageSortOrder').addEventListener('change', function() {
+            sortMessages(this.value);
+        });
+        
+        document.getElementById('messageSearchInput').addEventListener('input', function() {
+            filterMessages(this.value);
+        });
+        
+        // Initial sort (newest first)
+        sortMessages('newest');
+    }
+    
+    function sortMessages(order) {
+        const container = document.getElementById('messageHistoryContainer');
+        const messages = Array.from(container.querySelectorAll('.message-item'));
+        
+        // Sort messages by date
+        messages.sort((a, b) => {
+            const dateA = new Date(a.dataset.messageDate);
+            const dateB = new Date(b.dataset.messageDate);
+            
+            if (order === 'newest') {
+                return dateB - dateA;
+            } else {
+                return dateA - dateB;
+            }
+        });
+        
+        // Clear container
+        while (container.firstChild) {
+            container.removeChild(container.firstChild);
+        }
+        
+        // Re-append messages in new order
+        let previousDate = null;
+        messages.forEach((message, index) => {
+            const messageDate = new Date(message.dataset.messageDate);
+            const currentDate = new Date(messageDate.getFullYear(), messageDate.getMonth(), messageDate.getDate());
+            
+            // Add date separator if needed
+            if (previousDate && currentDate.getTime() !== previousDate.getTime()) {
+                const separator = document.createElement('div');
+                separator.className = 'message-separator';
+                separator.textContent = currentDate.toLocaleDateString('he-IL');
+                separator.dataset.date = currentDate.toISOString().split('T')[0];
+                container.appendChild(separator);
+            }
+            
+            container.appendChild(message);
+            previousDate = currentDate;
+        });
+        
+        // Apply current search filter
+        const searchTerm = document.getElementById('messageSearchInput').value;
+        if (searchTerm) {
+            filterMessages(searchTerm);
+        }
+    }
+    
+    function filterMessages(searchTerm) {
+        const container = document.getElementById('messageHistoryContainer');
+        const messages = container.querySelectorAll('.message-item');
+        const separators = container.querySelectorAll('.message-separator');
+        searchTerm = searchTerm.toLowerCase();
+        
+        let visibleDates = new Set();
+        
+        // Filter messages
+        messages.forEach(message => {
+            const messageText = message.querySelector('.message-text').textContent.toLowerCase();
+            const isVisible = messageText.includes(searchTerm);
+            message.style.display = isVisible ? '' : 'none';
+            
+            // Track dates of visible messages
+            if (isVisible) {
+                const messageDate = new Date(message.dataset.messageDate);
+                visibleDates.add(messageDate.toISOString().split('T')[0]);
+            }
+        });
+        
+        // Show/hide date separators
+        separators.forEach(separator => {
+            const separatorDate = separator.dataset.date;
+            separator.style.display = visibleDates.has(separatorDate) ? '' : 'none';
+        });
+    }
 </script>
+
+<!-- Additional CSS for message history styling -->
+<style>
+    .message-history {
+        max-height: 500px;
+        overflow-y: auto;
+        padding: 1rem;
+        background-color: #1e1e1e;
+        border-radius: 0.5rem;
+    }
+    
+    .message-item {
+        margin-bottom: 1rem;
+        max-width: 75%;
+    }
+    
+    .message-item.inbound {
+        margin-right: auto;
+    }
+    
+    .message-item.outbound {
+        margin-left: auto;
+    }
+    
+    .message-content {
+        padding: 0.75rem;
+        border-radius: 0.75rem;
+    }
+    
+    .message-item.inbound .message-content {
+        background-color: #343a40;
+        border-bottom-left-radius: 0;
+    }
+    
+    .message-item.outbound .message-content {
+        background-color: #2b5797;
+        border-bottom-right-radius: 0;
+    }
+    
+    .message-text {
+        white-space: pre-wrap;
+        word-break: break-word;
+    }
+    
+    .message-meta {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 0.25rem;
+        font-size: 0.75rem;
+        opacity: 0.8;
+    }
+    
+    .message-separator {
+        text-align: center;
+        margin: 1rem 0;
+        position: relative;
+    }
+    
+    .message-separator:before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 0;
+        right: 0;
+        height: 1px;
+        background-color: #444;
+        z-index: 1;
+    }
+    
+    .message-separator:after {
+        content: attr(data-date);
+        position: relative;
+        z-index: 2;
+        padding: 0 0.5rem;
+        background-color: #1e1e1e;
+        color: #aaa;
+        font-size: 0.8rem;
+    }
+    
+    /* Tags styling */
+    .tag-item {
+        display: inline-flex;
+        align-items: center;
+    }
+    
+    .tag-remove {
+        cursor: pointer;
+        margin-left: 4px;
+    }
+    
+    .tag-remove:hover {
+        opacity: 0.7;
+    }
+    
+    /* Activity icons */
+    .icon-container {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 1.2rem;
+    }
+    
+    .bg-primary-subtle {
+        background-color: rgba(13, 110, 253, 0.15);
+    }
+    
+    .bg-success-subtle {
+        background-color: rgba(25, 135, 84, 0.15);
+    }
+    
+    .bg-info-subtle {
+        background-color: rgba(13, 202, 240, 0.15);
+    }
+    
+    .bg-warning-subtle {
+        background-color: rgba(255, 193, 7, 0.15);
+    }
+</style>
 {% endblock %}
