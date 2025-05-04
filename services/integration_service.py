@@ -144,9 +144,12 @@ def forward_event_to_webhook(event_type, data):
                 
             except Exception as e:
                 logger.error(f"Error forwarding to webhook {webhook_id}: {str(e)}")
+                # Initialize ticket_id as None for this error case to prevent variable access errors
+                ticket_id = None
                 results[webhook_id] = {
                     "success": False,
-                    "error": str(e)
+                    "error": str(e),
+                    "ticket_id": None  # Explicitly set to None in error case
                 }
                 log_webhook_attempt(webhook_id, event_type, False, error=str(e))
         
