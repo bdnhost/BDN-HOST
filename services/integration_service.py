@@ -325,7 +325,8 @@ def receive_external_message(data):
     Process an incoming message from an external system with enhanced business category support
     
     Args:
-        data (dict): The message data containing at minimum 'from', 'to', and 'message'
+        data (dict): The message data containing at minimum 'from' and 'message'
+            Optional: 'to', 'business_category', 'ticket_id', and other metadata
         
     Returns:
         dict: Result of message processing
@@ -410,7 +411,8 @@ def receive_external_message(data):
                 thread = Thread(
                     phone_number_id=phone.id,
                     subject="SMS Thread",
-                    status="active"
+                    status="active",
+                    ticket_id=ticket_id  # Add ticket_id if provided from external systems
                 )
                 db.session.add(thread)
                 db.session.commit()
