@@ -448,6 +448,7 @@
                 <form id="sendMessageForm" action="{{ url_for('send_sms_api') }}" method="post">
                     <input type="hidden" name="phone_number" value="{{ lead.phone_number.number }}">
                     <input type="hidden" name="thread_id" value="{% if lead.phone_number.threads %}{{ lead.phone_number.threads[0].id }}{% endif %}">
+                    <input type="hidden" name="lead_id" value="{{ lead.id }}">
                     <div class="mb-3">
                         <label for="messageTemplate" class="form-label">תבנית</label>
                         <select class="form-select" id="messageTemplate">

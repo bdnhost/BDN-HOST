@@ -732,11 +732,33 @@ def register_routes(app):
                 manual_response=(method == 'manual')
             )
             
-            return jsonify({
-                'status': 'success', 
-                'message_id': outbound_message.id,
-                'thread_id': thread_id
-            }), 200
+            # Check if this was an AJAX request
+            if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+                # Return JSON for AJAX requests
+                return jsonify({
+                    'status': 'success',
+                    'message_id': outbound_message.id,
+                    'thread_id': thread_id
+                }), 200
+            else:
+                # For normal form submission, redirect back to referring page with a flash message
+                flash('ההודעה נשלחה בהצלחה!', 'success')
+                # If referer exists, use it; otherwise fallback to lead detail or thread page
+                referrer = request.referrer
+                lead_id = request.form.get('lead_id')
+                
+                if lead_id:
+                    # If a lead ID was provided in the form, redirect to that lead's detail page
+                    return redirect(url_for('lead_detail', lead_id=lead_id))
+                elif thread_id:
+                    # If a thread ID is available, redirect to that thread
+                    return redirect(url_for('thread_detail', thread_id=thread_id))
+                elif referrer:
+                    # If we have a referrer, go back there
+                    return redirect(referrer)
+                else:
+                    # Default fallback
+                    return redirect(url_for('messages_page'))
             
         except Exception as e:
             logger.error(f"Error sending SMS: {str(e)}", exc_info=True)
