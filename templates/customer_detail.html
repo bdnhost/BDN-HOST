@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+{% extends "layout.html" %}
 
 {% block title %}פרטי לקוח {{ customer.name }}{% endblock %}
 
@@ -137,7 +137,7 @@
             <div class="card shadow mb-4">
                 <div class="card-header d-flex justify-content-between align-items-center">
                     <h5 class="m-0 fw-bold">תגיות</h5>
-                    <form action="{{ url_for('add_customer_tag_route', customer_id=customer.id) }}" method="post" class="d-flex">
+                    <form action="{{ url_for('add_customer_tag_form', customer_id=customer.id) }}" method="post" class="d-flex">
                         <input type="text" name="tag" placeholder="תגית חדשה" class="form-control form-control-sm me-2" required>
                         <button type="submit" class="btn btn-sm btn-primary">הוסף</button>
                     </form>
@@ -147,7 +147,7 @@
                         {% for tag in customer.tags %}
                             <span class="badge rounded-pill bg-info me-1 mb-1 p-2">
                                 {{ tag }}
-                                <a href="{{ url_for('remove_customer_tag_route', customer_id=customer.id, tag=tag) }}" class="text-white ms-1" title="הסר תגית">
+                                <a href="{{ url_for('remove_customer_tag_form', customer_id=customer.id, tag=tag) }}" class="text-white ms-1" title="הסר תגית">
                                     <i class="fas fa-times-circle"></i>
                                 </a>
                             </span>
