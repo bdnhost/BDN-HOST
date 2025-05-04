@@ -1,0 +1,162 @@
+{% extends 'base.html' %}
+
+{% block title %}Import Leads{% endblock %}
+
+{% block content %}
+<div class="container pt-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="h3 mb-3">Import Leads</h1>
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title mb-3">Upload Leads CSV/Excel File</h5>
+                    
+                    {% with messages = get_flashed_messages(with_categories=true) %}
+                        {% if messages %}
+                            {% for category, message in messages %}
+                                <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                                    {{ message }}
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+                    {% endwith %}
+
+                    <form action="{{ url_for('import_leads') }}" method="post" enctype="multipart/form-data">
+                        <div class="mb-3">
+                            <label for="file" class="form-label">CSV/Excel File</label>
+                            <input type="file" class="form-control" id="file" name="file" accept=".csv,.xlsx,.xls" required>
+                            <div class="form-text">File should contain at minimum the phone numbers. Optional columns: name, email, business_category, tags, source, notes</div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="business_category" class="form-label">Default Business Category</label>
+                            <select class="form-select" id="business_category" name="business_category">
+                                <option value="real_estate">Real Estate (נדל"ן בכפר)</option>
+                                <option value="web_development">Web Development (BDNHOST)</option>
+                                <option value="education">Education & Training (הדרכות וקורסים)</option>
+                                <option value="general">General/Unknown</option>
+                            </select>
+                            <div class="form-text">Category to assign if not specified in the file</div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="add_to_campaign" class="form-label">Add to Campaign (Optional)</label>
+                            <select class="form-select" id="add_to_campaign" name="add_to_campaign">
+                                <option value="">Don't add to campaign</option>
+                                {% for campaign in campaigns %}
+                                <option value="{{ campaign.id }}">{{ campaign.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="auto_analyze" name="auto_analyze" value="1" checked>
+                                <label class="form-check-label" for="auto_analyze">
+                                    Automatically analyze leads with AI
+                                </label>
+                                <div class="form-text">Use DeepSeek AI to analyze and categorize leads based on their previous interactions</div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="skip_existing" name="skip_existing" value="1" checked>
+                                <label class="form-check-label" for="skip_existing">
+                                    Skip existing phone numbers
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary">Upload and Process</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title mb-3">CSV Format Guide</h5>
+                    <p>Your CSV file should follow this structure:</p>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>Column</th>
+                                    <th>Required</th>
+                                    <th>Description</th>
+                                    <th>Example</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><code>phone_number</code></td>
+                                    <td>Yes</td>
+                                    <td>Phone number with country code (or without for default country)</td>
+                                    <td>0532062346 or +972532062346</td>
+                                </tr>
+                                <tr>
+                                    <td><code>name</code></td>
+                                    <td>No</td>
+                                    <td>Contact's full name</td>
+                                    <td>יעקב ביידני</td>
+                                </tr>
+                                <tr>
+                                    <td><code>email</code></td>
+                                    <td>No</td>
+                                    <td>Contact's email address</td>
+                                    <td>yaaqov@example.com</td>
+                                </tr>
+                                <tr>
+                                    <td><code>business_category</code></td>
+                                    <td>No</td>
+                                    <td>Business domain (real_estate, web_development, education, general)</td>
+                                    <td>real_estate</td>
+                                </tr>
+                                <tr>
+                                    <td><code>tags</code></td>
+                                    <td>No</td>
+                                    <td>Comma-separated tags</td>
+                                    <td>interested,follow-up,tel-aviv</td>
+                                </tr>
+                                <tr>
+                                    <td><code>source</code></td>
+                                    <td>No</td>
+                                    <td>Lead source</td>
+                                    <td>website,referral,social-media</td>
+                                </tr>
+                                <tr>
+                                    <td><code>notes</code></td>
+                                    <td>No</td>
+                                    <td>Additional notes</td>
+                                    <td>Looking for a 4-bedroom property in Tel Aviv</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="mt-3">
+                        <h6>Example CSV Content:</h6>
+                        <pre class="bg-dark text-light p-3 rounded">phone_number,name,email,business_category,tags,source,notes
+0532062346,יעקב ביידני,yaaqov@example.com,real_estate,interested,website,Looking for property in Tel Aviv
+0541234567,שרה כהן,sara@example.com,education,course-inquiry,facebook,Interested in AI course</pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialize Feather icons
+        feather.replace();
+    });
+</script>
+{% endblock %}
