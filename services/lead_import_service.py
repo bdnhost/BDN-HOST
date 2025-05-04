@@ -7,18 +7,14 @@ from werkzeug.utils import secure_filename
 from flask import current_app
 
 from app import db
-from models import Lead, PhoneNumber, LeadTag, Campaign, CampaignRecipient
-from services.lead_service import LeadService
+from models import Lead, PhoneNumber, LeadTag, Campaign, CampaignRecipient, Message
 from services.llm_service import LLMService
-from services.message_service import MessageService
 
 logger = logging.getLogger(__name__)
 
 class LeadImportService:
     def __init__(self):
-        self.lead_service = LeadService()
         self.llm_service = LLMService()
-        self.message_service = MessageService()
     
     def process_file(self, file, business_category=None, campaign_id=None, 
                      auto_analyze=True, skip_existing=True):
@@ -248,7 +244,7 @@ class LeadImportService:
         """
         try:
             # Get message history for this lead's phone number
-            messages = self.message_service.get_messages_by_phone_number_id(lead.phone_number_id, limit=10)
+            messages = Message.query.filter_by(sender_id=lead.phone_number_id).order_by(Message.sent_at.desc()).limit(10).all()
             
             if not messages:
                 return  # No messages to analyze

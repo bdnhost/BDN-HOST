@@ -332,6 +332,17 @@ class LeadStatus(str, Enum):
     UNQUALIFIED = 'unqualified'
 
 
+class LeadTag(db.Model):
+    """Tags for categorizing leads"""
+    id = db.Column(db.Integer, primary_key=True)
+    lead_id = db.Column(db.Integer, db.ForeignKey('lead.id', ondelete='CASCADE'), nullable=False)
+    name = db.Column(db.String(50), nullable=False)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    
+    def __repr__(self):
+        return f'<LeadTag {self.name} for Lead {self.lead_id}>'
+
+
 class Lead(db.Model):
     """Leads generated from incoming messages"""
     id = db.Column(db.Integer, primary_key=True)
@@ -351,9 +362,10 @@ class Lead(db.Model):
     custom_fields = db.Column(db.JSON)  # For any additional data
     
     # Relationships
-    phone_number = db.relationship('PhoneNumber', backref='leads')
+    phone_number = db.relationship('PhoneNumber', backref='leads', foreign_keys=[phone_number_id])
+    tags = db.relationship('LeadTag', backref='lead', cascade="all, delete-orphan")
     customer = db.relationship('Customer', backref='original_lead', uselist=False, foreign_keys=[converted_to_customer_id])
-    campaign_interactions = db.relationship('CampaignRecipient', backref='lead', foreign_keys='CampaignRecipient.lead_id')
+    campaign_recipients = db.relationship('CampaignRecipient', backref='lead', cascade="all, delete-orphan")
     
     def __repr__(self):
         return f'<Lead {self.id} - {self.name or self.phone_number.number}>'

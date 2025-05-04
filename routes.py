@@ -16,6 +16,7 @@ from services.lead_service import process_incoming_message as process_lead
 from services.campaign_service import handle_campaign_response
 from services.ticket_service import extract_ticket_ids, get_ticket_info, create_followup_response
 from services.datetime_service import get_local_time, format_timestamp
+from services.lead_import_service import LeadImportService
 from config import Config
 
 logger = logging.getLogger(__name__)
