@@ -191,9 +191,15 @@ class LeadImportService:
                         campaign_id=campaign.id, lead_id=lead.id).first()
                     
                     if not existing_recipient:
+                        # Get phone_number_id from lead or related PhoneNumber
+                        phone_number_id = lead.phone_number_id
+                        if not phone_number_id and lead.phone_number:
+                            phone_number_id = lead.phone_number.id
+                            
                         recipient = CampaignRecipient(
                             campaign_id=campaign.id,
                             lead_id=lead.id,
+                            phone_number_id=phone_number_id,  # Added required phone_number_id
                             status='pending'
                         )
                         db.session.add(recipient)
