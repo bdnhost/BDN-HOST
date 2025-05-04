@@ -1796,6 +1796,11 @@ def register_routes(app):
             if lead.status == 'converted' and lead.converted_to_customer_id:
                 raise ValueError('לא ניתן למחוק ליד שכבר הומר ללקוח')
                 
+            # First, remove any campaign recipient associations
+            campaign_recipients = CampaignRecipient.query.filter_by(lead_id=lead.id).all()
+            for cr in campaign_recipients:
+                db.session.delete(cr)
+            
             # Mark all related messages as orphaned instead of deleting them
             # This preserves message history while removing the lead
             messages = Message.query.filter_by(phone_number_id=lead.phone_number_id).all()
@@ -1874,6 +1879,9 @@ def register_routes(app):
                 try:
                     # Special handling for different tables
                     if table_name == 'leads':
+                        # First, remove any campaign recipient associations
+                        CampaignRecipient.query.filter_by(lead_id=item.id).delete()
+                        
                         # Mark messages as orphaned
                         # Need to get the phone number's ID first
                         phone_number = PhoneNumber.query.get(item.phone_number_id)
