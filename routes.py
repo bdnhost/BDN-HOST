@@ -1053,7 +1053,8 @@ def register_routes(app):
             customer.company_name = request.form.get('company_name', customer.company_name)
             customer.address = request.form.get('address', customer.address)
             customer.status = request.form.get('status', customer.status)
-            customer.source = request.form.get('source', customer.source)
+            customer.language_preference = request.form.get('language_preference', customer.language_preference)
+            customer.referral_source = request.form.get('referral_source', customer.referral_source)
             
             # Handle numeric fields
             lifetime_value = request.form.get('lifetime_value')
@@ -1083,6 +1084,75 @@ def register_routes(app):
         except Exception as e:
             logger.error(f"Error updating customer: {str(e)}", exc_info=True)
             return jsonify({'status': 'error', 'message': str(e)}), 500
+            
+    @app.route('/customer/<int:customer_id>/update_notes', methods=['POST'])
+    def update_customer_notes(customer_id):
+        """Update customer notes"""
+        try:
+            customer = Customer.query.get_or_404(customer_id)
+            customer.notes = request.form.get('notes', '')
+            db.session.commit()
+            flash('הערות עודכנו בהצלחה', 'success')
+            return redirect(url_for('view_customer', customer_id=customer_id))
+        except Exception as e:
+            db.session.rollback()
+            flash(f'שגיאה בעדכון הערות: {str(e)}', 'danger')
+            return redirect(url_for('view_customer', customer_id=customer_id))
+            
+    @app.route('/customer/<int:customer_id>/add_tag', methods=['POST'])
+    def add_customer_tag_route(customer_id):
+        """Add a tag to a customer"""
+        try:
+            customer = Customer.query.get_or_404(customer_id)
+            tag = request.form.get('tag', '').strip()
+            
+            if not tag:
+                flash('אנא הזן תגית תקינה', 'warning')
+                return redirect(url_for('view_customer', customer_id=customer_id))
+                
+            # Initialize tags if None
+            if customer.tags is None:
+                customer.tags = []
+                
+            # Check if tag already exists
+            if tag in customer.tags:
+                flash('תגית זו כבר קיימת ללקוח זה', 'info')
+                return redirect(url_for('view_customer', customer_id=customer_id))
+                
+            # Add tag
+            customer.tags.append(tag)
+            db.session.commit()
+            flash('תגית נוספה בהצלחה', 'success')
+            return redirect(url_for('view_customer', customer_id=customer_id))
+        except Exception as e:
+            db.session.rollback()
+            flash(f'שגיאה בהוספת תגית: {str(e)}', 'danger')
+            return redirect(url_for('view_customer', customer_id=customer_id))
+            
+    @app.route('/customer/<int:customer_id>/remove_tag/<tag>', methods=['GET'])
+    def remove_customer_tag_route(customer_id, tag):
+        """Remove a tag from a customer"""
+        try:
+            customer = Customer.query.get_or_404(customer_id)
+            
+            # Initialize tags if None
+            if customer.tags is None:
+                customer.tags = []
+                return redirect(url_for('view_customer', customer_id=customer_id))
+                
+            # Remove tag if exists
+            if tag in customer.tags:
+                customer.tags.remove(tag)
+                db.session.commit()
+                flash('תגית הוסרה בהצלחה', 'success')
+            else:
+                flash('תגית לא נמצאה', 'warning')
+                
+            return redirect(url_for('view_customer', customer_id=customer_id))
+        except Exception as e:
+            db.session.rollback()
+            flash(f'שגיאה בהסרת תגית: {str(e)}', 'danger')
+            return redirect(url_for('view_customer', customer_id=customer_id))
     
     @app.route('/campaigns')
     def campaigns_page():
