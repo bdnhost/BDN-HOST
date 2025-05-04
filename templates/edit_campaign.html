@@ -108,7 +108,7 @@
                             <button type="submit" class="btn btn-primary">
                                 <i class="bi bi-save"></i> שמור שינויים
                             </button>
-                            <a href="{{ url_for('campaign_detail', campaign_id=campaign.id) }}" class="btn btn-outline-secondary">
+                            <a href="{{ url_for('campaigns_page') }}" class="btn btn-outline-secondary">
                                 <i class="bi bi-x-circle"></i> בטל
                             </a>
                             <a href="{{ url_for('add_recipients', campaign_id=campaign.id) }}" class="btn btn-success">
