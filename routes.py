@@ -1130,8 +1130,8 @@ def register_routes(app):
             return redirect(url_for('view_customer', customer_id=customer_id))
             
     @app.route('/customer/<int:customer_id>/remove_tag/<tag>', methods=['GET'])
-    def remove_customer_tag_route(customer_id, tag):
-        """Remove a tag from a customer"""
+    def remove_customer_tag_form(customer_id, tag):
+        """Remove a tag from a customer via direct link"""
         try:
             customer = Customer.query.get_or_404(customer_id)
             
