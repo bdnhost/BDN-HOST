@@ -13,7 +13,7 @@ class PhoneNumber(db.Model):
     number = db.Column(db.String(20), unique=True, nullable=False)
     name = db.Column(db.String(100))
     country_code = db.Column(db.String(5))
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    created_at = db.Column(db.DateTime, default=local_now)
     is_blocked = db.Column(db.Boolean, default=False)
     
     # Relationships
