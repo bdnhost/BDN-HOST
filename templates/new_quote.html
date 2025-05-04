@@ -22,7 +22,7 @@
                     <h4 class="m-0 fw-bold">יצירת הצעת מחיר חדשה</h4>
                 </div>
                 <div class="card-body">
-                    <form id="quoteForm" action="{{ url_for('create_quote_route', customer_id=customer.id) }}" method="post">
+                    <form id="quoteForm" action="{{ url_for('new_quote', customer_id=customer.id) }}" method="post">
                         <div class="row mb-3">
                             <div class="col-md-6">
                                 <div class="form-group mb-3">
