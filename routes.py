@@ -1352,6 +1352,53 @@ def register_routes(app):
         templates = Template.query.filter_by(is_active=True).all()
         return render_template('edit_campaign.html', campaign=campaign, templates=templates)
     
+    @app.route('/update_campaign/<int:campaign_id>', methods=['POST'])
+    def update_campaign(campaign_id):
+        """Update a campaign from the edit form"""
+        campaign = Campaign.query.get_or_404(campaign_id)
+        
+        # Update campaign fields from form
+        campaign.name = request.form.get('name')
+        campaign.description = request.form.get('description')
+        campaign.campaign_type = request.form.get('campaign_type')
+        campaign.status = request.form.get('status')
+        
+        # Handle template selection
+        template_id = request.form.get('template_id')
+        if template_id and template_id.strip():
+            campaign.template_id = int(template_id)
+        else:
+            campaign.template_id = None
+        
+        # Handle scheduling
+        scheduled_start = request.form.get('scheduled_start')
+        if scheduled_start and scheduled_start.strip():
+            campaign.scheduled_start = datetime.fromisoformat(scheduled_start)
+        else:
+            campaign.scheduled_start = None
+            
+        scheduled_end = request.form.get('scheduled_end')
+        if scheduled_end and scheduled_end.strip():
+            campaign.scheduled_end = datetime.fromisoformat(scheduled_end)
+        else:
+            campaign.scheduled_end = None
+        
+        # Handle recurring settings
+        campaign.is_recurring = 'is_recurring' in request.form
+        
+        # Parse recurring days JSON
+        recurring_days_json = request.form.get('recurring_days_json')
+        if recurring_days_json:
+            campaign.recurring_days = recurring_days_json
+        else:
+            campaign.recurring_days = '[]'
+        
+        # Save changes
+        db.session.commit()
+        flash('הקמפיין עודכן בהצלחה!', 'success')
+        
+        return redirect(url_for('campaign_detail', campaign_id=campaign.id))
+    
     @app.route('/add_recipients/<int:campaign_id>')
     def add_recipients(campaign_id):
         """Add recipients to a campaign"""

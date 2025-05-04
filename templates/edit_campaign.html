@@ -1,0 +1,181 @@
+{% extends 'layout.html' %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col">
+            <h2 class="mb-3">עריכת קמפיין: {{ campaign.name }}</h2>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('index') }}">דשבורד</a></li>
+                    <li class="breadcrumb-item"><a href="{{ url_for('campaigns_page') }}">קמפיינים</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">עריכה: {{ campaign.name }}</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <form id="editCampaignForm" action="{{ url_for('update_campaign', campaign_id=campaign.id) }}" method="POST">
+        <div class="row">
+            <div class="col-md-8">
+                <div class="card mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">פרטי קמפיין</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label for="name" class="form-label">שם הקמפיין</label>
+                            <input type="text" class="form-control" id="name" name="name" value="{{ campaign.name }}" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="campaign_type" class="form-label">סוג קמפיין</label>
+                            <select class="form-select" id="campaign_type" name="campaign_type" required>
+                                <option value="real_estate" {% if campaign.campaign_type == 'real_estate' %}selected{% endif %}>נדל"ן</option>
+                                <option value="web_development" {% if campaign.campaign_type == 'web_development' %}selected{% endif %}>פיתוח אתרים</option>
+                                <option value="education" {% if campaign.campaign_type == 'education' %}selected{% endif %}>הדרכות</option>
+                                <option value="general" {% if campaign.campaign_type == 'general' %}selected{% endif %}>כללי</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="description" class="form-label">תיאור</label>
+                            <textarea class="form-control" id="description" name="description" rows="3">{{ campaign.description }}</textarea>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="template_id" class="form-label">תבנית הודעה</label>
+                            <select class="form-select" id="template_id" name="template_id">
+                                <option value="">בחר תבנית...</option>
+                                {% for template in templates %}
+                                <option value="{{ template.id }}" {% if campaign.template_id == template.id %}selected{% endif %}>{{ template.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">הגדרות שליחה</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label for="scheduled_start" class="form-label">תאריך התחלה</label>
+                            <input type="datetime-local" class="form-control" id="scheduled_start" name="scheduled_start" value="{{ campaign.scheduled_start|default('', true)|localtime('%Y-%m-%dT%H:%M') }}">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="scheduled_end" class="form-label">תאריך סיום</label>
+                            <input type="datetime-local" class="form-control" id="scheduled_end" name="scheduled_end" value="{{ campaign.scheduled_end|default('', true)|localtime('%Y-%m-%dT%H:%M') }}">
+                        </div>
+                        
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" id="is_recurring" name="is_recurring" {% if campaign.is_recurring %}checked{% endif %}>
+                            <label class="form-check-label" for="is_recurring">
+                                משימה חוזרת
+                            </label>
+                        </div>
+                        
+                        <div class="mb-3" id="recurringDaysContainer" {% if not campaign.is_recurring %}style="display: none;"{% endif %}>
+                            <label class="form-label">ימי פעילות</label>
+                            <div class="d-flex flex-wrap">
+                                {% set days = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'] %}
+                                {% set day_names = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'] %}
+                                {% set recurring_days = campaign.recurring_days|fromjson if campaign.recurring_days else [] %}
+                                
+                                {% for day in days %}
+                                <div class="form-check me-3 mb-2">
+                                    <input class="form-check-input" type="checkbox" id="{{ day }}" name="recurring_days" value="{{ day }}" {% if day in recurring_days %}checked{% endif %}>
+                                    <label class="form-check-label" for="{{ day }}">
+                                        {{ day_names[loop.index0] }}
+                                    </label>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card mb-4">
+                    <div class="card-header bg-dark text-white">
+                        <h5 class="mb-0">פעולות</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-save"></i> שמור שינויים
+                            </button>
+                            <a href="{{ url_for('campaign_detail', campaign_id=campaign.id) }}" class="btn btn-outline-secondary">
+                                <i class="bi bi-x-circle"></i> בטל
+                            </a>
+                            <a href="{{ url_for('add_recipients', campaign_id=campaign.id) }}" class="btn btn-success">
+                                <i class="bi bi-person-plus"></i> הוסף נמענים
+                            </a>
+                            {% if campaign.status == 'draft' %}
+                            <a href="{{ url_for('schedule_campaign', campaign_id=campaign.id) }}" class="btn btn-info">
+                                <i class="bi bi-calendar"></i> תזמן קמפיין
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mb-4">
+                    <div class="card-header bg-dark text-white">
+                        <h5 class="mb-0">סטטוס</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label for="status" class="form-label">סטטוס קמפיין</label>
+                            <select class="form-select" id="status" name="status">
+                                <option value="draft" {% if campaign.status == 'draft' %}selected{% endif %}>טיוטה</option>
+                                <option value="scheduled" {% if campaign.status == 'scheduled' %}selected{% endif %}>מתוזמן</option>
+                                <option value="active" {% if campaign.status == 'active' %}selected{% endif %}>פעיל</option>
+                                <option value="paused" {% if campaign.status == 'paused' %}selected{% endif %}>מושהה</option>
+                                <option value="completed" {% if campaign.status == 'completed' %}selected{% endif %}>הושלם</option>
+                                <option value="cancelled" {% if campaign.status == 'cancelled' %}selected{% endif %}>בוטל</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Toggle recurring days section based on checkbox
+        const isRecurringCheckbox = document.getElementById('is_recurring');
+        const recurringDaysContainer = document.getElementById('recurringDaysContainer');
+        
+        isRecurringCheckbox.addEventListener('change', function() {
+            recurringDaysContainer.style.display = this.checked ? 'block' : 'none';
+        });
+        
+        // Form submission handling
+        const editCampaignForm = document.getElementById('editCampaignForm');
+        
+        editCampaignForm.addEventListener('submit', function(e) {
+            // Get all selected recurring days
+            const recurringDays = [];
+            if (isRecurringCheckbox.checked) {
+                const checkboxes = document.querySelectorAll('input[name="recurring_days"]:checked');
+                checkboxes.forEach(function(checkbox) {
+                    recurringDays.push(checkbox.value);
+                });
+            }
+            
+            // Add hidden field for recurring days JSON
+            const recurringDaysInput = document.createElement('input');
+            recurringDaysInput.type = 'hidden';
+            recurringDaysInput.name = 'recurring_days_json';
+            recurringDaysInput.value = JSON.stringify(recurringDays);
+            editCampaignForm.appendChild(recurringDaysInput);
+        });
+    });
+</script>
+{% endblock %}
