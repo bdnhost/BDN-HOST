@@ -1796,9 +1796,12 @@ def register_routes(app):
             if lead.status == 'converted' and lead.converted_to_customer_id:
                 raise ValueError('לא ניתן למחוק ליד שכבר הומר ללקוח')
                 
-            # First, remove any campaign recipient associations
+            # First, find any campaign recipient associations
             campaign_recipients = CampaignRecipient.query.filter_by(lead_id=lead.id).all()
             for cr in campaign_recipients:
+                # First, remove any sent campaign messages that reference this recipient
+                SentCampaignMessage.query.filter_by(recipient_id=cr.id).delete()
+                # Then delete the campaign recipient
                 db.session.delete(cr)
             
             # Mark all related messages as orphaned instead of deleting them
@@ -1879,15 +1882,22 @@ def register_routes(app):
                 try:
                     # Special handling for different tables
                     if table_name == 'leads':
-                        # First, remove any campaign recipient associations
-                        CampaignRecipient.query.filter_by(lead_id=item.id).delete()
+                        # First, find campaign recipients for this lead
+                        campaign_recipients = CampaignRecipient.query.filter_by(lead_id=item.id).all()
+                        
+                        # For each recipient, delete related sent messages first
+                        for cr in campaign_recipients:
+                            SentCampaignMessage.query.filter_by(recipient_id=cr.id).delete()
+                            db.session.delete(cr)
                         
                         # Mark messages as orphaned
                         # Need to get the phone number's ID first
                         phone_number = PhoneNumber.query.get(item.phone_number_id)
                         if phone_number:
                             # Update messages with this phone number as sender
-                            Message.query.filter_by(sender_id=phone_number.id).update({"is_orphaned": True})
+                            messages = Message.query.filter_by(sender_id=phone_number.id).all()
+                            for message in messages:
+                                message.is_orphaned = True
                     
                     elif table_name == 'customers':
                         # Update related leads
