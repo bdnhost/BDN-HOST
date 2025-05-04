@@ -105,7 +105,7 @@
                                 {% endif %}
                             </td>
                             <td>Thread #{{ message.thread_id }}</td>
-                            <td>{{ message.sent_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                            <td>{{ message.sent_at|localtime('%Y-%m-%d %H:%M') }} (ישראל)</td>
                             <td>
                                 <span class="badge bg-{{ 'primary' if message.direction == 'outbound' else 'warning' }}">
                                     {{ message.direction|title }}

@@ -15,6 +15,7 @@ from services.integration_service import forward_event_to_webhook
 from services.lead_service import process_incoming_message as process_lead
 from services.campaign_service import handle_campaign_response
 from services.ticket_service import extract_ticket_ids, get_ticket_info, create_followup_response
+from services.datetime_service import get_local_time, format_timestamp
 from config import Config
 
 logger = logging.getLogger(__name__)
@@ -30,6 +31,16 @@ def fromjson_filter(value):
     except (ValueError, TypeError):
         return {}
 
+
+def localtime_filter(value, format_str="%Y-%m-%d %H:%M"):
+    """Convert UTC datetime to local time (Jerusalem) and format it"""
+    if not value:
+        return ""
+    
+    # Convert to local time and format
+    local_time = get_local_time(value)
+    return local_time.strftime(format_str)
+
 def register_routes(app):
     # Register integration routes
     from integration_routes import register_integration_routes
@@ -37,6 +48,7 @@ def register_routes(app):
     
     # Register custom filters
     app.jinja_env.filters['fromjson'] = fromjson_filter
+    app.jinja_env.filters['localtime'] = localtime_filter
     
     @app.route('/')
     def index():
