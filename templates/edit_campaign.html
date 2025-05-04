@@ -152,30 +152,34 @@
         const isRecurringCheckbox = document.getElementById('is_recurring');
         const recurringDaysContainer = document.getElementById('recurringDaysContainer');
         
-        isRecurringCheckbox.addEventListener('change', function() {
-            recurringDaysContainer.style.display = this.checked ? 'block' : 'none';
-        });
+        if (isRecurringCheckbox) {
+            isRecurringCheckbox.addEventListener('change', function() {
+                recurringDaysContainer.style.display = this.checked ? 'block' : 'none';
+            });
+        }
         
         // Form submission handling
         const editCampaignForm = document.getElementById('editCampaignForm');
         
-        editCampaignForm.addEventListener('submit', function(e) {
-            // Get all selected recurring days
-            const recurringDays = [];
-            if (isRecurringCheckbox.checked) {
-                const checkboxes = document.querySelectorAll('input[name="recurring_days"]:checked');
-                checkboxes.forEach(function(checkbox) {
-                    recurringDays.push(checkbox.value);
-                });
-            }
-            
-            // Add hidden field for recurring days JSON
-            const recurringDaysInput = document.createElement('input');
-            recurringDaysInput.type = 'hidden';
-            recurringDaysInput.name = 'recurring_days_json';
-            recurringDaysInput.value = JSON.stringify(recurringDays);
-            editCampaignForm.appendChild(recurringDaysInput);
-        });
+        if (editCampaignForm) {
+            editCampaignForm.addEventListener('submit', function(e) {
+                // Get all selected recurring days
+                const recurringDays = [];
+                if (isRecurringCheckbox && isRecurringCheckbox.checked) {
+                    const checkboxes = document.querySelectorAll('input[name="recurring_days"]:checked');
+                    checkboxes.forEach(function(checkbox) {
+                        recurringDays.push(checkbox.value);
+                    });
+                }
+                
+                // Add hidden field for recurring days JSON
+                const recurringDaysInput = document.createElement('input');
+                recurringDaysInput.type = 'hidden';
+                recurringDaysInput.name = 'recurring_days_json';
+                recurringDaysInput.value = JSON.stringify(recurringDays);
+                editCampaignForm.appendChild(recurringDaysInput);
+            });
+        }
     });
 </script>
 {% endblock %}
