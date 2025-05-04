@@ -109,6 +109,7 @@ def register_routes(app):
             'dashboard.html', 
             analytics=analytics,
             recent_messages=recent_messages,
+            recent_leads=recent_leads,
             active_threads=active_threads,
             total_numbers=total_numbers,
             templates=templates,

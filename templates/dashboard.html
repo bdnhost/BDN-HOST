@@ -29,10 +29,62 @@
                 </a></li>
             </ul>
         </div>
-        <button id="refresh-data" type="button" class="btn btn-outline-secondary">
+        <button id="refresh-data" type="button" class="btn btn-outline-secondary me-2">
             <i data-feather="refresh-cw"></i>
             רענון נתונים
         </button>
+    </div>
+</div>
+
+<!-- Module Navigator Toolbar -->
+<div class="card mb-4 bg-light border-0">
+    <div class="card-body py-3">
+        <div class="d-flex justify-content-between flex-wrap">
+            <div class="module-nav-group">
+                <h6 class="mb-3 text-muted">הודעות</h6>
+                <div class="d-flex gap-2">
+                    <a href="{{ url_for('messages') }}" class="btn btn-sm btn-outline-primary">
+                        <i data-feather="message-square" class="feather-sm me-1"></i> כל ההודעות
+                    </a>
+                    <a href="{{ url_for('messages') }}?status=unread" class="btn btn-sm btn-outline-warning">
+                        <i data-feather="bell" class="feather-sm me-1"></i> הודעות שלא נקראו
+                    </a>
+                    <a href="{{ url_for('templates') }}" class="btn btn-sm btn-outline-info">
+                        <i data-feather="file-text" class="feather-sm me-1"></i> תבניות
+                    </a>
+                </div>
+            </div>
+            
+            <div class="module-nav-group">
+                <h6 class="mb-3 text-muted">לידים ולקוחות</h6>
+                <div class="d-flex gap-2">
+                    <a href="{{ url_for('leads_page') }}" class="btn btn-sm btn-outline-success">
+                        <i data-feather="users" class="feather-sm me-1"></i> לידים
+                    </a>
+                    <a href="{{ url_for('customers_page') }}" class="btn btn-sm btn-outline-secondary">
+                        <i data-feather="user-check" class="feather-sm me-1"></i> לקוחות
+                    </a>
+                    <a href="{{ url_for('import_leads') }}" class="btn btn-sm btn-outline-dark">
+                        <i data-feather="upload" class="feather-sm me-1"></i> ייבוא
+                    </a>
+                </div>
+            </div>
+            
+            <div class="module-nav-group">
+                <h6 class="mb-3 text-muted">שיווק ומכירות</h6>
+                <div class="d-flex gap-2">
+                    <a href="{{ url_for('campaigns_page') }}" class="btn btn-sm btn-outline-primary">
+                        <i data-feather="share-2" class="feather-sm me-1"></i> קמפיינים
+                    </a>
+                    <a href="{{ url_for('customers_page') }}" class="btn btn-sm btn-outline-warning">
+                        <i data-feather="file-plus" class="feather-sm me-1"></i> הצעות מחיר
+                    </a>
+                    <a href="{{ url_for('customers_page') }}" class="btn btn-sm btn-outline-success">
+                        <i data-feather="shopping-cart" class="feather-sm me-1"></i> הזמנות
+                    </a>
+                </div>
+            </div>
+        </div>
     </div>
 </div>
 
@@ -184,8 +236,60 @@
     </div>
 </div>
 
-<!-- AI Analysis Insights -->
+<!-- Recent Activities Section -->
 <div class="row mb-4">
+    <!-- Recent Leads -->
+    <div class="col-md-6 mb-3">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center bg-success bg-opacity-10">
+                <h5 class="mb-0 text-success"><i data-feather="users" class="feather-sm me-1"></i> לידים אחרונים</h5>
+                <a href="{{ url_for('leads_page') }}" class="btn btn-sm btn-outline-success">
+                    <i data-feather="list" class="feather-sm"></i>
+                </a>
+            </div>
+            <div class="card-body p-0">
+                <div class="list-group list-group-flush">
+                    {% if recent_leads %}
+                        {% for lead in recent_leads %}
+                            <a href="{{ url_for('view_lead', lead_id=lead.id) }}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="d-flex align-items-center">
+                                        <span class="lead-name fw-bold">{{ lead.name }}</span>
+                                        {% if lead.business_category == 'real_estate' %}
+                                            <span class="badge bg-success ms-2">נדל"ן</span>
+                                        {% elif lead.business_category == 'web_development' %}
+                                            <span class="badge bg-info ms-2">אתרים</span>
+                                        {% elif lead.business_category == 'education' %}
+                                            <span class="badge bg-warning ms-2">הדרכות</span>
+                                        {% endif %}
+                                    </div>
+                                    <div class="small text-muted">
+                                        <i data-feather="phone" class="feather-sm"></i> {{ lead.phone_number.number or 'אין מספר' }}
+                                    </div>
+                                </div>
+                                <div class="text-end">
+                                    <div class="text-muted small">{{ lead.created_at|localtime('%Y-%m-%d %H:%M') }}</div>
+                                    <span class="badge bg-{{ 'success' if lead.status == 'converted' else ('warning' if lead.status == 'contacted' else 'secondary') }}">{{ lead.status }}</span>
+                                </div>
+                            </a>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center py-4 text-muted">
+                            <i data-feather="clipboard" style="width: 32px; height: 32px;"></i>
+                            <p class="mt-2">אין לידים חדשים</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="card-footer bg-light text-center">
+                <a href="{{ url_for('leads_page') }}" class="btn btn-sm btn-success">
+                    <i data-feather="users" class="feather-sm me-1"></i> צפייה בכל הלידים
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <!-- AI Analysis Insights -->
     <div class="col-md-6 mb-3">
         <div class="card h-100">
             <div class="card-header d-flex justify-content-between align-items-center bg-primary bg-opacity-10">
