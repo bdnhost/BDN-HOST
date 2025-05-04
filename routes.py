@@ -777,6 +777,43 @@ def register_routes(app):
             return jsonify({'status': 'error', 'message': str(e)}), 500
     
     
+    @app.route('/send_message', methods=['GET'])
+    def send_message():
+        """Handle direct /send_message URL with lead_id, customer_id, or forward parameters"""
+        try:
+            lead_id = request.args.get('lead_id')
+            customer_id = request.args.get('customer_id')
+            forward_message_id = request.args.get('forward')
+            
+            # Handle lead_id parameter
+            if lead_id:
+                lead = Lead.query.get_or_404(lead_id)
+                flash('השתמש בכפתור "שלח הודעת SMS" כדי לשלוח הודעה', 'info')
+                return redirect(url_for('view_lead', lead_id=lead_id))
+                
+            # Handle customer_id parameter
+            elif customer_id:
+                customer = Customer.query.get_or_404(customer_id)
+                flash('השתמש בכפתור "שלח הודעת SMS" כדי לשלוח הודעה', 'info')
+                return redirect(url_for('view_customer', customer_id=customer_id))
+                
+            # Handle forward message parameter
+            elif forward_message_id:
+                message = Message.query.get_or_404(forward_message_id)
+                thread_id = message.thread_id
+                flash('השתמש בכפתור "שלח הודעה" כדי להעביר את ההודעה', 'info')
+                return redirect(url_for('view_thread', thread_id=thread_id))
+            
+            # If no valid parameters found
+            else:
+                flash('חסרים פרמטרים דרושים', 'warning')
+                return redirect(url_for('leads_page'))
+            
+        except Exception as e:
+            logger.error(f"Error handling send_message route: {str(e)}", exc_info=True)
+            flash('שגיאה בניסיון לשלוח הודעה', 'danger')
+            return redirect(url_for('messages_page'))
+    
     @app.route('/api/analytics', methods=['GET'])
     def get_analytics():
         """Get analytics data for charts"""
