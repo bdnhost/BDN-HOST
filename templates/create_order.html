@@ -1,0 +1,82 @@
+{% extends "layout.html" %}
+
+{% block title %}יצירת הזמנה מהצעת מחיר{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card shadow mb-4">
+                <div class="card-header d-flex flex-row align-items-center justify-content-between">
+                    <h4 class="m-0 fw-bold">יצירת הזמנה מהצעת מחיר</h4>
+                    <a href="{{ url_for('view_quote', quote_id=quote.id) }}" class="btn btn-sm btn-outline-secondary">
+                        <i class="fas fa-arrow-right"></i> חזרה להצעת המחיר
+                    </a>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h5>פרטי לקוח</h5>
+                            <div class="mb-1"><strong>לקוח:</strong> {{ customer.name }}</div>
+                            {% if customer.company_name %}
+                            <div class="mb-1"><strong>חברה:</strong> {{ customer.company_name }}</div>
+                            {% endif %}
+                            <div class="mb-1"><strong>טלפון:</strong> {{ customer.phone_number.number if customer.phone_number else '' }}</div>
+                            {% if customer.email %}
+                            <div class="mb-1"><strong>דואר אלקטרוני:</strong> {{ customer.email }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6 text-md-end">
+                            <h5>פרטי הצעה</h5>
+                            <div class="mb-1"><strong>מספר הצעה:</strong> {{ quote.id }}</div>
+                            <div class="mb-1"><strong>כותרת:</strong> {{ quote.title }}</div>
+                            <div class="mb-1"><strong>סכום כולל:</strong> ₪{{ '%.2f'|format(quote.total_amount) }}</div>
+                        </div>
+                    </div>
+
+                    <form method="post" action="{{ url_for('create_order_from_quote_route', quote_id=quote.id) }}">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="payment_method" class="form-label">אמצעי תשלום *</label>
+                                <select class="form-select" id="payment_method" name="payment_method" required>
+                                    <option value="credit_card">כרטיס אשראי</option>
+                                    <option value="bank_transfer">העברה בנקאית</option>
+                                    <option value="cash">מזומן</option>
+                                    <option value="check">צ'ק</option>
+                                    <option value="paypal">PayPal</option>
+                                    <option value="bit">Bit</option>
+                                    <option value="other">אחר</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="payment_status" class="form-label">סטטוס תשלום *</label>
+                                <select class="form-select" id="payment_status" name="payment_status" required>
+                                    <option value="unpaid">טרם שולם</option>
+                                    <option value="partial">שולם חלקית</option>
+                                    <option value="paid">שולם במלואו</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <label for="shipping_address" class="form-label">כתובת משלוח (אם רלוונטי)</label>
+                                <textarea class="form-control" id="shipping_address" name="shipping_address" rows="3">{{ customer.address or '' }}</textarea>
+                            </div>
+                        </div>
+
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle"></i> אישור ההזמנה יצור הזמנה חדשה בהתבסס על הצעת המחיר הנוכחית.
+                        </div>
+
+                        <div class="d-flex justify-content-between mt-4">
+                            <a href="{{ url_for('view_quote', quote_id=quote.id) }}" class="btn btn-light">ביטול</a>
+                            <button type="submit" class="btn btn-success">אשר וצור הזמנה</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

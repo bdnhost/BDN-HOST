@@ -2622,7 +2622,7 @@ def register_routes(app):
         flash('צפייה בפרטי הזמנה תתאפשר בהמשך', 'info')
         return redirect(url_for('customer_detail', customer_id=customer.id))
     
-    @app.route('/quote/<int:quote_id>/create-order', methods=['POST'])
+    @app.route('/quote/<int:quote_id>/create-order', methods=['GET', 'POST'])
     def create_order_from_quote_route(quote_id):
         """Create an order from an existing quote"""
         try:
@@ -2632,7 +2632,16 @@ def register_routes(app):
                 flash('הצעת מחיר לא נמצאה', 'error')
                 return redirect(url_for('customers_page'))
             
-            # Get form data
+            # Handle GET request
+            if request.method == 'GET':
+                customer = get_customer_by_id(quote.customer_id)
+                if not customer:
+                    flash('לקוח לא נמצא', 'error')
+                    return redirect(url_for('customers_page'))
+                
+                return render_template('create_order.html', quote=quote, customer=customer)
+                
+            # Handle POST request - get form data
             payment_method = request.form.get('payment_method')
             payment_status = request.form.get('payment_status', 'unpaid')
             shipping_address = request.form.get('shipping_address')
