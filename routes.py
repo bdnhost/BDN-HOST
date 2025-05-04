@@ -2370,13 +2370,15 @@ def register_routes(app):
     @app.route('/quote/<int:quote_id>', methods=['GET'])
     def view_quote(quote_id):
         """View a quote details"""
+        from datetime import datetime, timedelta
+        
         quote = Quote.query.get(quote_id)
         if not quote:
             flash('הצעת מחיר לא נמצאה', 'error')
             return redirect(url_for('customers_page'))
             
         customer = get_customer_by_id(quote.customer_id)
-        return render_template('view_quote.html', quote=quote, customer=customer)
+        return render_template('view_quote.html', quote=quote, customer=customer, timedelta=timedelta)
         
     @app.route('/quote/<int:quote_id>/edit', methods=['GET', 'POST'])
     def edit_quote(quote_id):

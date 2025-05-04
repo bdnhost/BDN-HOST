@@ -44,7 +44,7 @@
                             <h5>פרטי הצעה</h5>
                             <div class="mb-1"><strong>מספר הצעה:</strong> {{ quote.id }}</div>
                             <div class="mb-1"><strong>תאריך:</strong> {{ quote.created_at|localtime }}</div>
-                            <div class="mb-1"><strong>בתוקף עד:</strong> {{ (quote.created_at + timedelta(days=quote.valid_days))|localtime }}</div>
+                            <div class="mb-1"><strong>בתוקף עד:</strong> {{ quote.valid_until|localtime if quote.valid_until else '' }}</div>
                             <div class="mb-1"><strong>קטגוריה:</strong> 
                                 {% if quote.business_category == 'real_estate' %}
                                     נדל"ן
