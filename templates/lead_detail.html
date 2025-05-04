@@ -445,8 +445,9 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
-                <form id="sendMessageForm" action="/api/sms/send" method="post">
-                    <input type="hidden" name="phone" value="{{ lead.phone_number.number }}">
+                <form id="sendMessageForm" action="{{ url_for('send_sms_api') }}" method="post">
+                    <input type="hidden" name="phone_number" value="{{ lead.phone_number.number }}">
+                    <input type="hidden" name="thread_id" value="{% if lead.phone_number.threads %}{{ lead.phone_number.threads[0].id }}{% endif %}">
                     <div class="mb-3">
                         <label for="messageTemplate" class="form-label">תבנית</label>
                         <select class="form-select" id="messageTemplate">
@@ -651,10 +652,9 @@
     
     // Send message button click handler
     document.getElementById('sendMessageBtn').addEventListener('click', function() {
-        // TODO: Implement SMS sending via AJAX
-        alert('ההודעה נשלחה בהצלחה!'); // Placeholder
-        var modal = bootstrap.Modal.getInstance(document.getElementById('sendMessageModal'));
-        modal.hide();
+        // Submit the form directly
+        const form = document.getElementById('sendMessageForm');
+        form.submit();
     });
     
     // Character count for SMS message
