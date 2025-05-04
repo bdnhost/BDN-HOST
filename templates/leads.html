@@ -161,7 +161,7 @@
                                     <th scope="col">רמת עניין</th>
                                     <th scope="col">תאריך יצירה</th>
                                     <th scope="col">מעקב הבא</th>
-                                    <th scope="col">פעולות</th>
+                                    <th scope="col" style="min-width: 220px;">פעולות</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -230,25 +230,25 @@
                                         {% endif %}
                                     </td>
                                     <td>
-                                        <div class="btn-group">
-                                            <a href="{{ url_for('view_lead', lead_id=lead.id) }}" class="btn btn-sm btn-outline-primary">
-                                                <i class="bi bi-eye"></i>
+                                        <div class="d-flex gap-2 justify-content-center">
+                                            <a href="{{ url_for('view_lead', lead_id=lead.id) }}" class="btn btn-primary py-1 px-3" title="צפה בפרטי הליד">
+                                                <i class="bi bi-eye"></i> צפה
                                             </a>
-                                            <button class="btn btn-sm btn-outline-secondary" onclick="openEditLeadModal({{ lead.id }})">
-                                                <i class="bi bi-pencil"></i>
+                                            <button class="btn btn-secondary py-1 px-3" onclick="openEditLeadModal({{ lead.id }})" title="ערוך ליד">
+                                                <i class="bi bi-pencil"></i> ערוך
                                             </button>
                                             <div class="dropdown">
-                                                <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" id="dropdownMenuButton{{ lead.id }}" data-bs-toggle="dropdown" aria-expanded="false">
-                                                    <i class="bi bi-three-dots-vertical"></i>
+                                                <button class="btn btn-dark py-1 px-3 dropdown-toggle" type="button" id="dropdownMenuButton{{ lead.id }}" data-bs-toggle="dropdown" aria-expanded="false">
+                                                    <i class="bi bi-gear"></i> פעולות
                                                 </button>
-                                                <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownMenuButton{{ lead.id }}">
+                                                <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end" aria-labelledby="dropdownMenuButton{{ lead.id }}">
                                                     {% if lead.status != 'converted' %}
-                                                    <li><a class="dropdown-item" href="#" onclick="openConvertLeadModal({{ lead.id }}); return false;">המר ללקוח</a></li>
+                                                    <li><a class="dropdown-item" href="#" onclick="openConvertLeadModal({{ lead.id }}); return false;"><i class="bi bi-arrow-right me-2"></i>המר ללקוח</a></li>
                                                     {% endif %}
-                                                    <li><a class="dropdown-item" href="#">קבע פגישת מעקב</a></li>
-                                                    <li><a class="dropdown-item" href="#">שלח SMS</a></li>
+                                                    <li><a class="dropdown-item" href="#"><i class="bi bi-calendar-plus me-2"></i>קבע פגישת מעקב</a></li>
+                                                    <li><a class="dropdown-item" href="#"><i class="bi bi-chat-dots me-2"></i>שלח SMS</a></li>
                                                     <li><hr class="dropdown-divider"></li>
-                                                    <li><a class="dropdown-item text-danger" href="#">מחק</a></li>
+                                                    <li><a class="dropdown-item text-danger" href="#"><i class="bi bi-trash me-2"></i>מחק</a></li>
                                                 </ul>
                                             </div>
                                         </div>
