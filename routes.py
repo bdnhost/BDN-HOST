@@ -976,13 +976,27 @@ def register_routes(app):
     def customers_page():
         """View and manage customers"""
         # Get all customers from database
-        customers = Customer.query.order_by(Customer.created_at.desc()).all()
-        
-        # Count stats
-        total_customers = len(customers)
-        real_estate_customers = Customer.query.filter_by(business_category='real_estate').count()
-        web_dev_customers = Customer.query.filter_by(business_category='web_development').count()
-        education_customers = Customer.query.filter_by(business_category='education').count()
+        try:
+            customers = Customer.query.order_by(Customer.created_at.desc()).all()
+            
+            # Count stats
+            total_customers = len(customers)
+            real_estate_customers = Customer.query.filter_by(business_category='real_estate').count()
+            web_dev_customers = Customer.query.filter_by(business_category='web_development').count()
+            education_customers = Customer.query.filter_by(business_category='education').count()
+            
+            # Initialize JSON fields if they are None
+            for customer in customers:
+                if customer.tags is None:
+                    customer.tags = []
+                if customer.preferences is None:
+                    customer.preferences = {}
+                if customer.custom_fields is None:
+                    customer.custom_fields = {}
+        except Exception as e:
+            flash(f'שגיאה בטעינת רשימת הלקוחות: {str(e)}', 'danger')
+            customers = []
+            total_customers = real_estate_customers = web_dev_customers = education_customers = 0
         
         return render_template('customers.html', 
                               customers=customers, 
@@ -995,8 +1009,35 @@ def register_routes(app):
     def view_customer(customer_id):
         """View a specific customer"""
         customer = Customer.query.get_or_404(customer_id)
+        
+        # Initialize JSON fields if they are None
+        if customer.tags is None:
+            customer.tags = []
+        if customer.preferences is None:
+            customer.preferences = {}
+        if customer.custom_fields is None:
+            customer.custom_fields = {}
+        
+        # Get thread for this customer's phone
+        thread = Thread.query.filter_by(phone_number_id=customer.phone_number_id).first()
+        
+        # Get quotes
+        quotes = Quote.query.filter_by(customer_id=customer_id).order_by(Quote.created_at.desc()).all()
+        
+        # Get orders
+        orders = Order.query.filter_by(customer_id=customer_id).order_by(Order.created_at.desc()).all()
+        
+        # Get appointments
+        appointments = Appointment.query.filter_by(customer_id=customer_id).order_by(Appointment.start_time.desc()).all()
+        
         today = date.today()
-        return render_template('customer_detail.html', customer=customer, today=today)
+        return render_template('customer_detail.html', 
+                             customer=customer, 
+                             thread=thread,
+                             quotes=quotes,
+                             orders=orders,
+                             appointments=appointments,
+                             today=today)
         
     @app.route('/api/customers/<int:customer_id>', methods=['POST'])
     def update_customer(customer_id):
