@@ -858,46 +858,89 @@ def register_routes(app):
     
     @app.route('/import_leads', methods=['GET', 'POST'])
     def import_leads():
-        """Import leads from CSV or JSON file"""
+        """Import leads from CSV or Excel file"""
         import_results = None
         
         if request.method == 'POST':
             # Check if file was uploaded
             if 'import_file' not in request.files:
-                flash('לא סופק קובץ', 'error')
+                flash('לא סופק קובץ', 'danger')
                 return redirect(request.url)
                 
             file = request.files['import_file']
             
             # Check if file was selected
             if file.filename == '':
-                flash('לא נבחר קובץ', 'error')
+                flash('לא נבחר קובץ', 'danger')
                 return redirect(request.url)
                 
-            if file:
-                # Get file contents
-                file_content = file.read().decode('utf-8', errors='replace')
+            # Validate file type
+            if not file.filename.lower().endswith(('.csv', '.xlsx', '.xls')):
+                flash('פורמט קובץ לא חוקי. יש להעלות קובץ CSV או Excel.', 'danger')
+                return redirect(request.url)
                 
-                # Get default business category if provided
-                business_category = request.form.get('business_category')
+            # Get form parameters
+            business_category = request.form.get('business_category')
+            campaign_id = request.form.get('add_to_campaign')
+            if campaign_id == '':
+                campaign_id = None
+            auto_analyze = 'auto_analyze' in request.form
+            skip_existing = 'skip_existing' in request.form
+            
+            # Process the file using our new LeadImportService
+            from services.lead_import_service import LeadImportService
+            lead_import_service = LeadImportService()
+            result = lead_import_service.process_file(
+                file,
+                business_category=business_category,
+                campaign_id=campaign_id,
+                auto_analyze=auto_analyze,
+                skip_existing=skip_existing
+            )
+            
+            if result['success']:
+                # Generate detailed success message
+                message = f"יובאו {result['imported']} לידים בהצלחה"
+                if result['skipped'] > 0:
+                    message += f", דולגו {result['skipped']} לידים קיימים"
+                if result['added_to_campaign'] > 0:
+                    message += f", {result['added_to_campaign']} נוספו לקמפיין"
+                if result['errors'] > 0:
+                    message += f", נתקלנו ב-{result['errors']} שגיאות"
+                    
+                flash(message, 'success')
                 
-                # Determine file type and process accordingly
-                from services.import_service import import_leads_from_csv, import_leads_from_json
+                # If there were errors, show first few
+                if result['errors'] > 0:
+                    error_details = "\n".join(result['error_details'])
+                    if result['has_more_errors']:
+                        error_details += "\n... ועוד שגיאות נוספות"
+                    flash(f"פרטי שגיאות: {error_details}", 'warning')
+                    
+                # Prepare import_results to match template expectation
+                import_results = {
+                    'status': 'success',
+                    'message': message,
+                    'imported': result['imported'],
+                    'skipped': result['skipped'],
+                    'errors': result['errors']
+                }
                 
-                if file.filename.lower().endswith('.csv'):
-                    import_results = import_leads_from_csv(file_content, business_category)
-                elif file.filename.lower().endswith('.json'):
-                    import_results = import_leads_from_json(file_content, business_category)
-                else:
-                    flash('פורמט קובץ לא חוקי. יש להעלות קובץ CSV או JSON.', 'error')
-                    return redirect(request.url)
-                
-                if import_results.get('status') == 'success':
-                    flash(import_results.get('message'), 'success')
-                else:
-                    flash(import_results.get('message'), 'error')
+                return redirect(url_for('leads_page'))
+            else:
+                flash(f"שגיאה בעיבוד הקובץ: {result['message']}", 'danger')
+                import_results = {
+                    'status': 'error',
+                    'message': result['message'],
+                    'imported': 0,
+                    'skipped': 0,
+                    'errors': 1
+                }
         
-        return render_template('import_leads.html', import_results=import_results)
+        # Get active campaigns for dropdown
+        campaigns = Campaign.query.filter_by(status='active').all()
+        
+        return render_template('import_leads.html', import_results=import_results, campaigns=campaigns)
     
     @app.route('/customers')
     def customers_page():
