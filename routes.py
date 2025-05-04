@@ -2354,6 +2354,30 @@ def register_routes(app):
     
     
     # Quote Routes
+    @app.route('/quote/<int:quote_id>', methods=['GET'])
+    def view_quote(quote_id):
+        """View a quote details"""
+        quote = Quote.query.get(quote_id)
+        if not quote:
+            flash('הצעת מחיר לא נמצאה', 'error')
+            return redirect(url_for('customers_page'))
+            
+        customer = get_customer_by_id(quote.customer_id)
+        return render_template('view_quote.html', quote=quote, customer=customer)
+        
+    @app.route('/quote/<int:quote_id>/edit', methods=['GET', 'POST'])
+    def edit_quote(quote_id):
+        """Edit a quote"""
+        quote = Quote.query.get(quote_id)
+        if not quote:
+            flash('הצעת מחיר לא נמצאה', 'error')
+            return redirect(url_for('customers_page'))
+            
+        customer = get_customer_by_id(quote.customer_id)
+        # For now, just show an informational message
+        flash('עריכת הצעות מחיר תתאפשר בהמשך', 'info')
+        return redirect(url_for('customer_detail', customer_id=customer.id))
+        
     @app.route('/customer/<int:customer_id>/quotes/new', methods=['GET', 'POST'])
     def new_quote(customer_id):
         """Create a new quote for a customer"""
@@ -2453,6 +2477,32 @@ def register_routes(app):
     
     
     # Appointment Routes
+    @app.route('/appointment/<int:appointment_id>', methods=['GET'])
+    def view_appointment(appointment_id):
+        """View appointment details"""
+        appointment = Appointment.query.get(appointment_id)
+        if not appointment:
+            flash('פגישה לא נמצאה', 'error')
+            return redirect(url_for('customers_page'))
+            
+        customer = get_customer_by_id(appointment.customer_id)
+        # For now, just show an informational message
+        flash('צפייה בפרטי פגישה תתאפשר בהמשך', 'info')
+        return redirect(url_for('customer_detail', customer_id=customer.id))
+        
+    @app.route('/appointment/<int:appointment_id>/edit', methods=['GET', 'POST'])
+    def edit_appointment(appointment_id):
+        """Edit an appointment"""
+        appointment = Appointment.query.get(appointment_id)
+        if not appointment:
+            flash('פגישה לא נמצאה', 'error')
+            return redirect(url_for('customers_page'))
+            
+        customer = get_customer_by_id(appointment.customer_id)
+        # For now, just show an informational message
+        flash('עריכת פגישות תתאפשר בהמשך', 'info')
+        return redirect(url_for('customer_detail', customer_id=customer.id))
+    
     @app.route('/customer/<int:customer_id>/appointments/new', methods=['GET', 'POST'])
     def new_appointment(customer_id):
         """Create a new appointment for a customer"""
@@ -2546,6 +2596,19 @@ def register_routes(app):
     
     
     # Order Routes
+    @app.route('/order/<int:order_id>', methods=['GET'])
+    def view_order(order_id):
+        """View order details"""
+        order = Order.query.get(order_id)
+        if not order:
+            flash('הזמנה לא נמצאה', 'error')
+            return redirect(url_for('customers_page'))
+            
+        customer = get_customer_by_id(order.customer_id)
+        # For now, just show an informational message
+        flash('צפייה בפרטי הזמנה תתאפשר בהמשך', 'info')
+        return redirect(url_for('customer_detail', customer_id=customer.id))
+    
     @app.route('/quote/<int:quote_id>/create-order', methods=['POST'])
     def create_order_from_quote_route(quote_id):
         """Create an order from an existing quote"""
