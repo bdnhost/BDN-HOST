@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+
+{% block title %}פגישה חדשה - {{ customer.name }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>קביעת פגישה חדשה</h1>
+        <a href="{{ url_for('customer_detail', customer_id=customer.id) }}" class="btn btn-outline-primary">
+            <i class="bi bi-arrow-right me-1"></i> חזרה לפרטי לקוח
+        </a>
+    </div>
+    
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card bg-dark mb-4">
+                <div class="card-header">
+                    <h5 class="card-title">קביעת פגישה עם {{ customer.name }}</h5>
+                </div>
+                <div class="card-body">
+                    <form id="appointmentForm" action="{{ url_for('new_appointment', customer_id=customer.id) }}" method="post">
+                        <div class="row mb-3">
+                            <div class="col-md-12">
+                                <label for="appointmentTitle" class="form-label">נושא הפגישה</label>
+                                <input type="text" class="form-control" id="appointmentTitle" name="title" required>
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="appointmentDate" class="form-label">תאריך</label>
+                                <input type="date" class="form-control" id="appointmentDate" name="start_date" required>
+                            </div>
+                            <div class="col-md-3">
+                                <label for="appointmentTime" class="form-label">שעה</label>
+                                <input type="time" class="form-control" id="appointmentTime" name="start_time" required>
+                            </div>
+                            <div class="col-md-3">
+                                <label for="appointmentDuration" class="form-label">משך (דקות)</label>
+                                <select class="form-select" id="appointmentDuration" name="duration">
+                                    <option value="15">15 דקות</option>
+                                    <option value="30">30 דקות</option>
+                                    <option value="45">45 דקות</option>
+                                    <option value="60" selected>60 דקות</option>
+                                    <option value="90">90 דקות</option>
+                                    <option value="120">120 דקות</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="appointmentLocation" class="form-label">מיקום</label>
+                                <input type="text" class="form-control" id="appointmentLocation" name="location" placeholder="כתובת או שם המקום">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="meetingLink" class="form-label">קישור לפגישה וירטואלית <small class="text-muted">(אופציונלי)</small></label>
+                                <input type="url" class="form-control" id="meetingLink" name="meeting_link" placeholder="https://zoom.us/j/...">
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="businessCategory" class="form-label">תחום עסקי</label>
+                                <select class="form-select" id="businessCategory" name="business_category">
+                                    <option value="real_estate" {% if customer.business_category == 'real_estate' %}selected{% endif %}>נדל"ן</option>
+                                    <option value="web_development" {% if customer.business_category == 'web_development' %}selected{% endif %}>פיתוח אתרים</option>
+                                    <option value="education" {% if customer.business_category == 'education' %}selected{% endif %}>הדרכות</option>
+                                    <option value="general" {% if not customer.business_category or customer.business_category == 'general' %}selected{% endif %}>כללי</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-12">
+                                <label for="appointmentDescription" class="form-label">תיאור הפגישה</label>
+                                <textarea class="form-control" id="appointmentDescription" name="description" rows="3"></textarea>
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-12">
+                                <label for="appointmentNotes" class="form-label">הערות פנימיות</label>
+                                <textarea class="form-control" id="appointmentNotes" name="notes" rows="2"></textarea>
+                            </div>
+                        </div>
+                        
+                        <div class="form-check mb-4">
+                            <input class="form-check-input" type="checkbox" id="sendReminderSms" name="send_reminder" checked>
+                            <label class="form-check-label" for="sendReminderSms">
+                                שלח תזכורת SMS לפני הפגישה
+                            </label>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between mt-4">
+                            <a href="{{ url_for('customer_detail', customer_id=customer.id) }}" class="btn btn-secondary">ביטול</a>
+                            <button type="submit" class="btn btn-primary">קבע פגישה</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card bg-dark mb-4">
+                <div class="card-header">
+                    <h5 class="card-title">פרטי לקוח</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>שם:</strong> {{ customer.name }}</p>
+                    <p><strong>טלפון:</strong> {{ customer.phone_number.number }}</p>
+                    {% if customer.email %}
+                    <p><strong>אימייל:</strong> {{ customer.email }}</p>
+                    {% endif %}
+                    {% if customer.address %}
+                    <p><strong>כתובת:</strong> {{ customer.address }}</p>
+                    {% endif %}
+                    {% if customer.company_name %}
+                    <p><strong>חברה:</strong> {{ customer.company_name }}</p>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="card bg-dark">
+                <div class="card-header">
+                    <h5 class="card-title">טיפים לפגישות</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled">
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle text-success me-2"></i>
+                            שלח תזכורת ללקוח כ-24 שעות לפני הפגישה
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle text-success me-2"></i>
+                            כולל אפשרות לפגישה וירטואלית ופיזית
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle text-success me-2"></i>
+                            הוסף הערות להכנה לפגישה
+                        </li>
+                        <li>
+                            <i class="bi bi-check-circle text-success me-2"></i>
+                            הוסף את הפגישה ליומן שלך
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Set default date to today
+    document.addEventListener('DOMContentLoaded', function() {
+        const today = new Date();
+        const formattedDate = today.toISOString().split('T')[0];
+        document.getElementById('appointmentDate').value = formattedDate;
+        
+        // Set default time to next hour
+        const hours = today.getHours() + 1;
+        const formattedTime = hours.toString().padStart(2, '0') + ':00';
+        document.getElementById('appointmentTime').value = formattedTime;
+    });
+</script>
+{% endblock %}

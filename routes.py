@@ -2507,4 +2507,157 @@ def register_routes(app):
                 return redirect(url_for('customer_detail', customer_id=order.customer_id))
             except:
                 return redirect(url_for('customers_page'))
+
+    # Product Management Routes
+    @app.route('/products')
+    def products_page():
+        """Display products and services page"""
+        products = Product.query.all()
+        return render_template('products.html', products=products)
+
+    @app.route('/products/create', methods=['POST'])
+    def create_product_route():
+        """Create a new product"""
+        try:
+            # Get form data
+            name = request.form.get('name')
+            description = request.form.get('description')
+            price = float(request.form.get('price', 0.0))
+            sku = request.form.get('sku')
+            category = request.form.get('category')
+            business_category = request.form.get('business_category')
+            is_service = 'is_service' in request.form
+            is_active = 'is_active' in request.form
+            cost = request.form.get('cost')
+            if cost:
+                cost = float(cost)
+
+            # Import here to avoid circular imports
+            from services.product_service import create_product as create_product_service
+
+            # Create product
+            product, error = create_product_service(
+                name=name,
+                description=description,
+                price=price,
+                category=category,
+                business_category=business_category,
+                is_service=is_service,
+                sku=sku
+            )
+
+            if not product:
+                flash(f'שגיאה ביצירת מוצר: {error}', 'danger')
+                return redirect(url_for('products_page'))
+
+            # Additional fields not in the create_product service function
+            product.is_active = is_active
+            if cost is not None:
+                product.cost = cost
+
+            db.session.commit()
+            
+            flash('מוצר נוצר בהצלחה', 'success')
+            return redirect(url_for('products_page'))
+
+        except Exception as e:
+            flash(f'שגיאה ביצירת מוצר: {str(e)}', 'danger')
+            return redirect(url_for('products_page'))
+
+    @app.route('/products/get')
+    def get_product():
+        """Get product details for editing"""
+        try:
+            product_id = request.args.get('id')
+            if not product_id:
+                return jsonify({'status': 'error', 'message': 'Product ID required'}), 400
+
+            product = Product.query.get(product_id)
+            if not product:
+                return jsonify({'status': 'error', 'message': 'Product not found'}), 404
+
+            # Convert to dict
+            product_data = {
+                'id': product.id,
+                'name': product.name,
+                'description': product.description,
+                'price': product.price,
+                'sku': product.sku,
+                'category': product.category,
+                'business_category': product.business_category,
+                'is_service': product.is_service,
+                'is_active': product.is_active,
+                'cost': product.cost
+            }
+
+            return jsonify(product_data)
+
+        except Exception as e:
+            return jsonify({'status': 'error', 'message': str(e)}), 500
+
+    @app.route('/products/update', methods=['POST'])
+    def update_product():
+        """Update an existing product"""
+        try:
+            product_id = request.form.get('product_id')
+            if not product_id:
+                flash('מזהה מוצר נדרש', 'danger')
+                return redirect(url_for('products_page'))
+
+            # Get product
+            product = Product.query.get(product_id)
+            if not product:
+                flash('מוצר לא נמצא', 'danger')
+                return redirect(url_for('products_page'))
+
+            # Update fields
+            product.name = request.form.get('name')
+            product.description = request.form.get('description')
+            product.price = float(request.form.get('price', 0.0))
+            product.sku = request.form.get('sku')
+            product.category = request.form.get('category')
+            product.business_category = request.form.get('business_category')
+            product.is_service = 'is_service' in request.form
+            product.is_active = 'is_active' in request.form
+            
+            cost = request.form.get('cost')
+            if cost:
+                product.cost = float(cost)
+            else:
+                product.cost = None
+
+            product.updated_at = datetime.utcnow()
+
+            db.session.commit()
+            flash('מוצר עודכן בהצלחה', 'success')
+            return redirect(url_for('products_page'))
+
+        except Exception as e:
+            flash(f'שגיאה בעדכון מוצר: {str(e)}', 'danger')
+            return redirect(url_for('products_page'))
+
+    @app.route('/products/delete', methods=['POST'])
+    def delete_product_route():
+        """Delete a product"""
+        try:
+            product_id = request.form.get('product_id')
+            if not product_id:
+                flash('מזהה מוצר נדרש', 'danger')
+                return redirect(url_for('products_page'))
+
+            # Import here to avoid circular imports
+            from services.product_service import delete_product as delete_product_service
+            
+            # Try to delete the product
+            success, error = delete_product_service(product_id)
+            if not success:
+                flash(f'שגיאה במחיקת מוצר: {error}', 'danger')
+                return redirect(url_for('products_page'))
+
+            flash('מוצר נמחק בהצלחה', 'success')
+            return redirect(url_for('products_page'))
+
+        except Exception as e:
+            flash(f'שגיאה במחיקת מוצר: {str(e)}', 'danger')
+            return redirect(url_for('products_page'))
     
