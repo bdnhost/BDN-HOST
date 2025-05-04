@@ -391,29 +391,18 @@ class Customer(db.Model):
     address = db.Column(db.Text)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
-    notes = db.Column(db.Text, nullable=True)  # Customer notes
-    tags = db.Column(db.JSON, nullable=True)  # Customer tags as JSON array
-    preferences = db.Column(db.JSON, nullable=True)  # Customer preferences
-    language_preference = db.Column(db.String(10), default='he')  # Preferred language
-    lifetime_value = db.Column(db.Float, default=0.0)  # Customer lifetime value
-    
-    # Relationships
-    phone_number = db.relationship('PhoneNumber', backref='customers')
-    quotes = db.relationship('Quote', back_populates='customer', lazy='dynamic')
-    orders = db.relationship('Order', back_populates='customer', lazy='dynamic')
-    appointments = db.relationship('Appointment', back_populates='customer', lazy='dynamic')
     last_contact = db.Column(db.DateTime)
     lifetime_value = db.Column(db.Float, default=0.0)  # Monetary value of customer
-    custom_fields = db.Column(db.JSON)  # For any additional data
-    notes = db.Column(db.Text)
     status = db.Column(db.String(20), default='active')  # active, inactive, former
     
-    # New fields for enhanced customer experience
-    preferences = db.Column(db.JSON, default=dict)  # Store customer preferences like communication frequency, interests
-    tags = db.Column(db.JSON, default=list)  # Tags for easy customer segmentation
-    referral_source = db.Column(db.String(100))  # How they found about the business
-    birthday = db.Column(db.Date)  # For birthday promotions/greetings
+    # Enhanced customer fields
+    notes = db.Column(db.Text, nullable=True)  # Customer notes
+    custom_fields = db.Column(db.JSON, nullable=True)  # For any additional data
+    tags = db.Column(db.JSON, nullable=True, default=list)  # Tags for easy customer segmentation
+    preferences = db.Column(db.JSON, nullable=True, default=dict)  # Store customer preferences
     language_preference = db.Column(db.String(10), default='he')  # Preferred language
+    referral_source = db.Column(db.String(100))  # How they found about the business
+    birthday = db.Column(db.Date, nullable=True)  # For birthday promotions/greetings
     
     # Relationships
     phone_number = db.relationship('PhoneNumber', backref='customers', foreign_keys=[phone_number_id])
