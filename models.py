@@ -397,12 +397,205 @@ class Customer(db.Model):
     notes = db.Column(db.Text)
     status = db.Column(db.String(20), default='active')  # active, inactive, former
     
+    # New fields for enhanced customer experience
+    preferences = db.Column(db.JSON, default=dict)  # Store customer preferences like communication frequency, interests
+    tags = db.Column(db.JSON, default=list)  # Tags for easy customer segmentation
+    referral_source = db.Column(db.String(100))  # How they found about the business
+    birthday = db.Column(db.Date)  # For birthday promotions/greetings
+    language_preference = db.Column(db.String(10), default='he')  # Preferred language
+    
     # Relationships
     phone_number = db.relationship('PhoneNumber', backref='customers', foreign_keys=[phone_number_id])
     campaign_interactions = db.relationship('CampaignRecipient', backref='customer', foreign_keys='CampaignRecipient.customer_id')
+    quotes = db.relationship('Quote', backref='customer', lazy='dynamic', cascade='all, delete-orphan')
+    orders = db.relationship('Order', backref='customer', lazy='dynamic', cascade='all, delete-orphan')
+    appointments = db.relationship('Appointment', backref='customer', lazy='dynamic', cascade='all, delete-orphan')
     
     def __repr__(self):
         return f'<Customer {self.id} - {self.name}>'
+
+
+class QuoteStatus(str, Enum):
+    """Enumeration for quote status"""
+    DRAFT = 'draft'
+    SENT = 'sent'
+    VIEWED = 'viewed'
+    ACCEPTED = 'accepted'
+    REJECTED = 'rejected'
+    EXPIRED = 'expired'
+
+
+class Quote(db.Model):
+    """Price quotes for customers"""
+    id = db.Column(db.Integer, primary_key=True)
+    customer_id = db.Column(db.Integer, db.ForeignKey('customer.id'), nullable=False)
+    title = db.Column(db.String(200), nullable=False)
+    quote_number = db.Column(db.String(50), unique=True)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    valid_until = db.Column(db.Date)  # Expiration date
+    subtotal = db.Column(db.Float, default=0.0)  # Before tax/discounts
+    discount_amount = db.Column(db.Float, default=0.0)
+    discount_percentage = db.Column(db.Float, default=0.0)
+    tax_rate = db.Column(db.Float, default=17.0)  # Israel VAT
+    tax_amount = db.Column(db.Float, default=0.0)
+    total = db.Column(db.Float, default=0.0)
+    status = db.Column(db.String(20), default=QuoteStatus.DRAFT)
+    notes = db.Column(db.Text)
+    terms_conditions = db.Column(db.Text)
+    business_category = db.Column(db.String(50))  # Which business domain
+    currency = db.Column(db.String(3), default='ILS')  # ISO currency code
+    custom_fields = db.Column(db.JSON)  # Additional info
+    file_path = db.Column(db.String(255))  # Path to the PDF file
+    
+    # Relationships
+    items = db.relationship('QuoteItem', backref='quote', cascade='all, delete-orphan')
+    
+    def __repr__(self):
+        return f'<Quote {self.quote_number} - {self.total} {self.currency}>' 
+
+
+class QuoteItem(db.Model):
+    """Individual line items on a quote"""
+    id = db.Column(db.Integer, primary_key=True)
+    quote_id = db.Column(db.Integer, db.ForeignKey('quote.id'), nullable=False)
+    product_id = db.Column(db.Integer, db.ForeignKey('product.id'))
+    description = db.Column(db.String(200), nullable=False)
+    quantity = db.Column(db.Float, default=1.0)
+    unit_price = db.Column(db.Float, default=0.0)
+    discount_percentage = db.Column(db.Float, default=0.0)
+    item_total = db.Column(db.Float, default=0.0)
+    notes = db.Column(db.Text)
+    sort_order = db.Column(db.Integer, default=0)
+    
+    # Optional relationship to product
+    product = db.relationship('Product', backref='quote_items')
+    
+    def __repr__(self):
+        return f'<QuoteItem {self.description} - {self.quantity} x {self.unit_price}>'
+
+
+class OrderStatus(str, Enum):
+    """Enumeration for order status"""
+    PENDING = 'pending'
+    PROCESSING = 'processing'
+    COMPLETED = 'completed'
+    CANCELLED = 'cancelled'
+    REFUNDED = 'refunded'
+
+
+class Order(db.Model):
+    """Customer orders for products or services"""
+    id = db.Column(db.Integer, primary_key=True)
+    customer_id = db.Column(db.Integer, db.ForeignKey('customer.id'), nullable=False)
+    quote_id = db.Column(db.Integer, db.ForeignKey('quote.id'))  # Optional, if order came from a quote
+    order_number = db.Column(db.String(50), unique=True)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    completed_at = db.Column(db.DateTime)
+    subtotal = db.Column(db.Float, default=0.0)
+    discount_amount = db.Column(db.Float, default=0.0)
+    tax_amount = db.Column(db.Float, default=0.0)
+    total = db.Column(db.Float, default=0.0)
+    status = db.Column(db.String(20), default=OrderStatus.PENDING)
+    notes = db.Column(db.Text)
+    business_category = db.Column(db.String(50))  # Which business domain
+    currency = db.Column(db.String(3), default='ILS')  # ISO currency code
+    payment_status = db.Column(db.String(20), default='unpaid')
+    payment_method = db.Column(db.String(50))
+    shipping_address = db.Column(db.Text)
+    custom_fields = db.Column(db.JSON)  # Additional info
+    
+    # Relationships
+    quote = db.relationship('Quote', backref='orders')
+    items = db.relationship('OrderItem', backref='order', cascade='all, delete-orphan')
+    
+    def __repr__(self):
+        return f'<Order {self.order_number} - {self.status}>'
+
+
+class OrderItem(db.Model):
+    """Individual line items in an order"""
+    id = db.Column(db.Integer, primary_key=True)
+    order_id = db.Column(db.Integer, db.ForeignKey('order.id'), nullable=False)
+    product_id = db.Column(db.Integer, db.ForeignKey('product.id'))
+    description = db.Column(db.String(200), nullable=False)
+    quantity = db.Column(db.Float, default=1.0)
+    unit_price = db.Column(db.Float, default=0.0)
+    discount_percentage = db.Column(db.Float, default=0.0)
+    item_total = db.Column(db.Float, default=0.0)
+    notes = db.Column(db.Text)
+    status = db.Column(db.String(20), default='pending')  # pending, delivered, refunded
+    
+    # Optional relationship to product
+    product = db.relationship('Product', backref='order_items')
+    
+    def __repr__(self):
+        return f'<OrderItem {self.description} - {self.quantity} x {self.unit_price}>'
+
+
+class AppointmentStatus(str, Enum):
+    """Enumeration for appointment status"""
+    SCHEDULED = 'scheduled'
+    CONFIRMED = 'confirmed'
+    COMPLETED = 'completed'
+    CANCELLED = 'cancelled'
+    RESCHEDULED = 'rescheduled'
+    NO_SHOW = 'no_show'
+
+
+class Appointment(db.Model):
+    """Customer appointments and meetings"""
+    id = db.Column(db.Integer, primary_key=True)
+    customer_id = db.Column(db.Integer, db.ForeignKey('customer.id'), nullable=False)
+    title = db.Column(db.String(200), nullable=False)
+    description = db.Column(db.Text)
+    start_time = db.Column(db.DateTime, nullable=False)
+    end_time = db.Column(db.DateTime, nullable=False)
+    location = db.Column(db.String(200))  # Physical or virtual meeting place
+    meeting_link = db.Column(db.String(255))  # For virtual meetings
+    status = db.Column(db.String(20), default=AppointmentStatus.SCHEDULED)
+    notes = db.Column(db.Text)
+    reminder_sent = db.Column(db.Boolean, default=False)
+    business_category = db.Column(db.String(50))  # Which business domain
+    custom_fields = db.Column(db.JSON)  # Additional info
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    
+    def __repr__(self):
+        return f'<Appointment {self.title} - {self.start_time.strftime("%Y-%m-%d %H:%M")}>'
+
+
+class ProductCategory(str, Enum):
+    """Enumeration for product categories"""
+    REAL_ESTATE = 'real_estate'
+    WEB_DEVELOPMENT = 'web_development'
+    EDUCATION = 'education'
+    CONSULTATION = 'consultation'
+    GENERAL = 'general'
+
+
+class Product(db.Model):
+    """Products and services offered to customers"""
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(200), nullable=False)
+    description = db.Column(db.Text)
+    sku = db.Column(db.String(50), unique=True)  # Stock keeping unit
+    price = db.Column(db.Float, default=0.0)
+    sale_price = db.Column(db.Float)  # Optional sale price
+    cost = db.Column(db.Float)  # Cost price for profit calculation
+    category = db.Column(db.String(50), nullable=False)  # Uses ProductCategory enum
+    business_category = db.Column(db.String(50))  # Which business domain
+    is_active = db.Column(db.Boolean, default=True)
+    is_service = db.Column(db.Boolean, default=False)  # True for services, False for physical products
+    tax_rate = db.Column(db.Float, default=17.0)  # Israel VAT
+    notes = db.Column(db.Text)
+    image_path = db.Column(db.String(255))  # Path to product image
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    
+    def __repr__(self):
+        return f'<Product {self.name} - {self.price}>'
 
 
 class CampaignStatus(str, Enum):
