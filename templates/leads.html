@@ -161,7 +161,7 @@
                                     <th scope="col">רמת עניין</th>
                                     <th scope="col">תאריך יצירה</th>
                                     <th scope="col">מעקב הבא</th>
-                                    <th scope="col" style="min-width: 220px;">פעולות</th>
+                                    <th scope="col" style="min-width: 280px;">פעולות</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -230,27 +230,27 @@
                                         {% endif %}
                                     </td>
                                     <td>
-                                        <div class="d-flex gap-2 justify-content-center">
-                                            <a href="{{ url_for('view_lead', lead_id=lead.id) }}" class="btn btn-primary py-1 px-3" title="צפה בפרטי הליד">
-                                                <i class="bi bi-eye"></i> צפה
+                                        <div class="d-flex justify-content-center gap-1">
+                                            <a href="{{ url_for('view_lead', lead_id=lead.id) }}" class="btn btn-outline-info btn-action-icon" data-bs-toggle="tooltip" title="צפה בפרטי הליד">
+                                                <i class="bi bi-eye"></i>
                                             </a>
-                                            <button class="btn btn-secondary py-1 px-3" onclick="openEditLeadModal({{ lead.id }})" title="ערוך ליד">
-                                                <i class="bi bi-pencil"></i> ערוך
+                                            <button class="btn btn-outline-primary btn-action-icon" onclick="openEditLeadModal({{ lead.id }})" data-bs-toggle="tooltip" title="ערוך ליד">
+                                                <i class="bi bi-pencil"></i>
                                             </button>
-                                            <div class="dropdown">
-                                                <button class="btn btn-dark py-1 px-3 dropdown-toggle" type="button" id="dropdownMenuButton{{ lead.id }}" data-bs-toggle="dropdown" aria-expanded="false">
-                                                    <i class="bi bi-gear"></i> פעולות
-                                                </button>
-                                                <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end" aria-labelledby="dropdownMenuButton{{ lead.id }}">
-                                                    {% if lead.status != 'converted' %}
-                                                    <li><a class="dropdown-item" href="#" onclick="openConvertLeadModal({{ lead.id }}); return false;"><i class="bi bi-arrow-right me-2"></i>המר ללקוח</a></li>
-                                                    {% endif %}
-                                                    <li><a class="dropdown-item" href="#"><i class="bi bi-calendar-plus me-2"></i>קבע פגישת מעקב</a></li>
-                                                    <li><a class="dropdown-item" href="#"><i class="bi bi-chat-dots me-2"></i>שלח SMS</a></li>
-                                                    <li><hr class="dropdown-divider"></li>
-                                                    <li><a class="dropdown-item text-danger" href="#"><i class="bi bi-trash me-2"></i>מחק</a></li>
-                                                </ul>
-                                            </div>
+                                            {% if lead.status != 'converted' %}
+                                            <button class="btn btn-outline-success btn-action-icon" onclick="openConvertLeadModal({{ lead.id }})" data-bs-toggle="tooltip" title="המר ללקוח">
+                                                <i class="bi bi-arrow-right"></i>
+                                            </button>
+                                            {% endif %}
+                                            <button class="btn btn-outline-warning btn-action-icon" onclick="scheduleFollowUpModal({{ lead.id }})" data-bs-toggle="tooltip" title="קבע פגישת מעקב">
+                                                <i class="bi bi-calendar-plus"></i>
+                                            </button>
+                                            <button class="btn btn-outline-secondary btn-action-icon" onclick="sendSmsModal({{ lead.id }})" data-bs-toggle="tooltip" title="שלח SMS">
+                                                <i class="bi bi-chat-dots"></i>
+                                            </button>
+                                            <button class="btn btn-outline-danger btn-action-icon" onclick="confirmDeleteLead({{ lead.id }})" data-bs-toggle="tooltip" title="מחק ליד">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
                                         </div>
                                     </td>
                                 </tr>
@@ -484,5 +484,57 @@
             });
         }
     });
+    
+    // Initialize tooltips
+    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+    var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl)
+    })
+    
+    // Add function for confirm delete
+    function confirmDeleteLead(leadId) {
+        if (confirm('האם למחוק ליד זה? פעולה זו אינה ניתנת לביטול.')) {
+            bulkDelete('leads', [leadId], function() {
+                const row = document.querySelector('tr[data-id="' + leadId + '"]');
+                if (row) row.remove();
+            });
+        }
+    }
+    
+    // Add function for SMS modal
+    function sendSmsModal(leadId) {
+        // Redirect to send message page with pre-filled lead ID
+        window.location.href = '/send_message?lead_id=' + leadId;
+    }
+    
+    // Add function for follow-up modal
+    function scheduleFollowUpModal(leadId) {
+        // For now just show an alert, we'll implement the modal later
+        alert('פונקציה זו תזמן פגישת מעקב לליד #' + leadId);
+    }
 </script>
+
+<style>
+    /* Action button styling */
+    .btn-action-icon {
+        width: 38px;
+        height: 38px;
+        padding: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        transition: all 0.2s ease;
+    }
+    
+    .btn-action-icon i {
+        font-size: 1rem;
+    }
+    
+    .btn-action-icon:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 3px 5px rgba(0,0,0,0.2);
+    }
+</style>
+
 {% endblock %}
