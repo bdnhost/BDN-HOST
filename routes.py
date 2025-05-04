@@ -1085,6 +1085,63 @@ def register_routes(app):
             logger.error(f"Error updating customer: {str(e)}", exc_info=True)
             return jsonify({'status': 'error', 'message': str(e)}), 500
             
+    @app.route('/customer/<int:customer_id>/edit', methods=['GET', 'POST'])
+    def edit_customer_details(customer_id):
+        """Edit customer details"""
+        try:
+            customer = get_customer_by_id(customer_id)
+            if not customer:
+                flash('לקוח לא נמצא', 'error')
+                return redirect(url_for('customers_page'))
+            
+            if request.method == 'POST':
+                # Get form data
+                name = request.form.get('name')
+                email = request.form.get('email')
+                phone_number = request.form.get('phone_number')
+                business_category = request.form.get('business_category')
+                customer_type = request.form.get('customer_type')
+                company_name = request.form.get('company_name')
+                address = request.form.get('address')
+                notes = request.form.get('notes')
+                
+                # Update customer
+                success, error = update_customer(
+                    customer_id,
+                    name=name,
+                    email=email,
+                    business_category=business_category,
+                    customer_type=customer_type,
+                    company_name=company_name,
+                    address=address,
+                    notes=notes
+                )
+                
+                if not success:
+                    flash(f'שגיאה בעדכון פרטי לקוח: {error}', 'danger')
+                    return redirect(url_for('customer_detail', customer_id=customer_id))
+                
+                # Handle phone number update if needed
+                if phone_number and customer.phone_number and phone_number != customer.phone_number.number:
+                    # Check if phone number already exists
+                    existing_phone = PhoneNumber.query.filter_by(number=phone_number).first()
+                    if existing_phone and existing_phone.id != customer.phone_number.id:
+                        flash(f'מספר הטלפון {phone_number} כבר קיים במערכת', 'danger')
+                    else:
+                        # Update the existing phone number record
+                        customer.phone_number.number = phone_number
+                        db.session.commit()
+                
+                flash('פרטי הלקוח עודכנו בהצלחה', 'success')
+                return redirect(url_for('customer_detail', customer_id=customer_id))
+            
+            # GET - display edit form with current customer data
+            return render_template('edit_customer.html', customer=customer)
+            
+        except Exception as e:
+            flash(f'שגיאה בעריכת פרטי לקוח: {str(e)}', 'danger')
+            return redirect(url_for('customer_detail', customer_id=customer_id))
+    
     @app.route('/customer/<int:customer_id>/update_notes', methods=['POST'])
     def update_customer_notes(customer_id):
         """Update customer notes"""
@@ -2236,52 +2293,8 @@ def register_routes(app):
                             today=today)
     
     
-    @app.route('/customer/<int:customer_id>/edit', methods=['POST'])
-    def edit_customer_details(customer_id):
-        """Edit customer information"""
-        try:
-            customer = get_customer_by_id(customer_id)
-            if not customer:
-                flash('לקוח לא נמצא', 'error')
-                return redirect(url_for('customers_page'))
-            
-            # Get form data
-            name = request.form.get('name')
-            email = request.form.get('email')
-            phone_number = request.form.get('phone_number')
-            business_category = request.form.get('business_category')
-            customer_type = request.form.get('customer_type')
-            company_name = request.form.get('company_name')
-            address = request.form.get('address')
-            notes = request.form.get('notes')
-            
-            # Update customer
-            success, error = update_customer(
-                customer_id,
-                name=name,
-                email=email,
-                business_category=business_category,
-                customer_type=customer_type,
-                company_name=company_name,
-                address=address,
-                notes=notes
-            )
-            
-            if not success:
-                flash(f'שגיאה בעדכון פרטי לקוח: {error}', 'danger')
-                return redirect(url_for('customer_detail', customer_id=customer_id))
-            
-            # Handle phone number update if needed
-            if phone_number and phone_number != customer.phone_number.number:
-                # TODO: Implement phone number update logic
-                pass
-            
-            flash('פרטי הלקוח עודכנו בהצלחה', 'success')
-            return redirect(url_for('customer_detail', customer_id=customer_id))
-        
-        except Exception as e:
-            flash(f'שגיאה בעדכון פרטי לקוח: {str(e)}', 'danger')
-            return redirect(url_for('customer_detail', customer_id=customer_id))
+    # This route was a duplicate and has been removed to fix the conflict with edit_customer_details
+    # Now using the implementation at line ~1089 that has both GET and POST methods
     
     
     @app.route('/customer/<int:customer_id>/preferences', methods=['POST'])

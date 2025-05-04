@@ -1,0 +1,176 @@
+{% extends "layout.html" %}
+
+{% block title %}הצעת מחיר {{ quote.id }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card shadow mb-4">
+                <div class="card-header d-flex flex-row align-items-center justify-content-between">
+                    <h4 class="m-0 fw-bold">הצעת מחיר: {{ quote.title }}</h4>
+                    <div>
+                        <a href="{{ url_for('customer_detail', customer_id=customer.id) }}" class="btn btn-sm btn-outline-secondary">
+                            <i class="fas fa-arrow-right"></i> חזרה לפרטי לקוח
+                        </a>
+                        <a href="{{ url_for('edit_quote', quote_id=quote.id) }}" class="btn btn-sm btn-outline-primary">
+                            <i class="fas fa-edit"></i> ערוך
+                        </a>
+                        <button type="button" class="btn btn-sm btn-outline-success" data-bs-toggle="modal" data-bs-target="#createOrderModal">
+                            <i class="fas fa-check"></i> צור הזמנה
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteQuoteModal">
+                            <i class="fas fa-trash-alt"></i> מחק
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h5>פרטי לקוח</h5>
+                            <div class="mb-1"><strong>לקוח:</strong> {{ customer.name }}</div>
+                            {% if customer.company_name %}
+                            <div class="mb-1"><strong>חברה:</strong> {{ customer.company_name }}</div>
+                            {% endif %}
+                            <div class="mb-1"><strong>טלפון:</strong> {{ customer.phone_number.number if customer.phone_number else '' }}</div>
+                            {% if customer.email %}
+                            <div class="mb-1"><strong>דואר אלקטרוני:</strong> {{ customer.email }}</div>
+                            {% endif %}
+                            {% if customer.address %}
+                            <div class="mb-1"><strong>כתובת:</strong> {{ customer.address }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6 text-md-end">
+                            <h5>פרטי הצעה</h5>
+                            <div class="mb-1"><strong>מספר הצעה:</strong> {{ quote.id }}</div>
+                            <div class="mb-1"><strong>תאריך:</strong> {{ quote.created_at|localtime }}</div>
+                            <div class="mb-1"><strong>בתוקף עד:</strong> {{ (quote.created_at + timedelta(days=quote.valid_days))|localtime }}</div>
+                            <div class="mb-1"><strong>קטגוריה:</strong> 
+                                {% if quote.business_category == 'real_estate' %}
+                                    נדל"ן
+                                {% elif quote.business_category == 'web_development' %}
+                                    פיתוח אתרים
+                                {% elif quote.business_category == 'education' %}
+                                    הדרכות
+                                {% else %}
+                                    כללי
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive mt-4">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th scope="col">#</th>
+                                    <th scope="col">תיאור</th>
+                                    <th scope="col" class="text-center">כמות</th>
+                                    <th scope="col" class="text-end">מחיר יחידה</th>
+                                    <th scope="col" class="text-end">סה"כ</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in quote.items %}
+                                <tr>
+                                    <td>{{ loop.index }}</td>
+                                    <td>{{ item.description }}</td>
+                                    <td class="text-center">{{ item.quantity }}</td>
+                                    <td class="text-end">₪{{ '%.2f'|format(item.unit_price) }}</td>
+                                    <td class="text-end">₪{{ '%.2f'|format(item.quantity * item.unit_price) }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <td colspan="4" class="text-end"><strong>סה"כ לתשלום:</strong></td>
+                                    <td class="text-end"><strong>₪{{ '%.2f'|format(quote.total_amount) }}</strong></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+
+                    {% if quote.notes %}
+                    <div class="mt-4">
+                        <h5>הערות</h5>
+                        <p>{{ quote.notes|nl2br }}</p>
+                    </div>
+                    {% endif %}
+
+                    {% if quote.terms %}
+                    <div class="mt-4">
+                        <h5>תנאים והגבלות</h5>
+                        <p>{{ quote.terms|nl2br }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Quote Modal -->
+<div class="modal fade" id="deleteQuoteModal" tabindex="-1" aria-labelledby="deleteQuoteModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deleteQuoteModalLabel">אישור מחיקה</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                האם אתה בטוח שברצונך למחוק את הצעת המחיר הזו? פעולה זו אינה ניתנת לשחזור.
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ביטול</button>
+                <form action="{{ url_for('delete_quote_route', quote_id=quote.id) }}" method="post">
+                    <button type="submit" class="btn btn-danger">מחק</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Create Order Modal -->
+<div class="modal fade" id="createOrderModal" tabindex="-1" aria-labelledby="createOrderModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form action="{{ url_for('create_order_from_quote_route', quote_id=quote.id) }}" method="post">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="createOrderModalLabel">יצירת הזמנה מהצעת מחיר</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="paymentMethod" class="form-label">אמצעי תשלום</label>
+                        <select class="form-select" id="paymentMethod" name="payment_method" required>
+                            <option value="credit_card">כרטיס אשראי</option>
+                            <option value="bank_transfer">העברה בנקאית</option>
+                            <option value="cash">מזומן</option>
+                            <option value="check">צ'ק</option>
+                            <option value="paypal">PayPal</option>
+                            <option value="bit">Bit</option>
+                            <option value="other">אחר</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="paymentStatus" class="form-label">סטטוס תשלום</label>
+                        <select class="form-select" id="paymentStatus" name="payment_status">
+                            <option value="unpaid">טרם שולם</option>
+                            <option value="partial">שולם חלקית</option>
+                            <option value="paid">שולם במלואו</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="shippingAddress" class="form-label">כתובת למשלוח (אם רלוונטי)</label>
+                        <textarea class="form-control" id="shippingAddress" name="shipping_address" rows="3">{{ customer.address or '' }}</textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ביטול</button>
+                    <button type="submit" class="btn btn-primary">צור הזמנה</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
