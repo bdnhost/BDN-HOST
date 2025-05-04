@@ -161,10 +161,26 @@
                 </div>
                 <div class="card-body">
                     {% if lead.phone_number.messages_sent %}
-                    <div class="message-history">
+                    <div class="message-filters">
+                        <div class="message-sort">
+                            <label class="me-2">מיין לפי:</label>
+                            <select class="form-select form-select-sm" id="messageSortOrder">
+                                <option value="newest">חדש לישן</option>
+                                <option value="oldest">ישן לחדש</option>
+                            </select>
+                        </div>
+                        <div class="message-search">
+                            <i class="bi bi-search"></i>
+                            <input type="text" class="form-control form-control-sm" id="messageSearchInput" placeholder="חיפוש בהודעות...">
+                        </div>
+                    </div>
+                    
+                    <div class="message-history" id="messageHistoryContainer">
+                        <!-- Messages will be loaded here by JavaScript -->
                         {% for thread in lead.phone_number.threads %}
-                            {% for message in thread.messages %}
-                                <div class="message-item {% if message.direction == 'outbound' %}outbound{% else %}inbound{% endif %}">
+                            {% set messages = thread.messages|sort(attribute='sent_at', reverse=True) %}
+                            {% for message in messages %}
+                                <div class="message-item {% if message.direction == 'outbound' %}outbound{% else %}inbound{% endif %}" data-message-id="{{ message.id }}" data-message-date="{{ message.sent_at.strftime('%Y-%m-%d %H:%M:%S') }}">
                                     <div class="message-content">
                                         <div class="message-text">{{ message.content }}</div>
                                         <div class="message-meta">
@@ -183,6 +199,15 @@
                                         </div>
                                     </div>
                                 </div>
+                                {% if not loop.last %}
+                                    {% set current_date = message.sent_at.date() %}
+                                    {% set next_date = messages[loop.index].sent_at.date() %}
+                                    {% if current_date != next_date %}
+                                        <div class="message-separator" data-date="{{ next_date.strftime('%Y-%m-%d') }}">
+                                            {{ next_date.strftime('%d/%m/%Y') }}
+                                        </div>
+                                    {% endif %}
+                                {% endif %}
                             {% endfor %}
                         {% endfor %}
                     </div>
@@ -670,6 +695,95 @@
             document.querySelector('.character-count').classList.remove('text-danger');
         }
     });
+    
+    // Message history sorting and filtering
+    if (document.getElementById('messageSortOrder')) {
+        document.getElementById('messageSortOrder').addEventListener('change', function() {
+            sortMessages(this.value);
+        });
+        
+        document.getElementById('messageSearchInput').addEventListener('input', function() {
+            filterMessages(this.value);
+        });
+        
+        // Initial sort (newest first)
+        sortMessages('newest');
+    }
+    
+    function sortMessages(order) {
+        const container = document.getElementById('messageHistoryContainer');
+        const messages = Array.from(container.querySelectorAll('.message-item'));
+        
+        // Sort messages by date
+        messages.sort((a, b) => {
+            const dateA = new Date(a.dataset.messageDate);
+            const dateB = new Date(b.dataset.messageDate);
+            
+            if (order === 'newest') {
+                return dateB - dateA;
+            } else {
+                return dateA - dateB;
+            }
+        });
+        
+        // Clear container
+        while (container.firstChild) {
+            container.removeChild(container.firstChild);
+        }
+        
+        // Re-append messages in new order
+        let previousDate = null;
+        messages.forEach((message, index) => {
+            const messageDate = new Date(message.dataset.messageDate);
+            const currentDate = new Date(messageDate.getFullYear(), messageDate.getMonth(), messageDate.getDate());
+            
+            // Add date separator if needed
+            if (previousDate && currentDate.getTime() !== previousDate.getTime()) {
+                const separator = document.createElement('div');
+                separator.className = 'message-separator';
+                separator.textContent = currentDate.toLocaleDateString('he-IL');
+                separator.dataset.date = currentDate.toISOString().split('T')[0];
+                container.appendChild(separator);
+            }
+            
+            container.appendChild(message);
+            previousDate = currentDate;
+        });
+        
+        // Apply current search filter
+        const searchTerm = document.getElementById('messageSearchInput').value;
+        if (searchTerm) {
+            filterMessages(searchTerm);
+        }
+    }
+    
+    function filterMessages(searchTerm) {
+        const container = document.getElementById('messageHistoryContainer');
+        const messages = container.querySelectorAll('.message-item');
+        const separators = container.querySelectorAll('.message-separator');
+        searchTerm = searchTerm.toLowerCase();
+        
+        let visibleDates = new Set();
+        
+        // Filter messages
+        messages.forEach(message => {
+            const messageText = message.querySelector('.message-text').textContent.toLowerCase();
+            const isVisible = messageText.includes(searchTerm);
+            message.style.display = isVisible ? '' : 'none';
+            
+            // Track dates of visible messages
+            if (isVisible) {
+                const messageDate = new Date(message.dataset.messageDate);
+                visibleDates.add(messageDate.toISOString().split('T')[0]);
+            }
+        });
+        
+        // Show/hide date separators
+        separators.forEach(separator => {
+            const separatorDate = separator.dataset.date;
+            separator.style.display = visibleDates.has(separatorDate) ? '' : 'none';
+        });
+    }
     
     // Load templates on modal open
     document.getElementById('sendMessageModal').addEventListener('show.bs.modal', function() {

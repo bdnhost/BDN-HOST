@@ -1,5 +1,120 @@
 /* Custom styles for SMS Dashboard */
 
+/* Message history styling */
+.message-history {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  max-height: 400px;
+  overflow-y: auto;
+  padding-right: 10px;
+}
+
+.message-item {
+  display: flex;
+  flex-direction: column;
+  max-width: 85%;
+  padding: 0.75rem 1rem;
+  border-radius: 1rem;
+  position: relative;
+  margin-bottom: 8px;
+}
+
+.message-item.inbound {
+  align-self: flex-start;
+  background-color: var(--bs-dark);
+  border: 1px solid var(--bs-border-color);
+}
+
+.message-item.outbound {
+  align-self: flex-end;
+  background-color: var(--bs-primary-bg-subtle);
+  color: var(--bs-primary-text-emphasis);
+}
+
+.message-content {
+  display: flex;
+  flex-direction: column;
+}
+
+.message-text {
+  margin-bottom: 0.5rem;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.message-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  color: var(--bs-secondary-color);
+  margin-top: 4px;
+}
+
+.message-time {
+  font-size: 0.75rem;
+}
+
+.message-status {
+  margin-left: 8px;
+}
+
+.message-separator {
+  text-align: center;
+  color: var(--bs-secondary-color);
+  font-size: 0.8rem;
+  margin: 1rem 0;
+  position: relative;
+}
+
+.message-separator::before, 
+.message-separator::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 42%;
+  height: 1px;
+  background-color: var(--bs-border-color);
+}
+
+.message-separator::before {
+  left: 0;
+}
+
+.message-separator::after {
+  right: 0;
+}
+
+.message-filters {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.message-sort {
+  display: flex;
+  align-items: center;
+}
+
+.message-search {
+  position: relative;
+}
+
+.message-search .bi-search {
+  position: absolute;
+  left: 0.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--bs-secondary-color);
+}
+
+.message-search input {
+  padding-left: 2.5rem;
+}
+
 /* Loading overlay for bulk operations */
 .loading-overlay {
   position: fixed;
