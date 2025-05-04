@@ -37,17 +37,54 @@ class LeadImportService:
         try:
             # Process based on file type
             if extension == 'csv':
-                df = pd.read_csv(file)
+                try:
+                    # Try standard CSV reading first
+                    df = pd.read_csv(file)
+                except Exception as csv_error:
+                    # If failed, try with more flexible CSV parsing options
+                    logger.info(f"Standard CSV parsing failed, trying with flexible options: {str(csv_error)}")
+                    file.seek(0)  # Reset file pointer
+                    try:
+                        # Try with quotechar to handle fields with commas
+                        df = pd.read_csv(
+                            file,
+                            quotechar='"',  # Use double-quote as quote character
+                            escapechar='\\',  # Use backslash as escape character
+                            on_bad_lines='skip'  # Skip problematic lines
+                        )
+                    except Exception as flexible_csv_error:
+                        # If still failing, try reading with different delimiter detection
+                        logger.info(f"Flexible CSV parsing failed, trying with delimiter detection: {str(flexible_csv_error)}")
+                        file.seek(0)  # Reset file pointer
+                        try:
+                            # Read as plain text to detect the delimiter
+                            raw_data = file.read().decode('utf-8', errors='replace')
+                            # Check for semicolon delimiter (common in some regions)
+                            if ';' in raw_data.split('\n')[0]:
+                                delimiter = ';'
+                            else:
+                                delimiter = ','
+                            
+                            # Try again with detected delimiter
+                            df = pd.read_csv(
+                                io.StringIO(raw_data),
+                                delimiter=delimiter,
+                                quotechar='"',
+                                escapechar='\\',
+                                on_bad_lines='skip'
+                            )
+                        except Exception as final_error:
+                            return {'success': False, 'message': 'יש בעיה בפורמט הקובץ. וודא שאין פסיקים בתוך השדות או שהשדות עם פסיקים נמצאים בתוך גרשיים. רקע: ' + str(final_error)}
             elif extension in ['xlsx', 'xls']:
                 df = pd.read_excel(file)
             else:
-                return {'success': False, 'message': 'Unsupported file format. Please upload CSV or Excel file.'}
+                return {'success': False, 'message': 'פורמט קובץ לא נתמך. יש להעלות קובץ CSV או Excel בלבד.'}
             
             return self.process_dataframe(df, business_category, campaign_id, auto_analyze, skip_existing)
             
         except Exception as e:
             logger.error(f"Error processing lead import file: {str(e)}")
-            return {'success': False, 'message': f'Error processing file: {str(e)}'}
+            return {'success': False, 'message': f'שגיאה בעיבוד הקובץ: {str(e)}'}
     
     def process_dataframe(self, df, business_category=None, campaign_id=None, 
                          auto_analyze=True, skip_existing=True):
@@ -66,7 +103,7 @@ class LeadImportService:
         """
         # Check if required columns exist
         if 'phone_number' not in df.columns:
-            return {'success': False, 'message': 'The file must contain a "phone_number" column'}
+            return {'success': False, 'message': 'הקובץ חייב להכיל עמודה בשם "phone_number"'}
         
         # Initialize counters for summary
         total_rows = len(df)
@@ -84,7 +121,7 @@ class LeadImportService:
         if campaign_id:
             campaign = Campaign.query.get(campaign_id)
             if not campaign:
-                return {'success': False, 'message': f'Campaign with ID {campaign_id} not found'}
+                return {'success': False, 'message': f'קמפיין עם מזהה {campaign_id} לא נמצא'}
         
         # Process each lead
         for index, row in df.iterrows():
@@ -94,7 +131,7 @@ class LeadImportService:
                 # Skip if empty phone number
                 if not phone_number:
                     skipped_count += 1
-                    errors.append(f"Row {index+2}: Empty phone number")
+                    errors.append(f"שורה {index+2}: מספר טלפון ריק")
                     continue
                 
                 # Check if phone number already exists and handle according to skip_existing setting
@@ -171,7 +208,7 @@ class LeadImportService:
                 
             except Exception as e:
                 error_count += 1
-                errors.append(f"Row {index+2}: {str(e)}")
+                errors.append(f"שורה {index+2}: {str(e)}")
                 logger.error(f"Error processing lead at row {index+2}: {str(e)}")
         
         # Commit all changes at once
@@ -179,7 +216,7 @@ class LeadImportService:
             db.session.commit()
         except Exception as e:
             db.session.rollback()
-            return {'success': False, 'message': f'Database error: {str(e)}'}
+            return {'success': False, 'message': f'שגיאת מסד נתונים: {str(e)}'}
         
         # Return summary
         return {
