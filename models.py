@@ -4,6 +4,7 @@ import secrets
 from datetime import datetime
 from enum import Enum
 from app import db
+from services.datetime_service import now as local_now
 
 
 class PhoneNumber(db.Model):

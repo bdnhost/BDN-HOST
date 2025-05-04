@@ -35,5 +35,9 @@ class Config:
     # קבוע המוגדר כמספר הטלפון של השולח
     DEFAULT_SENDER_NUMBER = "0532062346"
     
+    # Timezone settings - Jerusalem timezone (UTC+3)
+    TIMEZONE = os.environ.get("TIMEZONE", "Asia/Jerusalem")
+    TIMEZONE_OFFSET = 3  # Hours ahead of UTC for Israel
+    
     # Logging configuration
     LOG_LEVEL = os.environ.get("LOG_LEVEL", "DEBUG")
