@@ -122,7 +122,7 @@
                                     <th scope="col">סוג</th>
                                     <th scope="col">ערך</th>
                                     <th scope="col">קשר אחרון</th>
-                                    <th scope="col">פעולות</th>
+                                    <th scope="col" style="min-width: 280px;">פעולות</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -169,24 +169,25 @@
                                     <td>₪{{ '{:,.0f}'.format(customer.lifetime_value or 0) }}</td>
                                     <td>{{ customer.last_contact.strftime('%d/%m/%Y %H:%M') if customer.last_contact else '-' }}</td>
                                     <td>
-                                        <div class="btn-group">
-                                            <a href="{{ url_for('view_customer', customer_id=customer.id) }}" class="btn btn-sm btn-outline-primary">
+                                        <div class="d-flex justify-content-center gap-1">
+                                            <a href="{{ url_for('view_customer', customer_id=customer.id) }}" class="btn btn-outline-info btn-action-icon" data-bs-toggle="tooltip" title="צפה בפרטי הלקוח">
                                                 <i class="bi bi-eye"></i>
                                             </a>
-                                            <button class="btn btn-sm btn-outline-secondary" onclick="openEditCustomerModal({{ customer.id }})">
+                                            <button class="btn btn-outline-primary btn-action-icon" onclick="openEditCustomerModal({{ customer.id }})" data-bs-toggle="tooltip" title="ערוך לקוח">
                                                 <i class="bi bi-pencil"></i>
                                             </button>
-                                            <div class="dropdown">
-                                                <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" id="dropdownMenuButton{{ customer.id }}" data-bs-toggle="dropdown" aria-expanded="false">
-                                                    <i class="bi bi-three-dots-vertical"></i>
-                                                </button>
-                                                <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownMenuButton{{ customer.id }}">
-                                                    <li><a class="dropdown-item" href="#" onclick="createCampaignForCustomer({{ customer.id }}); return false;">צור קמפיין</a></li>
-                                                    <li><a class="dropdown-item" href="#">שלח SMS</a></li>
-                                                    <li><hr class="dropdown-divider"></li>
-                                                    <li><a class="dropdown-item text-danger" href="#">שנה סטטוס ל"לא פעיל"</a></li>
-                                                </ul>
-                                            </div>
+                                            <button class="btn btn-outline-success btn-action-icon" onclick="createCampaignForCustomer({{ customer.id }})" data-bs-toggle="tooltip" title="צור קמפיין">
+                                                <i class="bi bi-megaphone"></i>
+                                            </button>
+                                            <button class="btn btn-outline-secondary btn-action-icon" onclick="sendSmsToCustomer({{ customer.id }})" data-bs-toggle="tooltip" title="שלח SMS">
+                                                <i class="bi bi-chat-dots"></i>
+                                            </button>
+                                            <button class="btn btn-outline-warning btn-action-icon" onclick="toggleCustomerStatus({{ customer.id }})" data-bs-toggle="tooltip" title="שנה סטטוס">
+                                                <i class="bi bi-toggle-on"></i>
+                                            </button>
+                                            <button class="btn btn-outline-danger btn-action-icon" onclick="confirmDeleteCustomer({{ customer.id }})" data-bs-toggle="tooltip" title="מחק לקוח">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
                                         </div>
                                     </td>
                                 </tr>
@@ -315,21 +316,10 @@
             feather.replace();
         }
         
-        // Update the delete/inactive link in dropdown to use the bulk delete function
-        document.querySelectorAll('.text-danger').forEach(function(link) {
-            if (link.textContent.trim() === 'שנה סטטוס ל"לא פעיל"') {
-                link.addEventListener('click', function(e) {
-                    e.preventDefault();
-                    const row = this.closest('tr');
-                    if (row && row.dataset.id) {
-                        if (confirm('האם למחוק לקוח זה? פעולה זו אינה ניתנת לביטול.')) {
-                            bulkDelete('customers', [row.dataset.id], function() {
-                                row.remove();
-                            });
-                        }
-                    }
-                });
-            }
+        // Initialize tooltips
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl)
         });
     });
     
@@ -351,6 +341,28 @@
     function openEditCustomerModal(customerId) {
         // TODO: Implement customer editing
         alert(`עריכת לקוח #${customerId} - יושלם בקרוב`); // Placeholder
+    }
+    
+    // Send SMS to customer function
+    function sendSmsToCustomer(customerId) {
+        // Redirect to send message page with pre-filled customer ID
+        window.location.href = '/send_message?customer_id=' + customerId;
+    }
+    
+    // Toggle customer status function
+    function toggleCustomerStatus(customerId) {
+        // For now just show an alert, we'll implement this later
+        alert(`שינוי סטטוס לקוח #${customerId} - יושלם בקרוב`);
+    }
+    
+    // Confirm delete customer function
+    function confirmDeleteCustomer(customerId) {
+        if (confirm('האם למחוק לקוח זה? פעולה זו אינה ניתנת לביטול.')) {
+            bulkDelete('customers', [customerId], function() {
+                const row = document.querySelector('tr[data-id="' + customerId + '"]');
+                if (row) row.remove();
+            });
+        }
     }
 </script>
 {% endblock %}
