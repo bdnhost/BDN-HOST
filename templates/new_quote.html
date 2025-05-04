@@ -1,416 +1,377 @@
 {% extends "base.html" %}
 
-{% block title %}הצעת מחיר חדשה - {{ customer.name }}{% endblock %}
+{% block title %}הצעת מחיר חדשה ל{{ customer.name }}{% endblock %}
 
 {% block content %}
 <div class="container mt-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1>הצעת מחיר חדשה</h1>
-        <a href="{{ url_for('customer_detail', customer_id=customer.id) }}" class="btn btn-outline-primary">
-            <i class="bi bi-arrow-right me-1"></i> חזרה לפרטי לקוח
-        </a>
+    <div class="row mb-3">
+        <div class="col-md-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('customer_detail', customer_id=customer.id) }}">פרטי לקוח: {{ customer.name }}</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">הצעת מחיר חדשה</li>
+                </ol>
+            </nav>
+        </div>
     </div>
     
     <div class="row">
-        <div class="col-lg-8">
-            <div class="card bg-dark mb-4">
+        <div class="col-md-12">
+            <div class="card shadow mb-4">
                 <div class="card-header">
-                    <h5 class="card-title">יצירת הצעת מחיר ל{{ customer.name }}</h5>
+                    <h4 class="m-0 fw-bold">יצירת הצעת מחיר חדשה</h4>
                 </div>
                 <div class="card-body">
-                    <form id="quoteForm" action="{{ url_for('new_quote', customer_id=customer.id) }}" method="post">
-                        <div class="row mb-3">
-                            <div class="col-md-8">
-                                <label for="quoteTitle" class="form-label">כותרת ההצעה</label>
-                                <input type="text" class="form-control" id="quoteTitle" name="title" required>
-                            </div>
-                            <div class="col-md-4">
-                                <label for="validDays" class="form-label">תוקף בימים</label>
-                                <input type="number" class="form-control" id="validDays" name="valid_days" value="30" min="1" max="365">
-                            </div>
-                        </div>
-                        
+                    <form id="quoteForm" action="{{ url_for('create_quote', customer_id=customer.id) }}" method="post">
                         <div class="row mb-3">
                             <div class="col-md-6">
-                                <label for="businessCategory" class="form-label">תחום עסקי</label>
-                                <select class="form-select" id="businessCategory" name="business_category">
-                                    <option value="real_estate" {% if customer.business_category == 'real_estate' %}selected{% endif %}>נדל"ן</option>
-                                    <option value="web_development" {% if customer.business_category == 'web_development' %}selected{% endif %}>פיתוח אתרים</option>
-                                    <option value="education" {% if customer.business_category == 'education' %}selected{% endif %}>הדרכות</option>
-                                    <option value="general" {% if not customer.business_category or customer.business_category == 'general' %}selected{% endif %}>כללי</option>
-                                </select>
+                                <div class="form-group mb-3">
+                                    <label for="title">כותרת ההצעה <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" id="title" name="title" required>
+                                </div>
+                                
+                                <div class="form-group mb-3">
+                                    <label for="valid_days">בתוקף למשך (ימים)</label>
+                                    <input type="number" class="form-control" id="valid_days" name="valid_days" value="30" min="1" max="90">
+                                </div>
+                                
+                                <div class="form-group mb-3">
+                                    <label for="business_category">קטגוריה עסקית</label>
+                                    <select class="form-select" id="business_category" name="business_category">
+                                        <option value="{{ customer.business_category }}" selected>
+                                            {% if customer.business_category == 'real_estate' %}
+                                                נדל"ן
+                                            {% elif customer.business_category == 'web_development' %}
+                                                פיתוח אתרים
+                                            {% elif customer.business_category == 'education' %}
+                                                הדרכות
+                                            {% else %}
+                                                {{ customer.business_category }}
+                                            {% endif %}
+                                        </option>
+                                        <option value="real_estate">נדל"ן</option>
+                                        <option value="web_development">פיתוח אתרים</option>
+                                        <option value="education">הדרכות</option>
+                                        <option value="general">כללי</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label for="notes">הערות פנימיות</label>
+                                    <textarea class="form-control" id="notes" name="notes" rows="3"></textarea>
+                                    <small class="text-muted">הערות אלו לא יופיעו בהצעת המחיר הסופית</small>
+                                </div>
+                                
+                                <div class="form-group mb-3">
+                                    <label for="terms">תנאים והגבלות</label>
+                                    <textarea class="form-control" id="terms" name="terms" rows="3">הצעת מחיר זו תקפה עד לתאריך המצוין. המחירים אינם כוללים מע"מ אלא אם צוין אחרת. תנאי תשלום: שוטף + 30.</textarea>
+                                </div>
                             </div>
                         </div>
                         
                         <hr class="my-4">
                         
-                        <h5 class="mb-3">פריטי הצעת המחיר</h5>
+                        <h5 class="mb-3">פריטים בהצעה</h5>
                         
                         <div id="itemsContainer">
-                            <!-- Initial item template -->
+                            <!-- Template for a new item row -->
                             <div class="item-row row mb-3">
                                 <div class="col-md-5">
-                                    <label class="form-label">תיאור</label>
-                                    <input type="text" class="form-control" name="item_description[]" required>
-                                </div>
-                                <div class="col-md-2">
-                                    <label class="form-label">כמות</label>
-                                    <input type="number" class="form-control item-quantity" name="item_quantity[]" value="1" min="0.01" step="0.01" required>
-                                </div>
-                                <div class="col-md-3">
-                                    <label class="form-label">מחיר יחידה</label>
-                                    <div class="input-group">
-                                        <input type="number" class="form-control item-price" name="item_price[]" min="0" step="0.01" required>
-                                        <span class="input-group-text">₪</span>
+                                    <div class="form-group">
+                                        <label>תיאור <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control item-description" name="items[0][description]" required>
                                     </div>
                                 </div>
                                 <div class="col-md-2">
-                                    <label class="form-label">פעולות</label>
-                                    <button type="button" class="btn btn-danger remove-item">
-                                        <i class="bi bi-trash"></i>
+                                    <div class="form-group">
+                                        <label>כמות</label>
+                                        <input type="number" class="form-control item-quantity" name="items[0][quantity]" value="1" min="0.01" step="0.01" required>
+                                    </div>
+                                </div>
+                                <div class="col-md-2">
+                                    <div class="form-group">
+                                        <label>מחיר ליחידה</label>
+                                        <input type="number" class="form-control item-price" name="items[0][unit_price]" value="0" min="0" step="0.01" required>
+                                    </div>
+                                </div>
+                                <div class="col-md-2">
+                                    <div class="form-group">
+                                        <label>סה"כ</label>
+                                        <input type="text" class="form-control item-total" readonly>
+                                    </div>
+                                </div>
+                                <div class="col-md-1 d-flex align-items-end mb-2">
+                                    <button type="button" class="btn btn-danger btn-sm remove-item">
+                                        <i class="fas fa-trash"></i>
                                     </button>
                                 </div>
                             </div>
                         </div>
                         
-                        <div class="my-3">
-                            <button type="button" id="addItemBtn" class="btn btn-outline-success">
-                                <i class="bi bi-plus-lg me-1"></i> הוסף פריט
-                            </button>
-                            
-                            <button type="button" id="addProductBtn" class="btn btn-outline-primary ms-2">
-                                <i class="bi bi-box-seam me-1"></i> הוסף ממוצרים
-                            </button>
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <button type="button" id="addItemBtn" class="btn btn-sm btn-secondary">
+                                    <i class="fas fa-plus"></i> הוסף פריט
+                                </button>
+                                
+                                <button type="button" id="addProductBtn" class="btn btn-sm btn-info ms-2" data-bs-toggle="modal" data-bs-target="#productSelectorModal">
+                                    <i class="fas fa-box"></i> הוסף מוצר מוכן
+                                </button>
+                            </div>
                         </div>
                         
-                        <div class="row justify-content-end mt-4">
-                            <div class="col-md-4">
-                                <div class="card bg-dark-subtle">
+                        <div class="row justify-content-end">
+                            <div class="col-md-6">
+                                <div class="card bg-light">
                                     <div class="card-body">
                                         <div class="d-flex justify-content-between mb-2">
                                             <span>סה"כ ביניים:</span>
-                                            <span id="subtotalDisplay">0.00 ₪</span>
+                                            <span id="subtotal">0.00 ₪</span>
                                         </div>
                                         <div class="d-flex justify-content-between mb-2">
                                             <span>מע"מ (17%):</span>
-                                            <span id="taxDisplay">0.00 ₪</span>
+                                            <span id="tax">0.00 ₪</span>
                                         </div>
-                                        <hr>
                                         <div class="d-flex justify-content-between fw-bold">
                                             <span>סה"כ כולל:</span>
-                                            <span id="totalDisplay">0.00 ₪</span>
+                                            <span id="total">0.00 ₪</span>
                                         </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
                         
-                        <hr class="my-4">
-                        
-                        <div class="row mb-3">
-                            <div class="col-md-12">
-                                <label for="quoteNotes" class="form-label">הערות להצעה</label>
-                                <textarea class="form-control" id="quoteNotes" name="notes" rows="3"></textarea>
-                            </div>
-                        </div>
-                        
-                        <div class="row mb-3">
-                            <div class="col-md-12">
-                                <label for="quoteTerms" class="form-label">תנאים והגבלות</label>
-                                <textarea class="form-control" id="quoteTerms" name="terms" rows="3">הצעת מחיר זו תקפה ל-30 ימים.
-המחירים כוללים מע"מ.
-תנאי תשלום: יש להסדיר תשלום לפני תחילת העבודה.</textarea>
-                            </div>
-                        </div>
-                        
                         <div class="d-flex justify-content-between mt-4">
-                            <a href="{{ url_for('customer_detail', customer_id=customer.id) }}" class="btn btn-secondary">ביטול</a>
+                            <a href="{{ url_for('customer_detail', customer_id=customer.id) }}" class="btn btn-outline-secondary">ביטול</a>
                             <button type="submit" class="btn btn-primary">שמור הצעת מחיר</button>
                         </div>
                     </form>
                 </div>
             </div>
         </div>
-        
-        <div class="col-lg-4">
-            <div class="card bg-dark mb-4">
-                <div class="card-header">
-                    <h5 class="card-title">פרטי לקוח</h5>
-                </div>
-                <div class="card-body">
-                    <p><strong>שם:</strong> {{ customer.name }}</p>
-                    <p><strong>טלפון:</strong> {{ customer.phone_number.number }}</p>
-                    {% if customer.email %}
-                    <p><strong>אימייל:</strong> {{ customer.email }}</p>
-                    {% endif %}
-                    {% if customer.address %}
-                    <p><strong>כתובת:</strong> {{ customer.address }}</p>
-                    {% endif %}
-                    {% if customer.company_name %}
-                    <p><strong>חברה:</strong> {{ customer.company_name }}</p>
-                    {% endif %}
-                </div>
-            </div>
-            
-            <!-- Available Products Card -->
-            {% if products %}
-            <div class="card bg-dark">
-                <div class="card-header">
-                    <h5 class="card-title">מוצרים ושירותים זמינים</h5>
-                </div>
-                <div class="card-body">
-                    <div class="list-group">
-                        {% for product in products %}
-                        <button type="button" class="list-group-item list-group-item-action bg-dark select-product" 
-                                data-product-id="{{ product.id }}" 
-                                data-product-name="{{ product.name }}" 
-                                data-product-price="{{ product.price }}">
-                            <div class="d-flex justify-content-between">
-                                <span>{{ product.name }}</span>
-                                <span>{{ '%.2f'|format(product.price) }} ₪</span>
-                            </div>
-                            {% if product.description %}
-                            <small class="text-muted d-block">{{ product.description|truncate(50) }}</small>
-                            {% endif %}
-                        </button>
-                        {% endfor %}
-                    </div>
-                </div>
-            </div>
-            {% endif %}
-        </div>
     </div>
 </div>
 
-<!-- Product Selection Modal -->
-<div class="modal fade" id="productSelectionModal" tabindex="-1" aria-labelledby="productSelectionModalLabel" aria-hidden="true">
+<!-- Product Selector Modal -->
+<div class="modal fade" id="productSelectorModal" tabindex="-1" aria-labelledby="productSelectorModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="productSelectionModalLabel">בחירת מוצרים</h5>
+                <h5 class="modal-title" id="productSelectorModalLabel">בחר מוצרים</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
-                {% if products %}
                 <div class="table-responsive">
-                    <table class="table table-striped table-hover">
+                    <table class="table table-hover">
                         <thead>
                             <tr>
-                                <th></th>
-                                <th>שם מוצר</th>
-                                <th>תיאור</th>
-                                <th>מחיר</th>
-                                <th>כמות</th>
+                                <th scope="col">שם מוצר</th>
+                                <th scope="col">קטגוריה</th>
+                                <th scope="col">תיאור</th>
+                                <th scope="col">מחיר</th>
+                                <th scope="col">פעולות</th>
                             </tr>
                         </thead>
                         <tbody>
                             {% for product in products %}
-                            <tr>
-                                <td>
-                                    <div class="form-check">
-                                        <input class="form-check-input product-checkbox" type="checkbox" id="product{{ product.id }}" data-id="{{ product.id }}" data-name="{{ product.name }}" data-price="{{ product.price }}">
-                                    </div>
-                                </td>
-                                <td>{{ product.name }}</td>
-                                <td>{{ product.description|truncate(30) }}</td>
-                                <td>{{ '%.2f'|format(product.price) }} ₪</td>
-                                <td>
-                                    <input type="number" class="form-control form-control-sm product-quantity" min="1" value="1" style="width: 70px;">
-                                </td>
-                            </tr>
+                                <tr>
+                                    <td>{{ product.name }}</td>
+                                    <td>
+                                        {% if product.category == 'real_estate' %}
+                                            נדל"ן
+                                        {% elif product.category == 'web_development' %}
+                                            פיתוח אתרים
+                                        {% elif product.category == 'education' %}
+                                            הדרכות
+                                        {% elif product.category == 'consultation' %}
+                                            ייעוץ
+                                        {% else %}
+                                            {{ product.category }}
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ product.description|truncate(50) }}</td>
+                                    <td>{{ '%.2f'|format(product.price|float) }} ₪</td>
+                                    <td>
+                                        <button type="button" class="btn btn-sm btn-success add-product-to-quote" 
+                                                data-product-id="{{ product.id }}" 
+                                                data-product-name="{{ product.name }}" 
+                                                data-product-price="{{ product.price }}">
+                                            <i class="fas fa-plus"></i> הוסף
+                                        </button>
+                                    </td>
+                                </tr>
                             {% endfor %}
                         </tbody>
                     </table>
                 </div>
-                {% else %}
-                <p class="text-center">אין מוצרים זמינים.</p>
-                {% endif %}
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ביטול</button>
-                <button type="button" class="btn btn-primary" id="addSelectedProductsBtn">הוסף פריטים</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">סגור</button>
             </div>
         </div>
     </div>
 </div>
 
 <script>
-    // Item row template
-    const itemRowTemplate = `
-        <div class="item-row row mb-3">
-            <div class="col-md-5">
-                <label class="form-label">תיאור</label>
-                <input type="text" class="form-control" name="item_description[]" required>
-            </div>
-            <div class="col-md-2">
-                <label class="form-label">כמות</label>
-                <input type="number" class="form-control item-quantity" name="item_quantity[]" value="1" min="0.01" step="0.01" required>
-            </div>
-            <div class="col-md-3">
-                <label class="form-label">מחיר יחידה</label>
-                <div class="input-group">
-                    <input type="number" class="form-control item-price" name="item_price[]" min="0" step="0.01" required>
-                    <span class="input-group-text">₪</span>
-                </div>
-            </div>
-            <div class="col-md-2">
-                <label class="form-label">פעולות</label>
-                <button type="button" class="btn btn-danger remove-item">
-                    <i class="bi bi-trash"></i>
-                </button>
-            </div>
-        </div>
-    `;
-    
-    // Add new item row
-    document.getElementById('addItemBtn').addEventListener('click', function() {
-        const container = document.getElementById('itemsContainer');
-        const tempDiv = document.createElement('div');
-        tempDiv.innerHTML = itemRowTemplate;
-        container.appendChild(tempDiv.firstElementChild);
+    document.addEventListener('DOMContentLoaded', function() {
+        let itemCounter = 0;
         
-        // Recalculate totals when adding a new row
-        attachEventListeners();
-        calculateTotals();
-    });
-    
-    // Remove item row
-    document.addEventListener('click', function(e) {
-        if (e.target.closest('.remove-item')) {
-            const row = e.target.closest('.item-row');
+        // Function to calculate subtotal, tax and total
+        function calculateTotals() {
+            let subtotal = 0;
             
-            // Only remove if there's more than one row
-            if (document.querySelectorAll('.item-row').length > 1) {
-                row.remove();
-                calculateTotals();
-            } else {
-                alert('יש להשאיר לפחות פריט אחד בהצעת המחיר');
-            }
-        }
-    });
-    
-    // Calculate totals
-    function calculateTotals() {
-        let subtotal = 0;
-        const rows = document.querySelectorAll('.item-row');
-        
-        rows.forEach(row => {
-            const quantity = parseFloat(row.querySelector('.item-quantity').value) || 0;
-            const price = parseFloat(row.querySelector('.item-price').value) || 0;
-            subtotal += quantity * price;
-        });
-        
-        const tax = subtotal * 0.17; // 17% VAT in Israel
-        const total = subtotal + tax;
-        
-        document.getElementById('subtotalDisplay').textContent = subtotal.toFixed(2) + ' ₪';
-        document.getElementById('taxDisplay').textContent = tax.toFixed(2) + ' ₪';
-        document.getElementById('totalDisplay').textContent = total.toFixed(2) + ' ₪';
-    }
-    
-    // Attach event listeners to input fields
-    function attachEventListeners() {
-        document.querySelectorAll('.item-quantity, .item-price').forEach(input => {
-            input.addEventListener('input', calculateTotals);
-        });
-        
-        document.querySelectorAll('.remove-item').forEach(btn => {
-            btn.addEventListener('click', function() {
-                calculateTotals();
+            // Get all item rows
+            const itemRows = document.querySelectorAll('.item-row');
+            
+            // Calculate subtotal
+            itemRows.forEach(row => {
+                const quantity = parseFloat(row.querySelector('.item-quantity').value) || 0;
+                const unitPrice = parseFloat(row.querySelector('.item-price').value) || 0;
+                const total = quantity * unitPrice;
+                
+                // Update item total display
+                row.querySelector('.item-total').value = total.toFixed(2) + ' ₪';
+                
+                subtotal += total;
             });
-        });
-    }
-    
-    // Open product selection modal
-    document.getElementById('addProductBtn').addEventListener('click', function() {
-        const modal = new bootstrap.Modal(document.getElementById('productSelectionModal'));
-        modal.show();
-    });
-    
-    // Add selected products from modal
-    document.getElementById('addSelectedProductsBtn').addEventListener('click', function() {
-        const selectedProducts = [];
-        const rows = document.querySelectorAll('.product-checkbox:checked');
-        
-        rows.forEach(checkbox => {
-            const tr = checkbox.closest('tr');
-            const id = checkbox.dataset.id;
-            const name = checkbox.dataset.name;
-            const price = parseFloat(checkbox.dataset.price);
-            const quantity = parseFloat(tr.querySelector('.product-quantity').value) || 1;
             
-            selectedProducts.push({
-                id: id,
-                name: name,
-                price: price,
-                quantity: quantity
-            });
-        });
-        
-        if (selectedProducts.length > 0) {
-            addProductsToQuote(selectedProducts);
-            bootstrap.Modal.getInstance(document.getElementById('productSelectionModal')).hide();
-        } else {
-            alert('לא נבחרו מוצרים');
-        }
-    });
-    
-    // Add clicked product from sidebar
-    document.addEventListener('click', function(e) {
-        if (e.target.closest('.select-product')) {
-            const btn = e.target.closest('.select-product');
-            const product = {
-                id: btn.dataset.productId,
-                name: btn.dataset.productName,
-                price: parseFloat(btn.dataset.productPrice),
-                quantity: 1
-            };
+            // Calculate tax and total
+            const tax = subtotal * 0.17; // 17% VAT
+            const total = subtotal + tax;
             
-            addProductsToQuote([product]);
+            // Update totals display
+            document.getElementById('subtotal').textContent = subtotal.toFixed(2) + ' ₪';
+            document.getElementById('tax').textContent = tax.toFixed(2) + ' ₪';
+            document.getElementById('total').textContent = total.toFixed(2) + ' ₪';
         }
-    });
-    
-    // Add products to quote
-    function addProductsToQuote(products) {
-        const container = document.getElementById('itemsContainer');
         
-        products.forEach(product => {
-            // Check if we have at least one row with empty values to reuse
-            let emptyRow = null;
-            document.querySelectorAll('.item-row').forEach(row => {
-                const desc = row.querySelector('input[name="item_description[]"]').value;
-                const price = row.querySelector('.item-price').value;
-                if (!desc && !price) {
-                    emptyRow = row;
+        // Function to add a new item row
+        function addItemRow() {
+            itemCounter++;
+            
+            // Clone the first item row
+            const itemsContainer = document.getElementById('itemsContainer');
+            const newRow = itemsContainer.querySelector('.item-row').cloneNode(true);
+            
+            // Update name attributes with new index
+            newRow.querySelectorAll('input').forEach(input => {
+                if (input.name) {
+                    input.name = input.name.replace(/\[\d+\]/, `[${itemCounter}]`);
+                    input.value = input.classList.contains('item-quantity') ? '1' : '0';
+                    if (input.classList.contains('item-total')) {
+                        input.value = '0.00 ₪';
+                    }
                 }
             });
             
-            if (emptyRow) {
-                // Reuse the empty row
-                emptyRow.querySelector('input[name="item_description[]"]').value = product.name;
-                emptyRow.querySelector('.item-price').value = product.price;
-                emptyRow.querySelector('.item-quantity').value = product.quantity;
-            } else {
-                // Create a new row
-                const tempDiv = document.createElement('div');
-                tempDiv.innerHTML = itemRowTemplate;
-                const newRow = tempDiv.firstElementChild;
+            // Add event listeners to the new row inputs
+            addRowEventListeners(newRow);
+            
+            // Add row to container
+            itemsContainer.appendChild(newRow);
+        }
+        
+        // Function to add event listeners to row inputs
+        function addRowEventListeners(row) {
+            // Add event listeners for quantity and price inputs
+            const quantityInput = row.querySelector('.item-quantity');
+            const priceInput = row.querySelector('.item-price');
+            
+            quantityInput.addEventListener('input', calculateTotals);
+            priceInput.addEventListener('input', calculateTotals);
+            
+            // Add event listener for remove button
+            const removeBtn = row.querySelector('.remove-item');
+            removeBtn.addEventListener('click', function() {
+                // Don't remove if it's the only row
+                const itemRows = document.querySelectorAll('.item-row');
+                if (itemRows.length > 1) {
+                    row.remove();
+                    calculateTotals();
+                } else {
+                    alert('חייב להיות לפחות פריט אחד בהצעת המחיר');
+                }
+            });
+        }
+        
+        // Initialize event listeners for the first row
+        const firstRow = document.querySelector('.item-row');
+        if (firstRow) {
+            addRowEventListeners(firstRow);
+        }
+        
+        // Add item button event listener
+        const addItemBtn = document.getElementById('addItemBtn');
+        addItemBtn.addEventListener('click', addItemRow);
+        
+        // Add product to quote
+        const addProductButtons = document.querySelectorAll('.add-product-to-quote');
+        addProductButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const productId = this.getAttribute('data-product-id');
+                const productName = this.getAttribute('data-product-name');
+                const productPrice = this.getAttribute('data-product-price');
                 
-                newRow.querySelector('input[name="item_description[]"]').value = product.name;
-                newRow.querySelector('.item-price').value = product.price;
-                newRow.querySelector('.item-quantity').value = product.quantity;
+                // Add a new row if needed
+                const itemRows = document.querySelectorAll('.item-row');
+                const lastRow = itemRows[itemRows.length - 1];
+                const lastDescription = lastRow.querySelector('.item-description').value;
                 
-                container.appendChild(newRow);
+                if (lastDescription) {
+                    // Last row has content, add a new row
+                    addItemRow();
+                }
+                
+                // Target the last row
+                const targetRow = document.querySelectorAll('.item-row')[itemRows.length - 1];
+                
+                // Set the product values
+                targetRow.querySelector('.item-description').value = productName;
+                targetRow.querySelector('.item-price').value = productPrice;
+                
+                // Add hidden input for product ID
+                if (!targetRow.querySelector('input[name$="[product_id]"]')) {
+                    const productIdInput = document.createElement('input');
+                    productIdInput.type = 'hidden';
+                    productIdInput.name = targetRow.querySelector('.item-description').name.replace('description', 'product_id');
+                    productIdInput.value = productId;
+                    targetRow.appendChild(productIdInput);
+                } else {
+                    targetRow.querySelector('input[name$="[product_id]"]').value = productId;
+                }
+                
+                // Update totals
+                calculateTotals();
+                
+                // Close the modal
+                const modal = bootstrap.Modal.getInstance(document.getElementById('productSelectorModal'));
+                modal.hide();
+            });
+        });
+        
+        // Form submission handling
+        const quoteForm = document.getElementById('quoteForm');
+        quoteForm.addEventListener('submit', function(e) {
+            // Validate that there's at least one item with description
+            const itemDescriptions = document.querySelectorAll('.item-description');
+            let hasItems = false;
+            
+            itemDescriptions.forEach(input => {
+                if (input.value.trim()) {
+                    hasItems = true;
+                }
+            });
+            
+            if (!hasItems) {
+                e.preventDefault();
+                alert('יש להוסיף לפחות פריט אחד להצעת המחיר');
             }
         });
         
-        // Recalculate totals and attach event listeners
-        attachEventListeners();
+        // Initial calculation
         calculateTotals();
-    }
-    
-    // Initialize
-    attachEventListeners();
-    calculateTotals();
+    });
 </script>
 {% endblock %}

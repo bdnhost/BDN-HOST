@@ -1,201 +1,185 @@
-import os
-import uuid
-from datetime import datetime, timedelta
-from sqlalchemy.exc import SQLAlchemyError
-
 from app import db
-from models import Quote, QuoteItem, Product, QuoteStatus
-from services.customer_service import get_customer_by_id
+import sqlalchemy.exc
+from datetime import datetime, timedelta
+import string
+import random
+from models import Quote, QuoteItem, Customer, Product
 
 
 def generate_quote_number():
     """Generate a unique quote number"""
-    prefix = "Q"
-    timestamp = datetime.now().strftime('%Y%m%d')
-    random_suffix = str(uuid.uuid4())[:8].upper()
-    return f"{prefix}-{timestamp}-{random_suffix}"
+    prefix = "Q-"
+    chars = string.digits
+    random_chars = ''.join(random.choice(chars) for _ in range(6))
+    return f"{prefix}{random_chars}"
 
 
-def create_quote(customer_id, title, items=None, valid_days=30, notes=None, terms=None, business_category=None):
+def create_quote(customer_id, title, items, valid_days=30, notes=None, terms=None, business_category=None):
     """Create a new quote for a customer
     
     Args:
-        customer_id (int): ID of the customer
-        title (str): Title/subject of the quote
-        items (list): List of items to add to the quote, each as dict with product_id, 
-                     description, quantity, unit_price
-        valid_days (int): Number of days the quote is valid for
-        notes (str): Additional notes for the quote
+        customer_id (int): Customer ID
+        title (str): Quote title
+        items (list): List of items with quantity, unit_price and description
+        valid_days (int): Number of days the quote is valid
+        notes (str): Additional notes
         terms (str): Terms and conditions
-        business_category (str): Which business domain this quote belongs to
-        
+        business_category (str): Business category
+    
     Returns:
-        Quote: Newly created quote object, or None if creation failed
+        tuple: (Quote object, error message)
     """
     try:
-        # Check if customer exists
-        customer = get_customer_by_id(customer_id)
+        customer = Customer.query.get(customer_id)
         if not customer:
-            return None, "Customer not found"
+            return None, "לקוח לא נמצא"
+        
+        # Generate quote number
+        quote_number = generate_quote_number()
+        
+        # Calculate valid until date
+        valid_until = datetime.utcnow() + timedelta(days=valid_days)
         
         # Create quote
         quote = Quote(
             customer_id=customer_id,
             title=title,
-            quote_number=generate_quote_number(),
-            created_at=datetime.utcnow(),
-            valid_until=datetime.utcnow() + timedelta(days=valid_days),
+            quote_number=quote_number,
+            valid_until=valid_until,
             notes=notes,
             terms_conditions=terms,
             business_category=business_category or customer.business_category,
-            status=QuoteStatus.DRAFT
+            status="draft",
+            created_at=datetime.utcnow(),
+            updated_at=datetime.utcnow()
         )
         
         db.session.add(quote)
         db.session.flush()  # Get quote ID without committing
         
-        # Add items to quote
-        if items:
-            add_items_to_quote(quote, items)
-        
         # Calculate totals
-        calculate_quote_totals(quote)
+        subtotal = 0.0
+        tax_rate = 17.0  # Israel VAT
+        
+        # Add items to quote
+        for item_data in items:
+            description = item_data.get('description')
+            quantity = float(item_data.get('quantity', 1.0))
+            unit_price = float(item_data.get('unit_price', 0.0))
+            product_id = item_data.get('product_id')
+            
+            # Validate item data
+            if not description:
+                continue  # Skip items without description
+            
+            item = QuoteItem(
+                quote_id=quote.id,
+                description=description,
+                quantity=quantity,
+                unit_price=unit_price,
+                product_id=product_id,
+                item_total=quantity * unit_price
+            )
+            
+            db.session.add(item)
+            
+            # Update subtotal
+            subtotal += item.item_total
+        
+        # Calculate tax and total
+        tax_amount = subtotal * (tax_rate / 100.0)
+        total = subtotal + tax_amount
+        
+        # Update quote with calculated values
+        quote.subtotal = subtotal
+        quote.tax_rate = tax_rate
+        quote.tax_amount = tax_amount
+        quote.total = total
         
         db.session.commit()
         return quote, None
     
-    except SQLAlchemyError as e:
+    except sqlalchemy.exc.IntegrityError as e:
+        db.session.rollback()
+        return None, "שגיאת יוניקיות בבסיס הנתונים"
+    
+    except Exception as e:
         db.session.rollback()
         return None, str(e)
 
 
-def add_items_to_quote(quote, items):
-    """Add items to a quote
+def get_quotes_for_customer(customer_id):
+    """Get all quotes for a customer
     
     Args:
-        quote (Quote): Quote object
-        items (list): List of items to add, each as dict with details
-    """
-    for i, item in enumerate(items):
-        product = None
-        if 'product_id' in item and item['product_id']:
-            product = Product.query.get(item['product_id'])
-        
-        quote_item = QuoteItem(
-            quote_id=quote.id,
-            product_id=item.get('product_id'),
-            description=item.get('description', '') or (product.name if product else ''),
-            quantity=item.get('quantity', 1.0),
-            unit_price=item.get('unit_price', 0.0) or (product.price if product else 0.0),
-            discount_percentage=item.get('discount_percentage', 0.0),
-            notes=item.get('notes'),
-            sort_order=i
-        )
-        
-        # Calculate item total
-        quote_item.item_total = quote_item.quantity * quote_item.unit_price
-        if quote_item.discount_percentage > 0:
-            discount = quote_item.item_total * (quote_item.discount_percentage / 100)
-            quote_item.item_total -= discount
-        
-        db.session.add(quote_item)
-
-
-def calculate_quote_totals(quote):
-    """Calculate subtotal, tax, and total for a quote
+        customer_id (int): Customer ID
     
-    Args:
-        quote (Quote): Quote object to update with totals
-    """
-    # Calculate subtotal from items
-    subtotal = sum([item.item_total for item in quote.items])
-    quote.subtotal = subtotal
-    
-    # Apply discount if any
-    total_after_discount = subtotal
-    if quote.discount_percentage > 0:
-        quote.discount_amount = subtotal * (quote.discount_percentage / 100)
-        total_after_discount = subtotal - quote.discount_amount
-    elif quote.discount_amount > 0:
-        total_after_discount = subtotal - quote.discount_amount
-    
-    # Calculate tax
-    quote.tax_amount = total_after_discount * (quote.tax_rate / 100)
-    
-    # Calculate total
-    quote.total = total_after_discount + quote.tax_amount
-
-
-def update_quote_status(quote_id, new_status):
-    """Update the status of a quote
-    
-    Args:
-        quote_id (int): ID of the quote
-        new_status (str): New status value
-        
     Returns:
-        bool: True if successful, False otherwise
+        list: List of Quote objects
     """
-    try:
-        quote = Quote.query.get(quote_id)
-        if not quote:
-            return False, "Quote not found"
-        
-        quote.status = new_status
-        quote.updated_at = datetime.utcnow()
-        
-        db.session.commit()
-        return True, None
-    except SQLAlchemyError as e:
-        db.session.rollback()
-        return False, str(e)
+    return Quote.query.filter_by(customer_id=customer_id).order_by(Quote.created_at.desc()).all()
 
 
 def get_quote_by_id(quote_id):
-    """Get a quote by ID
+    """Get quote by ID
     
     Args:
-        quote_id (int): ID of the quote
-        
+        quote_id (int): Quote ID
+    
     Returns:
-        Quote: Quote object if found, None otherwise
+        Quote: Quote object or None
     """
     return Quote.query.get(quote_id)
 
 
-def get_quotes_for_customer(customer_id, limit=None):
-    """Get all quotes for a specific customer
+def update_quote_status(quote_id, status):
+    """Update quote status
     
     Args:
-        customer_id (int): ID of the customer
-        limit (int, optional): Maximum number of quotes to return
-        
+        quote_id (int): Quote ID
+        status (str): New status
+    
     Returns:
-        list: List of Quote objects
+        tuple: (success, error)
     """
-    query = Quote.query.filter_by(customer_id=customer_id).order_by(Quote.created_at.desc())
-    if limit:
-        query = query.limit(limit)
-    return query.all()
+    try:
+        quote = get_quote_by_id(quote_id)
+        if not quote:
+            return False, "הצעת מחיר לא נמצאה"
+        
+        quote.status = status
+        quote.updated_at = datetime.utcnow()
+        
+        db.session.commit()
+        return True, None
+    
+    except Exception as e:
+        db.session.rollback()
+        return False, str(e)
 
 
 def delete_quote(quote_id):
     """Delete a quote
     
     Args:
-        quote_id (int): ID of the quote to delete
-        
+        quote_id (int): Quote ID
+    
     Returns:
-        bool: True if successful, False otherwise
+        tuple: (success, error)
     """
     try:
-        quote = Quote.query.get(quote_id)
+        quote = get_quote_by_id(quote_id)
         if not quote:
-            return False, "Quote not found"
+            return False, "הצעת מחיר לא נמצאה"
+        
+        # Check if quote has orders
+        if quote.orders.count() > 0:
+            return False, "לא ניתן למחוק הצעת מחיר שיש לה הזמנות"
         
         db.session.delete(quote)
         db.session.commit()
         return True, None
-    except SQLAlchemyError as e:
+    
+    except Exception as e:
         db.session.rollback()
         return False, str(e)

@@ -4,301 +4,277 @@
 
 {% block content %}
 <div class="container mt-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1>ניהול מוצרים ושירותים</h1>
-        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#newProductModal">
-            <i class="bi bi-plus-lg me-1"></i> מוצר חדש
-        </button>
-    </div>
-    
-    <!-- Category filter buttons -->
-    <div class="mb-4">
-        <div class="btn-group" role="group">
-            <button type="button" class="btn btn-outline-primary active filter-btn" data-filter="all">הכל</button>
-            <button type="button" class="btn btn-outline-primary filter-btn" data-filter="real_estate">נדל"ן</button>
-            <button type="button" class="btn btn-outline-primary filter-btn" data-filter="web_development">פיתוח אתרים</button>
-            <button type="button" class="btn btn-outline-primary filter-btn" data-filter="education">הדרכות</button>
-            <button type="button" class="btn btn-outline-primary filter-btn" data-filter="general">כללי</button>
-        </div>
-        
-        <div class="form-check form-switch d-inline-block ms-3">
-            <input class="form-check-input" type="checkbox" id="showInactiveProducts">
-            <label class="form-check-label" for="showInactiveProducts">הצג גם מוצרים לא פעילים</label>
-        </div>
-    </div>
-    
-    <!-- Product search -->
-    <div class="row mb-4">
-        <div class="col-md-6">
-            <div class="input-group">
-                <span class="input-group-text"><i class="bi bi-search"></i></span>
-                <input type="text" class="form-control" id="productSearch" placeholder="חיפוש מוצרים...">
-            </div>
-        </div>
-    </div>
-    
-    {% if products %}
-    <div class="card bg-dark">
-        <div class="card-body">
-            <div class="table-responsive">
-                <table class="table table-hover table-dark" id="productsTable">
-                    <thead>
-                        <tr>
-                            <th>שם מוצר</th>
-                            <th>קטגוריה</th>
-                            <th>סוג</th>
-                            <th>מחיר</th>
-                            <th>סטטוס</th>
-                            <th>פעולות</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for product in products %}
-                        <tr class="product-row{% if not product.is_active %} inactive-product{% endif %}" data-category="{{ product.category }}">
-                            <td>{{ product.name }}</td>
-                            <td>
-                                {% if product.category == 'real_estate' %}
-                                נדל"ן
-                                {% elif product.category == 'web_development' %}
-                                פיתוח אתרים
-                                {% elif product.category == 'education' %}
-                                הדרכות
-                                {% elif product.category == 'consultation' %}
-                                ייעוץ
-                                {% else %}
-                                כללי
-                                {% endif %}
-                            </td>
-                            <td>
-                                {% if product.is_service %}
-                                <span class="badge bg-info">שירות</span>
-                                {% else %}
-                                <span class="badge bg-secondary">מוצר</span>
-                                {% endif %}
-                            </td>
-                            <td>{{ '%.2f'|format(product.price) }} ₪</td>
-                            <td>
-                                {% if product.is_active %}
-                                <span class="badge bg-success">פעיל</span>
-                                {% else %}
-                                <span class="badge bg-danger">לא פעיל</span>
-                                {% endif %}
-                            </td>
-                            <td>
-                                <div class="btn-group" role="group">
-                                    <button type="button" class="btn btn-sm btn-primary edit-product" data-product-id="{{ product.id }}">
-                                        <i class="bi bi-pencil"></i>
-                                    </button>
-                                    <button type="button" class="btn btn-sm btn-danger delete-product" data-product-id="{{ product.id }}">
-                                        <i class="bi bi-trash"></i>
-                                    </button>
-                                </div>
-                            </td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </div>
-    {% else %}
-    <div class="text-center py-5">
-        <p class="text-muted">אין מוצרים במערכת</p>
-        <button class="btn btn-primary mt-3" data-bs-toggle="modal" data-bs-target="#newProductModal">
-            <i class="bi bi-plus-lg me-1"></i> הוסף מוצר ראשון
-        </button>
-    </div>
-    {% endif %}
-</div>
-
-<!-- New Product Modal -->
-<div class="modal fade" id="newProductModal" tabindex="-1" aria-labelledby="newProductModalLabel" aria-hidden="true">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="newProductModalLabel">מוצר חדש</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body">
-                <form id="newProductForm" action="{{ url_for('create_product') }}" method="post">
-                    <div class="row mb-3">
-                        <div class="col-md-8">
-                            <label for="productName" class="form-label">שם המוצר *</label>
-                            <input type="text" class="form-control" id="productName" name="name" required>
-                        </div>
-                        <div class="col-md-4">
-                            <label for="productPrice" class="form-label">מחיר *</label>
-                            <div class="input-group">
-                                <input type="number" class="form-control" id="productPrice" name="price" min="0" step="0.01" required>
-                                <span class="input-group-text">₪</span>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="row mb-3">
-                        <div class="col-md-6">
-                            <label for="productCategory" class="form-label">קטגוריה *</label>
-                            <select class="form-select" id="productCategory" name="category" required>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card shadow mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h4 class="m-0 fw-bold">מוצרים ושירותים</h4>
+                    <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addProductModal">
+                        <i class="fas fa-plus"></i> הוסף מוצר
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <div class="input-group">
+                            <input type="text" class="form-control" id="productSearch" placeholder="חיפוש מוצרים...">
+                            <button class="btn btn-outline-secondary" type="button">
+                                <i class="fas fa-search"></i>
+                            </button>
+                            
+                            <select class="form-select ms-2" id="categoryFilter" style="max-width: 200px;">
+                                <option value="all" selected>כל הקטגוריות</option>
                                 <option value="real_estate">נדל"ן</option>
                                 <option value="web_development">פיתוח אתרים</option>
                                 <option value="education">הדרכות</option>
                                 <option value="consultation">ייעוץ</option>
                                 <option value="general">כללי</option>
                             </select>
-                        </div>
-                        <div class="col-md-6">
-                            <label for="businessCategory" class="form-label">תחום עסקי *</label>
-                            <select class="form-select" id="businessCategory" name="business_category" required>
-                                <option value="real_estate">נדל"ן</option>
-                                <option value="web_development">פיתוח אתרים</option>
-                                <option value="education">הדרכות</option>
-                                <option value="general">כללי</option>
-                            </select>
-                        </div>
-                    </div>
-                    
-                    <div class="row mb-3">
-                        <div class="col-md-6">
-                            <label for="productSku" class="form-label">SKU</label>
-                            <input type="text" class="form-control" id="productSku" name="sku" placeholder="ייוצר אוטומטית אם לא צוין">
-                        </div>
-                        <div class="col-md-6">
-                            <label for="productCost" class="form-label">עלות</label>
-                            <div class="input-group">
-                                <input type="number" class="form-control" id="productCost" name="cost" min="0" step="0.01">
-                                <span class="input-group-text">₪</span>
+                            
+                            <div class="form-check form-switch ms-3 d-flex align-items-center">
+                                <input class="form-check-input me-2" type="checkbox" id="showInactiveProducts">
+                                <label class="form-check-label" for="showInactiveProducts">הצג לא פעילים</label>
                             </div>
                         </div>
                     </div>
                     
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th scope="col">שם</th>
+                                    <th scope="col">קטגוריה</th>
+                                    <th scope="col">תחום עסקי</th>
+                                    <th scope="col">סוג</th>
+                                    <th scope="col">מחיר</th>
+                                    <th scope="col">סטטוס</th>
+                                    <th scope="col">פעולות</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for product in products %}
+                                    <tr class="product-row {% if not product.is_active %}table-secondary{% endif %}" 
+                                        data-name="{{ product.name|lower }}" 
+                                        data-category="{{ product.category }}" 
+                                        data-business-category="{{ product.business_category }}" 
+                                        data-active="{{ product.is_active }}">
+                                        <td>{{ product.name }}</td>
+                                        <td>
+                                            {% if product.category == 'real_estate' %}
+                                                נדל"ן
+                                            {% elif product.category == 'web_development' %}
+                                                פיתוח אתרים
+                                            {% elif product.category == 'education' %}
+                                                הדרכות
+                                            {% elif product.category == 'consultation' %}
+                                                ייעוץ
+                                            {% else %}
+                                                {{ product.category }}
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if product.business_category == 'real_estate' %}
+                                                נדל"ן
+                                            {% elif product.business_category == 'web_development' %}
+                                                פיתוח אתרים
+                                            {% elif product.business_category == 'education' %}
+                                                הדרכות
+                                            {% else %}
+                                                {{ product.business_category }}
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if product.is_service %}
+                                                <span class="badge bg-info">שירות</span>
+                                            {% else %}
+                                                <span class="badge bg-primary">מוצר</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ '%.2f'|format(product.price|float) }} ₪</td>
+                                        <td>
+                                            {% if product.is_active %}
+                                                <span class="badge bg-success">פעיל</span>
+                                            {% else %}
+                                                <span class="badge bg-secondary">לא פעיל</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <div class="btn-group">
+                                                <button type="button" class="btn btn-sm btn-outline-primary edit-product" 
+                                                        data-product-id="{{ product.id }}" 
+                                                        data-bs-toggle="modal" 
+                                                        data-bs-target="#editProductModal">
+                                                    <i class="fas fa-edit"></i>
+                                                </button>
+                                                <button type="button" class="btn btn-sm btn-outline-danger delete-product" 
+                                                        data-product-id="{{ product.id }}" 
+                                                        data-product-name="{{ product.name }}" 
+                                                        data-bs-toggle="modal" 
+                                                        data-bs-target="#deleteProductModal">
+                                                    <i class="fas fa-trash-alt"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    {% if not products %}
+                        <div class="alert alert-info text-center">
+                            אין מוצרים במערכת. לחץ על "הוסף מוצר" כדי ליצור מוצר חדש.
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Product Modal -->
+<div class="modal fade" id="addProductModal" tabindex="-1" aria-labelledby="addProductModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="addProductModalLabel">הוספת מוצר חדש</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form action="{{ url_for('create_product_route') }}" method="post">
+                <div class="modal-body">
                     <div class="row mb-3">
                         <div class="col-md-6">
-                            <div class="form-check">
-                                <input class="form-check-input" type="checkbox" id="isService" name="is_service">
-                                <label class="form-check-label" for="isService">
-                                    זהו שירות (לא מוצר פיזי)
+                            <div class="form-group mb-3">
+                                <label for="name">שם המוצר <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="name" name="name" required>
+                            </div>
+                            
+                            <div class="form-group mb-3">
+                                <label for="sku">מק"ט</label>
+                                <input type="text" class="form-control" id="sku" name="sku">
+                            </div>
+                            
+                            <div class="form-group mb-3">
+                                <label for="price">מחיר <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <input type="number" class="form-control" id="price" name="price" min="0" step="0.01" required>
+                                    <span class="input-group-text">₪</span>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group mb-3">
+                                <label for="sale_price">מחיר מבצע (אופציונלי)</label>
+                                <div class="input-group">
+                                    <input type="number" class="form-control" id="sale_price" name="sale_price" min="0" step="0.01">
+                                    <span class="input-group-text">₪</span>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group mb-3">
+                                <label for="cost">עלות (פנימי)</label>
+                                <div class="input-group">
+                                    <input type="number" class="form-control" id="cost" name="cost" min="0" step="0.01">
+                                    <span class="input-group-text">₪</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label for="category">קטגוריה <span class="text-danger">*</span></label>
+                                <select class="form-select" id="category" name="category" required>
+                                    <option value="" selected disabled>בחר קטגוריה</option>
+                                    <option value="real_estate">נדל"ן</option>
+                                    <option value="web_development">פיתוח אתרים</option>
+                                    <option value="education">הדרכות</option>
+                                    <option value="consultation">ייעוץ</option>
+                                    <option value="general">כללי</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group mb-3">
+                                <label for="business_category">תחום עסקי <span class="text-danger">*</span></label>
+                                <select class="form-select" id="business_category" name="business_category" required>
+                                    <option value="" selected disabled>בחר תחום עסקי</option>
+                                    <option value="real_estate">נדל"ן</option>
+                                    <option value="web_development">פיתוח אתרים</option>
+                                    <option value="education">הדרכות</option>
+                                    <option value="general">כללי</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group mb-3">
+                                <label for="tax_rate">שיעור מע"ם</label>
+                                <div class="input-group">
+                                    <input type="number" class="form-control" id="tax_rate" name="tax_rate" value="17" min="0" max="100" step="0.1">
+                                    <span class="input-group-text">%</span>
+                                </div>
+                            </div>
+                            
+                            <div class="form-check mb-3">
+                                <input class="form-check-input" type="checkbox" id="is_service" name="is_service">
+                                <label class="form-check-label" for="is_service">
+                                    זהו שירות (ולא מוצר פיזי)
                                 </label>
                             </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="form-check">
-                                <input class="form-check-input" type="checkbox" id="isActive" name="is_active" checked>
-                                <label class="form-check-label" for="isActive">
+                            
+                            <div class="form-check mb-3">
+                                <input class="form-check-input" type="checkbox" id="is_active" name="is_active" checked>
+                                <label class="form-check-label" for="is_active">
                                     מוצר פעיל
                                 </label>
                             </div>
                         </div>
                     </div>
                     
-                    <div class="mb-3">
-                        <label for="productDescription" class="form-label">תיאור</label>
-                        <textarea class="form-control" id="productDescription" name="description" rows="3"></textarea>
+                    <div class="form-group mb-3">
+                        <label for="description">תיאור</label>
+                        <textarea class="form-control" id="description" name="description" rows="3"></textarea>
                     </div>
-                </form>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ביטול</button>
-                <button type="submit" form="newProductForm" class="btn btn-primary">שמור מוצר</button>
-            </div>
+                    
+                    <div class="form-group mb-3">
+                        <label for="notes">הערות פנימיות</label>
+                        <textarea class="form-control" id="notes" name="notes" rows="2"></textarea>
+                        <small class="text-muted">הערות אלו לא יופיעו בהצעות המחיר</small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ביטול</button>
+                    <button type="submit" class="btn btn-primary">שמור</button>
+                </div>
+            </form>
         </div>
     </div>
 </div>
 
 <!-- Edit Product Modal -->
 <div class="modal fade" id="editProductModal" tabindex="-1" aria-labelledby="editProductModalLabel" aria-hidden="true">
-    <div class="modal-dialog">
+    <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="editProductModalLabel">עריכת מוצר</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
-            <div class="modal-body">
-                <form id="editProductForm" action="{{ url_for('update_product') }}" method="post">
-                    <input type="hidden" id="editProductId" name="product_id">
-                    <div class="row mb-3">
-                        <div class="col-md-8">
-                            <label for="editProductName" class="form-label">שם המוצר *</label>
-                            <input type="text" class="form-control" id="editProductName" name="name" required>
+            <form id="editProductForm" action="{{ url_for('update_product') }}" method="post">
+                <input type="hidden" id="edit_product_id" name="product_id">
+                <div class="modal-body">
+                    <!-- Content will be loaded dynamically -->
+                    <div class="text-center my-5">
+                        <div class="spinner-border" role="status">
+                            <span class="visually-hidden">טוען...</span>
                         </div>
-                        <div class="col-md-4">
-                            <label for="editProductPrice" class="form-label">מחיר *</label>
-                            <div class="input-group">
-                                <input type="number" class="form-control" id="editProductPrice" name="price" min="0" step="0.01" required>
-                                <span class="input-group-text">₪</span>
-                            </div>
-                        </div>
+                        <p class="mt-2">טוען פרטי מוצר...</p>
                     </div>
-                    
-                    <div class="row mb-3">
-                        <div class="col-md-6">
-                            <label for="editProductCategory" class="form-label">קטגוריה *</label>
-                            <select class="form-select" id="editProductCategory" name="category" required>
-                                <option value="real_estate">נדל"ן</option>
-                                <option value="web_development">פיתוח אתרים</option>
-                                <option value="education">הדרכות</option>
-                                <option value="consultation">ייעוץ</option>
-                                <option value="general">כללי</option>
-                            </select>
-                        </div>
-                        <div class="col-md-6">
-                            <label for="editBusinessCategory" class="form-label">תחום עסקי *</label>
-                            <select class="form-select" id="editBusinessCategory" name="business_category" required>
-                                <option value="real_estate">נדל"ן</option>
-                                <option value="web_development">פיתוח אתרים</option>
-                                <option value="education">הדרכות</option>
-                                <option value="general">כללי</option>
-                            </select>
-                        </div>
-                    </div>
-                    
-                    <div class="row mb-3">
-                        <div class="col-md-6">
-                            <label for="editProductSku" class="form-label">SKU</label>
-                            <input type="text" class="form-control" id="editProductSku" name="sku">
-                        </div>
-                        <div class="col-md-6">
-                            <label for="editProductCost" class="form-label">עלות</label>
-                            <div class="input-group">
-                                <input type="number" class="form-control" id="editProductCost" name="cost" min="0" step="0.01">
-                                <span class="input-group-text">₪</span>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="row mb-3">
-                        <div class="col-md-6">
-                            <div class="form-check">
-                                <input class="form-check-input" type="checkbox" id="editIsService" name="is_service">
-                                <label class="form-check-label" for="editIsService">
-                                    זהו שירות (לא מוצר פיזי)
-                                </label>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="form-check">
-                                <input class="form-check-input" type="checkbox" id="editIsActive" name="is_active">
-                                <label class="form-check-label" for="editIsActive">
-                                    מוצר פעיל
-                                </label>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="mb-3">
-                        <label for="editProductDescription" class="form-label">תיאור</label>
-                        <textarea class="form-control" id="editProductDescription" name="description" rows="3"></textarea>
-                    </div>
-                </form>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ביטול</button>
-                <button type="submit" form="editProductForm" class="btn btn-primary">עדכן מוצר</button>
-            </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ביטול</button>
+                    <button type="submit" class="btn btn-primary">שמור שינויים</button>
+                </div>
+            </form>
         </div>
     </div>
 </div>
 
-<!-- Delete Confirmation Modal -->
+<!-- Delete Product Modal -->
 <div class="modal fade" id="deleteProductModal" tabindex="-1" aria-labelledby="deleteProductModalLabel" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
@@ -307,139 +283,194 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
-                <p>האם אתה בטוח שברצונך למחוק את המוצר: <strong id="deleteProductName"></strong>?</p>
-                <p class="text-danger">פעולה זו אינה ניתנת לביטול.</p>
-                <form id="deleteProductForm" action="{{ url_for('delete_product') }}" method="post">
-                    <input type="hidden" id="deleteProductId" name="product_id">
-                </form>
+                <p>האם אתה בטוח שברצונך למחוק את המוצר "<span id="deleteProductName"></span>"?</p>
+                <p class="text-warning">הערה: אם המוצר בשימוש בהצעות מחיר או הזמנות, הוא יסומן כלא פעיל במקום להימחק.</p>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ביטול</button>
-                <button type="submit" form="deleteProductForm" class="btn btn-danger">מחק מוצר</button>
+                <form id="deleteProductForm" action="{{ url_for('delete_product_route') }}" method="post" class="d-inline">
+                    <input type="hidden" id="delete_product_id" name="product_id">
+                    <button type="submit" class="btn btn-danger">מחק</button>
+                </form>
             </div>
         </div>
     </div>
 </div>
 
 <script>
-    // Category filter
-    document.querySelectorAll('.filter-btn').forEach(btn => {
-        btn.addEventListener('click', function() {
-            // Update active button
-            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-            this.classList.add('active');
-            
-            const filter = this.dataset.filter;
-            const showInactive = document.getElementById('showInactiveProducts').checked;
-            
-            filterProducts(filter, showInactive);
-        });
-    });
-    
-    // Show/hide inactive products
-    document.getElementById('showInactiveProducts').addEventListener('change', function() {
-        const activeFilter = document.querySelector('.filter-btn.active').dataset.filter;
-        filterProducts(activeFilter, this.checked);
-    });
-    
-    // Filter products function
-    function filterProducts(categoryFilter, showInactive) {
-        const rows = document.querySelectorAll('.product-row');
-        const searchText = document.getElementById('productSearch').value.toLowerCase();
+    document.addEventListener('DOMContentLoaded', function() {
+        // Product search filter
+        const productSearch = document.getElementById('productSearch');
+        const categoryFilter = document.getElementById('categoryFilter');
+        const showInactiveProducts = document.getElementById('showInactiveProducts');
+        const productRows = document.querySelectorAll('.product-row');
         
-        rows.forEach(row => {
-            const category = row.dataset.category;
-            const isInactive = row.classList.contains('inactive-product');
-            const productName = row.querySelector('td:first-child').textContent.toLowerCase();
+        function filterProducts() {
+            const searchTerm = productSearch.value.toLowerCase();
+            const category = categoryFilter.value;
+            const showInactive = showInactiveProducts.checked;
             
-            // Check category filter
-            const matchesCategory = categoryFilter === 'all' || category === categoryFilter;
-            
-            // Check inactive filter
-            const matchesInactive = showInactive || !isInactive;
-            
-            // Check search text
-            const matchesSearch = productName.includes(searchText);
-            
-            // Show/hide row
-            if (matchesCategory && matchesInactive && matchesSearch) {
-                row.style.display = '';
-            } else {
-                row.style.display = 'none';
-            }
-        });
-    }
-    
-    // Search functionality
-    document.getElementById('productSearch').addEventListener('input', function() {
-        const activeFilter = document.querySelector('.filter-btn.active').dataset.filter;
-        const showInactive = document.getElementById('showInactiveProducts').checked;
-        filterProducts(activeFilter, showInactive);
-    });
-    
-    // Edit product
-    document.querySelectorAll('.edit-product').forEach(btn => {
-        btn.addEventListener('click', function() {
-            const productId = this.dataset.productId;
-            
-            // TODO: Replace with actual API call to get product details
-            // This is a placeholder for demo purposes
-            fetch(`{{ url_for('get_product') }}?id=${productId}`, {
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest'
-                }
-            })
-            .then(response => response.json())
-            .then(product => {
-                // Populate form fields
-                document.getElementById('editProductId').value = product.id;
-                document.getElementById('editProductName').value = product.name;
-                document.getElementById('editProductPrice').value = product.price;
-                document.getElementById('editProductCategory').value = product.category;
-                document.getElementById('editBusinessCategory').value = product.business_category;
-                document.getElementById('editProductSku').value = product.sku || '';
-                document.getElementById('editProductCost').value = product.cost || '';
-                document.getElementById('editIsService').checked = product.is_service;
-                document.getElementById('editIsActive').checked = product.is_active;
-                document.getElementById('editProductDescription').value = product.description || '';
+            productRows.forEach(row => {
+                const name = row.getAttribute('data-name');
+                const rowCategory = row.getAttribute('data-category');
+                const isActive = row.getAttribute('data-active') === 'True';
                 
-                // Show modal
-                const modal = new bootstrap.Modal(document.getElementById('editProductModal'));
-                modal.show();
-            })
-            .catch(error => {
-                console.error('Error fetching product details:', error);
-                alert('שגיאה בטעינת פרטי המוצר');
+                const matchesSearch = name.includes(searchTerm);
+                const matchesCategory = category === 'all' || rowCategory === category;
+                const matchesActive = showInactive || isActive;
+                
+                if (matchesSearch && matchesCategory && matchesActive) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+        
+        productSearch.addEventListener('input', filterProducts);
+        categoryFilter.addEventListener('change', filterProducts);
+        showInactiveProducts.addEventListener('change', filterProducts);
+        
+        // Edit product functionality
+        const editButtons = document.querySelectorAll('.edit-product');
+        editButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const productId = this.getAttribute('data-product-id');
+                document.getElementById('edit_product_id').value = productId;
+                
+                // Clear previous modal content
+                const modalBody = document.querySelector('#editProductModal .modal-body');
+                modalBody.innerHTML = `
+                    <div class="text-center my-5">
+                        <div class="spinner-border" role="status">
+                            <span class="visually-hidden">טוען...</span>
+                        </div>
+                        <p class="mt-2">טוען פרטי מוצר...</p>
+                    </div>
+                `;
+                
+                // Fetch product details
+                fetch(`/api/products/${productId}`)
+                    .then(response => response.json())
+                    .then(product => {
+                        modalBody.innerHTML = `
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <div class="form-group mb-3">
+                                        <label for="edit_name">שם המוצר <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" id="edit_name" name="name" value="${product.name || ''}" required>
+                                    </div>
+                                    
+                                    <div class="form-group mb-3">
+                                        <label for="edit_sku">מק"ט</label>
+                                        <input type="text" class="form-control" id="edit_sku" name="sku" value="${product.sku || ''}">
+                                    </div>
+                                    
+                                    <div class="form-group mb-3">
+                                        <label for="edit_price">מחיר <span class="text-danger">*</span></label>
+                                        <div class="input-group">
+                                            <input type="number" class="form-control" id="edit_price" name="price" min="0" step="0.01" value="${product.price || 0}" required>
+                                            <span class="input-group-text">₪</span>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="form-group mb-3">
+                                        <label for="edit_sale_price">מחיר מבצע (אופציונלי)</label>
+                                        <div class="input-group">
+                                            <input type="number" class="form-control" id="edit_sale_price" name="sale_price" min="0" step="0.01" value="${product.sale_price || ''}">
+                                            <span class="input-group-text">₪</span>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="form-group mb-3">
+                                        <label for="edit_cost">עלות (פנימי)</label>
+                                        <div class="input-group">
+                                            <input type="number" class="form-control" id="edit_cost" name="cost" min="0" step="0.01" value="${product.cost || ''}">
+                                            <span class="input-group-text">₪</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-6">
+                                    <div class="form-group mb-3">
+                                        <label for="edit_category">קטגוריה <span class="text-danger">*</span></label>
+                                        <select class="form-select" id="edit_category" name="category" required>
+                                            <option value="real_estate" ${product.category === 'real_estate' ? 'selected' : ''}>נדל"ן</option>
+                                            <option value="web_development" ${product.category === 'web_development' ? 'selected' : ''}>פיתוח אתרים</option>
+                                            <option value="education" ${product.category === 'education' ? 'selected' : ''}>הדרכות</option>
+                                            <option value="consultation" ${product.category === 'consultation' ? 'selected' : ''}>ייעוץ</option>
+                                            <option value="general" ${product.category === 'general' ? 'selected' : ''}>כללי</option>
+                                        </select>
+                                    </div>
+                                    
+                                    <div class="form-group mb-3">
+                                        <label for="edit_business_category">תחום עסקי <span class="text-danger">*</span></label>
+                                        <select class="form-select" id="edit_business_category" name="business_category" required>
+                                            <option value="real_estate" ${product.business_category === 'real_estate' ? 'selected' : ''}>נדל"ן</option>
+                                            <option value="web_development" ${product.business_category === 'web_development' ? 'selected' : ''}>פיתוח אתרים</option>
+                                            <option value="education" ${product.business_category === 'education' ? 'selected' : ''}>הדרכות</option>
+                                            <option value="general" ${product.business_category === 'general' ? 'selected' : ''}>כללי</option>
+                                        </select>
+                                    </div>
+                                    
+                                    <div class="form-group mb-3">
+                                        <label for="edit_tax_rate">שיעור מע"ם</label>
+                                        <div class="input-group">
+                                            <input type="number" class="form-control" id="edit_tax_rate" name="tax_rate" value="${product.tax_rate || 17}" min="0" max="100" step="0.1">
+                                            <span class="input-group-text">%</span>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="form-check mb-3">
+                                        <input class="form-check-input" type="checkbox" id="edit_is_service" name="is_service" ${product.is_service ? 'checked' : ''}>
+                                        <label class="form-check-label" for="edit_is_service">
+                                            זהו שירות (ולא מוצר פיזי)
+                                        </label>
+                                    </div>
+                                    
+                                    <div class="form-check mb-3">
+                                        <input class="form-check-input" type="checkbox" id="edit_is_active" name="is_active" ${product.is_active ? 'checked' : ''}>
+                                        <label class="form-check-label" for="edit_is_active">
+                                            מוצר פעיל
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group mb-3">
+                                <label for="edit_description">תיאור</label>
+                                <textarea class="form-control" id="edit_description" name="description" rows="3">${product.description || ''}</textarea>
+                            </div>
+                            
+                            <div class="form-group mb-3">
+                                <label for="edit_notes">הערות פנימיות</label>
+                                <textarea class="form-control" id="edit_notes" name="notes" rows="2">${product.notes || ''}</textarea>
+                                <small class="text-muted">הערות אלו לא יופיעו בהצעות המחיר</small>
+                            </div>
+                        `;
+                    })
+                    .catch(error => {
+                        console.error('Error fetching product details:', error);
+                        modalBody.innerHTML = `
+                            <div class="alert alert-danger">
+                                אירעה שגיאה בטעינת פרטי המוצר. אנא נסה שוב.
+                            </div>
+                        `;
+                    });
             });
         });
-    });
-    
-    // Delete product
-    document.querySelectorAll('.delete-product').forEach(btn => {
-        btn.addEventListener('click', function() {
-            const productId = this.dataset.productId;
-            const productName = this.closest('tr').querySelector('td:first-child').textContent;
-            
-            document.getElementById('deleteProductId').value = productId;
-            document.getElementById('deleteProductName').textContent = productName;
-            
-            const modal = new bootstrap.Modal(document.getElementById('deleteProductModal'));
-            modal.show();
+        
+        // Delete product functionality
+        const deleteButtons = document.querySelectorAll('.delete-product');
+        deleteButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const productId = this.getAttribute('data-product-id');
+                const productName = this.getAttribute('data-product-name');
+                
+                document.getElementById('delete_product_id').value = productId;
+                document.getElementById('deleteProductName').textContent = productName;
+            });
         });
-    });
-    
-    // Sync category selectors in new product form
-    document.getElementById('productCategory').addEventListener('change', function() {
-        const businessCategory = document.getElementById('businessCategory');
-        if (this.value === 'real_estate' || this.value === 'web_development' || this.value === 'education') {
-            businessCategory.value = this.value;
-        }
-    });
-    
-    // Initialize
-    document.addEventListener('DOMContentLoaded', function() {
-        // Initial filter
-        filterProducts('all', false);
     });
 </script>
 {% endblock %}

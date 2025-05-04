@@ -1,108 +1,103 @@
 from app import db
 import sqlalchemy.exc
 from datetime import datetime
-from models import Product
-import string
-import random
+from models import Product, OrderItem, QuoteItem
 
 
-def generate_sku(category, length=6):
-    """Generate a random SKU if none is provided"""
-    prefix = category[:2].upper()
-    chars = string.ascii_uppercase + string.digits
-    random_chars = ''.join(random.choice(chars) for _ in range(length))
-    return f"{prefix}-{random_chars}"
-
-
-def create_product(name, price, category, business_category, is_service=False, description=None, sku=None):
-    """Create a new product or service
+def create_product(name, price, category, business_category, description=None, sku=None, cost=None, is_service=False, is_active=True, notes=None, sale_price=None, tax_rate=17.0):
+    """Create a new product
     
     Args:
         name (str): Product name
-        price (float): Product price
-        category (str): Product category (real_estate, web_development, etc.)
+        price (float): Regular price
+        category (str): Product category
         business_category (str): Business domain
-        is_service (bool): Whether it's a service or physical product
-        description (str): Product description
-        sku (str): Stock keeping unit (optional)
+        description (str): Description
+        sku (str): Stock keeping unit
+        cost (float): Cost price
+        is_service (bool): Is this a service vs. physical product
+        is_active (bool): Is product active
+        notes (str): Additional notes
+        sale_price (float): Optional sale price
+        tax_rate (float): Tax rate percentage
     
     Returns:
         tuple: (Product object, error message)
     """
     try:
-        if not name or not price:
-            return None, "שם ומחיר הם שדות חובה"
-            
-        # Generate SKU if not provided
-        if not sku:
-            sku = generate_sku(category)
-        
-        # Create product
         product = Product(
             name=name,
             description=description,
-            price=price,
             sku=sku,
+            price=price,
+            sale_price=sale_price,
+            cost=cost,
             category=category,
             business_category=business_category,
+            is_active=is_active,
             is_service=is_service,
-            is_active=True,
+            tax_rate=tax_rate,
+            notes=notes,
             created_at=datetime.utcnow(),
             updated_at=datetime.utcnow()
         )
         
         db.session.add(product)
         db.session.commit()
-        
         return product, None
     
     except sqlalchemy.exc.IntegrityError as e:
         db.session.rollback()
-        if 'unique constraint' in str(e).lower() and 'sku' in str(e).lower():
-            return None, "ה-SKU כבר קיים במערכת"
-        return None, "שגיאת יוניקיות בבסיס הנתונים"
+        # Check if error is due to duplicate SKU
+        if "unique constraint" in str(e).lower() and "sku" in str(e).lower():
+            return None, "קוד מק""'ט כבר קיים במערכת"
+        return None, "שגיאה בשמירת המוצר"
     
     except Exception as e:
         db.session.rollback()
         return None, str(e)
 
 
-def get_products(category=None, active_only=True, business_category=None):
-    """Get all products, optionally filtered by category
+def get_all_products(active_only=True, business_category=None):
+    """Get all products, optionally filtered
     
     Args:
-        category (str): Optional category filter
-        active_only (bool): Get only active products
-        business_category (str): Optional business domain filter
+        active_only (bool): Only return active products
+        business_category (str): Filter by business category
     
     Returns:
         list: List of Product objects
     """
     query = Product.query
     
-    if category:
-        query = query.filter(Product.category == category)
-    
-    if business_category:
-        query = query.filter(Product.business_category == business_category)
-    
     if active_only:
-        query = query.filter(Product.is_active == True)
-    
+        query = query.filter_by(is_active=True)
+        
+    if business_category:
+        query = query.filter_by(business_category=business_category)
+        
     return query.order_by(Product.name).all()
 
 
 def get_products_by_business_category(business_category, active_only=True):
-    """Get all products for a specific business category
+    """Get products by business category
     
     Args:
-        business_category (str): Business domain filter
-        active_only (bool): Get only active products
+        business_category (str): Business category to filter by
+        active_only (bool): Only return active products
     
     Returns:
         list: List of Product objects
     """
-    return get_products(business_category=business_category, active_only=active_only)
+    query = Product.query
+    
+    if active_only:
+        query = query.filter_by(is_active=True)
+        
+    if business_category:
+        query = query.filter_by(business_category=business_category)
+    
+    return query.order_by(Product.name).all()
 
 
 def get_product_by_id(product_id):
@@ -121,7 +116,7 @@ def get_product_by_sku(sku):
     """Get product by SKU
     
     Args:
-        sku (str): Product SKU
+        sku (str): Stock keeping unit
     
     Returns:
         Product: Product object or None
@@ -129,12 +124,22 @@ def get_product_by_sku(sku):
     return Product.query.filter_by(sku=sku).first()
 
 
-def update_product(product_id, **kwargs):
-    """Update an existing product
+def update_product(product_id, name=None, price=None, description=None, category=None, business_category=None, is_active=None, is_service=None, cost=None, sale_price=None, tax_rate=None, notes=None):
+    """Update a product
     
     Args:
         product_id (int): Product ID
-        **kwargs: Product attributes to update
+        name (str): Product name
+        price (float): Regular price
+        description (str): Description
+        category (str): Product category
+        business_category (str): Business domain
+        is_active (bool): Is product active
+        is_service (bool): Is this a service vs. physical product
+        cost (float): Cost price
+        sale_price (float): Sale price
+        tax_rate (float): Tax rate percentage
+        notes (str): Additional notes
     
     Returns:
         tuple: (success, error)
@@ -144,22 +149,44 @@ def update_product(product_id, **kwargs):
         if not product:
             return False, "מוצר לא נמצא"
         
-        # Update attributes
-        for key, value in kwargs.items():
-            if hasattr(product, key):
-                setattr(product, key, value)
+        # Update fields if provided
+        if name is not None:
+            product.name = name
+            
+        if price is not None:
+            product.price = price
+            
+        if description is not None:
+            product.description = description
+            
+        if category is not None:
+            product.category = category
+            
+        if business_category is not None:
+            product.business_category = business_category
+            
+        if is_active is not None:
+            product.is_active = is_active
+            
+        if is_service is not None:
+            product.is_service = is_service
+            
+        if cost is not None:
+            product.cost = cost
+            
+        if sale_price is not None:
+            product.sale_price = sale_price
+            
+        if tax_rate is not None:
+            product.tax_rate = tax_rate
+            
+        if notes is not None:
+            product.notes = notes
         
-        # Always update the updated_at timestamp
         product.updated_at = datetime.utcnow()
         
         db.session.commit()
         return True, None
-    
-    except sqlalchemy.exc.IntegrityError as e:
-        db.session.rollback()
-        if 'unique constraint' in str(e).lower() and 'sku' in str(e).lower():
-            return False, "ה-SKU כבר קיים במערכת"
-        return False, "שגיאת יוניקיות בבסיס הנתונים"
     
     except Exception as e:
         db.session.rollback()
@@ -167,7 +194,7 @@ def update_product(product_id, **kwargs):
 
 
 def delete_product(product_id):
-    """Delete a product
+    """Delete a product if not in use
     
     Args:
         product_id (int): Product ID
@@ -180,15 +207,18 @@ def delete_product(product_id):
         if not product:
             return False, "מוצר לא נמצא"
         
+        # Check if product is used in quotes or orders
+        quote_items_count = QuoteItem.query.filter_by(product_id=product_id).count()
+        order_items_count = OrderItem.query.filter_by(product_id=product_id).count()
+        
+        if quote_items_count > 0 or order_items_count > 0:
+            # Instead of deleting, just mark as inactive
+            product.is_active = False
+            product.updated_at = datetime.utcnow()
+            db.session.commit()
+            return True, "מוצר משמש בהצעות מחיר או הזמנות קיימות, המוצר הועבר למצב לא פעיל"
+        
         db.session.delete(product)
-        db.session.commit()
-        return True, None
-    
-    except sqlalchemy.exc.IntegrityError:
-        db.session.rollback()
-        # Instead of deleting, mark as inactive
-        product.is_active = False
-        product.updated_at = datetime.utcnow()
         db.session.commit()
         return True, None
     
