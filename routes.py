@@ -2634,6 +2634,9 @@ def register_routes(app):
             
             # Handle GET request
             if request.method == 'GET':
+                # Import here to avoid circular imports
+                from services.customer_service import get_customer_by_id
+                
                 customer = get_customer_by_id(quote.customer_id)
                 if not customer:
                     flash('לקוח לא נמצא', 'error')
