@@ -81,6 +81,9 @@ def register_routes(app):
         # Get recent messages
         recent_messages = Message.query.order_by(Message.sent_at.desc()).limit(5).all()
         
+        # Get recent leads
+        recent_leads = Lead.query.order_by(Lead.created_at.desc()).limit(5).all()
+        
         # Get active threads, use custom count to avoid ORM mapping issues with missing columns
         try:
             from sqlalchemy import text
