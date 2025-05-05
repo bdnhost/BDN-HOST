@@ -1,11 +1,13 @@
 import logging
 import json
 from datetime import datetime, date, timedelta
-from flask import render_template, request, jsonify, redirect, url_for, flash, abort
+from flask import render_template, request, jsonify, redirect, url_for, flash, abort, session
+from flask_login import login_user, logout_user, current_user, login_required
 from sqlalchemy import func, desc
 
 from app import db
-from models import PhoneNumber, Thread, Message, Response, Template, Analytics, Setting, Lead, Customer, Campaign, CampaignMessage, CampaignRecipient, SentCampaignMessage, Quote, Order, Appointment, Product, QuoteItem, OrderItem
+from models import PhoneNumber, Thread, Message, Response, Template, Analytics, Setting, Lead, Customer, Campaign, CampaignMessage, CampaignRecipient, SentCampaignMessage, Quote, Order, Appointment, Product, QuoteItem, OrderItem, User
+from forms import LoginForm, CreateAdminForm
 from services.sms_service import parse_incoming_sms, send_sms
 from services.llm_service import analyze_message
 from services.sms_auto_response import get_auto_response
@@ -59,7 +61,74 @@ def register_routes(app):
     app.jinja_env.filters['fromjson'] = fromjson_filter
     app.jinja_env.filters['localtime'] = localtime_filter
     
+    # Authentication routes
+    @app.route('/login', methods=['GET', 'POST'])
+    def login():
+        """Login route for admin authentication"""
+        # If user is already authenticated, redirect to dashboard
+        if current_user.is_authenticated:
+            return redirect(url_for('index'))
+            
+        form = LoginForm()
+        if form.validate_on_submit():
+            # Find the user by username
+            user = User.query.filter_by(username=form.username.data).first()
+            
+            # Check if user exists and password is correct
+            if user and user.check_password(form.password.data):
+                # Log in the user
+                login_user(user, remember=form.remember.data)
+                
+                # Update last login timestamp
+                user.last_login = datetime.utcnow()
+                db.session.commit()
+                
+                # Redirect to the requested page or dashboard
+                next_page = request.args.get('next')
+                if not next_page or not next_page.startswith('/'):
+                    next_page = url_for('index')
+                return redirect(next_page)
+            else:
+                flash('שם משתמש או סיסמה לא נכונים', 'danger')
+        
+        return render_template('login.html', form=form)
+    
+    @app.route('/logout')
+    @login_required
+    def logout():
+        """Logout route"""
+        logout_user()
+        flash('התנתקת בהצלחה מהמערכת', 'success')
+        return redirect(url_for('login'))
+    
+    @app.route('/setup-admin', methods=['GET', 'POST'])
+    def setup_admin():
+        """First-time admin user setup route"""
+        # Check if any users already exist
+        if User.query.count() > 0:
+            flash('מנהל המערכת כבר הוגדר. לא ניתן להשתמש בדף זה שוב.', 'warning')
+            return redirect(url_for('login'))
+            
+        form = CreateAdminForm()
+        if form.validate_on_submit():
+            # Create a new admin user
+            user = User(
+                username=form.username.data,
+                email=form.email.data,
+                is_admin=True
+            )
+            user.set_password(form.password.data)
+            
+            db.session.add(user)
+            db.session.commit()
+            
+            flash('מנהל המערכת נוצר בהצלחה! כעת תוכל להתחבר למערכת.', 'success')
+            return redirect(url_for('login'))
+            
+        return render_template('setup_admin.html', form=form)
+    
     @app.route('/')
+    @login_required
     def index():
         """Dashboard homepage"""
         # Get statistics for dashboard
@@ -118,6 +187,7 @@ def register_routes(app):
     
     
     @app.route('/messages')
+    @login_required
     def messages():
         """View all messages"""
         page = request.args.get('page', 1, type=int)
@@ -143,6 +213,7 @@ def register_routes(app):
     
     
     @app.route('/thread/<int:thread_id>')
+    @login_required
     def view_thread(thread_id):
         """View a specific conversation thread"""
         try:
@@ -205,6 +276,7 @@ def register_routes(app):
     
     
     @app.route('/templates')
+    @login_required
     def templates():
         """Manage message templates"""
         templates = Template.query.order_by(Template.category, Template.name).all()
@@ -222,6 +294,7 @@ def register_routes(app):
     
     
     @app.route('/templates/new', methods=['GET', 'POST'])
+    @login_required
     def new_template():
         """Create a new template"""
         if request.method == 'POST':
@@ -267,6 +340,7 @@ def register_routes(app):
     
     
     @app.route('/templates/edit/<int:template_id>', methods=['GET', 'POST'])
+    @login_required
     def edit_template(template_id):
         """Edit an existing template"""
         template = Template.query.get_or_404(template_id)
@@ -312,6 +386,7 @@ def register_routes(app):
     
     
     @app.route('/settings', methods=['GET', 'POST'])
+    @login_required
     def settings():
         """System settings"""
         if request.method == 'POST':
