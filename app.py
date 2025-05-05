@@ -51,9 +51,11 @@ with app.app_context():
     # Import models to ensure tables are created
     import models  # noqa: F401
     from routes import register_routes  # noqa: F401
+    from integration_routes_landing import register_landing_routes  # noqa: F401
     
     db.create_all()
     register_routes(app)
+    register_landing_routes(app)  # רישום נתיבי API לטפסים מדפי נחיתה
     
     logger.info("Application initialized and database tables created")
 

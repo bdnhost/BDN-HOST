@@ -1,0 +1,145 @@
+import logging
+import json
+import os
+from flask import request, jsonify, Blueprint
+from datetime import datetime
+
+from models import db, Lead, Setting
+# from services.lead_service import classify_lead_source  # כרגע אין צורך
+from config import Config
+
+logger = logging.getLogger(__name__)
+
+# יצירת Blueprint לנתיבי האינטגרציה עם דפי נחיתה
+landing_bp = Blueprint('landing', __name__, url_prefix='/api/landing')
+
+
+@landing_bp.route('/lead', methods=['POST'])
+def receive_landing_lead():
+    """
+    נתיב לקבלת לידים מטפסים בדפי נחיתה
+    
+    מקבל את נתוני הטופס בפורמט JSON ומוסיף אותם כליד חדש במערכת
+    """
+    try:
+        # קבלת הנתונים מהבקשה
+        data = request.json
+        
+        if not data:
+            return jsonify({
+                'success': False,
+                'message': 'לא התקבלו נתונים'
+            }), 400
+        
+        # בדיקת את השדות הנדרשים
+        if not data.get('name') or not data.get('phone'):
+            return jsonify({
+                'success': False,
+                'message': 'שם ומספר טלפון הם שדות חובה'
+            }), 400
+        
+        # הוספת תחילית מספר טלפון (כמו 0) אם צריך
+        phone = data.get('phone')
+        if phone.startswith('+'):
+            phone = phone[1:]
+        if not phone.startswith('0') and not phone.startswith('972'):
+            phone = '0' + phone
+        
+        # בדיקה אם הליד כבר קיים
+        existing_lead = Lead.query.filter_by(phone=phone).first()
+        
+        if existing_lead:
+            # עדכון ליד קיים
+            existing_lead.name = data.get('name')
+            existing_lead.email = data.get('email', existing_lead.email)
+            existing_lead.business_category = data.get('business_category', existing_lead.business_category)
+            existing_lead.description = data.get('message', existing_lead.description) or data.get('description', existing_lead.description) or ''
+            existing_lead.updated_at = datetime.utcnow()
+            existing_lead.status = 'new'  # לעדכן את הסטטוס ל'חדש' כי הליד יצר פנייה חדשה
+            
+            # הוספת מידע נוסף לשדה ההערות
+            source_info = f"\n\n--- פנייה חדשה מדף נחיתה ({datetime.utcnow().strftime('%Y-%m-%d %H:%M')}) ---\n"
+            if data.get('source'):
+                source_info += f"\nמקור: {data.get('source')}"
+            if data.get('message'):
+                source_info += f"\nהודעה: {data.get('message')}"
+            if data.get('additional_fields'):
+                source_info += f"\nנתונים נוספים: {data.get('additional_fields')}"
+            
+            existing_lead.notes = existing_lead.notes + source_info if existing_lead.notes else source_info
+            
+            db.session.commit()
+            
+            lead_id = existing_lead.id
+            logger.info(f"Updated existing lead from landing page: ID {lead_id}, Name: {data.get('name')}, Phone: {phone}")
+            
+        else:
+            # יצירת ליד חדש
+            # הכנה של ההערות
+            notes = ""
+            if data.get('source'):
+                notes += f"\nמקור: {data.get('source')}"
+            if data.get('message'):
+                notes += f"\nהודעה: {data.get('message')}"
+            if data.get('additional_fields'):
+                notes += f"\nנתונים נוספים: {data.get('additional_fields')}"
+            
+            # יצירת הליד החדש
+            new_lead = Lead(
+                name=data.get('name'),
+                phone=phone,
+                email=data.get('email', ''),
+                business_category=data.get('business_category', 'real_estate'),  # קטגוריית ברירת מחדל
+                description=data.get('message', '') or data.get('description', ''),
+                source="landing_page",  # סימון שהליד הגיע מדף נחיתה
+                status="new",
+                created_at=datetime.utcnow(),
+                updated_at=datetime.utcnow(),
+                notes=notes
+            )
+            
+            db.session.add(new_lead)
+            db.session.commit()
+            
+            lead_id = new_lead.id
+            logger.info(f"Created new lead from landing page: ID {lead_id}, Name: {data.get('name')}, Phone: {phone}")
+        
+        # בדיקה אם צריך לשלוח SMS אוטומטי
+        if data.get('send_sms', False):
+            try:
+                from services.sms_service import send_sms
+                message = data.get('sms_template', 'תודה שפנית אלינו. ניצור עמך קשר בהקדם!')
+                
+                # להחליף תגיות בשם הלקוח
+                message = message.replace('{{name}}', data.get('name'))
+                
+                # שליחת ההודעה
+                sms_result = send_sms(phone, message)
+                logger.info(f"Sent auto-confirmation SMS to lead: {phone}, Result: {sms_result}")
+            except Exception as e:
+                logger.error(f"Error sending confirmation SMS: {str(e)}")
+        
+        # החזרת תשובה חיובית
+        response_data = {
+            'success': True,
+            'message': 'פנייתך התקבלה בהצלחה!',
+            'lead_id': lead_id
+        }
+        
+        # הוספת URL להפנייה אם קיים
+        if data.get('redirect_url'):
+            response_data['redirect_url'] = data.get('redirect_url')
+        
+        return jsonify(response_data), 201
+        
+    except Exception as e:
+        logger.error(f"Error processing landing page lead: {str(e)}", exc_info=True)
+        return jsonify({
+            'success': False,
+            'message': f'אירעה שגיאה בעיבוד הפנייה'
+        }), 500
+
+
+# יש להוסיף פונקציה זו ל-main.py
+def register_landing_routes(app):
+    app.register_blueprint(landing_bp)

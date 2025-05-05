@@ -1,0 +1,118 @@
+/**
+ * עיצוב טופס לידים לדפי נחיתה
+ */
+
+.sms-landing-form-container {
+    position: relative;
+    background-color: #f8f9fa;
+    border-radius: 8px;
+    padding: 25px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    margin: 20px 0;
+    transition: all 0.3s ease;
+}
+
+.sms-landing-form-container:hover {
+    box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+}
+
+.sms-landing-form-container.real-estate {
+    border-top: 4px solid #28a745;
+}
+
+.sms-landing-form-container.web-development {
+    border-top: 4px solid #007bff;
+}
+
+.sms-landing-form-container.education {
+    border-top: 4px solid #ffc107;
+}
+
+.sms-landing-form-header {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.sms-landing-form-header h3 {
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+.sms-landing-form-header p {
+    color: #6c757d;
+}
+
+.sms-landing-form .form-control {
+    border-radius: 4px;
+    padding: 12px;
+    margin-bottom: 15px;
+    border: 1px solid #ced4da;
+    transition: border-color 0.3s;
+}
+
+.sms-landing-form .form-control:focus {
+    border-color: #80bdff;
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
+
+.sms-landing-form .form-check {
+    margin-bottom: 15px;
+}
+
+.sms-landing-form .btn-submit {
+    width: 100%;
+    padding: 12px;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    border-radius: 4px;
+    transition: all 0.3s ease;
+}
+
+.sms-landing-form .btn-real-estate {
+    background-color: #28a745;
+    border-color: #28a745;
+}
+
+.sms-landing-form .btn-web-development {
+    background-color: #007bff;
+    border-color: #007bff;
+}
+
+.sms-landing-form .btn-education {
+    background-color: #ffc107;
+    border-color: #ffc107;
+    color: #212529;
+}
+
+.sms-landing-form .btn-submit:hover {
+    transform: translateY(-2px);
+}
+
+.sms-landing-form .privacy-text {
+    font-size: 0.75rem;
+    color: #6c757d;
+    text-align: center;
+    margin-top: 15px;
+}
+
+/* התאמות למכשירים ניידים */
+@media (max-width: 768px) {
+    .sms-landing-form-container {
+        padding: 15px;
+    }
+    
+    .sms-landing-form .form-control {
+        padding: 10px;
+    }
+}
+
+/* עיצוב ל-RTL (עברית) */
+.rtl .sms-landing-form-container {
+    direction: rtl;
+    text-align: right;
+}
+
+.rtl .sms-landing-form-header {
+    text-align: center;
+}

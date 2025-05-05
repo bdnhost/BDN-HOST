@@ -1025,6 +1025,11 @@ def register_routes(app):
         today = date.today()
         return render_template('lead_detail.html', lead=lead, today=today)
     
+    @app.route('/landing_form_example')
+    def landing_form_example():
+        """Display example landing page form templates"""
+        return render_template('landing_form_example.html')
+    
     @app.route('/import_leads', methods=['GET', 'POST'])
     @login_required
     def import_leads():
