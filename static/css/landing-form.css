@@ -1,118 +1,210 @@
-/**
- * עיצוב טופס לידים לדפי נחיתה
- */
+/* עיצוב מותאם עבור טפסים בדפי נחיתה */
 
-.sms-landing-form-container {
-    position: relative;
-    background-color: #f8f9fa;
-    border-radius: 8px;
-    padding: 25px;
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-    margin: 20px 0;
-    transition: all 0.3s ease;
-}
-
-.sms-landing-form-container:hover {
-    box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
-}
-
-.sms-landing-form-container.real-estate {
-    border-top: 4px solid #28a745;
-}
-
-.sms-landing-form-container.web-development {
-    border-top: 4px solid #007bff;
-}
-
-.sms-landing-form-container.education {
-    border-top: 4px solid #ffc107;
-}
-
-.sms-landing-form-header {
-    text-align: center;
-    margin-bottom: 20px;
-}
-
-.sms-landing-form-header h3 {
-    font-weight: bold;
-    margin-bottom: 10px;
-}
-
-.sms-landing-form-header p {
-    color: #6c757d;
-}
-
-.sms-landing-form .form-control {
-    border-radius: 4px;
-    padding: 12px;
-    margin-bottom: 15px;
-    border: 1px solid #ced4da;
-    transition: border-color 0.3s;
-}
-
-.sms-landing-form .form-control:focus {
-    border-color: #80bdff;
-    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
-}
-
-.sms-landing-form .form-check {
-    margin-bottom: 15px;
-}
-
-.sms-landing-form .btn-submit {
-    width: 100%;
-    padding: 12px;
-    font-weight: bold;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    border-radius: 4px;
-    transition: all 0.3s ease;
-}
-
-.sms-landing-form .btn-real-estate {
-    background-color: #28a745;
-    border-color: #28a745;
-}
-
-.sms-landing-form .btn-web-development {
-    background-color: #007bff;
-    border-color: #007bff;
-}
-
-.sms-landing-form .btn-education {
-    background-color: #ffc107;
-    border-color: #ffc107;
-    color: #212529;
-}
-
-.sms-landing-form .btn-submit:hover {
-    transform: translateY(-2px);
-}
-
-.sms-landing-form .privacy-text {
-    font-size: 0.75rem;
-    color: #6c757d;
-    text-align: center;
-    margin-top: 15px;
-}
-
-/* התאמות למכשירים ניידים */
-@media (max-width: 768px) {
-    .sms-landing-form-container {
-        padding: 15px;
-    }
-    
-    .sms-landing-form .form-control {
-        padding: 10px;
-    }
-}
-
-/* עיצוב ל-RTL (עברית) */
-.rtl .sms-landing-form-container {
+.rtl {
     direction: rtl;
     text-align: right;
 }
 
-.rtl .sms-landing-form-header {
+.sms-landing-form-container {
+    background-color: #2a3042;
+    border-radius: 10px;
+    padding: 25px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+    margin-bottom: 30px;
+    position: relative;
+    overflow: hidden;
+}
+
+/* סגנונות ספציפיים לכל תחום עסקי */
+.sms-landing-form-container.real-estate {
+    border-top: 5px solid #4CAF50;
+}
+
+.sms-landing-form-container.web-development {
+    border-top: 5px solid #2196F3;
+}
+
+.sms-landing-form-container.education {
+    border-top: 5px solid #FF9800;
+}
+
+.sms-landing-form-header {
+    margin-bottom: 25px;
+}
+
+.sms-landing-form-header h3 {
+    font-size: 1.5rem;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: #fff;
+}
+
+.sms-landing-form-header p {
+    font-size: 1rem;
+    color: #ccc;
+    margin-bottom: 0;
+}
+
+.sms-landing-form .form-label {
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+}
+
+.sms-landing-form .form-control,
+.sms-landing-form .form-select {
+    border-radius: 5px;
+    padding: 10px 15px;
+    background-color: #343a4e;
+    border: 1px solid #424a64;
+    color: #fff;
+}
+
+.sms-landing-form .form-control:focus,
+.sms-landing-form .form-select:focus {
+    background-color: #3a4055;
+    border-color: #5c6484;
+    box-shadow: 0 0 0 0.25rem rgba(92, 100, 132, 0.25);
+}
+
+.sms-landing-form .btn-submit {
+    padding: 10px 25px;
+    font-weight: 500;
+    border-radius: 5px;
+    transition: all 0.3s ease;
+    width: 100%;
+}
+
+/* כפתורים לתחומי עסק שונים */
+.sms-landing-form .btn-real-estate {
+    background-color: #4CAF50;
+    border-color: #4CAF50;
+    color: white;
+}
+
+.sms-landing-form .btn-real-estate:hover {
+    background-color: #3e9142;
+    border-color: #3e9142;
+}
+
+.sms-landing-form .btn-web-development {
+    background-color: #2196F3;
+    border-color: #2196F3;
+    color: white;
+}
+
+.sms-landing-form .btn-web-development:hover {
+    background-color: #0d8aee;
+    border-color: #0d8aee;
+}
+
+.sms-landing-form .btn-education {
+    background-color: #FF9800;
+    border-color: #FF9800;
+    color: white;
+}
+
+.sms-landing-form .btn-education:hover {
+    background-color: #e68900;
+    border-color: #e68900;
+}
+
+.sms-landing-form .privacy-text {
+    font-size: 12px;
+    color: #aaa;
     text-align: center;
+}
+
+.sms-landing-form .form-check {
+    padding-right: 2em;
+    padding-left: 0;
+}
+
+.sms-landing-form .form-check-input {
+    float: right;
+    margin-right: -2em;
+    margin-left: 0;
+}
+
+/* התאמה לגודל מסך */
+@media (max-width: 768px) {
+    .sms-landing-form-container {
+        padding: 20px;
+    }
+    
+    .sms-landing-form-header h3 {
+        font-size: 1.3rem;
+    }
+    
+    .sms-landing-form .btn-submit {
+        padding: 10px 15px;
+    }
+}
+
+/* אנימציות */
+.sms-landing-form-container {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.sms-landing-form-container:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+}
+
+/* צבעים לשדות עם תיקוף */
+.sms-landing-form .form-control.is-invalid {
+    border-color: #dc3545;
+    background-color: rgba(220, 53, 69, 0.1);
+}
+
+.sms-landing-form .form-control.is-valid {
+    border-color: #198754;
+    background-color: rgba(25, 135, 84, 0.1);
+}
+
+/* הודעות תיקוף */
+.sms-landing-form .invalid-feedback {
+    display: block;
+    width: 100%;
+    margin-top: 0.25rem;
+    font-size: 80%;
+    color: #dc3545;
+}
+
+/* אנימציות לשליחת טופס */
+.sms-landing-form .btn-submit {
+    position: relative;
+    overflow: hidden;
+}
+
+.sms-landing-form .btn-submit:after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 5px;
+    height: 5px;
+    background: rgba(255, 255, 255, 0.5);
+    opacity: 0;
+    border-radius: 100%;
+    transform: scale(1, 1) translate(-50%, -50%);
+    transform-origin: 50% 50%;
+}
+
+.sms-landing-form .btn-submit:focus:after {
+    animation: ripple 1s ease-out;
+}
+
+@keyframes ripple {
+    0% {
+        transform: scale(0, 0);
+        opacity: 0.5;
+    }
+    20% {
+        transform: scale(25, 25);
+        opacity: 0.5;
+    }
+    100% {
+        opacity: 0;
+        transform: scale(40, 40);
+    }
 }

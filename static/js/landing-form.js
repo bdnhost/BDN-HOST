@@ -1,93 +1,179 @@
 /**
- * לטיפול בטופס לידים לדפי נחיתה
- * הקוד מטפל בשליחת הטופס ל-API
+ * JavaScript עבור טפסי קלט בדפי נחיתה
+ * מטפל בשליחת טפסים באמצעות AJAX ומציג הודעות למשתמש
  */
 
-document.addEventListener('DOMContentLoaded', function() {
-    // איתור כל הטפסים עם הclass 'sms-landing-form'
-    const forms = document.querySelectorAll('.sms-landing-form');
-    
-    forms.forEach(form => {
-        form.addEventListener('submit', function(e) {
-            e.preventDefault();
-            
-            // השג את כל הנתונים מהטופס
-            const formData = new FormData(form);
-            const jsonData = {};
-            
-            // המר את הנתונים לJSON
-            for (const [key, value] of formData.entries()) {
-                jsonData[key] = value;
-            }
-            
-            // הוסף את קטגוריית העסק מתוך data-attribute
-            jsonData.business_category = form.dataset.businessCategory || 'real_estate';
-            
-            // הצג הודעת טעינה
-            const submitBtn = form.querySelector('button[type="submit"]');
-            const originalBtnText = submitBtn.innerHTML;
-            submitBtn.disabled = true;
-            submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> שולח...';
-            
-            // שלח את הנתונים ל-API
-            fetch(form.action, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify(jsonData)
-            })
-            .then(response => response.json())
-            .then(data => {
-                // איפוס הטופס
-                form.reset();
+// רק כאשר המסמך מוכן
+$(document).ready(function() {
+    // לכידת אירועי שליחת טופס
+    $('.sms-landing-form').on('submit', function(e) {
+        e.preventDefault();
+        
+        const form = $(this);
+        const submitBtn = form.find('button[type="submit"]');
+        const originalBtnText = submitBtn.html();
+        const formData = new FormData(form[0]);
+        
+        // הוספת שדה קטגוריית עסק אם לא קיים
+        if (!formData.has('business_category') && form.data('business-category')) {
+            formData.append('business_category', form.data('business-category'));
+        }
+        
+        // בדיקת תקינות בסיסית
+        if (!validateForm(form)) {
+            return false;
+        }
+        
+        // שינוי הכפתור למצב טעינה
+        submitBtn.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> שולח...');
+        submitBtn.prop('disabled', true);
+        
+        // שליחת הטופס באמצעות AJAX
+        $.ajax({
+            url: form.attr('action'),
+            type: 'POST',
+            data: formData,
+            processData: false,
+            contentType: false,
+            success: function(response) {
+                // הצגת הודעת הצלחה
+                form.html('<div class="alert alert-success text-center p-4 mt-4">' +
+                          '<i class="bi bi-check-circle-fill fs-1 d-block mb-3"></i>' +
+                          '<h4>פנייתך התקבלה בהצלחה!</h4>' +
+                          '<p>נצור עמך קשר בהקדם.</p>' +
+                          '</div>');
                 
-                // הצג הודעת הצלחה
-                const successMessageDiv = document.createElement('div');
-                successMessageDiv.className = 'alert alert-success mt-3';
-                successMessageDiv.role = 'alert';
-                successMessageDiv.innerHTML = data.message || 'פנייתך התקבלה בהצלחה! ניצור איתך קשר בקרוב.';
-                
-                // הוסף את ההודעה אחרי הטופס
-                form.parentNode.insertBefore(successMessageDiv, form.nextSibling);
-                
-                // הסתר את ההודעה אחרי 5 שניות
-                setTimeout(() => {
-                    successMessageDiv.remove();
-                }, 5000);
-                
-                // שחזר את הכפתור
-                submitBtn.disabled = false;
-                submitBtn.innerHTML = originalBtnText;
-                
-                // אם יש URL להפניה - עבור אליו
-                if (data.redirect_url) {
-                    setTimeout(() => {
-                        window.location.href = data.redirect_url;
-                    }, 500);
+                // הפנייה לכתובת אחרת אם הוגדרה
+                if (response.redirect_url) {
+                    setTimeout(function() {
+                        window.location.href = response.redirect_url;
+                    }, 1500);
                 }
-            })
-            .catch(error => {
-                console.error('Error:', error);
+            },
+            error: function(xhr, status, error) {
+                // החזרת הכפתור למצב רגיל
+                submitBtn.html(originalBtnText);
+                submitBtn.prop('disabled', false);
                 
-                // הצג הודעת שגיאה
-                const errorMessageDiv = document.createElement('div');
-                errorMessageDiv.className = 'alert alert-danger mt-3';
-                errorMessageDiv.role = 'alert';
-                errorMessageDiv.textContent = 'אירעה שגיאה בשליחת הטופס. אנא נסה שוב מאוחר יותר.';
+                // הצגת הודעת שגיאה
+                let errorMessage = 'אירעה שגיאה בשליחת הטופס. אנא נסו שוב בקרוב.';
                 
-                // הוסף את ההודעה אחרי הטופס
-                form.parentNode.insertBefore(errorMessageDiv, form.nextSibling);
+                try {
+                    const response = JSON.parse(xhr.responseText);
+                    if (response.message) {
+                        errorMessage = response.message;
+                    }
+                } catch (e) {}
                 
-                // הסתר את ההודעה אחרי 5 שניות
-                setTimeout(() => {
-                    errorMessageDiv.remove();
-                }, 5000);
-                
-                // שחזר את הכפתור
-                submitBtn.disabled = false;
-                submitBtn.innerHTML = originalBtnText;
-            });
+                // הצגת הודעת שגיאה מתחת לכפתור
+                if (!form.find('.error-message').length) {
+                    form.append('<div class="error-message alert alert-danger mt-3">' + errorMessage + '</div>');
+                } else {
+                    form.find('.error-message').html(errorMessage).show();
+                }
+            }
         });
     });
+    
+    // תיקוף מספר טלפון בזמן אמת
+    $('input[name="phone"]').on('blur', function() {
+        validatePhoneNumber($(this));
+    });
+    
+    // תיקוף אימייל בזמן אמת
+    $('input[name="email"]').on('blur', function() {
+        validateEmail($(this));
+    });
 });
+
+/**
+ * בדיקת תקינות טופס מלא
+ */
+function validateForm(form) {
+    let isValid = true;
+    
+    // בדיקת שם
+    const nameInput = form.find('input[name="name"]');
+    if (nameInput.val().trim() === '') {
+        showError(nameInput, 'שם הוא שדה חובה');
+        isValid = false;
+    } else {
+        removeError(nameInput);
+    }
+    
+    // בדיקת טלפון
+    const phoneInput = form.find('input[name="phone"]');
+    if (!validatePhoneNumber(phoneInput)) {
+        isValid = false;
+    }
+    
+    // בדיקת אימייל אם קיים ויש בו ערך
+    const emailInput = form.find('input[name="email"]');
+    if (emailInput.length && emailInput.val().trim() !== '' && !validateEmail(emailInput)) {
+        isValid = false;
+    }
+    
+    return isValid;
+}
+
+/**
+ * בדיקת תקינות מספר טלפון
+ */
+function validatePhoneNumber(input) {
+    const value = input.val().trim();
+    // דגם למספר טלפון ישראלי - מתחיל ב05, 07, 0ד, והמשך המספר
+    const phonePattern = /^0(5[^7]|[23489])[0-9]{7}$/;
+    
+    if (value === '') {
+        showError(input, 'מספר טלפון הוא שדה חובה');
+        return false;
+    } else if (!phonePattern.test(value)) {
+        showError(input, 'אנא הזינו מספר טלפון ישראלי תקין (10 ספרות)');
+        return false;
+    } else {
+        removeError(input);
+        return true;
+    }
+}
+
+/**
+ * בדיקת תקינות כתובת אימייל
+ */
+function validateEmail(input) {
+    const value = input.val().trim();
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    
+    if (value !== '' && !emailPattern.test(value)) {
+        showError(input, 'אנא הזינו כתובת אימייל תקינה');
+        return false;
+    } else {
+        removeError(input);
+        return true;
+    }
+}
+
+/**
+ * הצגת הודעת שגיאה עבור שדה
+ */
+function showError(input, message) {
+    input.addClass('is-invalid');
+    
+    // בדיקה אם יש כבר הודעת שגיאה
+    const feedbackElement = input.next('.invalid-feedback');
+    if (feedbackElement.length) {
+        feedbackElement.html(message);
+    } else {
+        input.after('<div class="invalid-feedback">' + message + '</div>');
+    }
+}
+
+/**
+ * הסרת הודעת שגיאה משדה
+ */
+function removeError(input) {
+    input.removeClass('is-invalid').addClass('is-valid');
+    const feedbackElement = input.next('.invalid-feedback');
+    if (feedbackElement.length) {
+        feedbackElement.remove();
+    }
+}

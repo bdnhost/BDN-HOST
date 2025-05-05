@@ -11,7 +11,7 @@ from config import Config
 logger = logging.getLogger(__name__)
 
 # יצירת Blueprint לנתיבי האינטגרציה עם דפי נחיתה
-landing_bp = Blueprint('landing', __name__, url_prefix='/api/landing')
+landing_bp = Blueprint('landing_pages', __name__, url_prefix='/api/landing')
 
 
 @landing_bp.route('/lead', methods=['POST'])
