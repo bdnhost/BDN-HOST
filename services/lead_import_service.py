@@ -136,88 +136,100 @@ class LeadImportService:
                         errors.append(f"שורה {index+2}: מספר טלפון ריק")
                         continue
                     
-                    # Check if phone number already exists and handle according to skip_existing setting
-                    existing_phone = PhoneNumber.query.filter_by(number=phone_number).first()
-                    existing_lead = None
-                    
-                    if existing_phone:
-                        existing_lead = Lead.query.filter_by(phone_number_id=existing_phone.id).first()
+                    # Use a nested transaction for each row to prevent errors from affecting the entire batch
+                    try:
+                        # Check if phone number already exists and handle according to skip_existing setting
+                        existing_phone = PhoneNumber.query.filter_by(number=phone_number).first()
+                        existing_lead = None
                         
-                        if skip_existing and existing_lead:
-                            skipped_count += 1
-                            continue
-                    
-                    # Create or update the lead
-                    lead_data = {
-                        'name': row.get('name', ''),
-                        'email': row.get('email', ''),
-                        'source': row.get('source', 'import'),
-                        'notes': row.get('notes', ''),
-                        'business_category': row.get('business_category', business_category or 'general')
-                    }
-                    
-                    if existing_lead:
-                        # Update existing lead
-                        for key, value in lead_data.items():
-                            if value:  # Only update if the new value is not empty
-                                setattr(existing_lead, key, value)
-                        lead = existing_lead
-                    else:
-                        # Create new lead with phone number
-                        if not existing_phone:
-                            phone = PhoneNumber(number=phone_number)
-                            db.session.add(phone)
-                            db.session.flush()  # Get ID without committing
-                            lead_data['phone_number_id'] = phone.id
+                        if existing_phone:
+                            existing_lead = Lead.query.filter_by(phone_number_id=existing_phone.id).first()
+                            
+                            if skip_existing and existing_lead:
+                                skipped_count += 1
+                                continue
+                        
+                        # Create or update the lead
+                        lead_data = {
+                            'name': row.get('name', ''),
+                            'email': row.get('email', ''),
+                            'source': row.get('source', 'import'),
+                            'notes': row.get('notes', ''),
+                            'business_category': row.get('business_category', business_category or 'general')
+                        }
+                        
+                        if existing_lead:
+                            # Update existing lead
+                            for key, value in lead_data.items():
+                                if value:  # Only update if the new value is not empty
+                                    setattr(existing_lead, key, value)
+                            lead = existing_lead
                         else:
-                            lead_data['phone_number_id'] = existing_phone.id
+                            # Create new lead with phone number
+                            if not existing_phone:
+                                phone = PhoneNumber(number=phone_number)
+                                db.session.add(phone)
+                                db.session.flush()  # Get ID without committing
+                                lead_data['phone_number_id'] = phone.id
+                            else:
+                                lead_data['phone_number_id'] = existing_phone.id
+                            
+                            lead = Lead(**lead_data)
+                            db.session.add(lead)
+                            db.session.flush()  # Get ID without committing
                         
-                        lead = Lead(**lead_data)
-                        db.session.add(lead)
-                        db.session.flush()  # Get ID without committing
-                    
-                    # Process tags if present
-                    if 'tags' in row and row['tags']:
-                        tags = [tag.strip() for tag in str(row['tags']).split(',') if tag.strip()]
-                        for tag_name in tags:
-                            # Check if this tag is already associated with the lead
-                            existing_tag = LeadTag.query.filter_by(lead_id=lead.id, name=tag_name).first()
-                            if not existing_tag:
-                                tag = LeadTag(lead_id=lead.id, name=tag_name)
-                                db.session.add(tag)
-                    
-                    # Add to campaign if specified
-                    if campaign:
-                        # Check if already in campaign
-                        existing_recipient = CampaignRecipient.query.filter_by(
-                            campaign_id=campaign.id, lead_id=lead.id).first()
+                        # Process tags if present
+                        if 'tags' in row and row['tags']:
+                            tags = [tag.strip() for tag in str(row['tags']).split(',') if tag.strip()]
+                            for tag_name in tags:
+                                # Check if this tag is already associated with the lead
+                                existing_tag = LeadTag.query.filter_by(lead_id=lead.id, name=tag_name).first()
+                                if not existing_tag:
+                                    tag = LeadTag(lead_id=lead.id, name=tag_name)
+                                    db.session.add(tag)
                         
-                        if not existing_recipient:
-                            # Get phone_number_id from lead or related PhoneNumber
-                            phone_number_id = lead.phone_number_id
-                            if not phone_number_id and lead.phone_number:
-                                phone_number_id = lead.phone_number.id
-                                
-                            recipient = CampaignRecipient(
-                                campaign_id=campaign.id,
-                                lead_id=lead.id,
-                                phone_number_id=phone_number_id,  # Added required phone_number_id
-                                status='pending'
-                            )
-                            db.session.add(recipient)
-                            added_to_campaign += 1
-                    
-                    imported_count += 1
-                    
-                    # Auto-analyze lead if requested and lead has a phone number with messages
-                    if auto_analyze and existing_phone:
-                        # Run this in background/async way in production
-                        self._analyze_lead(lead)
+                        # Add to campaign if specified
+                        if campaign:
+                            # Check if already in campaign
+                            existing_recipient = CampaignRecipient.query.filter_by(
+                                campaign_id=campaign.id, lead_id=lead.id).first()
+                            
+                            if not existing_recipient:
+                                # Get phone_number_id from lead or related PhoneNumber
+                                phone_number_id = lead.phone_number_id
+                                if not phone_number_id and lead.phone_number:
+                                    phone_number_id = lead.phone_number.id
+                                    
+                                recipient = CampaignRecipient(
+                                    campaign_id=campaign.id,
+                                    lead_id=lead.id,
+                                    phone_number_id=phone_number_id,  # Added required phone_number_id
+                                    status='pending'
+                                )
+                                db.session.add(recipient)
+                                added_to_campaign += 1
+                        
+                        # Commit this record as soon as it's processed to prevent transaction issues
+                        db.session.commit()
+                        
+                        imported_count += 1
+                        
+                        # Auto-analyze lead if requested and lead has a phone number with messages
+                        if auto_analyze and existing_phone:
+                            # Run this in background/async way in production
+                            self._analyze_lead(lead)
+                            
+                    except Exception as row_error:
+                        # Roll back the transaction for this row only
+                        db.session.rollback()
+                        # Re-raise to be caught by the outer try-except
+                        raise row_error
                     
                 except Exception as e:
                     error_count += 1
                     errors.append(f"שורה {index+2}: {str(e)}")
                     logger.error(f"Error processing lead at row {index+2}: {str(e)}")
+                    # No need for rollback here, as it's already done in the inner exception handler
             
             # Commit all changes at once
             try:

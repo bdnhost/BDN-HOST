@@ -1,0 +1,53 @@
+                                                                                                                          C:\Users\User\OneDrive\מסמכים\WindowsPowerShell\profile.ps1                                                             PS C:\Users\User> Invoke-WebRequest -Method GET -Uri "https://sms4bizz.top"
+
+
+StatusCode        : 200
+StatusDescription : OK
+Content           : <!DOCTYPE html>
+                    <html lang="he" dir="rtl" data-bs-theme="dark">
+                    <head>
+                        <meta charset="UTF-8">
+                        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                        <title>לוח בקרה AI-SMS<...
+RawContent        : HTTP/1.1 200 OK
+                    Strict-Transport-Security: max-age=63072000; includeSubDomains
+                    Vary: Cookie
+                    X-Cloud-Trace-Context: f6be844b22c007dc4821e839c4f94d68
+                    Alt-Svc: h3=":443"; ma=2592000,h3-29=":443"; ma=...
+Forms             : {}
+Headers           : {[Strict-Transport-Security, max-age=63072000; includeSubDomains], [Vary, Cookie],
+                    [X-Cloud-Trace-Context, f6be844b22c007dc4821e839c4f94d68], [Alt-Svc, h3=":443";
+                    ma=2592000,h3-29=":443"; ma=2592000]...}
+Images            : {}
+InputFields       : {@{innerHTML=; innerText=; outerHTML=<INPUT id=csrf_token type=hidden
+                    value=IjA4Y2RjODE2MmU4NzA4ZWZhODcwNDg2Nzc3MzMwM2NhZGM4YWE0Yzki.aBkk5w.Urr2OYRaFEFl4Qfm3KmZZKpj6hM
+                    name=csrf_token>; outerText=; tagName=INPUT; id=csrf_token; type=hidden;
+                    value=IjA4Y2RjODE2MmU4NzA4ZWZhODcwNDg2Nzc3MzMwM2NhZGM4YWE0Yzki.aBkk5w.Urr2OYRaFEFl4Qfm3KmZZKpj6hM;
+                    name=csrf_token}, @{innerHTML=; innerText=; outerHTML=<INPUT id=username class=form-control
+                    name=username autofocus required>; outerText=; tagName=INPUT; id=username; class=form-control;
+                    name=username; autofocus=; required=}, @{innerHTML=; innerText=; outerHTML=<INPUT id=password
+                    class=form-control type=password value="" name=password required>; outerText=; tagName=INPUT;
+                    id=password; class=form-control; type=password; value=; name=password; required=}, @{innerHTML=;
+                    innerText=; outerHTML=<INPUT id=remember class=form-check-input type=checkbox value=""
+                    name=remember>; outerText=; tagName=INPUT; id=remember; class=form-check-input; type=checkbox;
+                    value=; name=remember}}
+Links             : {@{innerHTML=<I class=sidebar-icon data-feather="home"></I>לוח בקרה ; innerText=לוח בקרה ;
+                    outerHTML=<A class="nav-link " href="/"><I class=sidebar-icon data-feather="home"></I>לוח בקרה
+                    </A>; outerText=לוח בקרה ; tagName=A; class=nav-link ; href=/}, @{innerHTML=<I class=sidebar-icon
+                    data-feather="message-square"></I>הודעות ; innerText=הודעות ; outerHTML=<A class="nav-link "
+                    href="/messages"><I class=sidebar-icon data-feather="message-square"></I>הודעות </A>;
+                    outerText=הודעות ; tagName=A; class=nav-link ; href=/messages}, @{innerHTML=<I class=sidebar-icon
+                    data-feather="user"></I>לידים ; innerText=לידים ; outerHTML=<A class="nav-link " href="/leads"><I
+                    class=sidebar-icon data-feather="user"></I>לידים </A>; outerText=לידים ; tagName=A; class=nav-link
+                    ; href=/leads}, @{innerHTML=<I class=sidebar-icon data-feather="users"></I>לקוחות ;
+                    innerText=לקוחות ; outerHTML=<A class="nav-link " href="/customers"><I class=sidebar-icon
+                    data-feather="users"></I>לקוחות </A>; outerText=לקוחות ; tagName=A; class=nav-link ;
+                    href=/customers}...}
+ParsedHtml        : mshtml.HTMLDocumentClass
+RawContentLength  : 7244
+
+
+
+PS C:\Users\User>
+
+
