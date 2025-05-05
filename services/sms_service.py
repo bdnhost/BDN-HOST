@@ -9,13 +9,14 @@ from services.log_service import log_sms_event
 
 logger = logging.getLogger(__name__)
 
-def send_sms(phone_number, message, sender_number=None):
+def send_sms(phone_number, message, sender=None):
     """
     Send an SMS message using sms4free.co.il API
     
     Args:
         phone_number (str): The recipient's phone number
         message (str): The message content to send
+        sender (str, optional): Custom sender ID (can be a phone number or alphanumeric name up to 6 chars)
         
     Returns:
         dict: Result containing success status and message id
@@ -46,11 +47,20 @@ def send_sms(phone_number, message, sender_number=None):
             }, f"Formatted phone number from {original_number} to {phone_number}")
         
         # Prepare API parameters for SMS4FREE
+        # Use custom sender if provided, otherwise use default sender from config
+        if not sender:
+            sender = Config.DEFAULT_SENDER_NUMBER
+            
+        # Log sender information
+        log_sms_event('sender_info', {
+            'sender': sender
+        }, f"Using sender ID: {sender}")
+            
         params = {
             'key': 'iHXHOETxM',  # מפתח ה-API
             'user': Config.SMS4FREE_USERNAME,  # מספר הטלפון לחיבור
             'pass': Config.SMS4FREE_PASSWORD,  # הסיסמה לחיבור
-            'sender': '0532062346',  # מספר השולח - קבוע לפי דרישות המערכת
+            'sender': sender,  # מספר או שם השולח (יכול להיות אלפאנומרי עד 6 תווים)
             'recipient': phone_number,  # מספר הנמען
             'msg': message  # תוכן ההודעה
         }
