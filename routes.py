@@ -958,16 +958,19 @@ def register_routes(app):
         
     
     @app.route('/test')
+    @login_required
     def test_sms_page():
         """SMS testing page"""
         return render_template('test_sms.html', current_time=datetime.now().isoformat())
         
     @app.route('/integrations')
+    @login_required
     def integrations():
         """Integrations management page"""
         return render_template('integrations.html')
         
     @app.route('/leads')
+    @login_required
     def leads_page():
         """View and manage leads"""
         today = date.today()
@@ -996,6 +999,7 @@ def register_routes(app):
                               today=today)
     
     @app.route('/view_lead/<int:lead_id>')
+    @login_required
     def view_lead(lead_id):
         """View a specific lead"""
         lead = Lead.query.get_or_404(lead_id)
@@ -1003,6 +1007,7 @@ def register_routes(app):
         return render_template('lead_detail.html', lead=lead, today=today)
     
     @app.route('/import_leads', methods=['GET', 'POST'])
+    @login_required
     def import_leads():
         """Import leads from CSV or Excel file"""
         import_results = None
@@ -1089,6 +1094,7 @@ def register_routes(app):
         return render_template('import_leads.html', import_results=import_results, campaigns=campaigns)
     
     @app.route('/customers')
+    @login_required
     def customers_page():
         """View and manage customers"""
         # Get all customers from database
@@ -1122,6 +1128,7 @@ def register_routes(app):
                               education_customers=education_customers)
     
     @app.route('/view_customer/<int:customer_id>')
+    @login_required
     def view_customer(customer_id):
         """View a specific customer"""
         customer = Customer.query.get_or_404(customer_id)
@@ -1328,6 +1335,7 @@ def register_routes(app):
             return redirect(url_for('view_customer', customer_id=customer_id))
     
     @app.route('/campaigns')
+    @login_required
     def campaigns_page():
         """View and manage campaigns"""
         # Get all campaigns, but avoid references to columns that might not exist yet
