@@ -47,9 +47,22 @@ def send_sms(phone_number, message, sender=None):
             }, f"Formatted phone number from {original_number} to {phone_number}")
         
         # Prepare API parameters for SMS4FREE
-        # Use custom sender if provided, otherwise use default sender from config
+        # Use custom sender if provided, otherwise check for custom sender in settings and then fallback to default
         if not sender:
-            sender = Config.DEFAULT_SENDER_NUMBER
+            try:
+                # Import here to avoid circular imports
+                from models import Setting
+                
+                # Get custom sender from settings if available
+                custom_sender = Setting.query.filter_by(key='custom_sender').first()
+                if custom_sender and custom_sender.value and len(custom_sender.value.strip()) > 0:
+                    sender = custom_sender.value.strip()
+                    logger.debug(f"Using custom sender from settings: {sender}")
+                else:
+                    sender = Config.DEFAULT_SENDER_NUMBER
+            except Exception as e:
+                logger.error(f"Error getting custom sender from settings: {str(e)}", exc_info=True)
+                sender = Config.DEFAULT_SENDER_NUMBER
             
         # Log sender information
         log_sms_event('sender_info', {

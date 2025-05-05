@@ -26,6 +26,16 @@
                         <div class="form-text">Default country code to use when phone numbers don't include one.</div>
                     </div>
                     
+                    <div class="mb-3">
+                        <label for="custom_sender" class="form-label">Custom Sender Name</label>
+                        <input type="text" class="form-control" id="custom_sender" name="custom_sender" value="{{ settings.get('custom_sender', '') }}" maxlength="6">
+                        <div class="form-text">Custom sender name for outgoing SMS (up to 6 English characters). Example: "BDNHOST"</div>
+                        <div class="alert alert-warning mt-2">
+                            <i data-feather="alert-triangle" class="feather-sm me-2"></i>
+                            <strong>חשוב:</strong> כאשר נשלחת הודעה עם שם שולח מותאם אישית (כמו "BDNHOST"), לא ניתן לקבל תשובה ישירה לאותה הודעה.
+                        </div>
+                    </div>
+                    
                     <button type="submit" class="btn btn-primary">Save Settings</button>
                 </form>
             </div>

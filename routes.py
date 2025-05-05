@@ -392,17 +392,36 @@ def register_routes(app):
         if request.method == 'POST':
             # Update settings
             auto_response = 'auto_response' in request.form
+            default_country_code = request.form.get('default_country_code', '972')
+            custom_sender = request.form.get('custom_sender', '')
+            
+            # Validate custom sender (up to 6 English characters)
+            if custom_sender and len(custom_sender) > 6:
+                flash('שם שולח מותאם חייב להיות עד 6 תווים באנגלית', 'warning')
+                custom_sender = custom_sender[:6]  # Truncate to 6 chars
             
             # Save settings to database
             auto_setting = Setting.query.filter_by(key='auto_response_enabled').first()
             if not auto_setting:
                 auto_setting = Setting(key='auto_response_enabled', description='Enable automatic AI responses')
             auto_setting.value = str(auto_response)
-            
             db.session.add(auto_setting)
+            
+            country_setting = Setting.query.filter_by(key='default_country_code').first()
+            if not country_setting:
+                country_setting = Setting(key='default_country_code', description='Default country code for phone numbers')
+            country_setting.value = default_country_code
+            db.session.add(country_setting)
+            
+            sender_setting = Setting.query.filter_by(key='custom_sender').first()
+            if not sender_setting:
+                sender_setting = Setting(key='custom_sender', description='Custom SMS sender name (up to 6 chars)')
+            sender_setting.value = custom_sender
+            db.session.add(sender_setting)
+            
             db.session.commit()
             
-            flash('Settings updated successfully', 'success')
+            flash('ההגדרות עודכנו בהצלחה', 'success')
             return redirect(url_for('settings'))
         
         # Get current settings
