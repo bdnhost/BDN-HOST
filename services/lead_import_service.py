@@ -150,8 +150,11 @@ class LeadImportService:
                                 continue
                         
                         # Create or update the lead
+                        # Use phone number as default name if name is empty
+                        default_name = f"ליד {phone_number}" if not row.get('name') else row.get('name')
+                        
                         lead_data = {
-                            'name': row.get('name', ''),
+                            'name': default_name,
                             'email': row.get('email', ''),
                             'source': row.get('source', 'import'),
                             'notes': row.get('notes', ''),
@@ -263,8 +266,27 @@ class LeadImportService:
         Returns:
             DataFrame: Cleaned DataFrame
         """
+        # Log column headers for debugging
+        logger.info(f"CSV file columns: {list(df.columns)}")
+        
         # Fill NaN values with empty strings
         df = df.fillna('')
+        
+        # Fix column names - convert to lowercase and strip whitespace
+        df.columns = [col.lower().strip() for col in df.columns]
+        
+        # Log normalized column headers
+        logger.info(f"Normalized CSV columns: {list(df.columns)}")
+        
+        # Check if name column exists, if not try to find alternatives
+        if 'name' not in df.columns:
+            # Try to find alternative columns that might contain name
+            name_alternatives = ['fullname', 'full name', 'full_name', 'contact name', 'contactname', 'contact_name', 'שם']
+            for alt in name_alternatives:
+                if alt in df.columns:
+                    logger.info(f"Using alternative column '{alt}' for name")
+                    df['name'] = df[alt]
+                    break
         
         # Ensure phone numbers are strings and normalized
         df['phone_number'] = df['phone_number'].astype(str)
