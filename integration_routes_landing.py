@@ -62,7 +62,6 @@ def receive_landing_lead():
             existing_lead.name = data.get('name')
             existing_lead.email = data.get('email', existing_lead.email)
             existing_lead.business_category = data.get('business_category', existing_lead.business_category)
-            existing_lead.description = data.get('message', existing_lead.description) or data.get('description', existing_lead.description) or ''
             existing_lead.updated_at = datetime.utcnow()
             existing_lead.status = 'new'  # לעדכן את הסטטוס ל'חדש' כי הליד יצר פנייה חדשה
             
