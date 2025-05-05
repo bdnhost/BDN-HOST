@@ -1,11 +1,11 @@
 import logging
 import json
 import os
-from flask import request, jsonify, Blueprint
+from flask import request, jsonify, Blueprint, current_app, render_template
 from datetime import datetime
 
-from models import db, Lead, Setting
-# from services.lead_service import classify_lead_source  # כרגע אין צורך
+from models import db, Lead, PhoneNumber, Setting
+from services.sms_service import send_sms
 from config import Config
 
 logger = logging.getLogger(__name__)
@@ -23,7 +23,7 @@ def receive_landing_lead():
     """
     try:
         # קבלת הנתונים מהבקשה
-        data = request.json
+        data = request.form if request.form else request.json
         
         if not data:
             return jsonify({
@@ -39,14 +39,23 @@ def receive_landing_lead():
             }), 400
         
         # הוספת תחילית מספר טלפון (כמו 0) אם צריך
-        phone = data.get('phone')
-        if phone.startswith('+'):
-            phone = phone[1:]
-        if not phone.startswith('0') and not phone.startswith('972'):
-            phone = '0' + phone
+        phone_number = data.get('phone')
+        if phone_number.startswith('+'):
+            phone_number = phone_number[1:]
+        if not phone_number.startswith('0') and not phone_number.startswith('972'):
+            phone_number = '0' + phone_number
+        
+        # בדיקה אם מספר הטלפון כבר קיים
+        phone = PhoneNumber.query.filter_by(number=phone_number).first()
+        
+        # אם מספר הטלפון לא קיים, צור אחד חדש
+        if not phone:
+            phone = PhoneNumber(number=phone_number)
+            db.session.add(phone)
+            db.session.commit()
         
         # בדיקה אם הליד כבר קיים
-        existing_lead = Lead.query.filter_by(phone=phone).first()
+        existing_lead = Lead.query.filter_by(phone_number_id=phone.id).first()
         
         if existing_lead:
             # עדכון ליד קיים
@@ -87,14 +96,11 @@ def receive_landing_lead():
             # יצירת הליד החדש
             new_lead = Lead(
                 name=data.get('name'),
-                phone=phone,
+                phone_number_id=phone.id,
                 email=data.get('email', ''),
                 business_category=data.get('business_category', 'real_estate'),  # קטגוריית ברירת מחדל
-                description=data.get('message', '') or data.get('description', ''),
                 source="landing_page",  # סימון שהליד הגיע מדף נחיתה
                 status="new",
-                created_at=datetime.utcnow(),
-                updated_at=datetime.utcnow(),
                 notes=notes
             )
             
@@ -102,7 +108,7 @@ def receive_landing_lead():
             db.session.commit()
             
             lead_id = new_lead.id
-            logger.info(f"Created new lead from landing page: ID {lead_id}, Name: {data.get('name')}, Phone: {phone}")
+            logger.info(f"Created new lead from landing page: ID {lead_id}, Name: {data.get('name')}, Phone: {phone_number}")
         
         # בדיקה אם צריך לשלוח SMS אוטומטי
         if data.get('send_sms', False):
@@ -114,8 +120,8 @@ def receive_landing_lead():
                 message = message.replace('{{name}}', data.get('name'))
                 
                 # שליחת ההודעה
-                sms_result = send_sms(phone, message)
-                logger.info(f"Sent auto-confirmation SMS to lead: {phone}, Result: {sms_result}")
+                sms_result = send_sms(phone_number, message)
+                logger.info(f"Sent auto-confirmation SMS to lead: {phone_number}, Result: {sms_result}")
             except Exception as e:
                 logger.error(f"Error sending confirmation SMS: {str(e)}")
         
