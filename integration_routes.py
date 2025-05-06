@@ -1,6 +1,7 @@
 import logging
 import functools
 import json
+import time
 from flask import request, jsonify
 from datetime import datetime
 
@@ -157,10 +158,26 @@ def register_integration_routes(app):
                         'received_data': webhook_data
                     }), 400
             
+            # Add instrumentation log for performance monitoring
+            start_time = time.time()
+            
             # Process the message without requiring API key auth
             try:
                 # Forward to the service layer directly
                 result = receive_external_message(sms_data)
+                
+                # Record processing time
+                processing_time = time.time() - start_time
+                logger.info(f"SMS webhook processing completed in {processing_time:.3f} seconds")
+                
+                # Notify system about the new message - done in a non-blocking way
+                try:
+                    from services.notification_service import notify_system_event
+                    notify_system_event(f"התקבלה הודעה חדשה מ{sms_data.get('from', 'מספר לא ידוע')}")
+                except Exception as notify_error:
+                    # Just log the error but continue - notifications are not critical
+                    logger.warning(f"Failed to send notification for new message: {str(notify_error)}")
+                
                 return jsonify(result), 200 if result.get('success') else 400
             except Exception as e:
                 logger.error(f"Error processing direct webhook SMS: {str(e)}", exc_info=True)
