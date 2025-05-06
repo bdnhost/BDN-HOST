@@ -41,7 +41,8 @@ def check_database_schema():
 # Register a super-simple emergency webhook endpoint directly in main.py
 @app.route('/sms', methods=['POST', 'GET'])
 def root_webhook():
-    logger.info(f"ROOT WEBHOOK RECEIVED - Method: {request.method}")
+    print(f"SMS WEBHOOK RECEIVED AT ROOT - Method: {request.method} - Time: {datetime.now()}")
+    logger.info(f"SMS WEBHOOK RECEIVED AT ROOT - Method: {request.method} - Time: {datetime.now()}")
     
     # Handle GET requests for webhook verification
     if request.method == 'GET':
@@ -53,26 +54,100 @@ def root_webhook():
     
     # Extract data from the request for debugging
     try:
+        # Always log raw data first for maximum visibility
+        raw_data = request.get_data(as_text=True)
+        print(f"SMS RAW DATA: {raw_data[:500]}")
+        logger.info(f"SMS RAW DATA: {raw_data[:500]}")
+        
+        # Try to parse as JSON
         if request.is_json:
             data = request.json
-            logger.info(f"Received JSON data: {data}")
+            print(f"SMS JSON: {data}")
+            logger.info(f"SMS JSON: {data}")
+        # Try to parse as form data
+        elif request.form:
+            data = request.form.to_dict()
+            print(f"SMS FORM: {data}")
+            logger.info(f"SMS FORM: {data}")
+        # Try to handle raw data
         else:
-            data = request.form.to_dict() if request.form else {}
-            logger.info(f"Received form data: {data}")
+            print(f"SMS Unparseable format, using raw data")
+            logger.info(f"SMS Unparseable format, using raw data")
+            data = {"raw": raw_data}
             
-            # If no form data, try to parse raw data
-            if not data:
-                raw_data = request.get_data(as_text=True)
-                logger.info(f"Received raw data: {raw_data[:500]}")
+            # Try to fix common SMS4FREE formats in raw data
+            if "sender" in raw_data and "msg" in raw_data:
+                print("Attempting to parse SMS4FREE format from raw data")
+                try:
+                    import json
+                    if raw_data.startswith('{'):
+                        data = json.loads(raw_data)
+                    elif '&' in raw_data:
+                        # Parse query string format
+                        params = {}
+                        for param in raw_data.split('&'):
+                            if '=' in param:
+                                key, value = param.split('=', 1)
+                                params[key] = value
+                        data = params
+                except Exception as e:
+                    print(f"SMS parsing error: {str(e)}")
+        
+        # Access the SMS4FREE common fields directly
+        sender = None
+        message = None
+        
+        # Try different field names for sender
+        for field in ['sender', 'from', 'phoneNumber', 'phone']:
+            if field in data:
+                sender = data[field]
+                break
+                
+        # Try different field names for message
+        for field in ['msg', 'message', 'text', 'content']:
+            if field in data:
+                message = data[field]
+                break
+                
+        # Log the extracted fields
+        print(f"SMS EXTRACTED - From: {sender}, Message: {message}")
+        logger.info(f"SMS EXTRACTED - From: {sender}, Message: {message}")
+        
+        # Process the message if we have the basic info
+        if sender and message:
+            # Here we would normally process the SMS, but for now just log it
+            print(f"SMS would be processed - From {sender}: {message}")
+            logger.info(f"SMS would be processed - From {sender}: {message}")
+            
+            # Actually process the SMS using our existing service
+            try:
+                from services.integration_service import receive_external_message
+                result = receive_external_message(
+                    phone_number=sender,
+                    message_content=message,
+                    source="emergency_webhook",
+                    metadata={"raw_data": raw_data, "parsed_data": str(data)}
+                )
+                print(f"SMS processing result: {result}")
+                logger.info(f"SMS processing result: {result}")
+            except Exception as process_error:
+                print(f"Error processing SMS: {str(process_error)}")
+                logger.error(f"Error processing SMS: {str(process_error)}")
         
         # Simplified log response
         return jsonify({
             'status': 'success',
             'message': 'Emergency webhook received',
-            'timestamp': datetime.utcnow().isoformat()
+            'timestamp': datetime.utcnow().isoformat(),
+            'sender': sender,
+            'message_received': message is not None
         })
     except Exception as e:
-        logger.error(f"Emergency webhook error: {str(e)}")
+        print(f"EMERGENCY WEBHOOK ERROR: {str(e)}")
+        logger.error(f"EMERGENCY WEBHOOK ERROR: {str(e)}")
+        import traceback
+        print(traceback.format_exc())
+        logger.error(traceback.format_exc())
         return jsonify({
             'status': 'error',
             'message': f'Error in emergency webhook: {str(e)}'
