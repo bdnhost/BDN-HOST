@@ -157,6 +157,21 @@ def root_webhook():
             'message': f'Error in emergency webhook: {str(e)}'
         }), 500
 
+# **NEW** Super simple webhook endpoints directly at ROOT level for maximum accessibility
+@app.route('/', defaults={'path': ''}, methods=['GET', 'POST'])
+@app.route('/<path:path>', methods=['GET', 'POST'])
+def catch_all_webhook(path):
+    """Catch-all route to log and handle any incoming webhook"""
+    logger.info(f"CATCH-ALL WEBHOOK RECEIVED - Path: {path}, Method: {request.method}, Time: {datetime.now()}")
+    
+    # For the specific webhook path, process it
+    if path in ['sms', 'sms4free', 'webhook/sms4free', 'api/sms4free/incoming', 'api/sms4free/webhook']:
+        return root_webhook()
+    
+    # For other GET routes, serve the normal application
+    # Fall through to rest of Flask routes
+    pass
+
 if __name__ == "__main__":
     # Check database schema first
     check_database_schema()

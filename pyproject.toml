@@ -20,4 +20,5 @@ dependencies = [
     "openpyxl>=3.1.5",
     "flask-login>=0.6.3",
     "flask-wtf>=1.2.2",
+    "flask-cors>=5.0.1",
 ]
