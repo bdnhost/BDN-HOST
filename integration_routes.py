@@ -165,8 +165,19 @@ def register_integration_routes(app):
             try:
                 # Forward to the service layer directly
                 # Ensure all required parameters are available with proper fallbacks
-                phone_number = sms_data.get('from', '')
-                message_content = sms_data.get('message', '')
+                # First try SMS4FREE parameters (sender, msg)
+                phone_number = sms_data.get('sender', '')
+                message_content = sms_data.get('msg', '')
+                
+                # If not found, try alternative parameter names
+                if not phone_number:
+                    phone_number = sms_data.get('from', '')
+                    
+                if not message_content:
+                    message_content = sms_data.get('message', '')
+                    
+                # Log exact parameters received
+                logger.info(f"SMS parameters received: sender={phone_number}, message content={message_content[:30]}...")
                 
                 # Set optional parameters with defaults
                 source = sms_data.get('source', 'sms4free_webhook')
