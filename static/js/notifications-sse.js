@@ -1,5 +1,7 @@
 /**
- * notifications-polling.js
+ * This file is deprecated - see notifications-polling.js
+ * @deprecated
+ */
  * 
  * Handles real-time notifications using long polling instead of SSE 
  * (which has reliability issues with Gunicorn + Replit)
