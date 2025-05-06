@@ -1,104 +1,107 @@
 /**
- * notifications-sse.js
+ * notifications-polling.js
  * 
- * Handles real-time notifications using Server-Sent Events (SSE)
+ * Handles real-time notifications using long polling instead of SSE 
+ * (which has reliability issues with Gunicorn + Replit)
  */
 
-let eventSource;
-let eventSourceActive = false;
+let notificationClientId = null;
+let lastNotificationId = 0;
+let pollingActive = false;
+let pollingTimeout = null;
 let reconnectAttempts = 0;
-const MAX_RECONNECT_ATTEMPTS = 5;
-const RECONNECT_DELAY_MS = 3000;
+const MAX_RECONNECT_ATTEMPTS = 10;
+const RECONNECT_DELAY_MS = 2000;
+const POLL_INTERVAL_MS = 5000; // Normal polling interval
 
 /**
- * Initialize the Server-Sent Events connection
+ * Start the notification polling system
  */
-function initSSEConnection() {
-    if (eventSourceActive) return;
+function startNotificationPolling() {
+    if (pollingActive) return;
     
-    try {
-        // Close any existing connection
-        if (eventSource) {
-            eventSource.close();
-        }
-        
-        // Create a new EventSource connection
-        eventSource = new EventSource('/api/sse/notifications');
-        eventSourceActive = true;
-        reconnectAttempts = 0;
-        
-        // Connection opened
-        eventSource.addEventListener('open', function(e) {
-            console.log('SSE connection established');
-            reconnectAttempts = 0; // Reset reconnect attempts on successful connection
-        });
-        
-        // Listen for message events
-        eventSource.addEventListener('message', function(e) {
-            try {
-                const data = JSON.parse(e.data);
-                handleNotificationEvent(data);
-            } catch (error) {
-                console.error('Error parsing SSE event data:', error);
-            }
-        });
-        
-        // Listen for specific event types
-        eventSource.addEventListener('ping', function(e) {
-            // Just log the ping at debug level if needed
-            console.debug('Ping received from server', e.data);
-            // No need to handle ping data, it's just to keep the connection alive
-        });
-        
-        eventSource.addEventListener('new_message', function(e) {
-            try {
-                const data = JSON.parse(e.data);
-                notifyNewMessage(data);
-            } catch (error) {
-                console.error('Error parsing new_message event data:', error);
-            }
-        });
-        
-        eventSource.addEventListener('new_lead', function(e) {
-            try {
-                const data = JSON.parse(e.data);
-                notifyNewLead(data);
-            } catch (error) {
-                console.error('Error parsing new_lead event data:', error);
-            }
-        });
-        
-        eventSource.addEventListener('lead_update', function(e) {
-            try {
-                const data = JSON.parse(e.data);
-                notifyLeadUpdate(data);
-            } catch (error) {
-                console.error('Error parsing lead_update event data:', error);
-            }
-        });
-        
-        // Error handling
-        eventSource.addEventListener('error', function(e) {
-            console.error('SSE connection error:', e);
-            eventSourceActive = false;
-            
-            // Attempt to reconnect
-            if (reconnectAttempts < MAX_RECONNECT_ATTEMPTS) {
-                reconnectAttempts++;
-                console.log(`Attempting to reconnect (${reconnectAttempts}/${MAX_RECONNECT_ATTEMPTS})...`);
-                setTimeout(initSSEConnection, RECONNECT_DELAY_MS);
-            } else {
-                console.error('Max reconnection attempts reached. Giving up.');
-            }
-        });
-    } catch (error) {
-        console.error('Failed to initialize SSE connection:', error);
-        eventSourceActive = false;
-    }
+    pollingActive = true;
+    reconnectAttempts = 0;
+    console.log('Starting notification polling system');
+    
+    // Begin polling
+    pollForNotifications();
 }
 
 /**
- * Process a generic notification event
+ * Poll the server for new notifications
+ */
+function pollForNotifications() {
+    if (!pollingActive) return;
+    
+    // Clear any existing timeout
+    if (pollingTimeout) {
+        clearTimeout(pollingTimeout);
+        pollingTimeout = null;
+    }
+    
+    // Construct URL with last notification ID
+    const url = `/api/notifications/poll?last_id=${lastNotificationId}`;
+    
+    fetch(url)
+        .then(response => {
+            if (!response.ok) {
+                throw new Error(`Server returned ${response.status}: ${response.statusText}`);
+            }
+            return response.json();
+        })
+        .then(data => {
+            // Reset reconnect attempts on successful poll
+            reconnectAttempts = 0;
+            
+            // Process received data
+            if (data.status === 'success') {
+                // Store client ID if we don't have one yet
+                if (!notificationClientId) {
+                    notificationClientId = data.client_id;
+                    console.log('Notification client ID assigned:', notificationClientId);
+                }
+                
+                // Process notifications
+                if (data.notifications && data.notifications.length > 0) {
+                    console.log(`Received ${data.notifications.length} notifications`);
+                    
+                    // Process each notification
+                    data.notifications.forEach(notification => {
+                        // Update last seen ID
+                        if (notification.id > lastNotificationId) {
+                            lastNotificationId = notification.id;
+                        }
+                        
+                        // Process the notification
+                        handleNotificationEvent(notification);
+                    });
+                }
+            }
+            
+            // Schedule next poll
+            pollingTimeout = setTimeout(pollForNotifications, POLL_INTERVAL_MS);
+        })
+        .catch(error => {
+            console.error('Error polling for notifications:', error);
+            
+            // Connection error handling
+            if (reconnectAttempts < MAX_RECONNECT_ATTEMPTS) {
+                reconnectAttempts++;
+                console.log(`Attempting to reconnect (${reconnectAttempts}/${MAX_RECONNECT_ATTEMPTS})...`);
+                
+                // Exponential backoff for reconnect
+                const backoffDelay = RECONNECT_DELAY_MS * Math.pow(1.5, reconnectAttempts - 1);
+                pollingTimeout = setTimeout(pollForNotifications, backoffDelay);
+            } else {
+                console.error('Max reconnection attempts reached. Giving up.');
+                pollingActive = false;
+            }
+        });
+}
+
+/**
+ * Process a notification event
  */
 function handleNotificationEvent(data) {
     if (!data || !data.type) return;
@@ -124,12 +127,33 @@ function handleNotificationEvent(data) {
 }
 
 /**
- * Close the SSE connection when the page is unloaded
+ * Pause polling when the page is hidden
+ */
+document.addEventListener('visibilitychange', function() {
+    if (document.visibilityState === 'hidden') {
+        // Page is hidden, pause polling to save resources
+        if (pollingTimeout) {
+            clearTimeout(pollingTimeout);
+            pollingTimeout = null;
+        }
+        console.log('Notification polling paused (page hidden)');
+    } else if (document.visibilityState === 'visible') {
+        // Page is visible again, resume polling
+        if (pollingActive && !pollingTimeout) {
+            console.log('Resuming notification polling');
+            pollForNotifications();
+        }
+    }
+});
+
+/**
+ * Clean up when the page is unloaded
  */
 window.addEventListener('beforeunload', function() {
-    if (eventSource) {
-        eventSource.close();
-        eventSourceActive = false;
+    pollingActive = false;
+    if (pollingTimeout) {
+        clearTimeout(pollingTimeout);
+        pollingTimeout = null;
     }
 });
 
@@ -142,6 +166,6 @@ document.addEventListener('DOMContentLoaded', function() {
         initNotificationSystem();
     }
     
-    // Initialize the SSE connection
-    initSSEConnection();
+    // Start polling for notifications
+    startNotificationPolling();
 });

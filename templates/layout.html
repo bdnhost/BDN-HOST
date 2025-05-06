@@ -131,6 +131,7 @@
     
     <!-- Notification System -->
     <script src="{{ url_for('static', filename='js/notifications.js') }}"></script>
+    <!-- Using polling for notifications instead of SSE for better reliability -->
     <script src="{{ url_for('static', filename='js/notifications-sse.js') }}"></script>
 
     <!-- Custom JS -->
