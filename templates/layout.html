@@ -129,6 +129,10 @@
         });
     </script>
     
+    <!-- Notification System -->
+    <script src="{{ url_for('static', filename='js/notifications.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/notifications-sse.js') }}"></script>
+
     <!-- Custom JS -->
     {% block scripts %}{% endblock %}
 </body>
