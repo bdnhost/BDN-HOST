@@ -59,6 +59,7 @@ with app.app_context():
     # Import models to ensure tables are created
     import models  # noqa: F401
     from routes import register_routes  # noqa: F401
+    from integration_routes import register_integration_routes  # נתיבי אינטגרציה כולל webhook
     from integration_routes_landing import register_landing_routes  # noqa: F401
     from routes_notifications import register_notification_routes  # noqa: F401
     from direct_webhook_solution import register_direct_webhook  # Custom SMS4FREE webhook
