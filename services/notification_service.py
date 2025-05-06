@@ -213,13 +213,18 @@ def get_message_notification_data(message):
     Returns:
         dict: Formatted message data for notification
     """
+    # Get phone number using sender_id which is a foreign key
+    from models import PhoneNumber
+    phone_number_obj = PhoneNumber.query.get(message.sender_id) if message.sender_id else None
+    phone_number = phone_number_obj.number if phone_number_obj else 'Unknown'
+    
     data = {
         'id': message.id,
-        'from': message.phone_number.number if message.phone_number else 'Unknown',
+        'from': phone_number,
         'content': message.content,
         'thread_id': message.thread_id,
         'direction': message.direction,
-        'created_at': message.created_at.isoformat() if message.created_at else None,
+        'created_at': message.sent_at.isoformat() if message.sent_at else None,
     }
     
     # Add additional fields if available
