@@ -1,8 +1,8 @@
 import logging
 import json
 import time
-from queue import Queue, Empty
-from threading import Lock
+from queue import Queue, Empty, Full
+from threading import Lock, Thread
 from datetime import datetime
 
 logger = logging.getLogger(__name__)
@@ -10,6 +10,10 @@ logger = logging.getLogger(__name__)
 # Notification queue for each client
 clients = {}
 clients_lock = Lock()
+
+# Global notification queue for broadcasting to all clients
+# This prevents individual client queues from blocking
+global_notification_queue = Queue(maxsize=100)  # Limit queue size to prevent memory issues
 
 # Counter for client IDs
 client_id_counter = 0
@@ -83,6 +87,39 @@ def format_sse_ping():
     return f"event: ping\ndata: {json.dumps({'time': time.time()})}\n\n"
 
 
+def process_global_notifications():
+    """
+    Process notifications from the global queue and distribute to client queues
+    This runs in a separate thread to prevent blocking
+    """
+    while True:
+        try:
+            # Get a notification from the global queue (non-blocking)
+            try:
+                notification = global_notification_queue.get(block=True, timeout=1)
+            except Empty:
+                # No notifications in queue, continue loop
+                time.sleep(0.1)
+                continue
+                
+            # Send to all clients
+            with clients_lock:
+                for client_id, queue in list(clients.items()):
+                    try:
+                        # Use non-blocking put to prevent deadlock
+                        queue.put(notification, block=False)
+                    except Full:
+                        # Client queue is full, log and continue
+                        logger.warning(f"Client {client_id} queue is full, dropping notification")
+            
+            # Mark task as done
+            global_notification_queue.task_done()
+            
+        except Exception as e:
+            logger.error(f"Error processing notification: {str(e)}")
+            time.sleep(0.5)  # Sleep to prevent CPU spike on error
+
+
 def send_notification(data, event=None):
     """
     Send a notification to all connected clients
@@ -95,11 +132,23 @@ def send_notification(data, event=None):
         return
     
     formatted_data = format_sse_event(data, event)
-    with clients_lock:
-        for client_id, queue in list(clients.items()):
-            queue.put(formatted_data)
     
-    logger.debug(f"Sent notification to {len(clients)} clients: {event if event else 'message'} - {data}")
+    try:
+        # Add to global queue with timeout to prevent blocking
+        global_notification_queue.put(formatted_data, block=True, timeout=0.5)
+        logger.debug(f"Queued notification for {len(clients)} clients: {event if event else 'message'}")
+    except Full:
+        logger.warning("Global notification queue is full, dropping notification")
+    except Exception as e:
+        logger.error(f"Error queuing notification: {str(e)}")
+        # Fallback to direct client queuing (old method) if global queue fails
+        with clients_lock:
+            for client_id, queue in list(clients.items()):
+                try:
+                    queue.put(formatted_data, block=False)
+                except Full:
+                    # Skip if client queue is full
+                    pass
 
 
 def notify_new_message(message_data):

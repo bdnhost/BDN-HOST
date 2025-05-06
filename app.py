@@ -54,6 +54,14 @@ with app.app_context():
     from integration_routes_landing import register_landing_routes  # noqa: F401
     from routes_notifications import register_notification_routes  # noqa: F401
     
+    # Start notification processor in a separate thread
+    from threading import Thread
+    from services.notification_service import process_global_notifications
+    notification_thread = Thread(target=process_global_notifications, daemon=True)
+    notification_thread.name = "NotificationProcessor"
+    notification_thread.start()
+    logger.info("Started notification processor thread")
+    
     db.create_all()
     register_routes(app)
     register_landing_routes(app)  # רישום נתיבי API לטפסים מדפי נחיתה
