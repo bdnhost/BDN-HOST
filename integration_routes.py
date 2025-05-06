@@ -68,8 +68,17 @@ def register_integration_routes(app):
     Register routes for integration with external systems
     """
     
+    # Original webhook path
     @app.route('/api/sms/incoming', methods=['POST', 'GET'])
     def direct_webhook():
+        """
+        Direct webhook endpoint for SMS
+        This endpoint is designed to be accessible via the direct Replit URL
+        """
+        
+    # New SMS4FREE specific webhook path
+    @app.route('/api/sms4free/incoming', methods=['POST', 'GET'])
+    def sms4free_webhook():
         """
         Direct webhook endpoint for SMS with minimal processing
         This endpoint is designed to be accessible via the direct Replit URL
