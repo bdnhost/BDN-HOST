@@ -67,6 +67,109 @@ def register_integration_routes(app):
     Register routes for integration with external systems
     """
     
+    @app.route('/api/sms/incoming', methods=['POST', 'GET'])
+    def direct_webhook():
+        """
+        Direct webhook endpoint for SMS with minimal processing
+        This endpoint is designed to be accessible via the direct Replit URL
+        """
+        try:
+            # Handle GET requests for webhook verification
+            if request.method == 'GET':
+                logger.info(f"DIRECT SMS WEBHOOK VERIFICATION - Method: {request.method}, Source IP: {request.remote_addr}")
+                # Return a simple success message for verification
+                return jsonify({
+                    'status': 'success',
+                    'message': 'SMS webhook endpoint is valid and accessible',
+                    'timestamp': datetime.utcnow().isoformat()
+                })
+                
+            # Log detailed information about the incoming request
+            logger.info(f"DIRECT SMS WEBHOOK RECEIVED - Method: {request.method}, Content-Type: {request.content_type}, Source IP: {request.remote_addr}")
+            logger.info(f"DIRECT SMS WEBHOOK HEADERS: {dict(request.headers)}")
+            
+            # Get raw data for inspection
+            raw_data = request.get_data(as_text=True)
+            logger.info(f"DIRECT SMS WEBHOOK RAW DATA: {raw_data[:500]}")
+            
+            # Parse the webhook data
+            if request.is_json:
+                webhook_data = request.json
+                logger.info(f"DIRECT SMS WEBHOOK: Parsed as JSON: {webhook_data}")
+            else:
+                # Try to handle form data
+                if request.form:
+                    webhook_data = request.form.to_dict()
+                    logger.info(f"DIRECT SMS WEBHOOK: Parsed as form data: {webhook_data}")
+                else:
+                    # Try parsing as JSON
+                    webhook_data = raw_data
+                    if webhook_data:
+                        try:
+                            webhook_data = json.loads(webhook_data)
+                            logger.info(f"DIRECT SMS WEBHOOK: Parsed raw data as JSON: {webhook_data}")
+                        except json.JSONDecodeError as e:
+                            # Parse as query string if it contains '='
+                            if '=' in webhook_data:
+                                try:
+                                    from urllib.parse import parse_qs
+                                    params = parse_qs(webhook_data)
+                                    webhook_data = {k: v[0] if len(v)==1 else v for k, v in params.items()}
+                                    logger.info(f"DIRECT SMS WEBHOOK: Parsed as query string: {webhook_data}")
+                                except Exception as qe:
+                                    logger.warning(f"DIRECT SMS WEBHOOK: Failed to parse as query string: {str(qe)}")
+                                    webhook_data = {'message': webhook_data, 'from': 'unknown'}
+                            else:
+                                webhook_data = {'message': webhook_data, 'from': 'unknown'}
+                                logger.warning(f"DIRECT SMS WEBHOOK: Using fallback parsing: {webhook_data}")
+            
+            # Parse into the expected format
+            from services.sms_service import parse_incoming_sms
+            
+            # Try to extract SMS data from various webhook formats
+            sms_data = parse_incoming_sms(webhook_data)
+            if not sms_data:
+                # If no data could be parsed, look for more SMS4FREE-specific formats
+                if 'text' in webhook_data and 'from' in webhook_data:
+                    # Standard SMS4FREE format
+                    sms_data = {
+                        'from': webhook_data['from'],
+                        'message': webhook_data['text']
+                    }
+                elif 'text' in webhook_data and 'phoneNumber' in webhook_data:
+                    # Alternate format sometimes used
+                    sms_data = {
+                        'from': webhook_data['phoneNumber'],
+                        'message': webhook_data['text']
+                    }
+                elif 'message' in webhook_data and 'sender' in webhook_data:
+                    # Another common format
+                    sms_data = {
+                        'from': webhook_data['sender'],
+                        'message': webhook_data['message']
+                    }
+                else:
+                    # Fallback if we can't identify the format
+                    logger.warning(f"DIRECT SMS WEBHOOK: Could not parse data format: {webhook_data}")
+                    return jsonify({
+                        'status': 'error',
+                        'message': 'Could not parse SMS data from incoming webhook',
+                        'received_data': webhook_data
+                    }), 400
+            
+            # Process the message without requiring API key auth
+            try:
+                # Forward to the service layer directly
+                result = receive_external_message(sms_data)
+                return jsonify(result), 200 if result.get('success') else 400
+            except Exception as e:
+                logger.error(f"Error processing direct webhook SMS: {str(e)}", exc_info=True)
+                return jsonify({'status': 'error', 'message': str(e)}), 500
+            
+        except Exception as e:
+            logger.error(f"Error in direct webhook: {str(e)}", exc_info=True)
+            return jsonify({'status': 'error', 'message': str(e)}), 500
+    
     @app.route('/api/integration/webhooks', methods=['GET'])
     def get_webhooks():
         """
