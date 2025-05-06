@@ -99,6 +99,9 @@ def forward_event_to_webhook(event_type, data):
                     else:  # header
                         headers[webhook_config.get('auth_param_name', 'X-API-Key')] = webhook_config.get('auth_token', '')
                 
+                # Initialize ticket_id to None before using it
+                ticket_id = None
+                
                 response = requests.post(
                     webhook_url,
                     json=payload,
@@ -118,12 +121,16 @@ def forward_event_to_webhook(event_type, data):
                     response_json = response.json()
                     logger.debug(f"Parsed JSON response from {webhook_id}: {response_json}")
                     
-                    # Check for ticket_id in various fields
-                    ticket_id = None
+                    # Check for ticket_id in various fields - ticket_id is already initialized to None above
                     if isinstance(response_json, dict):
-                        ticket_id = response_json.get('id') or response_json.get('ticket_id') or None
-                        if not ticket_id and 'response' in response_json:
-                            ticket_id = response_json.get('response', {}).get('id')
+                        # Extract ticket_id from response - already initialized to None
+                        if 'id' in response_json:
+                            ticket_id = response_json['id']
+                        elif 'ticket_id' in response_json:
+                            ticket_id = response_json['ticket_id']
+                        elif 'response' in response_json and isinstance(response_json['response'], dict) and 'id' in response_json['response']:
+                            ticket_id = response_json['response']['id']
+                            
                         logger.debug(f"Extracted ticket_id from webhook response: {ticket_id}")
                         
                         # Store the first valid ticket_id we find
@@ -144,7 +151,7 @@ def forward_event_to_webhook(event_type, data):
                 
             except Exception as e:
                 logger.error(f"Error forwarding to webhook {webhook_id}: {str(e)}")
-                # Initialize ticket_id as None for this error case to prevent variable access errors
+                # Always initialize ticket_id to prevent variable access errors
                 ticket_id = None
                 results[webhook_id] = {
                     "success": False,
