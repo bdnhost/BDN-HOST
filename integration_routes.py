@@ -71,6 +71,7 @@ def register_integration_routes(app):
     @app.route('/api/sms/incoming', methods=['POST', 'GET'])
     @app.route('/api/sms4free/incoming', methods=['POST', 'GET'])
     @app.route('/api/sms4free/webhook', methods=['POST', 'GET'])
+    @app.route('/webhook/sms4free', methods=['POST', 'GET'])
     def direct_webhook():
         """
         Direct webhook endpoint for SMS with minimal processing
