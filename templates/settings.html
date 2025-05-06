@@ -91,6 +91,7 @@
                     <label class="form-label">Webhook URL</label>
                     <div class="input-group">
                         <input type="text" class="form-control" value="{{ request.host_url }}api/sms/incoming" id="webhook-url" readonly>
+                        <div class="small text-muted mt-1">הכתובת משמשת לקבלת הודעות SMS נכנסות מספק השירות.</div>
                         <button class="btn btn-outline-secondary" type="button" onclick="copyWebhookUrl()">
                             <i data-feather="copy" class="feather-sm"></i>
                         </button>
