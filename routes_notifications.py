@@ -2,7 +2,8 @@ import logging
 import time
 import json
 from queue import Empty
-from flask import Response, jsonify, request
+from flask import jsonify, request
+from flask import Response as FlaskResponse
 from flask_login import login_required
 
 from services.notification_service import register_client, unregister_client, clients, notify_system_event
