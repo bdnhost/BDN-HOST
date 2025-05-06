@@ -53,6 +53,7 @@ with app.app_context():
     from routes import register_routes  # noqa: F401
     from integration_routes_landing import register_landing_routes  # noqa: F401
     from routes_notifications import register_notification_routes  # noqa: F401
+    from direct_webhook_solution import register_direct_webhook  # Custom SMS4FREE webhook
     
     # Start notification processor in a separate thread
     from threading import Thread
@@ -66,6 +67,7 @@ with app.app_context():
     register_routes(app)
     register_landing_routes(app)  # רישום נתיבי API לטפסים מדפי נחיתה
     register_notification_routes(app)  # רישום נתיבי API להתראות
+    register_direct_webhook(app)  # רישום נתיב מותאם לקבלת SMS מ-SMS4FREE
     
     logger.info("Application initialized and database tables created")
 
