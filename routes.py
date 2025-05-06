@@ -432,24 +432,62 @@ def register_routes(app):
         return render_template('settings.html', settings=settings)
     
     
-    @app.route('/api/sms/incoming', methods=['POST'])
+    @app.route('/api/sms/incoming', methods=['POST', 'GET'])
     def incoming_sms():
         """Webhook endpoint for incoming SMS messages"""
         try:
+            # Handle GET requests for webhook verification
+            if request.method == 'GET':
+                logger.info(f"SMS WEBHOOK VERIFICATION - Method: {request.method}, Source IP: {request.remote_addr}")
+                # Return a simple success message for verification
+                return jsonify({
+                    'status': 'success',
+                    'message': 'SMS webhook endpoint is valid and accessible',
+                    'timestamp': datetime.utcnow().isoformat()
+                })
+            
+            # Log detailed information about the incoming request
+            logger.info(f"SMS WEBHOOK RECEIVED - Method: {request.method}, Content-Type: {request.content_type}, Source IP: {request.remote_addr}")
+            logger.info(f"SMS WEBHOOK HEADERS: {dict(request.headers)}")
+            
+            # Get raw data for inspection
+            raw_data = request.get_data(as_text=True)
+            logger.info(f"SMS WEBHOOK RAW DATA: {raw_data[:500]}")
+            
             # Get webhook data, handling different content types
             if request.is_json:
                 webhook_data = request.json
+                logger.info(f"SMS WEBHOOK: Parsed as JSON: {webhook_data}")
             else:
-                # Try to handle form data or other formats
-                webhook_data = request.form.to_dict() or request.get_data(as_text=True)
-                # If it's a string (raw data), try to parse it as a potential JSON
-                if isinstance(webhook_data, str):
-                    try:
-                        import json
-                        webhook_data = json.loads(webhook_data)
-                    except json.JSONDecodeError:
-                        # If not JSON, make simple key-value pair assuming it's the message
-                        webhook_data = {'message': webhook_data, 'from': 'unknown'}
+                # Try to handle form data
+                if request.form:
+                    webhook_data = request.form.to_dict()
+                    logger.info(f"SMS WEBHOOK: Parsed as form data: {webhook_data}")
+                else:
+                    # Raw data, try to parse as JSON
+                    webhook_data = raw_data
+                    if webhook_data:
+                        try:
+                            import json
+                            webhook_data = json.loads(webhook_data)
+                            logger.info(f"SMS WEBHOOK: Parsed raw data as JSON: {webhook_data}")
+                        except json.JSONDecodeError as e:
+                            # If not JSON, make simple key-value pair
+                            logger.warning(f"SMS WEBHOOK: Could not parse as JSON: {str(e)}")
+                            # Parse query string-like format if present
+                            if '=' in webhook_data:
+                                try:
+                                    from urllib.parse import parse_qs
+                                    params = parse_qs(webhook_data)
+                                    # Extract single values
+                                    webhook_data = {k: v[0] if len(v)==1 else v for k, v in params.items()}
+                                    logger.info(f"SMS WEBHOOK: Parsed as query string: {webhook_data}")
+                                except Exception as qe:
+                                    logger.warning(f"SMS WEBHOOK: Failed to parse as query string: {str(qe)}")
+                                    webhook_data = {'message': webhook_data, 'from': 'unknown'}
+                            else:
+                                webhook_data = {'message': webhook_data, 'from': 'unknown'}
+                                logger.warning(f"SMS WEBHOOK: Using fallback parsing: {webhook_data}")
             
             logger.debug(f"Received incoming SMS webhook data: {webhook_data}")
             
