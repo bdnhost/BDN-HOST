@@ -214,7 +214,7 @@ def parse_incoming_sms(webhook_data):
             'data_size': len(str(webhook_data)) if webhook_data else 0
         }, "Received incoming SMS webhook data")
         
-        logger.debug(f"Parsing webhook data: {webhook_data}")
+        logger.info(f"Parsing webhook data: {webhook_data}")
         
         # Note: This implementation is based on typical webhook structures
         # You may need to adjust this based on the actual sms4free webhook format
@@ -225,15 +225,28 @@ def parse_incoming_sms(webhook_data):
             
         # Extract relevant fields from the webhook
         # Adjust these based on actual sms4free.co.il webhook format
+        # Parse according to SMS4FREE standard parameters: sender, receiver, msg
         parsed_data = {
             'id': webhook_data.get('message_id', str(datetime.now().timestamp())),
-            'from': webhook_data.get('from') or webhook_data.get('sender'),
-            'message': webhook_data.get('message') or webhook_data.get('text') or 
-                      webhook_data.get('content') or webhook_data.get('msg'),
+            'from': webhook_data.get('sender', ''),  # SMS4FREE uses 'sender'
+            'message': webhook_data.get('msg', ''),  # SMS4FREE uses 'msg'
             'timestamp': webhook_data.get('timestamp', datetime.now().isoformat()),
-            'to': webhook_data.get('to') or webhook_data.get('recipient') or webhook_data.get('receiver'),
+            'to': webhook_data.get('receiver', ''),  # SMS4FREE uses 'receiver'
             'raw': webhook_data  # Store the complete raw data for reference
         }
+        
+        # Legacy and fallback options
+        if not parsed_data['from']:
+            parsed_data['from'] = webhook_data.get('from', '')
+            
+        if not parsed_data['message']:
+            parsed_data['message'] = (webhook_data.get('message', '') or 
+                                    webhook_data.get('text', '') or 
+                                    webhook_data.get('content', ''))
+            
+        if not parsed_data['to']:
+            parsed_data['to'] = (webhook_data.get('to', '') or 
+                               webhook_data.get('recipient', ''))
         
         # Validate required fields
         if not parsed_data['from'] or not parsed_data['message']:
