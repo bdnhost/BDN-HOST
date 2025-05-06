@@ -1,0 +1,78 @@
+מפתח ה- API שלך הוא: iHXHOETxM
+מפתח ה API הועתק בהצלחה
+מפתח יקר,
+לפני השליחה נא שים לב:
+
+1. לפני שליחה ראשונה - חובה לבצע אימות ראשוני של מספר השולח, על ידי שליחת הודעת סמס אחת ידנית מתוך דף השליחה באתר.
+
+2. ניתן לשנות את פרטי השולח בשדה Sender רק לאחר רכישת חבילת סמסים כלשהי.
+עם 10 ההודעות החינמיות הראשונות ניתן לשלוח רק כשבשדה sender מופיע מספר הנייד איתו נרשמת.
+
+3. אם קיבלת לאחר נסיון השליחה קוד שגיאה - תוכל לראות בהמשך דף זה הסבר לגבי הקוד.
+
+לשליחת הודעות SMS באמצעות התממשקות API עליכם לשלוח את הפרמטרים בטבלה למטה אל הכתובת:
+
+https://api.sms4free.co.il/ApiSMS/v2/SendSMS
+את הפרמטרים יש לשלוח באמצעות מתודת הבקשה POST
+
+יש להשתמש ב Content-Type: application/json
+
+שם הפרמטר	ערך	תיאור
+key	iHXHOETxM
+מפתח ה- API שלכם
+user	תווים	המספר הסלולרי איתו אתם מתחברים לאתר
+pass	תווים	הסיסמה איתה אתם מתחברים לאתר
+sender	מספרים או תווים באנגלית, עד 11 תווים	ערך זה יוצג כשם או כמספר הטלפון של שולח ההודעה
+recipient	תווים	שימת מספרי הטלפון הסלולרים של הנמענים, מופרדים ע"י התו;
+msg	תווים או מספרים	תוכן ההודעה אותה תרצו לשלוח
+את התשובה מהמערכת אתם תקבלו כאובייקט שמורכב מ-"status" המכיל מספר ו "message" שמכיל תיאור על ״status" , להלן תיאור הערכים:
+
+מספר גדול מ-0 : ההודעה נשלחה בהצלחה אל מספר זה של נמענים
+
+שגיאה כללית : 0
+
+מפתח, שם משתמש או סיסמה שגויים : 1-
+
+שם או מספר שולח ההודעה שגוי : 2-
+
+לא נמצאו נמענים : 3-
+
+לא ניתן לשלוח הודעה, יתרת הודעות פנויות נמוכה : 4-
+
+הודעה לא מתאימה : 5-
+
+צריך לאמת מספר שולח : 6-
+
+בנוסף, באפשרותכם לבדוק את מספר ההודעות הפנויות בחשבונכם ע"י פנייה לכתובת:
+
+https://api.sms4free.co.il/ApiSMS/AvailableSMS
+את הפרמטרים יש לשלוח באמצעות מתודת הבקשה POST
+יש להשתמש ב Content-Type: application/json
+
+שם הפרמטר	ערך	תיאור
+key	iHXHOETxM
+מפתח ה- API שלכם
+user	תווים	המספר הסלולרי איתו אתם מתחברים לאתר
+pass	תווים	הסיסמה איתה אתם מתחברים לאתר
+דוגמאות לשימוש ב API
+                        
+Python
+
+import requests
+url="https://api.sms4free.co.il/ApiSMS/v2/SendSMS"
+key="YOUR_API_KEY"
+user="YOUR_PHONE_NUMBER"
+password="YOUR_PASSWORD"
+sender="SENDER"
+recipient="0512345678; 0512345678" # Numbers must be seperated with ;
+msg="test" # can be anything
+data={}
+data["key"]=key
+data["user"]=user
+data["sender"]=sender
+data["pass"]=password
+data["recipient"]=recipient
+data["msg"]=msg
+
+response=requests.post(url, json=data)
+print(response.text) #Gives you how many recipients the message was sent to
