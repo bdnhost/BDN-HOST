@@ -28,7 +28,7 @@ webhook_data = {
 print(f"Testing webhook with data: {webhook_data}")
 
 # Make a request to our webhook endpoint
-url = 'https://ai-message-analytics-yaaqovb.replit.app/sms'
+url = 'https://ai-message-analytics-yaaqovb.replit.app/webhooks/sms4free/direct'
 print(f"Posting to webhook URL: {url}")
 response = requests.post(
     url,  # Our webhook URL
