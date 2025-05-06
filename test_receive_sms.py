@@ -13,7 +13,7 @@ import json
 from app import app
 
 # Test phone number (use your actual phone to test receiving a response)
-test_phone = input("Enter your phone number (e.g., 0544123456): ")
+test_phone = "0544995151"  # Example test phone number
 
 # Test message
 test_message = "זאת הודעת בדיקה נכנסת למערכת"
@@ -28,8 +28,10 @@ webhook_data = {
 print(f"Testing webhook with data: {webhook_data}")
 
 # Make a request to our webhook endpoint
+url = 'https://ai-message-analytics-yaaqovb.replit.app/webhook/sms4free'
+print(f"Posting to webhook URL: {url}")
 response = requests.post(
-    'http://localhost:5000/sms',  # Our webhook URL
+    url,  # Our webhook URL
     data=webhook_data
 )
 
