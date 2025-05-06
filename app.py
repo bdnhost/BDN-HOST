@@ -51,18 +51,17 @@ def load_user(user_id):
     from models import User
     return User.query.get(int(user_id))
 
-# Register the SMS4FREE webhook
-from sms4free_webhook import register_sms4free_webhook
-register_sms4free_webhook(app)
+# נרשום את כל נתיבי ה-webhook יחד ב-integration_routes
+
+# נשתמש רק במימוש אחד של webhook להימנע מהתנגשויות
+from direct_webhook_solution import register_direct_webhook  # Custom SMS4FREE webhook
 
 with app.app_context():
     # Import models to ensure tables are created
     import models  # noqa: F401
     from routes import register_routes  # noqa: F401
-    from integration_routes import register_integration_routes  # נתיבי אינטגרציה כולל webhook
-    from integration_routes_landing import register_landing_routes  # noqa: F401
-    from routes_notifications import register_notification_routes  # noqa: F401
-    from direct_webhook_solution import register_direct_webhook  # Custom SMS4FREE webhook
+    from integration_routes_landing import register_landing_routes  # נתיבים לטפסים מדפי נחיתה
+    from routes_notifications import register_notification_routes  # נתיבים להתראות
     
     # Start notification processor in a separate thread
     from threading import Thread
@@ -74,9 +73,9 @@ with app.app_context():
     
     db.create_all()
     register_routes(app)
+    register_direct_webhook(app)  # רישום נתיב ה-webhook עבור SMS4FREE
     register_landing_routes(app)  # רישום נתיבי API לטפסים מדפי נחיתה
     register_notification_routes(app)  # רישום נתיבי API להתראות
-    register_direct_webhook(app)  # רישום נתיב מותאם לקבלת SMS מ-SMS4FREE
     
     logger.info("Application initialized and database tables created")
 

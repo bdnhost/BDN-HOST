@@ -18,7 +18,7 @@ logger = logging.getLogger(__name__)
 def register_direct_webhook(app):
     """Register a dedicated webhook endpoint for SMS4FREE"""
     
-    @app.route('/api/sms4free/incoming', methods=['POST', 'GET'])
+    @app.route('/webhooks/sms4free/direct', methods=['POST', 'GET'])
     def sms4free_direct_webhook():
         """Direct webhook endpoint just for SMS4FREE"""
         try:
