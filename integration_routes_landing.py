@@ -81,6 +81,16 @@ def receive_landing_lead():
             lead_id = existing_lead.id
             logger.info(f"Updated existing lead from landing page: ID {lead_id}, Name: {data.get('name')}, Phone: {phone}")
             
+            # Send notification for updated lead
+            try:
+                from services.notification_service import notify_lead_update, get_lead_notification_data
+                lead_notification_data = get_lead_notification_data(existing_lead)
+                notify_lead_update(lead_notification_data)
+                logger.info(f"Sent notification for updated lead #{lead_id} from landing page")
+            except Exception as e:
+                logger.error(f"Error sending notification for updated lead: {str(e)}")
+                # Don't fail the whole request just because notifications failed
+            
         else:
             # יצירת ליד חדש
             # הכנה של ההערות
@@ -108,6 +118,16 @@ def receive_landing_lead():
             
             lead_id = new_lead.id
             logger.info(f"Created new lead from landing page: ID {lead_id}, Name: {data.get('name')}, Phone: {phone_number}")
+            
+            # Send notification for new lead
+            try:
+                from services.notification_service import notify_new_lead, get_lead_notification_data
+                lead_notification_data = get_lead_notification_data(new_lead)
+                notify_new_lead(lead_notification_data)
+                logger.info(f"Sent notification for new lead #{lead_id} from landing page")
+            except Exception as e:
+                logger.error(f"Error sending notification for new lead: {str(e)}")
+                # Don't fail the whole request just because notifications failed
         
         # בדיקה אם צריך לשלוח SMS אוטומטי
         if data.get('send_sms', False):

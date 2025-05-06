@@ -742,6 +742,16 @@ def register_routes(app):
                     db.session.add(outbound_message)
                     db.session.commit()
                     
+                    # Send notification for auto-response message
+                    try:
+                        from services.notification_service import notify_new_message, get_message_notification_data
+                        notification_data = get_message_notification_data(outbound_message)
+                        notify_new_message(notification_data)
+                        logger.info(f"Sent notification for auto-response message #{outbound_message.id}")
+                    except Exception as e:
+                        logger.error(f"Error sending notification for auto-response: {str(e)}")
+                        # Don't fail the whole request just because notifications failed
+                    
                     # Update analytics for sent message
                     update_analytics(message_sent=True, ai_response=True)
             
@@ -853,6 +863,16 @@ def register_routes(app):
             thread.updated_at = datetime.utcnow()
             db.session.commit()
             
+            # Send notification for outgoing message
+            try:
+                from services.notification_service import notify_new_message, get_message_notification_data
+                notification_data = get_message_notification_data(outbound_message)
+                notify_new_message(notification_data)
+                logger.info(f"Sent notification for outgoing message #{outbound_message.id}")
+            except Exception as e:
+                logger.error(f"Error sending notification for outgoing message: {str(e)}")
+                # Don't fail the whole request just because notifications failed
+                
             # Forward the outgoing message event to registered webhooks
             message_data = {
                 'message_id': outbound_message.id,
