@@ -24,6 +24,7 @@ class Config:
     TWILIO_PHONE_NUMBER = os.environ.get("TWILIO_PHONE_NUMBER")
     
     # SMS4Free API configuration
+    SMS4FREE_API_KEY = os.environ.get("SMS4FREE_API_KEY")
     SMS4FREE_USERNAME = os.environ.get("SMS4FREE_USERNAME")
     SMS4FREE_PASSWORD = os.environ.get("SMS4FREE_PASSWORD")
     SMS4FREE_API_URL = os.environ.get("SMS4FREE_API_URL", "https://api.sms4free.co.il/ApiSMS/v2/SendSMS")
