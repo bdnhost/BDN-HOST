@@ -164,7 +164,12 @@ def register_integration_routes(app):
             # Process the message without requiring API key auth
             try:
                 # Forward to the service layer directly
-                result = receive_external_message(sms_data)
+                result = receive_external_message(
+                    phone_number=sms_data.get('from'),
+                    message_content=sms_data.get('message'),
+                    source=sms_data.get('source'),
+                    metadata=sms_data.get('metadata')
+                )
                 
                 # Record processing time
                 processing_time = time.time() - start_time
