@@ -213,6 +213,36 @@ function notifyNewLead(leadData) {
 }
 
 /**
+ * Trigger a notification for an updated lead
+ * 
+ * @param {object} leadData - The lead data
+ */
+function notifyLeadUpdate(leadData) {
+    if (!notificationSystem.initialized) {
+        initNotificationSystem();
+    }
+    
+    // Play sound
+    playNotificationSound();
+    
+    const name = leadData.name || 'ליד';
+    const phone = leadData.phone_number || leadData.phone || 'מספר לא ידוע';
+    
+    // Show browser notification
+    showBrowserNotification(
+        'עדכון ליד במערכת!', 
+        `שם: ${name}\nטלפון: ${phone}`
+    );
+    
+    // Show in-app notification
+    showAppNotification(
+        'עדכון ליד!',
+        `ליד עודכן במערכת: ${name}`,
+        'info'
+    );
+}
+
+/**
  * Update notification settings
  * 
  * @param {object} settings - The new settings

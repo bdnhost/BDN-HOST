@@ -62,6 +62,15 @@ function initSSEConnection() {
             }
         });
         
+        eventSource.addEventListener('lead_update', function(e) {
+            try {
+                const data = JSON.parse(e.data);
+                notifyLeadUpdate(data);
+            } catch (error) {
+                console.error('Error parsing lead_update event data:', error);
+            }
+        });
+        
         // Error handling
         eventSource.addEventListener('error', function(e) {
             console.error('SSE connection error:', e);
@@ -96,6 +105,9 @@ function handleNotificationEvent(data) {
             break;
         case 'new_lead':
             notifyNewLead(data.payload || {});
+            break;
+        case 'lead_update':
+            notifyLeadUpdate(data.payload || {});
             break;
         case 'system':
             showAppNotification('הודעת מערכת', data.message || 'הודעת מערכת', 'info');

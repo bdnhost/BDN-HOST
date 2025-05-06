@@ -194,3 +194,21 @@ def get_lead_notification_data(lead):
     }
     
     return data
+
+
+def notify_lead_update(lead_data):
+    """
+    Send a notification for a lead update
+    
+    Args:
+        lead_data (dict): Data about the updated lead
+    """
+    notification = {
+        'type': 'lead_update',
+        'payload': lead_data,
+        'timestamp': datetime.utcnow().isoformat()
+    }
+    
+    # Send as both a generic notification and a specific event
+    send_notification(notification)
+    send_notification(lead_data, 'lead_update')
