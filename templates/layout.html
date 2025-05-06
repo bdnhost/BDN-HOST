@@ -89,8 +89,17 @@
             
             <!-- Main content -->
             <main class="col-md-9 me-sm-auto col-lg-10 px-md-4 py-4">
-                <!-- Alert container for AJAX responses -->
+                <!-- Alert container for AJAX responses and notifications -->
                 <div id="alert-container"></div>
+                
+                <!-- Notification permission alert -->
+                <div id="notification-permission-alert" class="alert alert-info alert-dismissible fade show" style="display: none;" role="alert">
+                    <div>
+                        <strong>התראות:</strong> אפשר התראות דפדפן כדי לקבל עדכונים על הודעות SMS חדשות והודעות מערכת.
+                        <button type="button" class="btn btn-sm btn-primary ms-3" onclick="requestNotificationPermission()">אפשר התראות</button>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="סגור"></button>
+                </div>
                 
                 <!-- Flash messages -->
                 {% with messages = get_flashed_messages(with_categories=true) %}
