@@ -23,11 +23,16 @@ def send_webhook(sender, receiver, msg):
     """
     Send a test webhook to the SMS service with SMS4FREE parameters
     """
-    # Prepare webhook data in SMS4FREE format
+    # Prepare webhook data in SMS4FREE format with both sets of parameters
+    # First using the documented SMS4FREE parameters
     webhook_data = {
-        "sender": sender,       # The sender phone number
-        "receiver": receiver,  # The receiver phone number
-        "msg": msg            # The message content
+        "sender": sender,         # SMS4FREE parameter for sender
+        "receiver": receiver,    # SMS4FREE parameter for receiver
+        "msg": msg,             # SMS4FREE parameter for message
+        
+        # Add alternative parameters that our system might look for
+        "from": sender,         # Alternative parameter
+        "message": msg          # Alternative parameter
     }
     
     # Print what we're sending

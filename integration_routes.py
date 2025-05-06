@@ -164,11 +164,32 @@ def register_integration_routes(app):
             # Process the message without requiring API key auth
             try:
                 # Forward to the service layer directly
+                # Ensure all required parameters are available with proper fallbacks
+                phone_number = sms_data.get('from', '')
+                message_content = sms_data.get('message', '')
+                
+                # Set optional parameters with defaults
+                source = sms_data.get('source', 'sms4free_webhook')
+                metadata = sms_data.get('metadata', {})
+                
+                # Add additional info to metadata
+                if isinstance(metadata, dict):
+                    metadata['webhook_timestamp'] = datetime.now().isoformat()
+                    metadata['raw_data'] = str(sms_data)
+                else:
+                    metadata = {
+                        'webhook_timestamp': datetime.now().isoformat(),
+                        'raw_data': str(sms_data)
+                    }
+                
+                logger.info(f"Processing message from {phone_number} with content: {message_content[:100]}...")
+                
+                # Call the service with all required parameters
                 result = receive_external_message(
-                    phone_number=sms_data.get('from'),
-                    message_content=sms_data.get('message'),
-                    source=sms_data.get('source'),
-                    metadata=sms_data.get('metadata')
+                    phone_number=phone_number,
+                    message_content=message_content,
+                    source=source,
+                    metadata=metadata
                 )
                 
                 # Record processing time
