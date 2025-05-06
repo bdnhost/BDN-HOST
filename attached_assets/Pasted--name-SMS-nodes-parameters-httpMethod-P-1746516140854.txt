@@ -1,0 +1,86 @@
+{
+  "name": "יצירת קוד הפניה SMS",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "sms-test",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "50ea0fbc-e5a6-469c-a13a-68c335ab58e8",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        -180,
+        -80
+      ],
+      "webhookId": "7cda1790-252c-4b73-b2dd-d2203359ba34"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Log the complete input\nconsole.log('Received data:', JSON.stringify($input.all(), null, 2));\n\nconst input = $input.first();\n\n// Extract the most important data\nconst result = {\n  // Generate a simple ID\n  id: 'SMS-' + Math.floor(Math.random() * 9999),\n  timestamp: new Date().toISOString(),\n  \n  // Look for the message in different possible locations\n  message: '',\n  from: ''\n};\n\nif (input.json) {\n  // First, check if it's our system's format\n  if (input.json.data) {\n    result.message = input.json.data.message || '';\n    result.from = input.json.data.phone_number || '';\n  } \n  // SMS4FREE format\n  else if (input.json.msg) {\n    result.message = input.json.msg || '';\n    result.from = input.json.sender || '';\n  }\n  // Generic format\n  else {\n    result.message = input.json.message || input.json.text || '';\n    result.from = input.json.from || input.json.sender || '';\n  }\n}\n\n// Generate simple response\nresult.response = `הודעתך התקבלה. מספר פנייה: ${result.id}`;\n\nreturn result;"
+      },
+      "id": "db43f728-97ca-42e3-8bc0-d3b84882b79e",
+      "name": "Process SMS",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [
+        80,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "97cc7e7a-49d9-4837-aaf9-1387d4bc420a",
+      "name": "Respond",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        280,
+        -80
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Process SMS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Process SMS": {
+      "main": [
+        [
+          {
+            "node": "Respond",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "9add368b-6cad-48ac-8cc0-7cdc34c7ee07",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "405a2955a7b656c50844c37301ac190454c59298b0315b4bc93f78bc4826fc25"
+  },
+  "id": "WhEXbOwZn1ssDgcZ",
+  "tags": []
+}
