@@ -12,7 +12,7 @@ import sys
 from datetime import datetime
 
 # Target webhook URL - using our specialized endpoint
-WEBHOOK_URL = "https://ai-message-analytics-yaaqovb.replit.app/api/sms4free/incoming"
+WEBHOOK_URL = "https://ai-message-analytics-yaaqovb.replit.app/api/sms/incoming"
 
 # Default test message data
 phone_number = "0544995151"  # Default phone number
