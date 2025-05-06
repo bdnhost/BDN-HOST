@@ -432,9 +432,9 @@ def register_routes(app):
         return render_template('settings.html', settings=settings)
     
     
-    @app.route('/api/sms/incoming', methods=['POST', 'GET'])
+    @app.route('/api/messages/incoming', methods=['POST', 'GET'])
     def incoming_sms():
-        """Webhook endpoint for incoming SMS messages"""
+        """Webhook endpoint for incoming SMS messages (renamed to avoid route conflict)"""
         try:
             # Handle GET requests for webhook verification
             if request.method == 'GET':
