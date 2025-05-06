@@ -373,7 +373,18 @@ def register_integration_routes(app):
             data = request.json
             
             # Process the external message
-            result = receive_external_message(data)
+            phone_number = data.get('from') or data.get('phone_number')
+            message_content = data.get('message') or data.get('text') or data.get('content')
+            source = data.get('source')
+            metadata = data.get('metadata')
+            
+            if not phone_number or not message_content:
+                return jsonify({
+                    'status': 'error',
+                    'message': 'Missing required fields: phone_number and message'
+                }), 400
+                
+            result = receive_external_message(phone_number, message_content, source, metadata)
             
             if result.get('success'):
                 return jsonify(result), 200
@@ -683,7 +694,12 @@ def register_integration_routes(app):
                 }
                 
                 # Process as incoming SMS to create thread and message
-                sms_result = receive_external_message(sms_data)
+                sms_result = receive_external_message(
+                    phone_number=sms_data.get('from'), 
+                    message_content=sms_data.get('message'),
+                    source=sms_data.get('source'),
+                    metadata={'business_category': sms_data.get('business_category')}
+                )
                 if sms_result.get('success'):
                     sms_id = sms_result.get('message_id')
             
@@ -765,7 +781,12 @@ def register_integration_routes(app):
                 }
                 
                 # Process as incoming SMS
-                sms_result = receive_external_message(sms_data)
+                sms_result = receive_external_message(
+                    phone_number=sms_data.get('from'),
+                    message_content=sms_data.get('message'),
+                    source=sms_data.get('source'),
+                    metadata={'business_category': sms_data.get('business_category')}
+                )
                 if sms_result.get('success'):
                     sms_id = sms_result.get('details', {}).get('message_id')
                     
@@ -863,7 +884,12 @@ def register_integration_routes(app):
             # Add extra logging to debug the issue
             logger.debug(f"Sending to receive_external_message: {sms_data}")
             
-            result = receive_external_message(sms_data)
+            result = receive_external_message(
+                phone_number=sms_data.get('from'),
+                message_content=sms_data.get('message'),
+                source=sms_data.get('source'),
+                metadata={'business_category': sms_data.get('business_category')}
+            )
             logger.debug(f"Result from receive_external_message: {result}")
             
             if result.get('success'):
