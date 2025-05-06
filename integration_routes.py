@@ -194,7 +194,19 @@ def register_integration_routes(app):
                         'raw_data': str(sms_data)
                     }
                 
+                # Log all parameters for debugging
+                logger.debug(f"Final parameters: phone_number={phone_number}, message_content={message_content[:30]}..., source={source}, metadata keys={list(metadata.keys()) if isinstance(metadata, dict) else 'not a dict'}")
+                
                 logger.info(f"Processing message from {phone_number} with content: {message_content[:100]}...")
+                
+                # Make sure we have all required parameters
+                if not phone_number or not message_content:
+                    logger.error(f"Missing required parameters: phone_number={phone_number}, message_content={message_content}")
+                    return jsonify({
+                        'status': 'error',
+                        'message': 'Missing required parameters: sender/phone_number and/or msg/message_content',
+                        'received_data': webhook_data
+                    }), 400
                 
                 # Call the service with all required parameters
                 result = receive_external_message(
