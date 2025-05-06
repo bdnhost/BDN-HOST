@@ -2,7 +2,7 @@ import os
 import sys
 import logging
 from app import app
-from sms4free_webhook import register_sms4free_webhook
+# Webhook registration happens in app.py
 from flask import request, jsonify
 from datetime import datetime
 
@@ -176,8 +176,8 @@ if __name__ == "__main__":
     # Check database schema first
     check_database_schema()
     
-    # Register SMS4FREE webhook routes
-    register_sms4free_webhook(app)
+    # Webhook registration already happens in app.py
+    # No need to register again
     
     # Start the app
     app.run(host="0.0.0.0", port=5000, debug=True)
