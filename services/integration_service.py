@@ -120,12 +120,78 @@ def receive_external_message(phone_number, message_content, source=None, metadat
         # Log the external message
         log_sms_event('external_message_received', message_data, f"External message received from {phone_number}")
         
-        # Return success response
-        return {
-            'success': True,
-            'message_id': str(datetime.now().timestamp()),  # Temporary ID
-            'message': "External message processed successfully"
-        }
+        # Save the message to the database
+        try:
+            from models import PhoneNumber, Thread, Message
+            
+            # Find or create phone number
+            phone_obj = PhoneNumber.query.filter_by(number=phone_number).first()
+            if not phone_obj:
+                logger.info(f"Creating new phone number record for {phone_number}")
+                phone_obj = PhoneNumber(number=phone_number, created_at=datetime.utcnow())
+                db.session.add(phone_obj)
+                db.session.flush()  # Get the ID without committing
+                
+            # Find or create thread
+            thread = Thread.query.filter_by(phone_number_id=phone_obj.id).first()
+            if not thread:
+                logger.info(f"Creating new thread for {phone_number}")
+                thread = Thread(phone_number_id=phone_obj.id, created_at=datetime.utcnow())
+                db.session.add(thread)
+                db.session.flush()  # Get the ID without committing
+                
+            # Create the message
+            message = Message(
+                thread_id=thread.id,
+                sender_id=phone_obj.id,  # From the customer
+                content=message_content,
+                direction='inbound',
+                sent_at=datetime.utcnow(),
+                status='received'
+            )
+            db.session.add(message)
+            db.session.commit()
+            
+            # Process the message through the lead service
+            from services.lead_service import process_incoming_message
+            process_incoming_message(message, phone_obj)
+            
+            # Forward to any external integrations
+            try:
+                # Prepare data for webhooks
+                webhook_data = {
+                    'message_id': message.id,
+                    'thread_id': thread.id,
+                    'phone_number': phone_number,
+                    'content': message_content,
+                    'timestamp': datetime.utcnow().isoformat(),
+                    'direction': 'inbound',
+                    'source': source,
+                    'metadata': metadata
+                }
+                
+                # Forward to webhooks
+                forward_result = forward_event_to_webhook('message_received', webhook_data)
+                logger.info(f"Webhook forwarding result: {forward_result}")
+            except Exception as forward_error:
+                logger.warning(f"Error forwarding to webhooks: {str(forward_error)}")
+            
+            # Return success with the real message ID
+            return {
+                'success': True,
+                'message_id': str(message.id),
+                'message': "External message processed successfully"
+            }
+            
+        except Exception as db_error:
+            logger.error(f"Database error processing message: {str(db_error)}")
+            # Continue and still return success to avoid duplicate webhook calls
+            return {
+                'success': True,
+                'message_id': str(datetime.now().timestamp()),  # Temporary ID
+                'message': "External message logged but database error occurred",
+                'error': str(db_error)
+            }
         
     except Exception as e:
         logger.error(f"Error processing external message: {str(e)}")
