@@ -447,7 +447,24 @@ def receive_external_message(data):
             db.session.commit()
         
         # Process for lead generation
-        process_lead(message, phone_number=phone.number)
+        lead = process_lead(message, phone_number=phone.number)
+        
+        # Send notification for new message
+        try:
+            from services.notification_service import notify_new_message, get_message_notification_data
+            notification_data = get_message_notification_data(message)
+            notify_new_message(notification_data)
+            logger.info(f"Sent notification for new message #{message.id}")
+            
+            # Also send notification for lead if one was created or updated
+            if lead:
+                from services.notification_service import notify_new_lead, get_lead_notification_data
+                lead_notification_data = get_lead_notification_data(lead)
+                notify_new_lead(lead_notification_data)
+                logger.info(f"Sent notification for lead #{lead.id}")
+        except Exception as e:
+            logger.error(f"Error sending notification: {str(e)}")
+            # Don't fail the whole request just because notifications failed
         
         # Create a result that matches the expected format
         result = {
