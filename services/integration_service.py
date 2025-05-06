@@ -173,6 +173,16 @@ def receive_external_message(phone_number, message_content, source=None, metadat
                 # Forward to webhooks
                 forward_result = forward_event_to_webhook('message_received', webhook_data)
                 logger.info(f"Webhook forwarding result: {forward_result}")
+                
+                # Update the message with ticket_id if one was returned
+                if forward_result.get('ticket_id'):
+                    try:
+                        message.ticket_id = forward_result.get('ticket_id')
+                        db.session.commit()
+                        logger.info(f"Updated message #{message.id} with ticket ID: {message.ticket_id}")
+                    except Exception as ticket_error:
+                        logger.error(f"Error updating message with ticket ID: {str(ticket_error)}")
+                
             except Exception as forward_error:
                 logger.warning(f"Error forwarding to webhooks: {str(forward_error)}")
             
