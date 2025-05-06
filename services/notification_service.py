@@ -1,6 +1,7 @@
 import logging
 import json
-from queue import Queue
+import time
+from queue import Queue, Empty
 from threading import Lock
 from datetime import datetime
 
@@ -70,6 +71,16 @@ def format_sse_event(data, event=None):
     if event is not None:
         message = f"event: {event}\n{message}"
     return f"{message}\n"
+
+
+def format_sse_ping():
+    """
+    Format a ping event for SSE to keep the connection alive
+    
+    Returns:
+        str: Formatted SSE ping
+    """
+    return f"event: ping\ndata: {json.dumps({'time': time.time()})}\n\n"
 
 
 def send_notification(data, event=None):

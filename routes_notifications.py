@@ -1,8 +1,9 @@
 import logging
+import time
 from flask import Response, stream_with_context
 from flask_login import login_required
 
-from services.notification_service import register_client, unregister_client, clients, format_sse_event, notify_system_event
+from services.notification_service import register_client, unregister_client, clients, format_sse_event, format_sse_ping, notify_system_event
 
 logger = logging.getLogger(__name__)
 
@@ -23,18 +24,35 @@ def register_notification_routes(app):
         """
         def generate():
             client_id = register_client()
+            ping_interval = 15  # seconds between ping events
+            queue_timeout = 5   # seconds to wait for queue message
+            last_ping = time.time()
             
             # Send initial connection event
             yield format_sse_event({'message': 'Connection established'}, 'open')
             
             try:
                 while True:
-                    # Get notifications from the client's queue
+                    current_time = time.time()
+                    
+                    # Send a ping/heartbeat every ping_interval seconds
+                    if current_time - last_ping > ping_interval:
+                        yield format_sse_ping()
+                        last_ping = current_time
+                        logger.debug(f"Sent ping to client {client_id}")
+                    
+                    # Get notifications from the client's queue with timeout
                     if client_id in clients:
-                        notification = clients[client_id].get()
-                        yield notification
+                        try:
+                            notification = clients[client_id].get(block=True, timeout=queue_timeout)
+                            yield notification
+                        except Empty:
+                            # No notification in the queue, continue to next iteration
+                            # This prevents worker timeouts by not blocking indefinitely
+                            continue
                     else:
                         # Client was unregistered
+                        logger.info(f"Client {client_id} was unregistered")
                         break
             except GeneratorExit:
                 # Client disconnected

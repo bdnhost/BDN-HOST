@@ -44,6 +44,12 @@ function initSSEConnection() {
         });
         
         // Listen for specific event types
+        eventSource.addEventListener('ping', function(e) {
+            // Just log the ping at debug level if needed
+            console.debug('Ping received from server', e.data);
+            // No need to handle ping data, it's just to keep the connection alive
+        });
+        
         eventSource.addEventListener('new_message', function(e) {
             try {
                 const data = JSON.parse(e.data);
