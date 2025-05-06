@@ -122,8 +122,15 @@ class LLMService:
                 if prev_msgs:
                     context_section = "Previous messages:\n"
                     for i, msg in enumerate(prev_msgs):
-                        direction = "User" if msg.get('direction') == 'inbound' else "System"
-                        context_section += f"{direction}: {msg.get('content')}\n"
+                        # Check if the message is a string or dictionary
+                        if isinstance(msg, dict):
+                            direction = "User" if msg.get('direction') == 'inbound' else "System"
+                            content = msg.get('content', '')
+                        else:
+                            # If message is a string or other type, handle it safely
+                            direction = "User"
+                            content = str(msg)
+                        context_section += f"{direction}: {content}\n"
                     context_section += "\n"
                     
             # Create enhanced analysis prompt with improved categorization guidance for DeepSeek
