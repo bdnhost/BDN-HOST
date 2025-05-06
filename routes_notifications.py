@@ -45,11 +45,14 @@ def register_notification_routes(app):
                     # Get notifications from the client's queue with timeout
                     if client_id in clients:
                         try:
-                            notification = clients[client_id].get(block=True, timeout=queue_timeout)
+                            # Use non-blocking get with very short timeout to prevent worker blocking
+                            # Then sleep a small amount to prevent CPU spinning
+                            notification = clients[client_id].get(block=True, timeout=0.5)
                             yield notification
                         except Empty:
-                            # No notification in the queue, continue to next iteration
-                            # This prevents worker timeouts by not blocking indefinitely
+                            # No notification in the queue, sleep a bit before next check
+                            # This prevents CPU spinning without blocking the worker too long
+                            time.sleep(0.2)
                             continue
                     else:
                         # Client was unregistered

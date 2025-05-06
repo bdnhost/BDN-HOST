@@ -2,16 +2,17 @@
 # Configuration for Gunicorn server
 
 # Worker settings
-workers = 1
-threads = 4
-worker_class = 'sync'
+workers = 2  # More workers to handle parallel connections
+threads = 6  # More threads per worker for concurrent processing
+worker_class = 'sync'  # Use standard sync workers for compatibility
 worker_connections = 1000
-max_requests = 0
-max_requests_jitter = 0
+max_requests = 1000  # Restart workers after handling 1000 requests for memory cleanup
+max_requests_jitter = 100  # Add jitter to prevent all workers restarting at once
 
 # Timeout settings
-timeout = 120  # 2 minutes timeout for workers (needed for SSE connections)
-keepalive = 65  # Keep connections alive for 65 seconds
+timeout = 300  # 5 minutes timeout for workers (needed for SSE connections)
+keepalive = 120  # Keep connections alive for 2 minutes
+worker_timeout = 300  # Explicit worker timeout setting
 
 # Server settings
 bind = '0.0.0.0:5000'
