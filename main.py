@@ -2,6 +2,7 @@ import os
 import sys
 import logging
 from app import app
+from sms4free_webhook import register_sms4free_webhook
 
 # Configure logging
 logging.basicConfig(

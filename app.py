@@ -47,6 +47,10 @@ def load_user(user_id):
     from models import User
     return User.query.get(int(user_id))
 
+# Register the SMS4FREE webhook
+from sms4free_webhook import register_sms4free_webhook
+register_sms4free_webhook(app)
+
 with app.app_context():
     # Import models to ensure tables are created
     import models  # noqa: F401
