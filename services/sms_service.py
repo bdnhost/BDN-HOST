@@ -70,13 +70,19 @@ def send_sms(phone_number, message, sender=None):
         }, f"Using sender ID: {sender}")
             
         params = {
-            'key': 'iHXHOETxM',  # מפתח ה-API
+            'key': Config.SMS4FREE_API_KEY,  # מפתח ה-API
             'user': Config.SMS4FREE_USERNAME,  # מספר הטלפון לחיבור
-            'pass': Config.SMS4FREE_PASSWORD,  # הסיסמה לחיבור
+            'password': Config.SMS4FREE_PASSWORD,  # הסיסמה לחיבור
             'sender': sender,  # מספר או שם השולח (יכול להיות אלפאנומרי עד 6 תווים)
             'recipient': phone_number,  # מספר הנמען
             'msg': message  # תוכן ההודעה
         }
+        
+        # Log the parameters (without the password)
+        log_params = params.copy()
+        if 'password' in log_params:
+            log_params['password'] = '********'
+        logger.debug(f"Sending SMS with params: {log_params}")
         
         # Log API call (without sensitive data)
         log_sms_event('api_request', {
