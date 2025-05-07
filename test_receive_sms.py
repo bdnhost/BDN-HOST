@@ -16,7 +16,7 @@ from app import app
 test_phone = "0544995151"  # Example test phone number
 
 # Test message
-test_message = "זאת הודעת בדיקה נכנסת למערכת"
+test_message = "הודעת בדיקה -קוד 9999999"
 
 # Create webhook payload in SMS4FREE format
 webhook_data = {
@@ -27,8 +27,8 @@ webhook_data = {
 
 print(f"Testing webhook with data: {webhook_data}")
 
-# Make a request to our webhook endpoint
-url = 'https://ai-message-analytics-yaaqovb.replit.app/webhooks/sms4free/direct'
+# Make a request to our webhook endpoint - try a different path
+url = 'https://ai-message-analytics-yaaqovb.replit.app/sms4free'
 print(f"Posting to webhook URL: {url}")
 response = requests.post(
     url,  # Our webhook URL
