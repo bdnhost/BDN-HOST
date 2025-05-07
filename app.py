@@ -89,7 +89,7 @@ with app.app_context():
         This prevents the app from hibernating and missing webhook calls
         """
         base_url = os.environ.get("APP_BASE_URL", "https://ai-message-analytics-yaaqovb.replit.app")
-        ping_interval = int(os.environ.get("PING_INTERVAL_SECONDS", 240))  # 4 minutes by default
+        ping_interval = int(os.environ.get("PING_INTERVAL_SECONDS", 120))  # 2 minutes by default
         
         while True:
             try:
