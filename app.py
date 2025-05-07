@@ -1,5 +1,8 @@
 import os
 import logging
+import threading
+import time
+import requests
 
 from flask import Flask
 from flask_sqlalchemy import SQLAlchemy
@@ -78,4 +81,35 @@ with app.app_context():
     register_notification_routes(app)  # רישום נתיבי API להתראות
     
     logger.info("Application initialized and database tables created")
+    
+    # Create a self-ping mechanism to keep the application alive
+    def self_ping_task():
+        """
+        Periodically ping our own application to keep it alive on Replit
+        This prevents the app from hibernating and missing webhook calls
+        """
+        base_url = os.environ.get("APP_BASE_URL", "https://ai-message-analytics-yaaqovb.replit.app")
+        ping_interval = int(os.environ.get("PING_INTERVAL_SECONDS", 240))  # 4 minutes by default
+        
+        while True:
+            try:
+                # Sleep first, to allow the app to fully initialize
+                time.sleep(ping_interval)
+                
+                # Ping the root URL
+                response = requests.get(f"{base_url}/")
+                logger.info(f"Self-ping performed with status: {response.status_code}")
+                
+                # Also ping the webhook URL to keep it active
+                webhook_response = requests.get(f"{base_url}/webhooks/sms4free/direct")
+                logger.info(f"Webhook ping performed with status: {webhook_response.status_code}")
+            
+            except Exception as e:
+                logger.error(f"Error in self-ping: {str(e)}")
+    
+    # Start self-ping in a separate thread
+    self_ping_thread = threading.Thread(target=self_ping_task, daemon=True)
+    self_ping_thread.name = "SelfPingTask"
+    self_ping_thread.start()
+    logger.info("Started self-ping mechanism to keep application alive")
 
