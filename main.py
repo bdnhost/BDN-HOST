@@ -181,8 +181,18 @@ def catch_all_webhook(path):
         logger.error(f"Error logging catch-all request: {str(e)}")
     
     # For the specific webhook path, process it
-    if path in ['sms', 'sms4free', 'webhook/sms4free', 'api/sms4free/incoming', 'api/sms4free/webhook', 'webhooks/sms4free', 'webhooks/sms4free/direct']:
-        return root_webhook()
+    possible_webhook_paths = [
+        'sms', 'sms4free', 
+        'webhook/sms4free', 'webhook/sms', 
+        'api/sms4free/incoming', 'api/sms4free/webhook', 'api/sms/webhook',
+        'webhooks/sms4free', 'webhooks/sms4free/direct', 'webhooks/sms'
+    ]
+    
+    # Check if the path matches any of our webhook paths
+    for webhook_path in possible_webhook_paths:
+        if path == webhook_path or path.startswith(webhook_path + '/'):
+            logger.info(f"WEBHOOK PATH MATCH: {path} -> {webhook_path}")
+            return root_webhook()
     
     # For other GET routes, serve the normal application
     # Fall through to rest of Flask routes

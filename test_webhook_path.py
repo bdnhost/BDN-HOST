@@ -1,69 +1,97 @@
 #!/usr/bin/env python
 """
-קובץ בדיקה לנתיב ה-webhook
+Test webhook path resolution.
+
+Test different webhook URL variants to identify which ones work.
 """
 
 import requests
+import logging
 import json
+from datetime import datetime
 
-def test_webhook_path():
-    """בדיקת נתיב ה-webhook"""
-    # נבדוק נתיבים שונים
-    urls = [
-        "https://ai-message-analytics-yaaqovb.replit.app/sms",
-        "https://ai-message-analytics-yaaqovb.replit.app/sms4free",
-        "https://ai-message-analytics-yaaqovb.replit.app/webhook/sms4free"
-    ]
+# Configure logging
+logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
+logger = logging.getLogger(__name__)
+
+# Base URLs to test
+BASE_URLS = [
+    "https://ai-message-analytics-yaaqovb.replit.app",
+    "https://sms4bizz.top"
+]
+
+# Webhook paths to test - standard patterns for SMS webhooks
+WEBHOOK_PATHS = [
+    "/sms",
+    "/sms4free",
+    "/webhook/sms",
+    "/webhook/sms4free",
+    "/api/sms/webhook",
+    "/api/sms4free/webhook",
+    "/webhooks/sms",
+    "/webhooks/sms4free",
+    "/webhooks/sms4free/direct"
+]
+
+# Test data - mimicking a typical SMS payload
+TEST_PAYLOAD = {
+    "sender": "0544995151",
+    "receiver": "0532062346",
+    "msg": f"בדיקת נתיב webhook - {datetime.now().isoformat()}"
+}
+
+def test_webhook_paths():
+    """Test all combinations of base URLs and webhook paths"""
+    results = []
     
-    working_url = None
-    
-    for url in urls:
-        print(f"\nבדיקת נתיב: {url}")
-        
-        # בקשת GET לבדיקת זמינות
-        try:
-            response = requests.get(url)
-            print(f"GET Status: {response.status_code}")
-            print(f"Response: {response.text[:200]}")
+    # Generate all URL combinations
+    for base_url in BASE_URLS:
+        for path in WEBHOOK_PATHS:
+            url = f"{base_url}{path}"
             
-            if response.status_code == 200:
-                print(f"נתיב {url} נגיש!")
-                working_url = url
-                break
-            else:
-                print(f"נתיב {url} לא נגיש.")
-        except Exception as e:
-            print(f"שגיאה בבדיקת נתיב {url}: {str(e)}")
+            # First test with a GET request (less likely to trigger side effects)
+            logger.info(f"Testing GET on {url}")
+            try:
+                get_response = requests.get(url, timeout=10)
+                get_success = 200 <= get_response.status_code < 300
+                logger.info(f"GET {url} - Status: {get_response.status_code}")
+                
+                # Now test with a POST request containing test data
+                logger.info(f"Testing POST on {url}")
+                post_response = requests.post(url, data=TEST_PAYLOAD, timeout=10)
+                post_success = 200 <= post_response.status_code < 300
+                logger.info(f"POST {url} - Status: {post_response.status_code}")
+                
+                results.append({
+                    "url": url,
+                    "get_status": get_response.status_code,
+                    "get_success": get_success,
+                    "post_status": post_response.status_code,
+                    "post_success": post_success
+                })
+            except Exception as e:
+                logger.error(f"Error testing {url}: {str(e)}")
+                results.append({
+                    "url": url,
+                    "error": str(e)
+                })
     
-    # אם מצאנו נתיב עובד, נבדוק אותו ב-POST
-    if working_url:
-        print(f"\nנמצא נתיב webhook עובד: {working_url}")
-        print("בודק שליחת נתונים באמצעות POST...")
-        
-        # בדיקת POST עם נתונים
-        test_data = {
-            "sender": "0501234567",
-            "receiver": "0532062346",
-            "msg": "זוהי הודעת בדיקה מסקריפט הבדיקה"
-        }
-        
-        try:
-            post_response = requests.post(working_url, json=test_data)
-            print(f"POST Status: {post_response.status_code}")
-            print(f"Response: {post_response.text[:200]}")
-            
-            if post_response.status_code == 200:
-                print("\nבדיקת POST הצליחה! ה-webhook עובד כראוי!")
-                return True
-            else:
-                print("\nבדיקת POST נכשלה. יש בעיה בעיבוד הבקשה.")
-                return False
-        except Exception as e:
-            print(f"שגיאה בבדיקת POST: {str(e)}")
-            return False
-    else:
-        print("\nלא נמצא נתיב webhook עובד. יש לבדוק את ההגדרות בשרת.")
-        return False
+    return results
 
 if __name__ == "__main__":
-    test_webhook_path()
+    logger.info("Starting webhook path tests")
+    results = test_webhook_paths()
+    
+    # Display summary
+    logger.info("\n\n=== TEST RESULTS SUMMARY ===")
+    success_count = 0
+    for result in results:
+        if 'error' in result:
+            logger.info(f"{result['url']} - ERROR: {result['error']}")
+        else:
+            status = "SUCCESS" if result['post_success'] else "FAILED"
+            success_count += 1 if result['post_success'] else 0
+            logger.info(f"{result['url']} - {status} - GET: {result['get_status']}, POST: {result['post_status']}")
+    
+    logger.info(f"\nTested {len(results)} webhook paths, {success_count} successful.")
+    logger.info("Webhook test complete.")
