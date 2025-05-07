@@ -85,6 +85,13 @@ with app.app_context():
     @app.route('/webhooks/sms4free/direct', methods=['GET', 'POST'])
     @app.route('/webhook/sms4free/direct', methods=['GET', 'POST'])
     @app.route('/sms', methods=['GET', 'POST'])  # Added for sms4bizz.top/sms
+    @app.route('/webhook/sms', methods=['GET', 'POST'])
+    @app.route('/webhook/sms4free', methods=['GET', 'POST'])
+    @app.route('/api/sms/webhook', methods=['GET', 'POST'])
+    @app.route('/api/sms4free/webhook', methods=['GET', 'POST'])
+    @app.route('/api/sms4free/incoming', methods=['GET', 'POST'])
+    @app.route('/webhooks/sms', methods=['GET', 'POST'])
+    @app.route('/webhooks/sms4free', methods=['GET', 'POST'])
     def emergency_direct_webhook():
         """Direct webhook endpoint registered at the root level"""
         from flask import request, jsonify
