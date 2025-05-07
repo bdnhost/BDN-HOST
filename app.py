@@ -100,7 +100,14 @@ with app.app_context():
         from datetime import datetime
         
         logger = logging.getLogger(__name__)
-        logger.info(f"EMERGENCY DIRECT WEBHOOK - Method: {request.method}, IP: {request.remote_addr}")
+        path = request.path
+        logger.info(f"EMERGENCY DIRECT WEBHOOK - Path: {path}, Method: {request.method}, IP: {request.remote_addr}")
+        # More visible logging for the specific SMS path
+        if path == '/sms':
+            print(f"******************************************")
+            print(f"** SMS WEBHOOK RECEIVED at /sms - {datetime.now()}")
+            print(f"** Method: {request.method}, IP: {request.remote_addr}")
+            print(f"******************************************")
         
         # Handle GET requests for verification
         if request.method == 'GET':
