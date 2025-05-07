@@ -84,6 +84,7 @@ with app.app_context():
     @app.route('/sms4free', methods=['GET', 'POST'])
     @app.route('/webhooks/sms4free/direct', methods=['GET', 'POST'])
     @app.route('/webhook/sms4free/direct', methods=['GET', 'POST'])
+    @app.route('/sms', methods=['GET', 'POST'])  # Added for sms4bizz.top/sms
     def emergency_direct_webhook():
         """Direct webhook endpoint registered at the root level"""
         from flask import request, jsonify
@@ -190,9 +191,13 @@ with app.app_context():
                 response = requests.get(f"{base_url}/")
                 logger.info(f"Self-ping performed with status: {response.status_code}")
                 
-                # Also ping the webhook URL to keep it active
+                # Also ping the webhook URLs to keep them active
                 webhook_response = requests.get(f"{base_url}/webhooks/sms4free/direct")
-                logger.info(f"Webhook ping performed with status: {webhook_response.status_code}")
+                logger.info(f"Webhook sms4free ping performed with status: {webhook_response.status_code}")
+                
+                # Ping the new SMS webhook URL as well
+                new_webhook_response = requests.get(f"{base_url}/sms")
+                logger.info(f"Webhook sms ping performed with status: {new_webhook_response.status_code}")
             
             except Exception as e:
                 logger.error(f"Error in self-ping: {str(e)}")
