@@ -164,8 +164,23 @@ def catch_all_webhook(path):
     """Catch-all route to log and handle any incoming webhook"""
     logger.info(f"CATCH-ALL WEBHOOK RECEIVED - Path: {path}, Method: {request.method}, Time: {datetime.now()}")
     
+    # Log ALL requests more extensively for debugging
+    try:
+        raw_data = request.get_data(as_text=True)
+        logger.info(f"CATCH-ALL REQUEST DETAILS - Path: {path}")
+        logger.info(f"CATCH-ALL REQUEST HEADERS: {dict(request.headers)}")
+        logger.info(f"CATCH-ALL REQUEST DATA: {raw_data[:500]}")
+        
+        # Try to parse data for debugging
+        if request.is_json:
+            logger.info(f"CATCH-ALL JSON DATA: {request.json}")
+        elif request.form:
+            logger.info(f"CATCH-ALL FORM DATA: {request.form.to_dict()}")
+    except Exception as e:
+        logger.error(f"Error logging catch-all request: {str(e)}")
+    
     # For the specific webhook path, process it
-    if path in ['sms', 'sms4free', 'webhook/sms4free', 'api/sms4free/incoming', 'api/sms4free/webhook']:
+    if path in ['sms', 'sms4free', 'webhook/sms4free', 'api/sms4free/incoming', 'api/sms4free/webhook', 'webhooks/sms4free', 'webhooks/sms4free/direct']:
         return root_webhook()
     
     # For other GET routes, serve the normal application

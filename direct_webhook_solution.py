@@ -70,20 +70,21 @@ def register_direct_webhook(app):
                     else:
                         logger.warning(f"SMS4FREE WEBHOOK: Could not parse data format: {raw_data}")
             
-            # Extract message parameters from SMS4FREE format
-            phone_number = parsed_data.get('sender', '')
-            to_number = parsed_data.get('receiver', '')
-            message_content = parsed_data.get('msg', '')
+            # Log ALL parameters for debugging
+            logger.info(f"SMS4FREE ALL PARSED PARAMETERS: {parsed_data}")
             
-            # Fallback to other possible parameter names (from our older code)
-            if not phone_number:
-                phone_number = parsed_data.get('from', '')
-                
-            if not message_content:
-                message_content = parsed_data.get('message', '') or parsed_data.get('text', '')
-                
-            if not to_number:
-                to_number = parsed_data.get('to', '') or parsed_data.get('recipient', '')
+            # Extract message parameters from SMS4FREE format with more fallbacks
+            phone_number = parsed_data.get('sender', '') or parsed_data.get('from', '') or parsed_data.get('phone', '') or parsed_data.get('phoneNumber', '')
+            to_number = parsed_data.get('receiver', '') or parsed_data.get('to', '') or parsed_data.get('recipient', '') or parsed_data.get('destPhone', '')
+            message_content = parsed_data.get('msg', '') or parsed_data.get('message', '') or parsed_data.get('text', '') or parsed_data.get('content', '') or parsed_data.get('sms', '')
+            
+            # Check for array/list format (some providers use arrays)
+            if isinstance(phone_number, list) and phone_number:
+                phone_number = phone_number[0]
+            if isinstance(to_number, list) and to_number:
+                to_number = to_number[0]
+            if isinstance(message_content, list) and message_content:
+                message_content = message_content[0]
                 
             # Log what we found
             logger.info(f"SMS4FREE MESSAGE PARSED: From={phone_number}, To={to_number}, Content={message_content[:50]}...")
