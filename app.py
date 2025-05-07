@@ -80,6 +80,96 @@ with app.app_context():
     register_landing_routes(app)  # רישום נתיבי API לטפסים מדפי נחיתה
     register_notification_routes(app)  # רישום נתיבי API להתראות
     
+    # Register webhook routes directly at the root level for maximum compatibility
+    @app.route('/sms4free', methods=['GET', 'POST'])
+    @app.route('/webhooks/sms4free/direct', methods=['GET', 'POST'])
+    @app.route('/webhook/sms4free/direct', methods=['GET', 'POST'])
+    def emergency_direct_webhook():
+        """Direct webhook endpoint registered at the root level"""
+        from flask import request, jsonify
+        import logging
+        import json
+        from datetime import datetime
+        
+        logger = logging.getLogger(__name__)
+        logger.info(f"EMERGENCY DIRECT WEBHOOK - Method: {request.method}, IP: {request.remote_addr}")
+        
+        # Handle GET requests for verification
+        if request.method == 'GET':
+            return jsonify({
+                'status': 'success',
+                'message': 'Emergency webhook endpoint is accessible',
+                'timestamp': datetime.utcnow().isoformat()
+            })
+        
+        # Handle POST requests for incoming messages
+        try:
+            # Get raw data
+            raw_data = request.get_data(as_text=True)
+            logger.info(f"EMERGENCY WEBHOOK RAW DATA: {raw_data[:500]}")
+            
+            # Try to parse data in various formats
+            parsed_data = {}
+            if request.is_json:
+                parsed_data = request.json
+            elif request.form:
+                parsed_data = request.form.to_dict()
+            else:
+                try:
+                    # Try as JSON
+                    parsed_data = json.loads(raw_data)
+                except:
+                    # Try as query string
+                    if '=' in raw_data and '&' in raw_data:
+                        try:
+                            params = {}
+                            for param in raw_data.split('&'):
+                                if '=' in param:
+                                    key, value = param.split('=', 1)
+                                    params[key] = value
+                            parsed_data = params
+                        except Exception as e:
+                            logger.error(f"Error parsing query string: {str(e)}")
+            
+            logger.info(f"EMERGENCY WEBHOOK PARSED DATA: {parsed_data}")
+            
+            # Extract message parameters
+            sender = parsed_data.get('sender', '') or parsed_data.get('from', '')
+            message = parsed_data.get('msg', '') or parsed_data.get('message', '')
+            receiver = parsed_data.get('receiver', '') or parsed_data.get('to', '')
+            
+            if sender and message:
+                # Process the message with our service
+                from services.integration_service import receive_external_message
+                result = receive_external_message(
+                    phone_number=sender,
+                    message_content=message,
+                    source="emergency_webhook_direct",
+                    metadata={
+                        'webhook_timestamp': datetime.now().isoformat(),
+                        'to_number': receiver,
+                        'raw_data': str(parsed_data)
+                    }
+                )
+                logger.info(f"Message processed: {result}")
+                return jsonify(result)
+            else:
+                logger.error(f"Missing sender or message in webhook data: {parsed_data}")
+                return jsonify({
+                    'status': 'error',
+                    'message': 'Missing sender or message parameter',
+                    'received_data': parsed_data
+                }), 400
+                
+        except Exception as e:
+            logger.error(f"Error in emergency webhook: {str(e)}")
+            import traceback
+            logger.error(traceback.format_exc())
+            return jsonify({
+                'status': 'error',
+                'message': f'Error processing webhook: {str(e)}'
+            }), 500
+    
     logger.info("Application initialized and database tables created")
     
     # Create a self-ping mechanism to keep the application alive
