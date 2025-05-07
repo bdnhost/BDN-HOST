@@ -44,6 +44,7 @@ def check_database_schema():
 @app.route('/webhook/sms4free', methods=['POST', 'GET'])
 @app.route('/api/sms4free/incoming', methods=['POST', 'GET'])
 @app.route('/api/sms4free/webhook', methods=['POST', 'GET'])
+@app.route('/webhooks/sms4free/direct', methods=['POST', 'GET'])
 def root_webhook():
     print(f"SMS WEBHOOK RECEIVED AT ROOT - Method: {request.method} - Time: {datetime.now()}")
     logger.info(f"SMS WEBHOOK RECEIVED AT ROOT - Method: {request.method} - Time: {datetime.now()}")
