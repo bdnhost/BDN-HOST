@@ -27,8 +27,8 @@ webhook_data = {
 
 print(f"Testing webhook with data: {webhook_data}")
 
-# Make a request to our webhook endpoint - try a different path
-url = 'https://ai-message-analytics-yaaqovb.replit.app/sms4free'
+# Make a request to our webhook endpoint - try the new domain
+url = 'https://sms4bizz.top/sms'
 print(f"Posting to webhook URL: {url}")
 response = requests.post(
     url,  # Our webhook URL
