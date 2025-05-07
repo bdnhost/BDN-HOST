@@ -93,6 +93,40 @@ with app.app_context():
     @app.route('/webhooks/sms', methods=['GET', 'POST'])
     @app.route('/webhooks/sms4free', methods=['GET', 'POST'])
     def emergency_direct_webhook():
+        """Super emergency webhook handler - bypasses all security and error handling"""
+        # Immediately create a log file entry with the raw request details
+        with open('logs/webhook_emergency.log', 'a') as f:
+            from datetime import datetime
+            import sys
+            
+            # Log basic request info
+            from flask import request
+            path = request.path
+            method = request.method
+            timestamp = datetime.now().isoformat()
+            f.write(f"\n\n{'='*50}\n")
+            f.write(f"EMERGENCY WEBHOOK RECEIVED - Path: {path}\n")
+            f.write(f"Time: {timestamp}\n")
+            f.write(f"Method: {method}\n")
+            
+            # Log request data
+            try:
+                raw_data = request.get_data(as_text=True)
+                f.write(f"Raw data: {raw_data[:1000]}\n")
+                
+                # Try parsing form data
+                if request.form:
+                    f.write(f"Form data: {request.form.to_dict()}\n")
+                
+                # Try parsing JSON data
+                if request.is_json:
+                    f.write(f"JSON data: {request.json}\n")
+                    
+            except Exception as e:
+                f.write(f"Error logging request data: {str(e)}\n")
+                
+            # Always flush to ensure data is written
+            f.flush()
         """Direct webhook endpoint registered at the root level"""
         from flask import request, jsonify
         import logging
