@@ -9,9 +9,15 @@ to help diagnose and fix issues with incoming SMS webhooks.
 import json
 import logging
 import traceback
+import pytz
 from datetime import datetime
 
 from flask import request, jsonify
+from config import Config
+
+# Configure timezone
+TIMEZONE = pytz.timezone(Config.TIMEZONE)
+TIMEZONE_OFFSET = Config.TIMEZONE_OFFSET
 
 logger = logging.getLogger(__name__)
 
@@ -104,13 +110,21 @@ def register_direct_webhook(app):
             # Import here to avoid circular imports
             from services.integration_service import receive_external_message
             
-            # Process the message
+            # Process the message with timezone-aware timestamp
+            # Get current time in the local timezone
+            local_now = datetime.now(TIMEZONE)
+            local_timestamp = local_now.isoformat()
+            
+            logger.info(f"SMS4FREE USING LOCAL TIMESTAMP: {local_timestamp} ({TIMEZONE})")
+            
             result = receive_external_message(
                 phone_number=phone_number,
                 message_content=message_content,
                 source="sms4free_webhook",
                 metadata={
-                    'webhook_timestamp': datetime.now().isoformat(),
+                    'webhook_timestamp': local_timestamp,
+                    'webhook_timezone': str(TIMEZONE),
+                    'timezone_offset': TIMEZONE_OFFSET,
                     'to_number': to_number,
                     'raw_data': str(parsed_data)
                 }

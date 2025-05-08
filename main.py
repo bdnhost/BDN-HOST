@@ -49,8 +49,16 @@ def check_database_schema():
 @app.route('/api/sms4free/webhook', methods=['POST', 'GET'])
 @app.route('/webhooks/sms4free/direct', methods=['POST', 'GET'])
 def root_webhook():
-    print(f"SMS WEBHOOK RECEIVED AT ROOT - Method: {request.method} - Time: {datetime.now()}")
-    logger.info(f"SMS WEBHOOK RECEIVED AT ROOT - Method: {request.method} - Time: {datetime.now()}")
+    # Use timezone from config
+    from config import Config
+    import pytz
+    
+    # Set up timezone for local time
+    tz = pytz.timezone(Config.TIMEZONE)
+    local_time = datetime.now(tz)
+    
+    print(f"SMS WEBHOOK RECEIVED AT ROOT - Method: {request.method} - Local Time: {local_time} (TZ: {Config.TIMEZONE})")
+    logger.info(f"SMS WEBHOOK RECEIVED AT ROOT - Method: {request.method} - Local Time: {local_time} (TZ: {Config.TIMEZONE})")
     
     # Handle GET requests for webhook verification
     if request.method == 'GET':
@@ -170,7 +178,11 @@ def root_path_handler():
     This is a special handler that will check if the request at the root path
     looks like an SMS webhook request and handle it accordingly.
     """
-    logger.info(f"ROOT PATH HANDLER - Method: {request.method}, Time: {datetime.now()}")
+    # Use timezone service to get properly formatted time
+    from services.timezone_service import get_current_local_time
+    local_time = get_current_local_time()
+    
+    logger.info(f"ROOT PATH HANDLER - Method: {request.method}, Local Time: {local_time}")
     logger.info(f"Headers: {dict(request.headers)}")
     
     # For GET requests, just show the regular homepage
@@ -270,7 +282,15 @@ def root_path_handler():
 @app.route('/<path:path>', methods=['GET', 'POST', 'OPTIONS'])
 def catch_all_webhook(path):
     """Catch-all route to log and handle any incoming webhook"""
-    logger.info(f"CATCH-ALL WEBHOOK RECEIVED - Path: {path}, Method: {request.method}, Time: {datetime.now()}")
+    # Use timezone from config
+    from config import Config
+    import pytz
+    
+    # Set up timezone for local time
+    tz = pytz.timezone(Config.TIMEZONE)
+    local_time = datetime.now(tz)
+    
+    logger.info(f"CATCH-ALL WEBHOOK RECEIVED - Path: {path}, Method: {request.method}, Local Time: {local_time} (TZ: {Config.TIMEZONE})")
     
     # Log ALL requests more extensively for debugging
     try:
