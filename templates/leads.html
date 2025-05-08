@@ -219,11 +219,11 @@
                                             <span class="ms-2">{{ lead.interest_level }}/5</span>
                                         </div>
                                     </td>
-                                    <td>{{ lead.created_at.strftime('%d/%m/%Y %H:%M') }}</td>
+                                    <td>{{ lead.created_at|localtime('%Y-%m-%d %H:%M:%S') }} (ישראל)</td>
                                     <td>
                                         {% if lead.follow_up_date %}
                                         <span class="{% if lead.follow_up_date.date() <= today %}text-danger{% endif %}">
-                                            {{ lead.follow_up_date.strftime('%d/%m/%Y %H:%M') }}
+                                            {{ lead.follow_up_date|localtime('%Y-%m-%d %H:%M:%S') }} (ישראל)
                                         </span>
                                         {% else %}
                                         <span class="text-muted">-</span>
