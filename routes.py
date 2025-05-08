@@ -922,7 +922,7 @@ def register_routes(app):
                     return redirect(referrer)
                 else:
                     # Default fallback
-                    return redirect(url_for('messages_page'))
+                    return redirect(url_for('messages'))
             
         except Exception as e:
             logger.error(f"Error sending SMS: {str(e)}", exc_info=True)
@@ -964,7 +964,7 @@ def register_routes(app):
         except Exception as e:
             logger.error(f"Error handling send_message route: {str(e)}", exc_info=True)
             flash('שגיאה בניסיון לשלוח הודעה', 'danger')
-            return redirect(url_for('messages_page'))
+            return redirect(url_for('messages'))
     
     @app.route('/api/analytics', methods=['GET'])
     def get_analytics():
