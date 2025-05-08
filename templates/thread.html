@@ -28,8 +28,8 @@
             </div>
             <div class="col-md-4">
                 <h5 class="card-title">Thread Details</h5>
-                <p class="mb-1"><strong>Created:</strong> {{ thread.created_at|localtime('%Y-%m-%d %H:%M') }}</p>
-                <p class="mb-1"><strong>Last Activity:</strong> {{ thread.updated_at|localtime('%Y-%m-%d %H:%M') }}</p>
+                <p class="mb-1"><strong>Created:</strong> {{ thread.created_at|localtime('%Y-%m-%d %H:%M:%S') }} (ישראל)</p>
+                <p class="mb-1"><strong>Last Activity:</strong> {{ thread.updated_at|localtime('%Y-%m-%d %H:%M:%S') }} (ישראל)</p>
                 <p class="mb-1"><strong>Message Count:</strong> {{ messages|length }}</p>
             </div>
             <div class="col-md-4">
@@ -67,7 +67,7 @@
                             {{ message.content }}
                         </div>
                         <div class="message-meta d-flex justify-content-between align-items-center mt-2">
-                            <span>{{ message.sent_at|localtime('%H:%M') }}</span>
+                            <span>{{ message.sent_at|localtime('%H:%M:%S') }}</span>
                             <span>
                                 <i data-feather="chevron-down" class="feather-sm"></i>
                             </span>

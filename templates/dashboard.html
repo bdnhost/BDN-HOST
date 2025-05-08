@@ -277,7 +277,7 @@
                                     </div>
                                 </div>
                                 <div class="text-end">
-                                    <div class="text-muted small">{{ lead.created_at|localtime('%Y-%m-%d %H:%M') }}</div>
+                                    <div class="text-muted small">{{ lead.created_at|localtime('%Y-%m-%d %H:%M:%S') }} (ישראל)</div>
                                     <span class="badge bg-{{ 'success' if lead.status == 'converted' else ('warning' if lead.status == 'contacted' else 'secondary') }}">{{ lead.status }}</span>
                                 </div>
                             </a>

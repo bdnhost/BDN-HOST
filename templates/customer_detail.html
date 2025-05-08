@@ -91,7 +91,7 @@
                                     </tr>
                                     <tr>
                                         <th>תאריך יצירה</th>
-                                        <td>{{ customer.created_at|localtime }}</td>
+                                        <td>{{ customer.created_at|localtime('%Y-%m-%d %H:%M:%S') }} (ישראל)</td>
                                     </tr>
                                     <tr>
                                         <th>שפה מועדפת</th>
@@ -186,7 +186,7 @@
                                         <tr>
                                             <td>{{ quote.quote_number }}</td>
                                             <td>{{ quote.title }}</td>
-                                            <td>{{ quote.created_at|localtime }}</td>
+                                            <td>{{ quote.created_at|localtime('%Y-%m-%d %H:%M:%S') }} (ישראל)</td>
                                             <td>{{ '%.2f'|format(quote.total|float) }} ₪</td>
                                             <td>
                                                 {% if quote.status == 'draft' %}
@@ -205,7 +205,7 @@
                                                     <span class="badge bg-secondary">{{ quote.status }}</span>
                                                 {% endif %}
                                             </td>
-                                            <td>{{ quote.valid_until|localtime }}</td>
+                                            <td>{{ quote.valid_until|localtime('%Y-%m-%d %H:%M:%S') }} (ישראל)</td>
                                             <td>
                                                 <div class="btn-group">
                                                     <a href="{{ url_for('view_quote', quote_id=quote.id) }}" class="btn btn-sm btn-outline-primary">
@@ -260,7 +260,7 @@
                                     {% for order in orders %}
                                         <tr>
                                             <td>{{ order.order_number }}</td>
-                                            <td>{{ order.created_at|localtime }}</td>
+                                            <td>{{ order.created_at|localtime('%Y-%m-%d %H:%M:%S') }} (ישראל)</td>
                                             <td>{{ '%.2f'|format(order.total|float) }} ₪</td>
                                             <td>
                                                 {% if order.status == 'pending' %}
@@ -338,7 +338,7 @@
                                     {% for appointment in appointments %}
                                         <tr>
                                             <td>{{ appointment.title }}</td>
-                                            <td>{{ appointment.start_time|localtime }}</td>
+                                            <td>{{ appointment.start_time|localtime('%Y-%m-%d %H:%M:%S') }} (ישראל)</td>
                                             <td>{{ appointment.location or 'לא צוין' }}</td>
                                             <td>
                                                 {% if appointment.status == 'scheduled' %}
