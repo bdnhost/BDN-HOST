@@ -913,10 +913,10 @@ def register_routes(app):
                 
                 if lead_id:
                     # If a lead ID was provided in the form, redirect to that lead's detail page
-                    return redirect(url_for('lead_detail', lead_id=lead_id))
+                    return redirect(url_for('view_lead', lead_id=lead_id))
                 elif thread_id:
                     # If a thread ID is available, redirect to that thread
-                    return redirect(url_for('thread_detail', thread_id=thread_id))
+                    return redirect(url_for('view_thread', thread_id=thread_id))
                 elif referrer:
                     # If we have a referrer, go back there
                     return redirect(referrer)
