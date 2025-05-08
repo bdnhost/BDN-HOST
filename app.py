@@ -402,27 +402,40 @@ with app.app_context():
     self_ping_thread.start()
     logger.info("Started self-ping mechanism to keep application alive")
     
-    # Start the webhook server in a separate process for better reliability
+    # Start the webhook server and message processor in separate processes for better reliability
     try:
         import subprocess
         import os
         
-        # Kill any existing webhook servers to avoid conflicts
+        # Kill any existing webhook servers and message processors to avoid conflicts
         try:
-            subprocess.run(["pkill", "-f", "replit_webhook_server.py"], check=False)
+            subprocess.run(["pkill", "-f", "standalone_webhook.py"], check=False)
+            subprocess.run(["pkill", "-f", "process_incoming_messages.py"], check=False)
         except Exception as e:
-            logger.error(f"Failed to kill existing webhook processes: {str(e)}")
+            logger.error(f"Failed to kill existing processes: {str(e)}")
         
-        # Start the webhook server using the script
-        webhook_script = os.path.join(os.path.dirname(os.path.abspath(__file__)), "start_replit_webhook.sh")
+        # Start the standalone webhook server
+        webhook_script = os.path.join(os.path.dirname(os.path.abspath(__file__)), "start_standalone_webhook.sh")
         if os.path.exists(webhook_script):
-            logger.info(f"Starting webhook server using {webhook_script}")
+            logger.info(f"Starting standalone webhook server using {webhook_script}")
             subprocess.Popen([webhook_script], shell=True)
             logger.info("Webhook server startup initiated")
         else:
             logger.error(f"Webhook script not found at: {webhook_script}")
+        
+        # Wait a moment before starting the message processor
+        time.sleep(3)
+        
+        # Start the message processor
+        processor_script = os.path.join(os.path.dirname(os.path.abspath(__file__)), "start_message_processor.sh")
+        if os.path.exists(processor_script):
+            logger.info(f"Starting message processor using {processor_script}")
+            subprocess.Popen([processor_script], shell=True)
+            logger.info("Message processor startup initiated")
+        else:
+            logger.error(f"Message processor script not found at: {processor_script}")
     except Exception as e:
-        logger.error(f"Failed to start webhook server: {str(e)}")
+        logger.error(f"Failed to start webhook components: {str(e)}")
         import traceback
         logger.error(traceback.format_exc())
 
