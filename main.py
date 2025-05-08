@@ -159,8 +159,112 @@ def root_webhook():
         }), 500
 
 # **NEW** Super simple webhook endpoints directly at ROOT level for maximum accessibility
-@app.route('/', defaults={'path': ''}, methods=['GET', 'POST'])
-@app.route('/<path:path>', methods=['GET', 'POST'])
+@app.route('/', methods=['GET', 'POST', 'OPTIONS'])
+def root_path_handler():
+    """
+    Root path handler to potentially capture SMS webhook requests.
+    
+    This is a special handler that will check if the request at the root path
+    looks like an SMS webhook request and handle it accordingly.
+    """
+    logger.info(f"ROOT PATH HANDLER - Method: {request.method}, Time: {datetime.now()}")
+    logger.info(f"Headers: {dict(request.headers)}")
+    
+    # For GET requests, just show the regular homepage
+    if request.method == 'GET':
+        # We still need to return something for GET requests
+        # Let's return a simple response to avoid 404 errors
+        return jsonify({
+            'status': 'success',
+            'message': 'SMS webhook API is active',
+            'timestamp': datetime.utcnow().isoformat()
+        })
+    
+    # Handle OPTIONS requests for CORS preflight
+    if request.method == 'OPTIONS':
+        # Return a response for OPTIONS requests with CORS headers
+        response = jsonify({
+            'status': 'success',
+            'message': 'CORS preflight request received',
+            'timestamp': datetime.utcnow().isoformat()
+        })
+        # Add CORS headers
+        response.headers['Access-Control-Allow-Origin'] = '*'
+        response.headers['Access-Control-Allow-Methods'] = 'GET, POST, OPTIONS'
+        response.headers['Access-Control-Allow-Headers'] = 'Content-Type, Authorization, X-Requested-With'
+        return response
+    
+    # For POST or OPTIONS requests, check if it looks like an SMS webhook
+    try:
+        raw_data = request.get_data(as_text=True)
+        logger.info(f"ROOT PATH RAW DATA: {raw_data[:500]}")
+        
+        # Always log the full request to help debug
+        logger.info(f"ROOT PATH FULL REQUEST: Method={request.method}, URL={request.url}, Headers={dict(request.headers)}")
+        
+        # Check if this looks like an SMS webhook request 
+        # by looking for common parameters
+        sms_indicators = ['sender', 'msg', 'message', 'phone', 'text']
+        is_sms_webhook = False
+        
+        # Try to parse as form data
+        if request.form:
+            form_data = request.form.to_dict()
+            logger.info(f"ROOT PATH FORM DATA: {form_data}")
+            
+            # Check if any SMS indicators are in the form data
+            for indicator in sms_indicators:
+                if indicator in form_data:
+                    logger.info(f"SMS WEBHOOK DETECTED AT ROOT PATH - Found indicator: {indicator}")
+                    is_sms_webhook = True
+                    break
+        
+        # Try to parse as JSON 
+        if not is_sms_webhook and request.is_json:
+            try:
+                json_data = request.json
+                logger.info(f"ROOT PATH JSON DATA: {json_data}")
+                
+                # Check if any SMS indicators are in the JSON data
+                for indicator in sms_indicators:
+                    if json_data is not None and indicator in json_data:
+                        logger.info(f"SMS WEBHOOK DETECTED AT ROOT PATH - Found indicator: {indicator}")
+                        is_sms_webhook = True
+                        break
+            except Exception as json_error:
+                logger.error(f"Error parsing JSON in root path handler: {str(json_error)}")
+        
+        # Try to check raw data for SMS indicators
+        if not is_sms_webhook:
+            for indicator in sms_indicators:
+                if indicator in raw_data:
+                    logger.info(f"SMS WEBHOOK DETECTED AT ROOT PATH - Found indicator in raw data: {indicator}")
+                    is_sms_webhook = True
+                    break
+        
+        # If this is an SMS webhook, handle it
+        if is_sms_webhook:
+            return root_webhook()
+                
+    except Exception as e:
+        logger.error(f"Error in root path handler: {str(e)}")
+        # Return a JSON error response instead of failing
+        return jsonify({
+            'status': 'error',
+            'message': f'Error processing webhook: {str(e)}',
+            'timestamp': datetime.utcnow().isoformat()
+        }), 500
+    
+    # If not an SMS webhook, return a generic webhook response
+    # This ensures we don't return None which can cause Flask routing issues
+    return jsonify({
+        'status': 'warning',
+        'message': 'Request received but not recognized as SMS webhook',
+        'timestamp': datetime.utcnow().isoformat(),
+        'raw_data_size': len(request.get_data(as_text=True))
+    })
+
+@app.route('/<path:path>', methods=['GET', 'POST', 'OPTIONS'])
 def catch_all_webhook(path):
     """Catch-all route to log and handle any incoming webhook"""
     logger.info(f"CATCH-ALL WEBHOOK RECEIVED - Path: {path}, Method: {request.method}, Time: {datetime.now()}")

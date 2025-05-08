@@ -13,8 +13,8 @@ logging.basicConfig(level=logging.INFO,
 logger = logging.getLogger(__name__)
 
 # Test parameters
-# REPLIT_URL = "https://ai-message-analytics-yaaqovb.replit.app"  # External URL
-REPLIT_URL = "http://localhost:5000"  # Local server for testing internally
+REPLIT_URL = "https://ai-message-analytics-yaaqovb.replit.app"  # External URL
+# REPLIT_URL = "http://localhost:5000"  # Local server for testing internally
 TEST_SENDER = "0544995151"
 TEST_RECEIVER = "0532062346" 
 TEST_MESSAGE = "בדיקת_וובהוק_חדש_X98765432100000"  # Unique test message with ID
@@ -29,6 +29,7 @@ webhook_params = {
 
 # Test multiple webhook endpoints to see which one works
 webhook_paths = [
+    '/',  # Root path - new addition
     '/sms4free',
     '/sms', 
     '/webhook/sms',
