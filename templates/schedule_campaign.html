@@ -122,7 +122,7 @@
 
                         <div class="mb-3">
                             <label for="endDate" class="form-label">תאריך סיום (אופציונלי)</label>
-                            <input type="date" class="form-control" id="endDate" name="end_date" value="{% if campaign.scheduled_end %}{{ campaign.scheduled_end.strftime('%Y-%m-%d') }}{% endif %}">
+                            <input type="date" class="form-control" id="endDate" name="end_date" value="{% if campaign.scheduled_end %}{{ campaign.scheduled_end|localtime('%Y-%m-%d') }}{% endif %}">
                         </div>
 
                         <div class="mb-3">
@@ -199,7 +199,7 @@
                     </div>
                     <div class="row mb-2">
                         <div class="col-6 text-muted">מתוזמן ל:</div>
-                        <div class="col-6">{{ campaign.scheduled_start.strftime('%d/%m/%Y %H:%M') if campaign.scheduled_start else '-' }}</div>
+                        <div class="col-6">{{ campaign.scheduled_start|localtime('%Y-%m-%d %H:%M:%S') if campaign.scheduled_start else '-' }} {% if campaign.scheduled_start %}(ישראל){% endif %}</div>
                     </div>
                     <div class="row mb-2">
                         <div class="col-6 text-muted">נמענים:</div>

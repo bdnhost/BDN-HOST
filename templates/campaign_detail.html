@@ -78,10 +78,10 @@
             </div>
         </div>
         <div class="col-md-3 text-md-end">
-            <p class="text-muted mb-1">נוצר בתאריך {{ campaign.created_at.strftime('%d/%m/%Y %H:%M') }}</p>
+            <p class="text-muted mb-1">נוצר בתאריך {{ campaign.created_at|localtime('%Y-%m-%d %H:%M:%S') }} (ישראל)</p>
             
             {% if campaign.scheduled_start %}
-            <p class="text-muted mb-1">מתוזמן ל: {{ campaign.scheduled_start.strftime('%d/%m/%Y %H:%M') }}</p>
+            <p class="text-muted mb-1">מתוזמן ל: {{ campaign.scheduled_start|localtime('%Y-%m-%d %H:%M:%S') }} (ישראל)</p>
             {% endif %}
         </div>
     </div>
