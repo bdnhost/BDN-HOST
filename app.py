@@ -58,8 +58,9 @@ def load_user(user_id):
 
 # נרשום את כל נתיבי ה-webhook יחד ב-integration_routes
 
-# נשתמש רק במימוש אחד של webhook להימנע מהתנגשויות
+# נשתמש בכל המימושים של webhook כדי להגדיל את הסיכוי שאחד מהם יעבוד
 from direct_webhook_solution import register_direct_webhook  # Custom SMS4FREE webhook
+from sms4free_webhook import register_sms4free_webhook  # Dedicated SMS4FREE webhook handler
 
 with app.app_context():
     # Import models to ensure tables are created
@@ -79,6 +80,7 @@ with app.app_context():
     db.create_all()
     register_routes(app)
     register_direct_webhook(app)  # רישום נתיב ה-webhook עבור SMS4FREE
+    register_sms4free_webhook(app)  # רישום נתיב מיוחד עבור SMS4FREE
     register_landing_routes(app)  # רישום נתיבי API לטפסים מדפי נחיתה
     register_notification_routes(app)  # רישום נתיבי API להתראות
     
