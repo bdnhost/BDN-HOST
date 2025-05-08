@@ -3,8 +3,11 @@ import sys
 import logging
 from app import app
 # Webhook registration happens in app.py
-from flask import request, jsonify
+from flask import request, jsonify, Blueprint
 from datetime import datetime
+
+# Import the standalone webhook app
+from webhook_only import webhook_app
 
 # Configure logging
 logging.basicConfig(
@@ -302,12 +305,50 @@ def catch_all_webhook(path):
     # Fall through to rest of Flask routes
     pass
 
+# Combine the webhook app with the main app
+# Create a dispatcher app that will route requests to either app
+class DispatcherMiddleware:
+    def __init__(self, main_app, webhook_app):
+        self.main_app = main_app
+        self.webhook_app = webhook_app
+        
+    def __call__(self, environ, start_response):
+        # Route incoming requests
+        path_info = environ.get('PATH_INFO', '')
+        
+        # List of webhook paths to direct to webhook_app
+        webhook_paths = ['/', '/webhook', '/sms4free', '/sms', 
+                         '/webhook/sms', '/webhook/sms4free',
+                         '/webhooks/sms4free/direct', '/api/sms4free/webhook']
+        
+        # Check if this is a webhook request
+        is_webhook_path = False
+        for webhook_path in webhook_paths:
+            if path_info == webhook_path or path_info.startswith(webhook_path + '/'):
+                is_webhook_path = True
+                break
+        
+        # For POST requests to webhook paths, use the webhook_app
+        if is_webhook_path and environ.get('REQUEST_METHOD') in ('POST', 'OPTIONS'):
+            logger.info(f"Dispatching to webhook_app: {path_info}")
+            return self.webhook_app(environ, start_response)
+        
+        # For all other requests, use the main app
+        return self.main_app(environ, start_response)
+
 if __name__ == "__main__":
     # Check database schema first
     check_database_schema()
     
-    # Webhook registration already happens in app.py
-    # No need to register again
+    # Create a WSGI app that combines both our apps
+    from werkzeug.serving import run_simple
+    from werkzeug.middleware.dispatcher import DispatcherMiddleware
     
-    # Start the app
-    app.run(host="0.0.0.0", port=5000, debug=True)
+    # Create the combined app
+    application = DispatcherMiddleware(app, {
+        '/webhook_api': webhook_app
+    })
+    
+    # Start the combined app
+    logger.info("Starting combined application with webhook support")
+    run_simple('0.0.0.0', 5000, application, use_reloader=True, use_debugger=True)

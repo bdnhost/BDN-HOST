@@ -15,8 +15,8 @@ logger = logging.getLogger(__name__)
 # Test parameters
 REPLIT_URL = "https://ai-message-analytics-yaaqovb.replit.app"  # External URL
 # REPLIT_URL = "http://localhost:5000"  # Local server for testing internally
-TEST_SENDER = "0544995151"
-TEST_RECEIVER = "0532062346" 
+TEST_SENDER = "0544995151"  # המספר של השולח החיצוני - שממנו נשלחת ההודעה
+TEST_RECEIVER = "0532062346"  # המספר של המערכת שלנו - שאליו נשלחת ההודעה
 TEST_MESSAGE = "בדיקת_וובהוק_חדש_X98765432100000"  # Unique test message with ID
 
 # SMS4FREE webhook parameters - these are the parameters they send to our webhook
