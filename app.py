@@ -401,4 +401,28 @@ with app.app_context():
     self_ping_thread.name = "SelfPingTask"
     self_ping_thread.start()
     logger.info("Started self-ping mechanism to keep application alive")
+    
+    # Start the webhook server in a separate process for better reliability
+    try:
+        import subprocess
+        import os
+        
+        # Kill any existing webhook servers to avoid conflicts
+        try:
+            subprocess.run(["pkill", "-f", "replit_webhook_server.py"], check=False)
+        except Exception as e:
+            logger.error(f"Failed to kill existing webhook processes: {str(e)}")
+        
+        # Start the webhook server using the script
+        webhook_script = os.path.join(os.path.dirname(os.path.abspath(__file__)), "start_replit_webhook.sh")
+        if os.path.exists(webhook_script):
+            logger.info(f"Starting webhook server using {webhook_script}")
+            subprocess.Popen([webhook_script], shell=True)
+            logger.info("Webhook server startup initiated")
+        else:
+            logger.error(f"Webhook script not found at: {webhook_script}")
+    except Exception as e:
+        logger.error(f"Failed to start webhook server: {str(e)}")
+        import traceback
+        logger.error(traceback.format_exc())
 
