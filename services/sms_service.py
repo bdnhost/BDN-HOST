@@ -104,12 +104,35 @@ def send_sms(phone_number, message, sender=None):
                 'error': error_message
             }
             
-        # Make the API request - using JSON format as required by SMS4FREE API v2
-        response = requests.post(
-            Config.SMS4FREE_API_URL,
-            json=params,  # Send as JSON
-            headers={'Content-Type': 'application/json'}
-        )
+        # Try both formats - first as application/x-www-form-urlencoded since it seems more reliable with SMS4FREE
+        try:
+            # Format 1: Send as URL-encoded form data
+            form_response = requests.post(
+                Config.SMS4FREE_API_URL,
+                data=params,
+                headers={'Content-Type': 'application/x-www-form-urlencoded'}
+            )
+            response = form_response
+            logger.debug(f"SMS API form response: {response.status_code} - {response.text}")
+            
+            # If form data failed, try JSON
+            if response.status_code != 200 or 'error' in response.text.lower():
+                logger.debug("Form data request failed, trying JSON format")
+                json_response = requests.post(
+                    Config.SMS4FREE_API_URL,
+                    json=params,
+                    headers={'Content-Type': 'application/json'}
+                )
+                response = json_response
+                logger.debug(f"SMS API JSON response: {response.status_code} - {response.text}")
+        except Exception as req_err:
+            # Fallback to JSON if form data fails
+            logger.warning(f"Form data request failed: {str(req_err)}, trying JSON format")
+            response = requests.post(
+                Config.SMS4FREE_API_URL,
+                json=params,
+                headers={'Content-Type': 'application/json'}
+            )
         
         logger.debug(f"SMS API response: {response.status_code} - {response.text}")
         

@@ -1849,11 +1849,15 @@ def register_routes(app):
             if new_phone and new_phone != lead.phone_number.number:
                 # Check if phone number already exists
                 existing_phone = PhoneNumber.query.filter_by(number=new_phone).first()
-                if existing_phone:
-                    # Phone number already exists, raise error
-                    raise ValueError(f'מספר הטלפון {new_phone} כבר קיים במערכת')
+                if existing_phone and existing_phone.id != lead.phone_number_id:
+                    # Phone number already exists for a different contact, return JSON error for AJAX
+                    if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+                        return jsonify({'success': False, 'error': f'מספר הטלפון {new_phone} כבר קיים במערכת'})
+                    # For regular form submit, flash error message
+                    flash(f'מספר הטלפון {new_phone} כבר קיים במערכת', 'danger')
+                    return redirect(url_for('view_lead', lead_id=lead_id))
                 else:
-                    # Update the existing phone number record
+                    # Update the existing phone number record (no change or available to update)
                     lead.phone_number.number = new_phone
             
             # Update the timestamp
