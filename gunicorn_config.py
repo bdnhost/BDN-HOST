@@ -8,31 +8,10 @@ import os
 if os.path.abspath('.') not in sys.path:
     sys.path.insert(0, os.path.abspath('.'))
 
-# Import our middleware app
-from webhook_only import webhook_app
-from app import app
-from werkzeug.middleware.dispatcher import DispatcherMiddleware
-
-# Create the combined application
-def create_combined_app():
-    """Create the combined application with webhook support"""
-    # Routes to dispatch to the webhook app
-    webhook_paths = {
-        '/': webhook_app,
-        '/webhook': webhook_app,
-        '/webhook_api': webhook_app,
-        '/sms4free': webhook_app,
-        '/sms': webhook_app,
-        '/webhook/sms': webhook_app,
-        '/webhook/sms4free': webhook_app,
-        '/webhooks/sms4free/direct': webhook_app
-    }
-    
-    # Create the combined app with the DispatcherMiddleware
-    return DispatcherMiddleware(app, webhook_paths)
-
-# Set the combined app as our wsgi application
-wsgi_app = 'gunicorn_config:create_combined_app()'
+# Use the custom WSGI application from wsgi_app.py
+# This application combines both the main app and webhook handling
+# without authentication requirements
+wsgi_app = 'wsgi_app:application'
 
 # Worker settings
 workers = 4  # More workers to handle parallel connections
