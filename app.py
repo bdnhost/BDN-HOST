@@ -109,21 +109,66 @@ with app.app_context():
             f.write(f"Time: {timestamp}\n")
             f.write(f"Method: {method}\n")
             
-            # Log request data
+            # Log request data with extensive details
             try:
+                # Log headers
+                f.write(f"Request Headers:\n")
+                for header, value in request.headers.items():
+                    f.write(f"  {header}: {value}\n")
+                
+                # Get and log raw data
                 raw_data = request.get_data(as_text=True)
-                f.write(f"Raw data: {raw_data[:1000]}\n")
+                f.write(f"\nRaw data (first 2000 chars):\n{raw_data[:2000]}\n")
+                
+                # Log data in all possible formats
+                f.write(f"\nData by format:\n")
                 
                 # Try parsing form data
                 if request.form:
                     f.write(f"Form data: {request.form.to_dict()}\n")
+                else:
+                    f.write(f"No form data available\n")
                 
                 # Try parsing JSON data
                 if request.is_json:
                     f.write(f"JSON data: {request.json}\n")
+                else:
+                    f.write(f"No JSON data available\n")
+                    
+                # Try parsing URL params
+                if request.args:
+                    f.write(f"URL parameters: {request.args.to_dict()}\n")
+                else:
+                    f.write(f"No URL parameters available\n")
+                
+                # Try extracting common parameters directly
+                f.write(f"\nCommon parameter extraction attempts:\n")
+                common_params = ['sender', 'from', 'phone', 'message', 'msg', 'text', 'content', 'receiver', 'to']
+                for param in common_params:
+                    # Check form data
+                    if request.form and param in request.form:
+                        f.write(f"  Found in form: {param}={request.form.get(param)}\n")
+                    
+                    # Check URL parameters
+                    if request.args and param in request.args:
+                        f.write(f"  Found in URL: {param}={request.args.get(param)}\n")
+                    
+                    # Check JSON data
+                    if request.is_json and param in request.json:
+                        f.write(f"  Found in JSON: {param}={request.json.get(param)}\n")
+                
+                # Try to extract phone numbers from raw data
+                import re
+                phone_patterns = re.findall(r'(\+?972|0)([234578]\d{7}|\d{8,10})', raw_data)
+                if phone_patterns:
+                    f.write(f"\nExtracted possible phone numbers:\n")
+                    for pattern in phone_patterns:
+                        f.write(f"  {''.join(pattern)}\n")
                     
             except Exception as e:
                 f.write(f"Error logging request data: {str(e)}\n")
+                import traceback
+                f.write(traceback.format_exc() + "\n")
                 
             # Always flush to ensure data is written
             f.flush()
@@ -157,35 +202,132 @@ with app.app_context():
             raw_data = request.get_data(as_text=True)
             logger.info(f"EMERGENCY WEBHOOK RAW DATA: {raw_data[:500]}")
             
-            # Try to parse data in various formats
+            # Try to parse data in various formats with enhanced support
             parsed_data = {}
+            
+            # First check if it's JSON in request
             if request.is_json:
                 parsed_data = request.json
+            # Then check if it's form data
             elif request.form:
                 parsed_data = request.form.to_dict()
+            # For all other cases, try various formats
             else:
+                # Store the original data for reference
+                original_data = raw_data
+                
+                # Try to parse as JSON first
                 try:
-                    # Try as JSON
                     parsed_data = json.loads(raw_data)
-                except:
-                    # Try as query string
-                    if '=' in raw_data and '&' in raw_data:
+                    logger.info("Successfully parsed data as JSON")
+                except Exception as json_err:
+                    logger.info(f"Not JSON data: {str(json_err)}")
+                    
+                    # Try as query string (param1=value1&param2=value2)
+                    if '=' in raw_data and ('&' in raw_data or len(raw_data.split('=')) == 2):
                         try:
                             params = {}
-                            for param in raw_data.split('&'):
+                            # Handle both multiple parameters and single parameter
+                            if '&' in raw_data:
+                                param_pairs = raw_data.split('&')
+                            else:
+                                param_pairs = [raw_data]
+                                
+                            for param in param_pairs:
                                 if '=' in param:
                                     key, value = param.split('=', 1)
+                                    # URL decode the values
+                                    try:
+                                        from urllib.parse import unquote
+                                        value = unquote(value)
+                                    except:
+                                        pass
                                     params[key] = value
                             parsed_data = params
-                        except Exception as e:
-                            logger.error(f"Error parsing query string: {str(e)}")
+                            logger.info("Successfully parsed data as query string")
+                        except Exception as qs_err:
+                            logger.error(f"Error parsing query string: {str(qs_err)}")
+                    
+                    # Try special SMS4FREE format (might be in a specific format)
+                    if not parsed_data:
+                        try:
+                            # Some providers send data in custom formats like:
+                            # <phone>0544995151</phone><message>Hello</message>
+                            import re
+                            
+                            # Check for XML-like format
+                            phone_match = re.search(r'<phone>(.*?)</phone>', raw_data)
+                            message_match = re.search(r'<message>(.*?)</message>', raw_data)
+                            
+                            if phone_match and message_match:
+                                parsed_data = {
+                                    'sender': phone_match.group(1),
+                                    'msg': message_match.group(1)
+                                }
+                                logger.info("Successfully parsed data as XML-like format")
+                        except Exception as xml_err:
+                            logger.error(f"Error parsing XML-like format: {str(xml_err)}")
+                
+                # Special case: try to extract JSON embedded in other formats
+                if not parsed_data and '{' in raw_data and '}' in raw_data:
+                    try:
+                        # Extract JSON-like substring
+                        json_start = raw_data.find('{')
+                        json_end = raw_data.rfind('}') + 1
+                        json_str = raw_data[json_start:json_end]
+                        
+                        embedded_data = json.loads(json_str)
+                        if embedded_data and isinstance(embedded_data, dict):
+                            parsed_data = embedded_data
+                            logger.info("Successfully extracted embedded JSON")
+                    except Exception as embed_err:
+                        logger.error(f"Error extracting embedded JSON: {str(embed_err)}")
+                
+                # If all parsing attempts failed, try direct key extraction
+                if not parsed_data:
+                    # Last resort: check if we can find key patterns in the raw data
+                    lower_data = raw_data.lower()
+                    
+                    for phone_key in ['phone', 'sender', 'from', 'mobile']:
+                        if phone_key in lower_data:
+                            try:
+                                # Try to extract a phone number pattern
+                                phone_pattern = re.search(r'(\+?972|0)([234578]\d{7}|\d{8,10})', raw_data)
+                                if phone_pattern:
+                                    parsed_data['sender'] = phone_pattern.group(0)
+                            except:
+                                pass
+                            
+                    # If we found a phone but no message, use everything else as the message
+                    if 'sender' in parsed_data and not 'msg' in parsed_data:
+                        parsed_data['msg'] = "Unknown message content from webhook"
             
             logger.info(f"EMERGENCY WEBHOOK PARSED DATA: {parsed_data}")
             
-            # Extract message parameters
-            sender = parsed_data.get('sender', '') or parsed_data.get('from', '')
-            message = parsed_data.get('msg', '') or parsed_data.get('message', '')
-            receiver = parsed_data.get('receiver', '') or parsed_data.get('to', '')
+            # Extract message parameters with broader support for different parameter names
+            sender = (parsed_data.get('sender', '') or 
+                     parsed_data.get('from', '') or 
+                     parsed_data.get('יוצר', '') or 
+                     parsed_data.get('phone', '') or 
+                     parsed_data.get('mobile', '') or 
+                     parsed_data.get('mobilephone', '') or
+                     parsed_data.get('מספר', ''))
+            
+            message = (parsed_data.get('msg', '') or 
+                      parsed_data.get('message', '') or 
+                      parsed_data.get('text', '') or 
+                      parsed_data.get('content', '') or 
+                      parsed_data.get('sms', '') or 
+                      parsed_data.get('body', '') or
+                      parsed_data.get('תוכן', '') or
+                      parsed_data.get('הודעה', ''))
+            
+            receiver = (parsed_data.get('receiver', '') or 
+                       parsed_data.get('to', '') or 
+                       parsed_data.get('target', '') or 
+                       parsed_data.get('destination', '') or
+                       parsed_data.get('יעד', '') or
+                       parsed_data.get('מקבל', ''))
             
             if sender and message:
                 # Process the message with our service
