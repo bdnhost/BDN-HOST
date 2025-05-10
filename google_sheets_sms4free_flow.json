@@ -1,0 +1,342 @@
+{
+  "name": "Google Sheets ל-SMS AI Dashboard",
+  "nodes": [
+    {
+      "parameters": {
+        "triggerTimes": {
+          "item": [
+            {
+              "mode": "everyX",
+              "value": 15,
+              "unit": "minutes"
+            }
+          ]
+        }
+      },
+      "id": "39ff7940-7f9a-4e9e-bd38-cb2a5f3cdf9f",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "SMS Messages",
+          "mode": "name"
+        },
+        "returnAllMatches": false,
+        "options": {
+          "valueRenderMode": "FORMATTED_VALUE",
+          "dateTimeRenderOption": "FORMATTED_STRING"
+        }
+      },
+      "id": "b58e7ef1-f3a5-4ee3-9e13-f55f3c5258e1",
+      "name": "קבלת הודעות חדשות",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        220,
+        300
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "YOUR_GOOGLE_SHEETS_CREDENTIALS_ID",
+          "name": "Google Sheets"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{$json[\"status\"]}}",
+              "operation": "equals",
+              "value2": "new"
+            }
+          ]
+        }
+      },
+      "id": "55a03287-d29f-403b-8c99-5f39e6ef91f4",
+      "name": "סינון הודעות חדשות",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "headerAuth",
+        "requestMethod": "POST",
+        "url": "https://ai-message-analytics-yaaqovb.replit.app/api/external/receive-message",
+        "options": {
+          "fullResponse": true,
+          "responseFormat": "json"
+        },
+        "headerParametersUi": {
+          "parameter": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{$node[\"API Key\"].json[\"apiKey\"]}}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendQuery": false,
+        "queryParametersUi": {
+          "parameter": []
+        },
+        "sendBody": true,
+        "bodyParametersUi": {
+          "parameter": []
+        },
+        "bodyContentType": "json",
+        "sendHeaders": true,
+        "jsonParameters": true,
+        "jsonBody": "={\n  \"from\": \"{{$json.sender}}\",\n  \"text\": \"{{$json.message}}\"\n}"
+      },
+      "id": "02dcaa71-aa9f-43cd-8aa9-2aa6aefedfb5",
+      "name": "שליחה למערכת",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        660,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "SMS Messages",
+          "mode": "name"
+        },
+        "range": "={{$json[\"row\"]}}" ,
+        "cellFormat": "USER_ENTERED",
+        "options": {},
+        "keyRow": 0,
+        "dataMode": "autoMapInputs",
+        "useFilterExpression": true,
+        "filterExpression": "={{ { \"status\": \"processed\", \"ticket_id\": $node[\"חילוץ פרטי תגובה\"].json[\"ticket_id\"], \"imported_at\": $now, \"row\": $json[\"row\"] } }}"
+      },
+      "id": "13bb7c1e-5657-40c6-8ebc-67c1dff61b45",
+      "name": "עדכון סטטוס בגיליון",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        1140,
+        220
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "YOUR_GOOGLE_SHEETS_CREDENTIALS_ID",
+          "name": "Google Sheets"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## זרימת עבודה להעברת הודעות מגיליון גוגל למערכת\n\nזרימת העבודה:\n1. מריצה כל 15 דקות\n2. מושכת הודעות חדשות מגיליון גוגל (סטטוס = \"new\")\n3. שולחת כל הודעה חדשה למערכת ה-SMS AI Dashboard\n4. מעדכנת את סטטוס ההודעות בגיליון ל-\"processed\"",
+        "height": 200,
+        "width": 500
+      },
+      "id": "3cbbbf19-9ecc-4a6c-b33e-05a1c9fbf8df",
+      "name": "הנחיות",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "functionCode": "// החזרת API Key קבוע\nreturn {\n  apiKey: \"356aa738-5edc-47df-ae92-9e685f167721\" // החלף עם מפתח ה-API האמיתי שלך\n};"
+      },
+      "id": "9b8df9df-0bf3-4d1a-a6e1-d8272cb0f935",
+      "name": "API Key",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        440,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "functionCode": "// הוספת מספר שורה לכל הודעה\nconst items = $input.all();\n\nfor (let i = 0; i < items.length; i++) {\n  // הוספת מספר השורה (מתחיל מ-2 כי שורה 1 היא כותרות)\n  items[i].json.row = (i + 2).toString();\n}\n\nreturn items;"
+      },
+      "id": "1d43c8a9-c3c6-4b2c-80e3-1d2e03f3a0cc",
+      "name": "הוספת מיקום שורה",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        220,
+        500
+      ]
+    },
+    {
+      "parameters": {
+        "functionCode": "// קוד לחילוץ פרטי תגובה מהמערכת\nconst response = $input.item;\n\nlet ticket_id = \"\";\n\n// נסיון לחלץ את מספר הפנייה מהתגובה\nif (response.json && response.json.data) {\n  ticket_id = response.json.data.ticket_id || \"\";\n} else if (response.json && response.json.ticket_id) {\n  ticket_id = response.json.ticket_id;\n}\n\n// החזרת המידע\nreturn {\n  success: true,\n  ticket_id: ticket_id,\n  timestamp: new Date().toISOString()\n};"
+      },
+      "id": "a52c25fc-52fd-426e-b9a1-5edd6b2e6ff1",
+      "name": "חילוץ פרטי תגובה",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        900,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "filePath": "=./logs/sheets_import_{{$now}}.log",
+        "options": {}
+      },
+      "id": "01e4cf64-b24b-4bb4-89eb-0ac44a0bdd17",
+      "name": "שמירת לוג",
+      "type": "n8n-nodes-base.writeBinaryFile",
+      "typeVersion": 1,
+      "position": [
+        1140,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "functionCode": "// קוד ליצירת רשומת לוג\nconst items = $input.all();\n\nconst logRecord = {\n  timestamp: new Date().toISOString(),\n  action: \"Google Sheets Import\",\n  processed_count: items.length,\n  items: items.map(item => ({\n    sender: item.json.sender,\n    message: item.json.message.substring(0, 50) + (item.json.message.length > 50 ? '...' : ''),\n    ticket_id: item.json.ticket_id || '',\n    status: item.json.status\n  }))\n};\n\n// יצירת נתונים בינאריים\nreturn {\n  json: {\n    logData: logRecord\n  },\n  binary: {\n    data: {\n      mimeType: 'application/json',\n      data: Buffer.from(JSON.stringify(logRecord, null, 2)).toString('base64')\n    }\n  }\n};"
+      },
+      "id": "48b9a5c4-6fcf-4dbc-8d80-92ebf7d0f5ac",
+      "name": "יצירת רשומת לוג",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        900,
+        420
+      ]
+    }
+  ],
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "קבלת הודעות חדשות",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "קבלת הודעות חדשות": {
+      "main": [
+        [
+          {
+            "node": "הוספת מיקום שורה",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "סינון הודעות חדשות": {
+      "main": [
+        [
+          {
+            "node": "שליחה למערכת",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "שליחה למערכת": {
+      "main": [
+        [
+          {
+            "node": "חילוץ פרטי תגובה",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "API Key": {
+      "main": [
+        [
+          {
+            "node": "שליחה למערכת",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "הוספת מיקום שורה": {
+      "main": [
+        [
+          {
+            "node": "סינון הודעות חדשות",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "API Key",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "חילוץ פרטי תגובה": {
+      "main": [
+        [
+          {
+            "node": "עדכון סטטוס בגיליון",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "יצירת רשומת לוג",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "יצירת רשומת לוג": {
+      "main": [
+        [
+          {
+            "node": "שמירת לוג",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

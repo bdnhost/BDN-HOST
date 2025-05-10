@@ -1,304 +1,308 @@
 {
-  "name": "SMS4FREE לגיליון גוגל",
+  "name": "SMS4FREE ל-SMS AI Dashboard",
   "nodes": [
     {
       "parameters": {
-        "triggerTimes": {
-          "item": [
-            {
-              "mode": "everyX",
-              "value": 15
-            }
-          ]
-        }
-      },
-      "id": "c5fc7451-1e8c-4d45-8d02-b8c66abc4a15",
-      "name": "מתזמן (כל 15 דקות)",
-      "type": "n8n-nodes-base.scheduleTrigger",
-      "typeVersion": 1.1,
-      "position": [
-        -780,
-        300
-      ]
-    },
-    {
-      "parameters": {
-        "command": "python /home/runner/workspace/sms4free_to_sheets.py",
-        "executeTimeout": 60
-      },
-      "id": "d09b5d3f-d1a5-45cf-aac1-91f9f7e42af5",
-      "name": "הפעלת סקריפט ייבוא",
-      "type": "n8n-nodes-base.executeCommand",
-      "typeVersion": 1,
-      "position": [
-        -580,
-        300
-      ]
-    },
-    {
-      "parameters": {
-        "operation": "read",
-        "documentId": {
-          "__rl": true,
-          "value": "1_IQbVZIvvoYxy2HRHQIuSoKzg8FdlNopzQXwDEbLfv4",
-          "mode": "list",
-          "cachedResultName": "הודעות SMS",
-          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1_IQbVZIvvoYxy2HRHQIuSoKzg8FdlNopzQXwDEbLfv4/edit?usp=drivesdk"
-        },
-        "sheetName": {
-          "__rl": true,
-          "value": "גיליון1",
-          "mode": "list",
-          "cachedResultName": "גיליון1",
-          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1_IQbVZIvvoYxy2HRHQIuSoKzg8FdlNopzQXwDEbLfv4/edit?usp=drivesdk#gid=0"
-        },
-        "returnAllMatches": true,
+        "httpMethod": "POST",
+        "path": "sms4free",
+        "responseMode": "responseNode",
         "options": {}
       },
-      "id": "13b68d5e-8c63-4a9a-8d0a-3e0a3c94d8f8",
-      "name": "קריאת הודעות חדשות",
-      "type": "n8n-nodes-base.googleSheets",
-      "typeVersion": 4.5,
+      "id": "b7ea3702-4b37-4d19-864a-14f4ac81b2de",
+      "name": "Webhook מ-SMS4FREE",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
       "position": [
-        -380,
-        300
-      ],
-      "credentials": {
-        "googleSheetsOAuth2Api": {
-          "id": "akEmMDrwzEEHGO0d",
-          "name": "Google Sheets YAAQOVB"
-        }
-      }
+        140,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "functionCode": "// פונקציה לחילוץ נתוני הודעה מבקשת webhook\n\n// פונקציית עזר לחילוץ נתונים מהבקשה\nfunction extractData(items) {\n  // וידוא שיש פריטים\n  if (!Array.isArray(items) || items.length === 0) {\n    return { success: false, error: 'No items in request' };\n  }\n  \n  const item = items[0];\n  let sender = null;\n  let message = null;\n  let rawData = {};\n  \n  // בדיקת מיקומים אפשריים לנתוני השולח וההודעה\n  if (item.json) {\n    rawData = item.json;\n    sender = item.json.sender || item.json.from || item.json.phoneNumber;\n    message = item.json.message || item.json.text || item.json.msg;\n  }\n  \n  // בדיקה בפרמטרים בכתובת ה-URL\n  if ((!sender || !message) && item.params) {\n    sender = sender || item.params.sender || item.params.from || item.params.phoneNumber;\n    message = message || item.params.message || item.params.text || item.params.msg;\n  }\n  \n  // בדיקה בפרמטרים מה-queryString\n  if ((!sender || !message) && item.query) {\n    sender = sender || item.query.sender || item.query.from || item.query.phoneNumber;\n    message = message || item.query.message || item.query.text || item.query.msg;\n  }\n  \n  // בדיקה בגוף הבקשה\n  if ((!sender || !message) && item.body) {\n    sender = sender || item.body.sender || item.body.from || item.body.phoneNumber;\n    message = message || item.body.message || item.body.text || item.body.msg;\n  }\n  \n  // ניקוי מספר הטלפון (הסרת תווים לא רצויים)\n  if (sender && typeof sender === 'string') {\n    sender = sender.replace(/^\\+/, '').trim();\n    // אם המספר מתחיל ב-972, המר אותו ל-0\n    if (sender.startsWith('972')) {\n      sender = '0' + sender.substring(3);\n    }\n  }\n  \n  if (!sender) {\n    sender = 'unknown';\n  }\n  \n  if (!message) {\n    message = '';\n  }\n  \n  // יצירת אובייקט עם הנתונים המחולצים\n  return {\n    success: true,\n    data: {\n      sender: sender,\n      message: message,\n      timestamp: new Date().toISOString(),\n      raw: JSON.stringify(rawData)\n    }\n  };\n}\n\n// הפעלת הפונקציה על הקלט\nconst result = extractData($input.all());\n\n// בניית התוצאה\nreturn {\n  success: result.success,\n  sender: result.data ? result.data.sender : null,\n  message: result.data ? result.data.message : null,\n  timestamp: result.data ? result.data.timestamp : null,\n  json: result.data ? result.data : null \n};"
+      },
+      "id": "81d2a84c-be95-4c6d-bb44-7e16df72e08e",
+      "name": "חילוץ נתוני הודעה",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        340,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "headerAuth",
+        "requestMethod": "POST",
+        "url": "https://ai-message-analytics-yaaqovb.replit.app/api/external/receive-message",
+        "options": {
+          "fullResponse": true,
+          "responseFormat": "json"
+        },
+        "headerParametersUi": {
+          "parameter": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{$node[\"API Key\"].json[\"apiKey\"]}}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendQuery": false,
+        "queryParametersUi": {
+          "parameter": []
+        },
+        "sendBody": true,
+        "bodyParametersUi": {
+          "parameter": []
+        },
+        "bodyContentType": "json",
+        "sendHeaders": true,
+        "jsonParameters": true,
+        "jsonBody": "={\n  \"from\": \"{{$node[\"חילוץ נתוני הודעה\"].json[\"sender\"]}}\",\n  \"text\": \"{{$node[\"חילוץ נתוני הודעה\"].json[\"message\"]}}\"\n}"
+      },
+      "id": "9642e7a4-9b6a-4abe-83df-e7db65d82621",
+      "name": "שליחה למערכת",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        720,
+        280
+      ]
     },
     {
       "parameters": {
         "conditions": {
-          "string": [
+          "boolean": [
             {
-              "value1": "={{ $json[\"status\"] }}",
-              "operation": "equals",
-              "value2": "new"
+              "value1": "={{$node[\"חילוץ נתוני הודעה\"].json[\"success\"]}}",
+              "value2": true
             }
           ]
         }
       },
-      "id": "4d40faa0-6f1c-4dfb-9c6d-9f76dc747d72",
-      "name": "סינון הודעות חדשות",
+      "id": "c95a6ae5-8d02-48b6-844c-2a23f7f9fe8f",
+      "name": "בדיקת תקינות",
       "type": "n8n-nodes-base.if",
       "typeVersion": 1,
       "position": [
-        -180,
-        300
+        540,
+        280
       ]
     },
     {
       "parameters": {
-        "url": "https://ai-message-analytics-yaaqovb.replit.app/api/spreadsheet/import",
-        "method": "POST",
-        "authentication": "predefinedCredentialType",
-        "nodeCredentialType": "httpHeaderAuth",
-        "sendQuery": false,
-        "queryParameters": {},
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "X-API-Key",
-              "value": "admin_api_key_all_permissions"
-            }
-          ]
-        },
-        "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
-            {
-              "name": "sender",
-              "value": "={{ $json.sender }}"
-            },
-            {
-              "name": "message",
-              "value": "={{ $json.message }}"
-            },
-            {
-              "name": "row_id",
-              "value": "={{ $json.__rowNumber }}"
-            },
-            {
-              "name": "sheet_id",
-              "value": "1_IQbVZIvvoYxy2HRHQIuSoKzg8FdlNopzQXwDEbLfv4"
-            },
-            {
-              "name": "sheet_name",
-              "value": "גיליון1"
-            }
-          ]
-        },
-        "options": {}
+        "filePath": "./sms4free_messages.json",
+        "options": {
+          "append": true
+        }
       },
-      "id": "b8a6d0a9-8f95-4f7e-8988-52d45d4ec35f",
-      "name": "שליחת הודעה למערכת",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.1,
+      "id": "b58d7673-f84c-42f4-9c04-93a2693c5f7c",
+      "name": "שמירת הודעה בקובץ",
+      "type": "n8n-nodes-base.writeBinaryFile",
+      "typeVersion": 1,
       "position": [
-        20,
-        220
+        720,
+        440
       ]
     },
     {
       "parameters": {
-        "operation": "update",
-        "documentId": {
-          "__rl": true,
-          "value": "1_IQbVZIvvoYxy2HRHQIuSoKzg8FdlNopzQXwDEbLfv4",
-          "mode": "list",
-          "cachedResultName": "הודעות SMS",
-          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1_IQbVZIvvoYxy2HRHQIuSoKzg8FdlNopzQXwDEbLfv4/edit?usp=drivesdk"
-        },
-        "sheetName": {
-          "__rl": true,
-          "value": "גיליון1",
-          "mode": "list",
-          "cachedResultName": "גיליון1",
-          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1_IQbVZIvvoYxy2HRHQIuSoKzg8FdlNopzQXwDEbLfv4/edit?usp=drivesdk#gid=0"
-        },
-        "columns": {
-          "mappingMode": "defineBelow",
-          "value": {
-            "status": "processed",
-            "message_id": "={{ $json.body.message_id }}",
-            "imported_at": "={{ $json.body.processing_time }}",
-            "ticket_id": "={{ $json.body.ticket_id }}"
-          },
-          "matchingColumns": [
-            "__rowNumber"
-          ]
-        },
+        "functionCode": "// קוד ליצירת אובייקט לשמירה בלוג\nconst data = $input.item;\n\nconst logEntry = {\n  timestamp: new Date().toISOString(),\n  sender: data.json.sender,\n  message: data.json.message,\n  status: \"received\",\n};\n\n// הוספת נתונים בינאריים לשמירה בקובץ\nreturn {\n  ...data,\n  binary: {\n    data: {\n      mimeType: 'application/json',\n      data: Buffer.from(JSON.stringify(logEntry) + '\\n').toString('base64')\n    }\n  }\n};"
+      },
+      "id": "28ef7f1f-67b3-4e01-ad4b-0c0232f4a51b",
+      "name": "יצירת רשומת לוג",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        540,
+        440
+      ]
+    },
+    {
+      "parameters": {
+        "functionCode": "// קוד להחזרת תגובה ל-webhook\nreturn {\n  responseCode: 200,\n  responseData: {\n    success: true,\n    message: \"Message received successfully\",\n    timestamp: new Date().toISOString()\n  }\n}"
+      },
+      "id": "e08f8975-b1a4-4972-92de-1d3273b74363",
+      "name": "יצירת תגובה",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        880,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{$node[\"יצירת תגובה\"].json[\"responseData\"]}}",
         "options": {}
       },
-      "id": "d3d2cc7b-66f9-4c3e-9fef-16ab8f2c57ba",
-      "name": "עדכון סטטוס בגיליון",
+      "id": "67271a3f-02e4-49ce-96be-df8f85acef15",
+      "name": "תגובה ל-SMS4FREE",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        1040,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "sheetId": "=YOUR_SHEET_ID",
+        "range": "=SMS Messages!A:F",
+        "options": {
+          "valueInputMode": "USER_ENTERED"
+        },
+        "valueInputOption": "RAW",
+        "data": {
+          "values": [
+            [
+              "={{$node[\"חילוץ נתוני הודעה\"].json[\"sender\"]}}",
+              "={{$node[\"חילוץ נתוני הודעה\"].json[\"message\"]}}",
+              "=new",
+              "={{$now}}",
+              "=",
+              "={{$node[\"חילוץ נתוני הודעה\"].json[\"raw\"]}}"
+            ]
+          ]
+        }
+      },
+      "id": "b01aa0b7-2e67-4a3b-81a3-c47ee0d8b9ec",
+      "name": "הוסף לגיליון",
       "type": "n8n-nodes-base.googleSheets",
-      "typeVersion": 4.5,
+      "typeVersion": 4,
       "position": [
-        220,
-        220
+        720,
+        80
       ],
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "id": "akEmMDrwzEEHGO0d",
-          "name": "Google Sheets YAAQOVB"
+          "id": "YOUR_GOOGLE_SHEETS_CREDENTIALS_ID",
+          "name": "Google Sheets"
         }
       }
     },
     {
       "parameters": {
-        "jsCode": "// תיעוד הפעילות\nconsole.log(`לא נמצאו הודעות חדשות לעיבוד. סה\"כ הודעות בדקו: ${$input.first().itemsCount}`);\n\nreturn { status: \"completed\", message: \"No new messages to process\" };"
+        "functionCode": "// החזרת API Key קבוע\nreturn {\n  apiKey: \"356aa738-5edc-47df-ae92-9e685f167721\" // החלף עם מפתח ה-API האמיתי שלך\n};"
       },
-      "id": "56f872a8-6abe-427c-b28a-09aa4ceb6ea4",
-      "name": "תיעוד - אין הודעות",
-      "type": "n8n-nodes-base.code",
+      "id": "b9cdcf34-79de-4aac-9b7b-53b3c91a3e06",
+      "name": "API Key",
+      "type": "n8n-nodes-base.function",
       "typeVersion": 1,
       "position": [
-        20,
-        400
+        540,
+        80
       ]
     },
     {
       "parameters": {
-        "jsCode": "// תיעוד סיכום הפעילות\nconst items = $input.all();\nconst processedCount = items.length;\n\nconsole.log(`הושלם עיבוד של ${processedCount} הודעות חדשות`);\n\nreturn {\n  summary: {\n    total_processed: processedCount,\n    processed_at: new Date().toISOString(),\n    messages: items.map(item => ({\n      sender: item.json.sender,\n      message_id: item.json.body?.message_id,\n      ticket_id: item.json.body?.ticket_id\n    }))\n  }\n};"
+        "content": "## זרימת עבודה להעברת הודעות מ-SMS4FREE למערכת\n\nזרימת עבודה זו מקבלת הודעות מ-SMS4FREE, מעבדת אותן ושולחת אותן למערכת SMS AI Dashboard.\n\nההודעות נשמרות גם בקובץ לוג וגם בגיליון גוגל לגיבוי ומעקב.",
+        "height": 200,
+        "width": 500
       },
-      "id": "e85e14b5-d095-4ad0-9b4c-4cc32fe4ae59",
-      "name": "תיעוד - סיכום",
-      "type": "n8n-nodes-base.code",
+      "id": "a8e7e4b0-bf07-4d8c-abdb-dc7f7d825c32",
+      "name": "הנחיות",
+      "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        420,
-        220
+        340,
+        -40
       ]
     }
   ],
   "connections": {
-    "מתזמן (כל 15 דקות)": {
+    "Webhook מ-SMS4FREE": {
       "main": [
         [
           {
-            "node": "הפעלת סקריפט ייבוא",
+            "node": "חילוץ נתוני הודעה",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "הפעלת סקריפט ייבוא": {
+    "חילוץ נתוני הודעה": {
       "main": [
         [
           {
-            "node": "קריאת הודעות חדשות",
+            "node": "בדיקת תקינות",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "יצירת רשומת לוג",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "קריאת הודעות חדשות": {
+    "שליחה למערכת": {
       "main": [
         [
           {
-            "node": "סינון הודעות חדשות",
+            "node": "יצירת תגובה",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "סינון הודעות חדשות": {
+    "בדיקת תקינות": {
       "main": [
         [
           {
-            "node": "שליחת הודעה למערכת",
+            "node": "שליחה למערכת",
             "type": "main",
             "index": 0
-          }
-        ],
-        [
+          },
           {
-            "node": "תיעוד - אין הודעות",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "שליחת הודעה למערכת": {
-      "main": [
-        [
-          {
-            "node": "עדכון סטטוס בגיליון",
+            "node": "API Key",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "עדכון סטטוס בגיליון": {
+    "יצירת רשומת לוג": {
       "main": [
         [
           {
-            "node": "תיעוד - סיכום",
+            "node": "שמירת הודעה בקובץ",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "יצירת תגובה": {
+      "main": [
+        [
+          {
+            "node": "תגובה ל-SMS4FREE",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "API Key": {
+      "main": [
+        [
+          {
+            "node": "הוסף לגיליון",
             "type": "main",
             "index": 0
           }
         ]
       ]
     }
-  },
-  "active": true,
-  "settings": {
-    "executionOrder": "v1",
-    "saveExecutionProgress": true,
-    "saveManualExecutions": true,
-    "callerPolicy": "workflowsFromSameOwner",
-    "errorWorkflow": "",
-    "timezone": "Asia/Jerusalem"
-  },
-  "tags": []
+  }
 }
