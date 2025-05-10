@@ -68,6 +68,7 @@ with app.app_context():
     from routes import register_routes  # noqa: F401
     from integration_routes_landing import register_landing_routes  # נתיבים לטפסים מדפי נחיתה
     from routes_notifications import register_notification_routes  # נתיבים להתראות
+    from sms_receiver import register_sms_receiver  # SMS receiver endpoints
     
     # Start notification processor in a separate thread
     from threading import Thread
@@ -83,6 +84,7 @@ with app.app_context():
     register_sms4free_webhook(app)  # רישום נתיב מיוחד עבור SMS4FREE
     register_landing_routes(app)  # רישום נתיבי API לטפסים מדפי נחיתה
     register_notification_routes(app)  # רישום נתיבי API להתראות
+    register_sms_receiver(app)  # Register integrated SMS receiver endpoints
     
     # Register webhook routes directly at the root level for maximum compatibility
     @app.route('/sms4free', methods=['GET', 'POST'])
