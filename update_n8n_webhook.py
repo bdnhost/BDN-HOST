@@ -10,7 +10,7 @@ logger = logging.getLogger(__name__)
 def update_n8n_webhook_url():
     """Update N8N webhook URL in the database"""
     
-    webhook_url = "https://0001-46-210-169-240.ngrok-free.app/webhook/sms-test"
+    webhook_url = "https://c95a-2a02-14f-171-d418-c976-1390-2b35-2659.ngrok-free.app/webhook/sms-test"
     
     with app.app_context():
         try:
