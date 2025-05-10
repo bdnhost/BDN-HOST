@@ -1,0 +1,147 @@
+{
+  "name": "SMS4FREE Test Simulator",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## מדמה SMS4FREE\n\nמצוית נתח זה כדי לדמות קבלת הודעות SMS מ-SMS4FREE.\nהזן את מספר הטלפון ותוכן ההודעה ולחץ על \"שלח\", הדיטיפלו ידמה את ה-webhook מ-SMS4FREE.\n\nזהו כלי נהדר לבדיקה ולניפוי באגים בלי לחכות להודעות אמיתיות.",
+        "height": 260,
+        "width": 400
+      },
+      "id": "58e4c9ad-01e8-4f5b-898c-aabd57af2b14",
+      "name": "הנחיות",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        680,
+        40
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "e9d77f75-5a3a-4680-8e66-9e5b0c02f379",
+      "name": "Start",
+      "type": "n8n-nodes-base.start",
+      "typeVersion": 1,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "fields": {
+          "values": [
+            {
+              "name": "phoneNumber",
+              "text": "מספר טלפון (ללא קידומת)",
+              "required": true,
+              "value": "0544995151",
+              "type": "string"
+            },
+            {
+              "name": "message",
+              "text": "תוכן ההודעה",
+              "required": true,
+              "value": "זוהי הודעת בדיקה",
+              "typeOptions": {
+                "multipleValues": false
+              },
+              "type": "string"
+            },
+            {
+              "name": "sender",
+              "text": "מספר שולח (רשות)",
+              "value": "0532062346",
+              "type": "string"
+            }
+          ]
+        },
+        "title": "סימולציית SMS4FREE",
+        "description": "הזן את פרטי ההודעה לדימוי"
+      },
+      "id": "c85ab5b5-0b62-4dd0-b95d-75b1c964ea02",
+      "name": "הכנס פרטי הודעה",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 3,
+      "position": [
+        460,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=https://c95a-2a02-14f-171-d418-c976-1390-2b35-2659.ngrok-free.app/webhook/sms4free",
+        "options": {
+          "fullResponse": true
+        },
+        "bodyParametersUi": {
+          "parameter": [
+            {
+              "name": "sender",
+              "value": "={{$node[\"הכנס פרטי הודעה\"].data.sender}}"
+            },
+            {
+              "name": "from",
+              "value": "={{$node[\"הכנס פרטי הודעה\"].data.phoneNumber}}"
+            },
+            {
+              "name": "text",
+              "value": "={{$node[\"הכנס פרטי הודעה\"].data.message}}"
+            },
+            {
+              "name": "timestamp",
+              "value": "={{$now}}"
+            }
+          ]
+        }
+      },
+      "id": "0cd33ecd-00d4-4f53-a07f-7ef86b5b2efc",
+      "name": "שלח הודעה מדומה",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        680,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## שים לב!\n\nכשמריצים את זרימת העבודה הזו, תוודא שה-webhook ב-N8N פועל ומוכן לקבל בקשות.\n\nכתובת ה-webhook צריכה להיות מעודכנת.",
+        "height": 175,
+        "width": 400
+      },
+      "id": "c825ae30-4dd5-479e-8ab9-0a7b30becea0",
+      "name": "אזהרה",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        680,
+        460
+      ]
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "הכנס פרטי הודעה",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "הכנס פרטי הודעה": {
+      "main": [
+        [
+          {
+            "node": "שלח הודעה מדומה",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

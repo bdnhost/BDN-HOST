@@ -1,0 +1,157 @@
+{
+  "name": "SMS4FREE to SMS AI Dashboard",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "sms4free",
+        "options": {}
+      },
+      "id": "6eca1e23-cc2f-41d3-8c2e-1b4ac15c9cfb",
+      "name": "SMS4FREE Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        250,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "functionCode": "// קוד לחילוץ ועיבוד נתוני הודעת SMS4FREE\nconst extractMessageData = (items) => {\n  if (!Array.isArray(items) || items.length === 0) return null;\n  \n  const webhookData = items[0];\n  const params = webhookData.json || {};\n  \n  // נסיון לחלץ את מספר הטלפון השולח מכל השדות האפשריים\n  let sender = params.sender || params.from || params.phoneNumber;\n  \n  // נסיון לחלץ את תוכן ההודעה מכל השדות האפשריים\n  let message = params.message || params.text || params.msg;\n  \n  // אם הנתונים הגיעו בפורמט שונה, ננסה לחפש במקומות אחרים\n  if (!sender || !message) {\n    // חיפוש בבקשת הטופס (form)\n    if (webhookData.query) {\n      sender = sender || webhookData.query.sender || webhookData.query.from || webhookData.query.phoneNumber;\n      message = message || webhookData.query.message || webhookData.query.text || webhookData.query.msg;\n    }\n    \n    // חיפוש בגוף הבקשה גם כחלק מאובייקט גדול יותר\n    if (webhookData.body) {\n      sender = sender || webhookData.body.sender || webhookData.body.from || webhookData.body.phoneNumber;\n      message = message || webhookData.body.message || webhookData.body.text || webhookData.body.msg;\n    }\n  }\n  \n  // ניקוי מספר הטלפון (הסרת + או מיותרות)\n  if (sender && typeof sender === 'string') {\n    sender = sender.replace(/^\\+/, '');\n  }\n  \n  return {\n    json: {\n      sender: sender || 'unknown',\n      message: message || '',\n      timestamp: new Date().toISOString(),\n      raw_data: JSON.stringify(params)\n    }\n  };\n};\n\n// הפעלת הפונקציה על הנתונים הנכנסים\nreturn extractMessageData($input.all());"
+      },
+      "id": "cb1d2cfa-38c3-47f4-a2d7-71b732e9b831",
+      "name": "עיבוד ההודעה",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        490,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=https://ai-message-analytics-yaaqovb.replit.app/api/external/receive-message",
+        "options": {
+          "fullResponse": true
+        },
+        "headerParametersUi": {
+          "parameter": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{$node[\"קבלת API Key\"].json[\"apiKey\"]}}"
+            }
+          ]
+        },
+        "sendQuery": false,
+        "sendBody": true,
+        "bodyParametersUi": {
+          "parameter": [
+            {
+              "name": "from",
+              "value": "={{$node[\"עיבוד ההודעה\"].json[\"sender\"]}}"
+            },
+            {
+              "name": "text",
+              "value": "={{$node[\"עיבוד ההודעה\"].json[\"message\"]}}"
+            }
+          ]
+        }
+      },
+      "id": "a2a9c9b1-3c45-4d53-9f64-a1e435f4f690",
+      "name": "שליחה למערכת",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        730,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "filePath": "./sms4free_log.json",
+        "options": {
+          "append": true
+        }
+      },
+      "id": "5f8b3d62-1aae-4ecf-b2a0-c923d73af3a7",
+      "name": "שמירת לוג",
+      "type": "n8n-nodes-base.writeBinaryFile",
+      "typeVersion": 1,
+      "position": [
+        490,
+        500
+      ]
+    },
+    {
+      "parameters": {
+        "functionCode": "// קוד ליצירת קובץ לוג\nconst data = $input.all()[0].json;\n\nconst logEntry = {\n  timestamp: new Date().toISOString(),\n  message: 'התקבלה הודעת SMS',\n  sender: data.sender,\n  message_content: data.message,\n  raw_data: data.raw_data\n};\n\nreturn {\n  json: logEntry,\n  // הגדרת תוכן בינארי לשמירה בקובץ\n  binary: {\n    data: {\n      mimeType: 'application/json',\n      data: Buffer.from(JSON.stringify(logEntry) + '\\n').toString('base64')\n    }\n  }\n};"
+      },
+      "id": "8c45f9fa-d4b9-45a6-9183-c6aff05387c4",
+      "name": "עיבוד לוג",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        250,
+        500
+      ]
+    },
+    {
+      "parameters": {
+        "functionCode": "// קוד לקבלת API Key\nreturn {\n  json: {\n    apiKey: 'YOUR_API_KEY_HERE' // להחליף עם API Key אמיתי שלך\n  }\n};"
+      },
+      "id": "e5d7f8fc-19a1-4fe8-af1f-4a3ac9d6e8b1",
+      "name": "קבלת API Key",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        490,
+        150
+      ]
+    }
+  ],
+  "connections": {
+    "SMS4FREE Webhook": {
+      "main": [
+        [
+          {
+            "node": "עיבוד ההודעה",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "עיבוד לוג",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "עיבוד ההודעה": {
+      "main": [
+        [
+          {
+            "node": "שליחה למערכת",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "עיבוד לוג": {
+      "main": [
+        [
+          {
+            "node": "שמירת לוג",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
