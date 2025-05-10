@@ -73,15 +73,16 @@ class SMS4FreeClient:
         
         try:
             payload = {
-                "ApiKey": self.api_key,
-                "Username": self.username,
-                "Password": self.password,
-                "FromDate": from_date_str,
-                "ToDate": to_date_str
+                "key": self.api_key,
+                "user": self.username,
+                "pass": self.password,
+                "from_date": from_date_str,
+                "to_date": to_date_str
             }
             
             logger.info(f"API Payload: {payload}")
             
+            # Try with different payload formats
             response = requests.post(url, json=payload)
             
             if response.status_code == 200:
@@ -95,6 +96,22 @@ class SMS4FreeClient:
             else:
                 logger.error(f"API request failed with status code {response.status_code}.")
                 logger.error(f"Response: {response.text[:500]}")
+                
+                # Trying alternative format (form data)
+                logger.info("Retrying with form-encoded data...")
+                response = requests.post(url, data=payload)
+                
+                if response.status_code == 200:
+                    logger.info("Connection to SMS4FREE API successful with form data!")
+                    try:
+                        data = response.json()
+                        logger.info(f"Received {len(data)} messages from SMS4FREE API")
+                        return data
+                    except:
+                        logger.error(f"Error parsing response as JSON. Response: {response.text[:500]}")
+                else:
+                    logger.error(f"Form data API request also failed with status code {response.status_code}.")
+                    logger.error(f"Response: {response.text[:500]}")
             
             return []
             
