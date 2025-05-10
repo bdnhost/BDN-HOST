@@ -10,6 +10,7 @@ from models import Setting, Template, APIKey
 from services.integration_service import forward_event_to_webhook, receive_external_message, get_registered_webhooks
 from services.log_service import log_sms_event
 from services.api_key_service import validate_api_key
+from services.spreadsheet_integration import process_spreadsheet_message
 
 logger = logging.getLogger(__name__)
 
