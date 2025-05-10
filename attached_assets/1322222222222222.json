@@ -1,0 +1,185 @@
+{
+  "name": "יצירת קוד הפניה SMS",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "sms-test",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "50ea0fbc-e5a6-469c-a13a-68c335ab58e8",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        -180,
+        -80
+      ],
+      "webhookId": "7cda1790-252c-4b73-b2dd-d2203359ba34"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Log the complete input\nconsole.log('Received data:', JSON.stringify($input.all(), null, 2));\n\nconst input = $input.first();\n\n// Extract the most important data\nconst result = {\n  // Generate a simple ID\n  id: 'SMS-' + Math.floor(Math.random() * 9999),\n  timestamp: new Date().toISOString(),\n  \n  // Look for the message in different possible locations\n  message: '',\n  from: ''\n};\n\nif (input.json) {\n  // First, check if it's our system's format\n  if (input.json.data) {\n    result.message = input.json.data.message || '';\n    result.from = input.json.data.phone_number || '';\n  } \n  // SMS4FREE format\n  else if (input.json.msg) {\n    result.message = input.json.msg || '';\n    result.from = input.json.sender || '';\n  }\n  // Generic format\n  else {\n    result.message = input.json.message || input.json.text || '';\n    result.from = input.json.from || input.json.sender || '';\n  }\n}\n\n// Generate simple response\nresult.response = `הודעתך התקבלה. מספר פנייה: ${result.id}`;\n\nreturn result;"
+      },
+      "id": "db43f728-97ca-42e3-8bc0-d3b84882b79e",
+      "name": "Process SMS",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [
+        -20,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "97cc7e7a-49d9-4837-aaf9-1387d4bc420a",
+      "name": "Respond",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        120,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1_IQbVZIvvoYxy2HRHQIuSoKzg8FdlNopzQXwDEbLfv4",
+          "mode": "list",
+          "cachedResultName": "הודעות SMS",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1_IQbVZIvvoYxy2HRHQIuSoKzg8FdlNopzQXwDEbLfv4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "גיליון1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1_IQbVZIvvoYxy2HRHQIuSoKzg8FdlNopzQXwDEbLfv4/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "sender",
+              "displayName": "sender",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status ",
+              "displayName": "status ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "message_id",
+              "displayName": "message_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "imported_at",
+              "displayName": "imported_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        -160,
+        -300
+      ],
+      "id": "bbe21163-219c-477e-98b1-8a8a6297ee7e",
+      "name": "Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "akEmMDrwzEEHGO0d",
+          "name": "Google Sheets  YAAQOVB"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Process SMS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Process SMS": {
+      "main": [
+        [
+          {
+            "node": "Respond",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets": {
+      "main": [
+        [
+          {
+            "node": "Process SMS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "fc0ebc32-906e-4075-bb63-f0b670def8cc",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "405a2955a7b656c50844c37301ac190454c59298b0315b4bc93f78bc4826fc25"
+  },
+  "id": "WhEXbOwZn1ssDgcZ",
+  "tags": []
+}

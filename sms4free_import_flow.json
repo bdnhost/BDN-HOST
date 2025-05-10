@@ -1,0 +1,304 @@
+{
+  "name": "SMS4FREE לגיליון גוגל",
+  "nodes": [
+    {
+      "parameters": {
+        "triggerTimes": {
+          "item": [
+            {
+              "mode": "everyX",
+              "value": 15
+            }
+          ]
+        }
+      },
+      "id": "c5fc7451-1e8c-4d45-8d02-b8c66abc4a15",
+      "name": "מתזמן (כל 15 דקות)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -780,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "command": "python /home/runner/workspace/sms4free_to_sheets.py",
+        "executeTimeout": 60
+      },
+      "id": "d09b5d3f-d1a5-45cf-aac1-91f9f7e42af5",
+      "name": "הפעלת סקריפט ייבוא",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        -580,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "1_IQbVZIvvoYxy2HRHQIuSoKzg8FdlNopzQXwDEbLfv4",
+          "mode": "list",
+          "cachedResultName": "הודעות SMS",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1_IQbVZIvvoYxy2HRHQIuSoKzg8FdlNopzQXwDEbLfv4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "גיליון1",
+          "mode": "list",
+          "cachedResultName": "גיליון1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1_IQbVZIvvoYxy2HRHQIuSoKzg8FdlNopzQXwDEbLfv4/edit?usp=drivesdk#gid=0"
+        },
+        "returnAllMatches": true,
+        "options": {}
+      },
+      "id": "13b68d5e-8c63-4a9a-8d0a-3e0a3c94d8f8",
+      "name": "קריאת הודעות חדשות",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        -380,
+        300
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "akEmMDrwzEEHGO0d",
+          "name": "Google Sheets YAAQOVB"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json[\"status\"] }}",
+              "operation": "equals",
+              "value2": "new"
+            }
+          ]
+        }
+      },
+      "id": "4d40faa0-6f1c-4dfb-9c6d-9f76dc747d72",
+      "name": "סינון הודעות חדשות",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        -180,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://ai-message-analytics-yaaqovb.replit.app/api/spreadsheet/import",
+        "method": "POST",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "httpHeaderAuth",
+        "sendQuery": false,
+        "queryParameters": {},
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-API-Key",
+              "value": "admin_api_key_all_permissions"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "sender",
+              "value": "={{ $json.sender }}"
+            },
+            {
+              "name": "message",
+              "value": "={{ $json.message }}"
+            },
+            {
+              "name": "row_id",
+              "value": "={{ $json.__rowNumber }}"
+            },
+            {
+              "name": "sheet_id",
+              "value": "1_IQbVZIvvoYxy2HRHQIuSoKzg8FdlNopzQXwDEbLfv4"
+            },
+            {
+              "name": "sheet_name",
+              "value": "גיליון1"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b8a6d0a9-8f95-4f7e-8988-52d45d4ec35f",
+      "name": "שליחת הודעה למערכת",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        20,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1_IQbVZIvvoYxy2HRHQIuSoKzg8FdlNopzQXwDEbLfv4",
+          "mode": "list",
+          "cachedResultName": "הודעות SMS",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1_IQbVZIvvoYxy2HRHQIuSoKzg8FdlNopzQXwDEbLfv4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "גיליון1",
+          "mode": "list",
+          "cachedResultName": "גיליון1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1_IQbVZIvvoYxy2HRHQIuSoKzg8FdlNopzQXwDEbLfv4/edit?usp=drivesdk#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "status": "processed",
+            "message_id": "={{ $json.body.message_id }}",
+            "imported_at": "={{ $json.body.processing_time }}",
+            "ticket_id": "={{ $json.body.ticket_id }}"
+          },
+          "matchingColumns": [
+            "__rowNumber"
+          ]
+        },
+        "options": {}
+      },
+      "id": "d3d2cc7b-66f9-4c3e-9fef-16ab8f2c57ba",
+      "name": "עדכון סטטוס בגיליון",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        220,
+        220
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "akEmMDrwzEEHGO0d",
+          "name": "Google Sheets YAAQOVB"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// תיעוד הפעילות\nconsole.log(`לא נמצאו הודעות חדשות לעיבוד. סה\"כ הודעות בדקו: ${$input.first().itemsCount}`);\n\nreturn { status: \"completed\", message: \"No new messages to process\" };"
+      },
+      "id": "56f872a8-6abe-427c-b28a-09aa4ceb6ea4",
+      "name": "תיעוד - אין הודעות",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [
+        20,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// תיעוד סיכום הפעילות\nconst items = $input.all();\nconst processedCount = items.length;\n\nconsole.log(`הושלם עיבוד של ${processedCount} הודעות חדשות`);\n\nreturn {\n  summary: {\n    total_processed: processedCount,\n    processed_at: new Date().toISOString(),\n    messages: items.map(item => ({\n      sender: item.json.sender,\n      message_id: item.json.body?.message_id,\n      ticket_id: item.json.body?.ticket_id\n    }))\n  }\n};"
+      },
+      "id": "e85e14b5-d095-4ad0-9b4c-4cc32fe4ae59",
+      "name": "תיעוד - סיכום",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [
+        420,
+        220
+      ]
+    }
+  ],
+  "connections": {
+    "מתזמן (כל 15 דקות)": {
+      "main": [
+        [
+          {
+            "node": "הפעלת סקריפט ייבוא",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "הפעלת סקריפט ייבוא": {
+      "main": [
+        [
+          {
+            "node": "קריאת הודעות חדשות",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "קריאת הודעות חדשות": {
+      "main": [
+        [
+          {
+            "node": "סינון הודעות חדשות",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "סינון הודעות חדשות": {
+      "main": [
+        [
+          {
+            "node": "שליחת הודעה למערכת",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "תיעוד - אין הודעות",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "שליחת הודעה למערכת": {
+      "main": [
+        [
+          {
+            "node": "עדכון סטטוס בגיליון",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "עדכון סטטוס בגיליון": {
+      "main": [
+        [
+          {
+            "node": "תיעוד - סיכום",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "saveExecutionProgress": true,
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": "",
+    "timezone": "Asia/Jerusalem"
+  },
+  "tags": []
+}
