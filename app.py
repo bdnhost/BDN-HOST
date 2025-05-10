@@ -86,6 +86,10 @@ with app.app_context():
     register_notification_routes(app)  # רישום נתיבי API להתראות
     register_sms_receiver(app)  # Register integrated SMS receiver endpoints
     
+    # Register spreadsheet integration routes
+    from spreadsheet_routes import register_spreadsheet_routes
+    register_spreadsheet_routes(app)  # רישום נתיבי API לקליטת הודעות מגיליונות
+    
     # Register webhook routes directly at the root level for maximum compatibility
     @app.route('/sms4free', methods=['GET', 'POST'])
     @app.route('/webhooks/sms4free/direct', methods=['GET', 'POST'])
