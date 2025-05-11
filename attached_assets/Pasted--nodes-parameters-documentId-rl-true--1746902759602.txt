@@ -1,0 +1,322 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1_IQbVZIvvoYxy2HRHQIuSoKzg8FdlNopzQXwDEbLfv4",
+          "mode": "list",
+          "cachedResultName": "הודעות SMS",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1_IQbVZIvvoYxy2HRHQIuSoKzg8FdlNopzQXwDEbLfv4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "גיליון1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1_IQbVZIvvoYxy2HRHQIuSoKzg8FdlNopzQXwDEbLfv4/edit#gid=0"
+        },
+        "options": {}
+      },
+      "id": "e23940b8-70eb-48d1-afe7-8aab6a8725d7",
+      "name": "קריאת הודעות מגיליון",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        -620,
+        260
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "akEmMDrwzEEHGO0d",
+          "name": "Google Sheets  YAAQOVB"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{$json[\"status\"]}}",
+              "operation": "equals",
+              "value2": "new"
+            }
+          ]
+        }
+      },
+      "id": "d92422fe-a235-4988-a439-5ee21490531f",
+      "name": "סינון הודעות חדשות",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        -460,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://ai-message-analytics-yaaqovb.replit.app/api/spreadsheet/import",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "sender",
+              "value": "={{ $json.sender }}"
+            },
+            {
+              "name": "message",
+              "value": "={{ $json.message }}"
+            },
+            {
+              "name": "row_id",
+              "value": "={{ $json.__rowNumber }}"
+            },
+            {
+              "name": "sheet_id",
+              "value": "1_IQbVZIvvoYxy2HRHQIuSoKzg8FdlNopzQXwDEbLfv4"
+            },
+            {
+              "name": "sheet_name",
+              "value": "גיליון1"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "e94cc9e5-f3be-4519-8212-9e20a0fa4757",
+      "name": "שליחת הודעה למערכת",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        -180,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1_IQbVZIvvoYxy2HRHQIuSoKzg8FdlNopzQXwDEbLfv4",
+          "mode": "list",
+          "cachedResultName": "הודעות SMS",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1_IQbVZIvvoYxy2HRHQIuSoKzg8FdlNopzQXwDEbLfv4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "גיליון1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1_IQbVZIvvoYxy2HRHQIuSoKzg8FdlNopzQXwDEbLfv4/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "status": "processed",
+            "message_id": "={{ $json.body.message_id }}",
+            "imported_at": "={{ $json.body.processing_time }}",
+            "ticket_id": "={{ $json.body.ticket_id }}"
+          },
+          "matchingColumns": [
+            "__rowNumber"
+          ]
+        },
+        "options": {}
+      },
+      "id": "cde19a84-ab09-4d01-b5fb-d7572079589c",
+      "name": "עדכון סטטוס הודעה",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        -20,
+        140
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "akEmMDrwzEEHGO0d",
+          "name": "Google Sheets  YAAQOVB"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 3
+            }
+          ]
+        }
+      },
+      "id": "cc044e97-47dd-4088-8bc1-b50b973f8ce9",
+      "name": "זמן מתוזמן",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -820,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// הדפסת ההודעה שהתקבלה\nconsole.log('תוצאת שליחת ההודעה:', JSON.stringify($input.all(), null, 2));\n\n// הוספת מידע על הזמן שבו עובדה ההודעה\nconst now = new Date();\nconst result = $input.first();\nresult.processed_at = now.toISOString();\nresult.processed_timestamp = now.getTime();\n\n// החזרת התוצאה המעודכנת\nreturn result;"
+      },
+      "id": "08a66598-a720-4238-b6a4-a3fe059fc17c",
+      "name": "תיעוד התוצאה",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [
+        180,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {}
+          ]
+        }
+      },
+      "id": "b9a91226-6441-44f0-b097-d714e3729a68",
+      "name": "בדיקה מהירה",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -840,
+        500
+      ]
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "sender",
+              "value": "0544995151"
+            },
+            {
+              "name": "message",
+              "value": "בדיקה אוטומטית מ-N8N בתאריך {{ $now.format(\"DD/MM/YYYY HH:mm:ss\") }}"
+            },
+            {
+              "name": "status",
+              "value": "new"
+            },
+            {
+              "name": "__rowNumber",
+              "value": "={{ Math.floor(Math.random() * 9999) }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "33f52059-6d92-458e-a698-0b1efa60bc2c",
+      "name": "יצירת הודעת בדיקה",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 2,
+      "position": [
+        -640,
+        500
+      ]
+    }
+  ],
+  "connections": {
+    "קריאת הודעות מגיליון": {
+      "main": [
+        [
+          {
+            "node": "סינון הודעות חדשות",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "סינון הודעות חדשות": {
+      "main": [
+        [
+          {
+            "node": "שליחת הודעה למערכת",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "שליחת הודעה למערכת": {
+      "main": [
+        [
+          {
+            "node": "עדכון סטטוס הודעה",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "עדכון סטטוס הודעה": {
+      "main": [
+        [
+          {
+            "node": "תיעוד התוצאה",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "זמן מתוזמן": {
+      "main": [
+        [
+          {
+            "node": "קריאת הודעות מגיליון",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "בדיקה מהירה": {
+      "main": [
+        [
+          {
+            "node": "יצירת הודעת בדיקה",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "יצירת הודעת בדיקה": {
+      "main": [
+        [
+          {
+            "node": "שליחת הודעה למערכת",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {
+    "זמן מתוזמן": [
+      {
+        "name": "First item",
+        "code": 1
+      },
+      {
+        "name": "Second item",
+        "code": 2
+      }
+    ]
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "405a2955a7b656c50844c37301ac190454c59298b0315b4bc93f78bc4826fc25"
+  }
+}

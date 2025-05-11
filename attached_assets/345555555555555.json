@@ -1,0 +1,124 @@
+{
+  "name": "זרימת עבודה להעברת הודעות מ-SMS4FREE למערכת",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "sms4free",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "a7d3376f-be6e-41f3-bed7-8b61e178d9bd",
+      "name": "Webhook מ-SMS4FREE",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        -760,
+        140
+      ],
+      "webhookId": "fbb798c1-55a3-4369-b5e1-eba2d043468b"
+    },
+    {
+      "parameters": {
+        "url": "https://ai-message-analytics-yaaqovb.replit.app/api/external/receive-message",
+        "authentication": "headerAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {}
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {}
+          ]
+        },
+        "options": {}
+      },
+      "id": "0065901a-3a8c-46fd-9793-cf6840000fd2",
+      "name": "שליחה למערכת",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        140,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{$node[\"חילוץ נתוני הודעה\"].json[\"success\"]}}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "93f36a0c-4bad-4d52-9297-63fe856e7af2",
+      "name": "בדיקת תקינות",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        -300,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## זרימת עבודה להעברת הודעות מ-SMS4FREE למערכת\n\nזרימת עבודה זו מקבלת הודעות מ-SMS4FREE, מעבדת אותן ושולחת אותן למערכת SMS AI Dashboard.\n\nההודעות נשמרות גם בקובץ לוג וגם בגיליון גוגל לגיבוי ומעקב.",
+        "height": 200,
+        "width": 500
+      },
+      "id": "12b28506-b39d-4b66-82c2-86761501257d",
+      "name": "הנחיות",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -700,
+        -320
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook מ-SMS4FREE": {
+      "main": [
+        [
+          {
+            "node": "בדיקת תקינות",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "שליחה למערכת": {
+      "main": [
+        []
+      ]
+    },
+    "בדיקת תקינות": {
+      "main": [
+        [
+          {
+            "node": "שליחה למערכת",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "d8e4a1e5-fb0d-4565-83cd-33a28afeae8f",
+  "meta": {
+    "instanceId": "405a2955a7b656c50844c37301ac190454c59298b0315b4bc93f78bc4826fc25"
+  },
+  "id": "tBYEFCZ11noCTIla",
+  "tags": []
+}

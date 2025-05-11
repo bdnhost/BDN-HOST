@@ -1,0 +1,84 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "sms4free",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "63d39913-55ca-4882-94cf-27730b76e0d1",
+      "name": "Webhook מ-SMS4FREE",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        320
+      ],
+      "webhookId": "fbb798c1-55a3-4369-b5e1-eba2d043468b"
+    },
+    {
+      "parameters": {
+        "functionCode": "// פונקצית בדיקת נתונים פשוטה\nconst input = $input.all()[0];\n\nlet sender = \"\";\nlet receiver = \"\";\nlet message = \"\";\n\n// חיפוש פרמטרים בכל המקומות האפשריים\nif (input.json) {\n  if (input.json.sender) sender = input.json.sender;\n  else if (input.json.from) sender = input.json.from;\n  \n  if (input.json.receiver) receiver = input.json.receiver;\n  else if (input.json.to) receiver = input.json.to;\n  \n  if (input.json.msg) message = input.json.msg;\n  else if (input.json.message) message = input.json.message;\n  else if (input.json.text) message = input.json.text;\n}\n\n// במקרה שהנתונים בתוך body\nif (input.json && input.json.body) {\n  const body = input.json.body;\n  if (typeof body === 'string') {\n    // אם ה-body הוא מחרוזת, ננסה לפרסר אותו כ-JSON\n    try {\n      const bodyObj = JSON.parse(body);\n      if (!sender && (bodyObj.sender || bodyObj.from)) {\n        sender = bodyObj.sender || bodyObj.from;\n      }\n      if (!receiver && (bodyObj.receiver || bodyObj.to)) {\n        receiver = bodyObj.receiver || bodyObj.to;\n      }\n      if (!message && (bodyObj.msg || bodyObj.message || bodyObj.text)) {\n        message = bodyObj.msg || bodyObj.message || bodyObj.text;\n      }\n    } catch (e) {\n      // אם לא הצלחנו לפרסר, נתעלם מהשגיאה\n    }\n  } else if (typeof body === 'object' && body !== null) {\n    // אם ה-body הוא כבר אובייקט\n    if (!sender && (body.sender || body.from)) {\n      sender = body.sender || body.from;\n    }\n    if (!receiver && (body.receiver || body.to)) {\n      receiver = body.receiver || body.to;\n    }\n    if (!message && (body.msg || body.message || body.text)) {\n      message = body.msg || body.message || body.text;\n    }\n  }\n}\n\n// אם עדיין לא מצאנו, הגדר ערכי ברירת מחדל\nif (!sender) sender = \"unknown\";\nif (!receiver) receiver = \"unknown\";\nif (!message) message = \"no message\";\n\nreturn {\n  json: {\n    sender: sender,\n    receiver: receiver,\n    msg: message,\n    timestamp: new Date().toISOString(),\n    success: true,\n    debug: { input: input }\n  }\n};"
+      },
+      "id": "a9e62167-9c30-45ac-97d7-7808e0435369",
+      "name": "בדיקת נתונים",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        200,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        }
+      },
+      "id": "2a329d7e-b990-4fe0-9a30-c690dc6f1985",
+      "name": "תשובה לשולח",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        420,
+        340
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook מ-SMS4FREE": {
+      "main": [
+        [
+          {
+            "node": "בדיקת נתונים",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "בדיקת נתונים": {
+      "main": [
+        [
+          {
+            "node": "תשובה לשולח",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "instanceId": "405a2955a7b656c50844c37301ac190454c59298b0315b4bc93f78bc4826fc25"
+  }
+}
