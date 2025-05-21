@@ -8,6 +8,9 @@
     <!-- Bootstrap CSS -->
     <link href="https://cdn.replit.com/agent/bootstrap-agent-dark-theme.min.css" rel="stylesheet">
     
+    <!-- Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
     <!-- Feather Icons -->
     <script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
     
@@ -15,116 +18,249 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     
     <!-- Custom CSS -->
+    <link href="{{ url_for('static', filename='css/new-style.css') }}" rel="stylesheet">
     <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
     <link href="{{ url_for('static', filename='css/dashboard.css') }}" rel="stylesheet">
     <link href="{{ url_for('static', filename='css/rtl.css') }}" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Heebo', sans-serif;
+        }
+    </style>
 </head>
 <body>
-    <div class="container-fluid">
-        <div class="row">
-            <!-- Sidebar -->
-            <div class="col-md-3 col-lg-2 d-md-block bg-body-tertiary sidebar collapse">
-                <div class="position-sticky pt-3">
-                    <div class="mb-4 px-3">
-                        <h2 class="h4">לוח בקרה AI-SMS</h2>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <div class="sidebar" id="main-sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">AI-SMS</div>
+                <button class="sidebar-toggle" id="sidebar-toggle">
+                    <i data-feather="menu"></i>
+                </button>
+            </div>
+            
+            <div class="nav-title">ניווט ראשי</div>
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a class="nav-link {% if request.path == '/' %}active{% endif %}" href="{{ url_for('index') }}">
+                        <i data-feather="grid"></i>
+                        <span>לוח בקרה</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if request.path.startswith('/messages') %}active{% endif %}" href="{{ url_for('messages') }}">
+                        <i data-feather="message-square"></i>
+                        <span>הודעות</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if request.path.startswith('/leads') %}active{% endif %}" href="{{ url_for('leads_page') }}">
+                        <i data-feather="user"></i>
+                        <span>לידים</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if request.path.startswith('/customers') %}active{% endif %}" href="{{ url_for('customers_page') }}">
+                        <i data-feather="users"></i>
+                        <span>לקוחות</span>
+                    </a>
+                </li>
+            </ul>
+            
+            <div class="nav-title">שיווק</div>
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a class="nav-link {% if request.path.startswith('/campaigns') %}active{% endif %}" href="{{ url_for('campaigns_page') }}">
+                        <i data-feather="send"></i>
+                        <span>קמפיינים</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if request.path.startswith('/templates') %}active{% endif %}" href="{{ url_for('templates') }}">
+                        <i data-feather="file-text"></i>
+                        <span>תבניות</span>
+                    </a>
+                </li>
+            </ul>
+            
+            <div class="nav-title">מערכת</div>
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a class="nav-link {% if request.path.startswith('/integrations') %}active{% endif %}" href="{{ url_for('integrations') }}">
+                        <i data-feather="link"></i>
+                        <span>אינטגרציות</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if request.path.startswith('/test') %}active{% endif %}" href="{{ url_for('test_sms_page') }}">
+                        <i data-feather="zap"></i>
+                        <span>בדיקת SMS</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if request.path.startswith('/settings') %}active{% endif %}" href="{{ url_for('settings') }}">
+                        <i data-feather="settings"></i>
+                        <span>הגדרות</span>
+                    </a>
+                </li>
+            </ul>
+            
+            <div class="mt-auto pb-4">
+                <div class="px-4 py-2">
+                    <div class="text-center">
+                        <div class="small text-muted mb-1">גרסה 2.0.0</div>
+                        <div class="d-flex gap-3 justify-content-center mt-2">
+                            <a href="#" class="text-white" data-tooltip="תמיכה">
+                                <i data-feather="help-circle" style="width: 18px; height: 18px;"></i>
+                            </a>
+                            <a href="#" class="text-white" data-tooltip="מדריך">
+                                <i data-feather="book" style="width: 18px; height: 18px;"></i>
+                            </a>
+                            <a href="#" class="text-white" data-tooltip="יציאה">
+                                <i data-feather="log-out" style="width: 18px; height: 18px;"></i>
+                            </a>
+                        </div>
                     </div>
-                    <ul class="nav flex-column">
-                        <li class="nav-item">
-                            <a class="nav-link {% if request.path == '/' %}active{% endif %}" href="{{ url_for('index') }}">
-                                <i data-feather="home" class="sidebar-icon"></i>
-                                לוח בקרה
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link {% if request.path.startswith('/messages') %}active{% endif %}" href="{{ url_for('messages') }}">
-                                <i data-feather="message-square" class="sidebar-icon"></i>
-                                הודעות
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link {% if request.path.startswith('/leads') %}active{% endif %}" href="{{ url_for('leads_page') }}">
-                                <i data-feather="user" class="sidebar-icon"></i>
-                                לידים
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link {% if request.path.startswith('/customers') %}active{% endif %}" href="{{ url_for('customers_page') }}">
-                                <i data-feather="users" class="sidebar-icon"></i>
-                                לקוחות
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link {% if request.path.startswith('/campaigns') %}active{% endif %}" href="{{ url_for('campaigns_page') }}">
-                                <i data-feather="send" class="sidebar-icon"></i>
-                                קמפיינים
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link {% if request.path.startswith('/templates') %}active{% endif %}" href="{{ url_for('templates') }}">
-                                <i data-feather="file-text" class="sidebar-icon"></i>
-                                תבניות
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link {% if request.path.startswith('/settings') %}active{% endif %}" href="{{ url_for('settings') }}">
-                                <i data-feather="settings" class="sidebar-icon"></i>
-                                הגדרות
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link {% if request.path.startswith('/test') %}active{% endif %}" href="{{ url_for('test_sms_page') }}">
-                                <i data-feather="zap" class="sidebar-icon"></i>
-                                בדיקת SMS
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link {% if request.path.startswith('/integrations') %}active{% endif %}" href="{{ url_for('integrations') }}">
-                                <i data-feather="link" class="sidebar-icon"></i>
-                                אינטגרציות
-                            </a>
-                        </li>
-                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main content -->
+        <div class="main-content" id="main-content">
+            <!-- Top bar -->
+            <div class="top-bar">
+                <h1 class="page-title">
+                    {% if request.path == '/' %}
+                        לוח בקרה
+                    {% elif request.path.startswith('/messages') %}
+                        הודעות
+                    {% elif request.path.startswith('/leads') %}
+                        לידים
+                    {% elif request.path.startswith('/customers') %}
+                        לקוחות
+                    {% elif request.path.startswith('/campaigns') %}
+                        קמפיינים
+                    {% elif request.path.startswith('/templates') %}
+                        תבניות
+                    {% elif request.path.startswith('/settings') %}
+                        הגדרות
+                    {% elif request.path.startswith('/test') %}
+                        בדיקת SMS
+                    {% elif request.path.startswith('/integrations') %}
+                        אינטגרציות
+                    {% else %}
+                        AI-SMS
+                    {% endif %}
+                </h1>
+
+                <div class="top-bar-actions">
+                    <button id="refresh-data" class="btn btn-icon btn-secondary" data-tooltip="רענון נתונים">
+                        <i data-feather="refresh-cw"></i>
+                    </button>
+                    
+                    <div class="dropdown">
+                        <button class="btn btn-primary" type="button" id="quickActionsDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i data-feather="zap" class="me-1"></i> פעולות מהירות
+                        </button>
+                        <ul class="dropdown-menu" aria-labelledby="quickActionsDropdown">
+                            <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#sendBulkSmsModal">
+                                <i data-feather="send" class="me-1"></i> שליחת הודעות המוניות
+                            </a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('templates') }}">
+                                <i data-feather="file-text" class="me-1"></i> ניהול תבניות
+                            </a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('campaigns_page') }}">
+                                <i data-feather="share-2" class="me-1"></i> קמפיינים
+                            </a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('leads_page') }}">
+                                <i data-feather="users" class="me-1"></i> ניהול לידים
+                            </a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#llmSettingsModal">
+                                <i data-feather="settings" class="me-1"></i> הגדרות מודל AI
+                            </a></li>
+                        </ul>
+                    </div>
                 </div>
             </div>
             
-            <!-- Main content -->
-            <main class="col-md-9 me-sm-auto col-lg-10 px-md-4 py-4">
-                <!-- Alert container for AJAX responses and notifications -->
-                <div id="alert-container"></div>
-                
-                <!-- Notification permission alert -->
-                <div id="notification-permission-alert" class="alert alert-info alert-dismissible fade show" style="display: none;" role="alert">
+            <!-- Alert container for AJAX responses and notifications -->
+            <div id="alert-container"></div>
+            
+            <!-- Notification permission alert -->
+            <div id="notification-permission-alert" class="alert alert-primary alert-dismissible fade show animate-fade-in" style="display: none;" role="alert">
+                <div class="d-flex align-items-center">
+                    <i data-feather="bell" class="me-3" style="width: 24px; height: 24px;"></i>
                     <div>
                         <strong>התראות:</strong> אפשר התראות דפדפן כדי לקבל עדכונים על הודעות SMS חדשות והודעות מערכת.
                         <button type="button" class="btn btn-sm btn-primary ms-3" onclick="requestNotificationPermission()">אפשר התראות</button>
                     </div>
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="סגור"></button>
                 </div>
-                
-                <!-- Flash messages -->
-                {% with messages = get_flashed_messages(with_categories=true) %}
-                  {% if messages %}
-                    {% for category, message in messages %}
-                      <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
-                        {{ message }}
-                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                      </div>
-                    {% endfor %}
-                  {% endif %}
-                {% endwith %}
-                
-                <!-- Page content -->
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="סגור"></button>
+            </div>
+            
+            <!-- Flash messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+              {% if messages %}
+                {% for category, message in messages %}
+                  <div class="alert alert-{{ category }} alert-dismissible fade show animate-fade-in" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                  </div>
+                {% endfor %}
+              {% endif %}
+            {% endwith %}
+            
+            <!-- Page content -->
+            <div class="animate-fade-in">
                 {% block content %}{% endblock %}
-            </main>
+            </div>
         </div>
+    </div>
+    
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay" style="display: none;">
+        <div class="loader"></div>
+        <p class="mt-3 text-white">טוען...</p>
     </div>
     
     <!-- Bootstrap JS Bundle with Popper -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
     
-    <!-- Initialize Feather icons -->
+    <!-- Sidebar Toggle Script -->
     <script>
         document.addEventListener('DOMContentLoaded', function() {
+            const sidebar = document.getElementById('main-sidebar');
+            const mainContent = document.getElementById('main-content');
+            const sidebarToggle = document.getElementById('sidebar-toggle');
+            
+            if (sidebarToggle && sidebar && mainContent) {
+                sidebarToggle.addEventListener('click', function() {
+                    sidebar.classList.toggle('sidebar-collapsed');
+                    mainContent.classList.toggle('main-content-expanded');
+                });
+            }
+            
+            // Mobile sidebar
+            const mobileWidth = 992;
+            function checkWidth() {
+                if (window.innerWidth < mobileWidth) {
+                    sidebar.classList.add('sidebar-mobile');
+                    mainContent.classList.add('main-content-mobile');
+                } else {
+                    sidebar.classList.remove('sidebar-mobile');
+                    mainContent.classList.remove('main-content-mobile');
+                }
+            }
+            
+            // Initial check
+            checkWidth();
+            
+            // Listen for window resize
+            window.addEventListener('resize', checkWidth);
+            
+            // Initialize feather icons
             feather.replace();
         });
     </script>
