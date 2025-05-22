@@ -1046,6 +1046,98 @@ def register_routes(app):
         """Integrations management page"""
         return render_template('integrations.html')
         
+    @app.route('/add_lead', methods=['POST'])
+    @login_required
+    def add_lead():
+        """הוספת ליד חדש דרך הטופס בדף הלידים"""
+        try:
+            # קבלת נתוני הטופס
+            name = request.form.get('name', '')
+            phone = request.form.get('phone')
+            email = request.form.get('email', '')
+            business_category = request.form.get('business_category', 'general')
+            status = request.form.get('status', 'new')
+            interest_level = request.form.get('interest_level', 3)
+            notes = request.form.get('notes', '')
+            follow_up_date = request.form.get('follow_up_date')
+            
+            # בדיקה שיש מספר טלפון (שדה חובה)
+            if not phone:
+                return jsonify({'success': False, 'message': 'מספר טלפון הוא שדה חובה'}), 400
+            
+            # בדיקה אם מספר הטלפון כבר קיים
+            existing_phone = PhoneNumber.query.filter_by(number=phone).first()
+            
+            if existing_phone:
+                # בדיקה אם כבר יש ליד עם מספר הטלפון הזה
+                existing_lead = Lead.query.filter_by(phone_number_id=existing_phone.id).first()
+                if existing_lead:
+                    return jsonify({
+                        'success': False, 
+                        'message': f'קיים כבר ליד עם מספר הטלפון {phone}. נא לערוך את הליד הקיים במקום להוסיף חדש.',
+                        'lead_id': existing_lead.id
+                    }), 400
+                
+                # אם מספר הטלפון קיים אבל אין ליד מקושר אליו - השתמש במספר הקיים
+                phone_number_id = existing_phone.id
+            else:
+                # יצירת מספר טלפון חדש
+                new_phone = PhoneNumber(number=phone)
+                db.session.add(new_phone)
+                db.session.flush()  # קבלת ID מבלי לעשות commit
+                phone_number_id = new_phone.id
+            
+            # המרת רמת עניין למספר
+            try:
+                interest_level = int(interest_level)
+            except (ValueError, TypeError):
+                interest_level = 3  # ברירת מחדל
+            
+            # המרת תאריך מעקב אם קיים
+            follow_up_datetime = None
+            if follow_up_date:
+                try:
+                    follow_up_datetime = datetime.strptime(follow_up_date, '%Y-%m-%d')
+                except ValueError:
+                    # אם הפורמט לא תקין, התעלם מהתאריך
+                    pass
+            
+            # יצירת הליד החדש
+            new_lead = Lead(
+                name=name,
+                phone_number_id=phone_number_id,
+                email=email,
+                business_category=business_category,
+                status=status,
+                interest_level=interest_level,
+                notes=notes,
+                follow_up_date=follow_up_datetime,
+                source="web_form"
+            )
+            
+            db.session.add(new_lead)
+            db.session.commit()
+            
+            # שליחת התראה על ליד חדש
+            try:
+                from services.notification_service import notify_new_lead, get_lead_notification_data
+                lead_notification_data = get_lead_notification_data(new_lead)
+                notify_new_lead(lead_notification_data)
+            except Exception as e:
+                # לא לכשל את כל הבקשה אם יש בעיה בהתראות
+                app.logger.error(f"Error sending notification for new lead: {str(e)}")
+            
+            return jsonify({
+                'success': True,
+                'message': 'הליד נוצר בהצלחה',
+                'lead_id': new_lead.id
+            })
+            
+        except Exception as e:
+            db.session.rollback()
+            app.logger.error(f"Error creating new lead: {str(e)}")
+            return jsonify({'success': False, 'message': f'שגיאה ביצירת ליד חדש: {str(e)}'}), 500
+
     @app.route('/leads')
     @login_required
     def leads_page():
