@@ -10,6 +10,7 @@ from flask_login import LoginManager
 from flask_cors import CORS
 from sqlalchemy.orm import DeclarativeBase
 from werkzeug.middleware.proxy_fix import ProxyFix
+from routes_toggle_status import register_toggle_status_routes
 
 
 # Configure logging
@@ -85,6 +86,7 @@ with app.app_context():
     register_landing_routes(app)  # רישום נתיבי API לטפסים מדפי נחיתה
     register_notification_routes(app)  # רישום נתיבי API להתראות
     register_sms_receiver(app)  # Register integrated SMS receiver endpoints
+    register_toggle_status_routes(app)  # רישום נתיבי API לשינוי סטטוס לקוח
     
     # Register spreadsheet integration routes
     from spreadsheet_routes import register_spreadsheet_routes
