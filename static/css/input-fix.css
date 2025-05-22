@@ -1,0 +1,65 @@
+/* Fix for input field interaction issues */
+
+/* Ensure input fields can be interacted with */
+input, 
+textarea, 
+select, 
+.form-control, 
+.form-select {
+    pointer-events: auto !important;
+    opacity: 1 !important;
+    z-index: 10 !important;
+    position: relative !important;
+}
+
+/* Fix for potential overlays on input fields */
+form {
+    position: relative;
+    z-index: 100;
+}
+
+/* Ensure form elements are clickable */
+.form-group, 
+.form-check, 
+.form-label, 
+.form-control, 
+.form-select, 
+.input-group {
+    pointer-events: auto !important;
+    position: relative;
+    z-index: 20;
+}
+
+/* Make buttons in forms responsive */
+form button, 
+form .btn {
+    pointer-events: auto !important;
+    z-index: 30;
+    position: relative;
+}
+
+/* Fix for potential RTL issues with input fields */
+[dir="rtl"] input, 
+[dir="rtl"] textarea, 
+[dir="rtl"] select, 
+[dir="rtl"] .form-control, 
+[dir="rtl"] .form-select {
+    text-align: right !important;
+}
+
+/* Fix for Bootstrap overrides that might cause problems */
+.form-control:disabled, 
+.form-control[readonly] {
+    opacity: 0.65 !important;
+    pointer-events: auto !important;
+}
+
+/* Ensure modal forms work properly */
+.modal-content input,
+.modal-content textarea,
+.modal-content select,
+.modal-content .form-control,
+.modal-content .form-select {
+    pointer-events: auto !important;
+    z-index: 1060 !important;
+}
