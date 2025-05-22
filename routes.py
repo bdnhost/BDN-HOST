@@ -1905,25 +1905,32 @@ def register_routes(app):
         try:
             lead = Lead.query.get_or_404(lead_id)
             
-            # Create a new customer from the lead data
-            customer = Customer(
-                phone_number_id=lead.phone_number_id,
-                name=request.form.get('name'),
-                email=request.form.get('email'),
-                business_category=request.form.get('business_category', lead.business_category),
-                customer_type=request.form.get('customer_type', 'individual'),
-                company_name=request.form.get('company_name'),
-                address=request.form.get('address'),
-                created_at=datetime.utcnow(),
-                lifetime_value=float(request.form.get('lifetime_value', 0)),
-                notes=request.form.get('notes', lead.notes),
-                source=request.form.get('source', 'lead_conversion'),
-                status='active'
-            )
+            # יצירת לקוח חדש מהפרטים של הליד עם אתחול הערכים המתאימים
+            customer = Customer()
+            customer.phone_number_id = lead.phone_number_id
+            customer.name = request.form.get('name')
+            customer.email = request.form.get('email')
+            customer.business_category = request.form.get('business_category', lead.business_category)
+            customer.customer_type = request.form.get('customer_type', 'individual')
+            customer.company_name = request.form.get('company_name')
+            customer.address = request.form.get('address')
+            customer.created_at = datetime.utcnow()
+            
+            # טיפול נכון בערך מספרי (lifetime_value)
+            lifetime_value = request.form.get('lifetime_value', '0')
+            try:
+                customer.lifetime_value = float(lifetime_value)
+            except ValueError:
+                customer.lifetime_value = 0
+                
+            customer.notes = request.form.get('notes', lead.notes)
+            customer.source = request.form.get('source', 'lead_conversion')
+            customer.status = 'active'
             
             db.session.add(customer)
+            db.session.flush()  # יוצר ID ללקוח מבלי לעשות commit מלא
             
-            # Update the lead status and link to the new customer
+            # עדכון הסטטוס של הליד וקישור ללקוח החדש
             lead.status = 'converted'
             lead.converted_to_customer_id = customer.id
             
