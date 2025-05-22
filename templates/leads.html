@@ -450,10 +450,44 @@
     
     // Save lead button click handler
     document.getElementById('saveLeadBtn').addEventListener('click', function() {
-        // TODO: Implement lead saving via AJAX
-        alert('הליד נשמר בהצלחה!'); // Placeholder
-        var modal = bootstrap.Modal.getInstance(document.getElementById('addLeadModal'));
-        modal.hide();
+        // הגשת טופס הליד החדש באמצעות AJAX
+        const formData = new FormData(document.getElementById('addLeadForm'));
+        
+        // הצגת מחוון טעינה
+        this.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> שומר...';
+        this.disabled = true;
+        
+        fetch('/add_lead', {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('שגיאת שרת בעת שמירת הליד');
+            }
+            return response.json();
+        })
+        .then(data => {
+            if (data.success) {
+                // הצגת הודעת הצלחה
+                alert('הליד נשמר בהצלחה!');
+                
+                // רענון הדף להצגת הליד החדש
+                window.location.reload();
+            } else {
+                // הצגת שגיאה שהתקבלה מהשרת
+                alert('שגיאה: ' + data.message);
+                this.innerHTML = 'שמור';
+                this.disabled = false;
+            }
+        })
+        .catch(error => {
+            // טיפול בשגיאת רשת או שרת
+            console.error('Error saving lead:', error);
+            alert('אירעה שגיאה בעת שמירת הליד: ' + error.message);
+            this.innerHTML = 'שמור';
+            this.disabled = false;
+        });
     });
     
     // Function to open edit lead modal
