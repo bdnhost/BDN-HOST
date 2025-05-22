@@ -17,6 +17,9 @@
                     <h5 class="mb-0">שליחת הודעת בדיקה</h5>
                 </div>
                 <div class="card-body">
+                    <!-- Alert container for this form specifically -->
+                    <div id="sms-form-alerts"></div>
+                    
                     <form id="test-sms-form">
                         <div class="mb-3">
                             <label for="phone_number" class="form-label">מספר טלפון</label>
@@ -200,7 +203,8 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // Show alert function
     function showAlert(message, type) {
-        const alertContainer = document.getElementById('alert-container');
+        // Use the form-specific alert container
+        const alertContainer = document.getElementById('sms-form-alerts');
         const alert = document.createElement('div');
         alert.className = `alert alert-${type} alert-dismissible fade show`;
         alert.innerHTML = `
