@@ -2921,8 +2921,13 @@ def register_routes(app):
         if not order:
             flash('הזמנה לא נמצאה', 'error')
             return redirect(url_for('customers_page'))
+        
+        # קבלת פרטי הלקוח ישירות מהמסד נתונים
+        customer = Customer.query.get(order.customer_id) 
+        if not customer:
+            flash('הלקוח המקושר להזמנה לא נמצא', 'error')
+            return redirect(url_for('customers_page'))
             
-        customer = get_customer_by_id(order.customer_id)
         # For now, just show an informational message
         flash('צפייה בפרטי הזמנה תתאפשר בהמשך', 'info')
         return redirect(url_for('customer_detail', customer_id=customer.id))
