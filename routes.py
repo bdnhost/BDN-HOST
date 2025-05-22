@@ -1222,37 +1222,52 @@ def register_routes(app):
         """Update customer details via API"""
         try:
             customer = Customer.query.get_or_404(customer_id)
+            data = request.form
             
             # Update customer fields
-            customer.name = request.form.get('name', customer.name)
-            customer.email = request.form.get('email', customer.email)
-            customer.business_category = request.form.get('business_category', customer.business_category)
-            customer.customer_type = request.form.get('customer_type', customer.customer_type)
-            customer.company_name = request.form.get('company_name', customer.company_name)
-            customer.address = request.form.get('address', customer.address)
-            customer.status = request.form.get('status', customer.status)
-            customer.language_preference = request.form.get('language_preference', customer.language_preference)
-            customer.referral_source = request.form.get('referral_source', customer.referral_source)
+            if 'name' in data:
+                customer.name = data.get('name')
+            if 'email' in data:
+                customer.email = data.get('email')
+            if 'business_category' in data:
+                customer.business_category = data.get('business_category')
+            if 'customer_type' in data:
+                customer.customer_type = data.get('customer_type')
+            if 'company_name' in data:
+                customer.company_name = data.get('company_name')
+            if 'address' in data:
+                customer.address = data.get('address')
+            if 'status' in data:
+                customer.status = data.get('status')
+            if 'language_preference' in data:
+                customer.language_preference = data.get('language_preference')
+            if 'referral_source' in data:
+                customer.referral_source = data.get('referral_source')
             
             # Handle numeric fields
-            lifetime_value = request.form.get('lifetime_value')
-            if lifetime_value:
-                customer.lifetime_value = float(lifetime_value)
+            if 'lifetime_value' in data and data.get('lifetime_value'):
+                try:
+                    customer.lifetime_value = float(data.get('lifetime_value'))
+                except (ValueError, TypeError):
+                    # If conversion fails, don't update
+                    pass
             
             # Handle phone number update
-            new_phone = request.form.get('phone_number')
-            if new_phone and new_phone != customer.phone_number.number:
-                # Check if phone number already exists
-                existing_phone = PhoneNumber.query.filter_by(number=new_phone).first()
-                if existing_phone:
-                    # Phone number already exists, raise error
-                    raise ValueError(f'מספר הטלפון {new_phone} כבר קיים במערכת')
-                else:
-                    # Update the existing phone number record
-                    customer.phone_number.number = new_phone
+            if 'phone_number' in data:
+                new_phone = data.get('phone_number')
+                if new_phone and customer.phone_number and new_phone != customer.phone_number.number:
+                    # Check if phone number already exists
+                    existing_phone = PhoneNumber.query.filter_by(number=new_phone).first()
+                    if existing_phone and existing_phone.id != customer.phone_number.id:
+                        # Phone number already exists with different customer, raise error
+                        raise ValueError(f'מספר הטלפון {new_phone} כבר קיים במערכת')
+                    else:
+                        # Update the existing phone number record
+                        customer.phone_number.number = new_phone
                 
             # Update notes
-            customer.notes = request.form.get('notes', customer.notes)
+            if 'notes' in data:
+                customer.notes = data.get('notes')
             
             # Update timestamp
             customer.updated_at = datetime.utcnow()
@@ -1283,17 +1298,38 @@ def register_routes(app):
                 address = request.form.get('address')
                 notes = request.form.get('notes')
                 
-                # Update customer
-                success, error = update_customer(
-                    customer_id,
-                    name=name,
-                    email=email,
-                    business_category=business_category,
-                    customer_type=customer_type,
-                    company_name=company_name,
-                    address=address,
-                    notes=notes
-                )
+                # עדכון הלקוח ישירות דרך המודל
+                try:
+                    customer.name = name or customer.name
+                    customer.email = email or customer.email
+                    customer.business_category = business_category or customer.business_category
+                    customer.customer_type = customer_type or customer.customer_type
+                    customer.company_name = company_name or customer.company_name
+                    customer.address = address or customer.address
+                    customer.notes = notes or customer.notes
+                    
+                    # עדכון מספר טלפון אם השתנה
+                    if phone_number and customer.phone_number and phone_number != customer.phone_number.number:
+                        # בדיקה אם מספר הטלפון כבר קיים במערכת
+                        existing_phone = PhoneNumber.query.filter_by(number=phone_number).first()
+                        if existing_phone and existing_phone.id != customer.phone_number.id:
+                            flash(f'מספר הטלפון {phone_number} כבר קיים במערכת', 'error')
+                            return render_template('edit_customer.html', customer=customer)
+                        else:
+                            # עדכון המספר הקיים
+                            customer.phone_number.number = phone_number
+                    
+                    # עדכון זמן השינוי
+                    customer.updated_at = datetime.utcnow()
+                    
+                    # שמירת השינויים
+                    db.session.commit()
+                    success = True
+                    error = None
+                except Exception as e:
+                    db.session.rollback()
+                    success = False
+                    error = str(e)
                 
                 if not success:
                     flash(f'שגיאה בעדכון פרטי לקוח: {error}', 'danger')
