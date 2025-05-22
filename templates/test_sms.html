@@ -148,11 +148,12 @@ document.addEventListener('DOMContentLoaded', function() {
                 // Refresh logs after sending
                 refreshLogs();
             } else {
-                showAlert(`שגיאה בשליחת ההודעה: ${data.message}`, 'danger');
+                showAlert('שגיאה בשליחת ההודעה: ' + data.message, 'danger');
             }
         })
         .catch(error => {
-            showAlert(`שגיאה בשליחת ההודעה: ${error}`, 'danger');
+            // בעיות בהצגת הודעות שגיאה בפורמט מסוים, אז נתקן
+            showAlert('שגיאה בשליחת ההודעה: ' + error.toString(), 'danger');
         })
         .finally(() => {
             // Re-enable button
