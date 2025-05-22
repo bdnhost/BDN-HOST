@@ -10,7 +10,7 @@ from flask_login import LoginManager
 from flask_cors import CORS
 from sqlalchemy.orm import DeclarativeBase
 from werkzeug.middleware.proxy_fix import ProxyFix
-from routes_toggle_status import register_toggle_status_routes
+# הוסרנו את הייבוא הבעייתי של register_toggle_status_routes
 
 
 # Configure logging
@@ -86,7 +86,38 @@ with app.app_context():
     register_landing_routes(app)  # רישום נתיבי API לטפסים מדפי נחיתה
     register_notification_routes(app)  # רישום נתיבי API להתראות
     register_sms_receiver(app)  # Register integrated SMS receiver endpoints
-    register_toggle_status_routes(app)  # רישום נתיבי API לשינוי סטטוס לקוח
+    
+    # נטפל בבעיות שירותי ניהול לקוחות בהמשך
+    # בינתיים נרשום נתיב ישירות כאן
+    from flask import jsonify, request
+    from datetime import datetime
+    from models import Customer
+    
+    @app.route('/api/customers/<int:customer_id>/toggle_status', methods=['POST'])
+    def toggle_customer_status(customer_id):
+        """שינוי סטטוס לקוח בין פעיל / לא פעיל / לשעבר"""
+        try:
+            customer = Customer.query.get_or_404(customer_id)
+            
+            # מעבר בין סטטוסים במחזוריות: פעיל -> לא פעיל -> לשעבר -> פעיל
+            if customer.status == 'active':
+                customer.status = 'inactive'
+                status_message = 'הלקוח סומן כלא פעיל'
+            elif customer.status == 'inactive':
+                customer.status = 'former'
+                status_message = 'הלקוח סומן כלקוח לשעבר'
+            else:
+                customer.status = 'active'
+                status_message = 'הלקוח סומן כפעיל'
+            
+            # עדכון זמן השינוי
+            customer.updated_at = datetime.utcnow()
+            
+            db.session.commit()
+            return jsonify({'status': 'success', 'message': status_message, 'new_status': customer.status})
+        except Exception as e:
+            logger.error(f"שגיאה בשינוי סטטוס לקוח: {str(e)}", exc_info=True)
+            return jsonify({'status': 'error', 'message': str(e)}), 500
     
     # Register spreadsheet integration routes
     from spreadsheet_routes import register_spreadsheet_routes

@@ -170,7 +170,7 @@
                                     <td>{{ customer.last_contact|localtime('%Y-%m-%d %H:%M:%S') if customer.last_contact else '-' }} {% if customer.last_contact %}(ישראל){% endif %}</td>
                                     <td>
                                         <div class="d-flex justify-content-center gap-1">
-                                            <a href="{{ url_for('view_customer', customer_id=customer.id) }}" class="btn btn-outline-info btn-action-icon" data-bs-toggle="tooltip" title="צפה בפרטי הלקוח">
+                                            <a href="{{ url_for('customer_detail', customer_id=customer.id) }}" class="btn btn-outline-info btn-action-icon" data-bs-toggle="tooltip" title="צפה בפרטי הלקוח">
                                                 <i class="bi bi-eye"></i>
                                             </a>
                                             <button class="btn btn-outline-primary btn-action-icon" onclick="openEditCustomerModal({{ customer.id }})" data-bs-toggle="tooltip" title="ערוך לקוח">
