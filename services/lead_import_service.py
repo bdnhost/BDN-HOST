@@ -103,9 +103,30 @@ class LeadImportService:
             dict: Results of the import operation
         """
         try:
-            # Check if required columns exist
-            if 'phone_number' not in df.columns:
-                return {'success': False, 'message': 'הקובץ חייב להכיל עמודה בשם "phone_number"'}
+            # צ'ק לעמודת מספר טלפון בשמות שונים אפשריים
+            phone_column = None
+            possible_phone_columns = ['phone_number', 'phone', 'mobile', 'cell', 'telephone', 'tel', 'מספר טלפון', 'טלפון', 'נייד']
+            
+            for col in possible_phone_columns:
+                if col in df.columns:
+                    phone_column = col
+                    # שינוי שם העמודה ל-phone_number לשימוש בקוד הקיים
+                    df.rename(columns={col: 'phone_number'}, inplace=True)
+                    break
+            
+            # אם לא נמצאה עמודת טלפון
+            if phone_column is None:
+                # ניסיון לזהות עמודת טלפון לפי תוכן
+                for col in df.columns:
+                    sample = df[col].astype(str)
+                    if sample.str.contains(r'^\+?[0-9\-\(\) ]{8,}$', regex=True).any():
+                        df.rename(columns={col: 'phone_number'}, inplace=True)
+                        phone_column = col
+                        break
+            
+            # עדיין לא נמצאה עמודת טלפון
+            if not 'phone_number' in df.columns:
+                return {'success': False, 'message': 'הקובץ חייב להכיל עמודה עם מספרי טלפון. נסה לשנות את שם העמודה ל-phone_number'}
             
             # Initialize counters for summary
             total_rows = len(df)
