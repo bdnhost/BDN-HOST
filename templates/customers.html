@@ -364,8 +364,8 @@
     
     // Open edit customer modal function
     function openEditCustomerModal(customerId) {
-        // TODO: Implement customer editing
-        alert(`עריכת לקוח #${customerId} - יושלם בקרוב`); // Placeholder
+        // הפניה לדף עריכת הלקוח
+        window.location.href = `/customer/${customerId}/edit`;
     }
     
     // Send SMS to customer function
@@ -376,8 +376,28 @@
     
     // Toggle customer status function
     function toggleCustomerStatus(customerId) {
-        // For now just show an alert, we'll implement this later
-        alert(`שינוי סטטוס לקוח #${customerId} - יושלם בקרוב`);
+        // שליחת בקשת AJAX לעדכון סטטוס הלקוח
+        fetch(`/api/customers/${customerId}/toggle_status`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                // רענון העמוד לאחר שינוי הסטטוס
+                location.reload();
+            } else {
+                // הצגת הודעת שגיאה אם יש בעיה
+                alert('שגיאה בשינוי סטטוס: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error toggling status:', error);
+            alert('שגיאה בשינוי סטטוס');
+        });
     }
     
     // Confirm delete customer function

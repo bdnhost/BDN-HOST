@@ -1212,37 +1212,10 @@ def register_routes(app):
     @app.route('/view_customer/<int:customer_id>')
     @login_required
     def view_customer(customer_id):
-        """View a specific customer"""
-        customer = Customer.query.get_or_404(customer_id)
-        
-        # Initialize JSON fields if they are None
-        if customer.tags is None:
-            customer.tags = []
-        if customer.preferences is None:
-            customer.preferences = {}
-        if customer.custom_fields is None:
-            customer.custom_fields = {}
-        
-        # Get thread for this customer's phone
-        thread = Thread.query.filter_by(phone_number_id=customer.phone_number_id).first()
-        
-        # Get quotes
-        quotes = Quote.query.filter_by(customer_id=customer_id).order_by(Quote.created_at.desc()).all()
-        
-        # Get orders
-        orders = Order.query.filter_by(customer_id=customer_id).order_by(Order.created_at.desc()).all()
-        
-        # Get appointments
-        appointments = Appointment.query.filter_by(customer_id=customer_id).order_by(Appointment.start_time.desc()).all()
-        
-        today = date.today()
-        return render_template('customer_detail.html', 
-                             customer=customer, 
-                             thread=thread,
-                             quotes=quotes,
-                             orders=orders,
-                             appointments=appointments,
-                             today=today)
+        """View a specific customer - forwards to customer_detail route for consistency"""
+        # This route acts as a redirect to maintain compatibility with existing code
+        # that uses the view_customer url
+        return redirect(url_for('customer_detail', customer_id=customer_id))
         
     @app.route('/api/customers/<int:customer_id>', methods=['POST'])
     def update_customer(customer_id):
