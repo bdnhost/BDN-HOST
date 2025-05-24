@@ -569,6 +569,52 @@
         transform: translateY(-2px);
         box-shadow: 0 3px 5px rgba(0,0,0,0.2);
     }
+
+    /* תיקון לכפתורי הפעולה - גלויים תמיד */
+    .btn-action-icon {
+        opacity: 1 !important;
+        visibility: visible !important;
+        background-color: rgba(var(--bs-body-bg-rgb), 0.1) !important;
+        border: 1px solid rgba(var(--bs-border-color), 0.5) !important;
+        color: var(--bs-body-color) !important;
+    }
+
+    /* צבעים ספציפיים לכפתורים */
+    .btn-outline-info.btn-action-icon {
+        border-color: var(--bs-info) !important;
+        color: var(--bs-info) !important;
+    }
+
+    .btn-outline-primary.btn-action-icon {
+        border-color: var(--bs-primary) !important;
+        color: var(--bs-primary) !important;
+    }
+
+    .btn-outline-success.btn-action-icon {
+        border-color: var(--bs-success) !important;
+        color: var(--bs-success) !important;
+    }
+
+    .btn-outline-warning.btn-action-icon {
+        border-color: var(--bs-warning) !important;
+        color: var(--bs-warning) !important;
+    }
+
+    .btn-outline-secondary.btn-action-icon {
+        border-color: var(--bs-secondary) !important;
+        color: var(--bs-secondary) !important;
+    }
+
+    /* הבטחה שהאיקונים גלויים */
+    .btn-action-icon i {
+        opacity: 1 !important;
+        visibility: visible !important;
+    }
+
+    /* שיפור הניראות בטבלה */
+    .table td {
+        vertical-align: middle;
+    }
 </style>
 
 {% endblock %}
