@@ -11,7 +11,7 @@
                         <h2 class="mb-3">ברוך הבא למערכת SMS AI</h2>
                         <p class="text-secondary mb-4">נהל את התקשורת שלך, ענה להודעות ונתח לידים חדשים בעזרת בינה מלאכותית מתקדמת.</p>
                         
-                        <div class="d-flex gap-3">
+                        <div class="d-flex flex-column flex-md-row gap-3">
                             <a href="{{ url_for('messages') }}" class="btn btn-primary">
                                 <i data-feather="message-square" class="me-2"></i> ניהול הודעות
                             </a>
@@ -22,8 +22,8 @@
                     </div>
                     <div class="col-md-5 mt-4 mt-md-0">
                         <div class="dashboard-stats">
-                            <div class="row g-3">
-                                <div class="col-4">
+                            <div class="row g-2 g-md-3">
+                                <div class="col-12 col-sm-4">
                                     <div class="dashboard-card text-center">
                                         <div class="dashboard-card-icon">
                                             <i data-feather="message-circle"></i>
@@ -32,7 +32,7 @@
                                         <div class="dashboard-card-title">התקבלו</div>
                                     </div>
                                 </div>
-                                <div class="col-4">
+                                <div class="col-12 col-sm-4">
                                     <div class="dashboard-card text-center">
                                         <div class="dashboard-card-icon">
                                             <i data-feather="send"></i>
@@ -41,7 +41,7 @@
                                         <div class="dashboard-card-title">נשלחו</div>
                                     </div>
                                 </div>
-                                <div class="col-4">
+                                <div class="col-12 col-sm-4">
                                     <div class="dashboard-card text-center">
                                         <div class="dashboard-card-icon">
                                             <i data-feather="users"></i>

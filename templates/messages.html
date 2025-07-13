@@ -116,20 +116,20 @@
                                 {{ message.status|title }}
                             </td>
                             <td>
-                                <div class="d-flex justify-content-center gap-1">
-                                    <a href="{{ url_for('view_thread', thread_id=message.thread_id) }}" class="btn btn-outline-info btn-action-icon" data-bs-toggle="tooltip" title="View Thread">
+                                <div class="d-flex flex-column flex-md-row justify-content-center gap-1">
+                                    <a href="{{ url_for('view_thread', thread_id=message.thread_id) }}" class="btn btn-outline-info btn-sm" data-bs-toggle="tooltip" title="View Thread">
                                         <i class="bi bi-chat-text"></i>
                                     </a>
-                                    <a href="{{ url_for('send_message', reply_to=message.id) }}" class="btn btn-outline-primary btn-action-icon" data-bs-toggle="tooltip" title="Reply">
+                                    <a href="{{ url_for('send_message', reply_to=message.id) }}" class="btn btn-outline-primary btn-sm" data-bs-toggle="tooltip" title="Reply">
                                         <i class="bi bi-reply"></i>
                                     </a>
-                                    <a href="javascript:void(0)" onclick="markMessageStatus('{{ message.id }}', 'read')" class="btn btn-outline-success btn-action-icon" data-bs-toggle="tooltip" title="Mark as Read">
+                                    <a href="javascript:void(0)" onclick="markMessageStatus('{{ message.id }}', 'read')" class="btn btn-outline-success btn-sm" data-bs-toggle="tooltip" title="Mark as Read">
                                         <i class="bi bi-check-circle"></i>
                                     </a>
-                                    <a href="javascript:void(0)" onclick="forwardMessage('{{ message.id }}')" class="btn btn-outline-secondary btn-action-icon" data-bs-toggle="tooltip" title="Forward">
+                                    <a href="javascript:void(0)" onclick="forwardMessage('{{ message.id }}')" class="btn btn-outline-secondary btn-sm" data-bs-toggle="tooltip" title="Forward">
                                         <i class="bi bi-forward"></i>
                                     </a>
-                                    <a href="javascript:void(0)" onclick="deleteMessage('{{ message.id }}')" class="btn btn-outline-danger btn-action-icon" data-bs-toggle="tooltip" title="Delete">
+                                    <a href="javascript:void(0)" onclick="deleteMessage('{{ message.id }}')" class="btn btn-outline-danger btn-sm" data-bs-toggle="tooltip" title="Delete">
                                         <i class="bi bi-trash"></i>
                                     </a>
                                 </div>

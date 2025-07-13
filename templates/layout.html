@@ -20,6 +20,7 @@
     <!-- Custom CSS -->
     <link href="{{ url_for('static', filename='css/modern-style.css') }}" rel="stylesheet">
     <link href="{{ url_for('static', filename='css/input-fix.css') }}" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/responsive-fix.css') }}" rel="stylesheet">
     
     <style>
         body {
@@ -51,6 +52,68 @@
         /* תיקון לכלים שעלולים לחסום */
         .container, .container-fluid, .row, .col, [class*="col-"] {
             pointer-events: auto !important;
+        }
+        
+        /* תיקון רספונסיבי לנבר */
+        .navbar {
+            padding: 0.5rem 1rem;
+        }
+        
+        .navbar-brand {
+            font-size: 1.1rem;
+        }
+        
+        .navbar-nav .nav-link {
+            padding: 0.5rem 0.75rem;
+            font-size: 0.9rem;
+        }
+        
+        /* תיקון לכפתורי נבר במובייל */
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 0.25rem 0.5rem;
+            }
+            
+            .navbar-brand {
+                font-size: 1rem;
+            }
+            
+            .navbar-nav .nav-link {
+                padding: 0.25rem 0.5rem;
+                font-size: 0.85rem;
+            }
+            
+            .navbar-nav .dropdown-menu {
+                position: static;
+                float: none;
+                box-shadow: none;
+                border: 0;
+                background-color: transparent;
+            }
+        }
+        
+        /* תיקון למודלים במובייל */
+        @media (max-width: 576px) {
+            .modal-dialog {
+                margin: 0.5rem;
+                max-width: calc(100vw - 1rem);
+            }
+            
+            .modal-content {
+                border-radius: 0.5rem;
+            }
+            
+            .modal-header {
+                padding: 0.75rem 1rem;
+            }
+            
+            .modal-body {
+                padding: 1rem;
+            }
+            
+            .modal-footer {
+                padding: 0.75rem 1rem;
+            }
         }
     </style>
 </head>
