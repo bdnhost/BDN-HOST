@@ -148,6 +148,115 @@ class Response(db.Model):
     template_id = db.Column(db.Integer, db.ForeignKey('template.id'), nullable=True)
     external_id = db.Column(db.String(100))  # ID from external SMS service
     
+    @staticmethod
+    def safe_create(message_id, content, **kwargs):
+        """
+        יצירה בטוחה של Response עם validation
+        
+        Args:
+            message_id: ID של ההודעה
+            content: תוכן התגובה
+            **kwargs: פרמטרים נוספים
+            
+        Returns:
+            Response object או None במקרה של שגיאה
+        """
+        try:
+            # וידוא שההודעה קיימת
+            if message_id:
+                message = Message.query.get(message_id)
+                if not message:
+                    logger.error(f"Message {message_id} not found for Response creation")
+                    return None
+            
+            # יצירת Response
+            response = Response(
+                message_id=message_id,
+                content=content,
+                **kwargs
+            )
+            
+            db.session.add(response)
+            db.session.commit()
+            
+            logger.info(f"Response created successfully for message {message_id}")
+            return response
+            
+        except Exception as e:
+            logger.error(f"Error creating Response for message {message_id}: {e}")
+            try:
+                db.session.rollback()
+            except:
+                pass
+            return None
+    
+    @staticmethod
+    def safe_update(response_id, **kwargs):
+        """
+        עדכון בטוח של Response
+        
+        Args:
+            response_id: ID של התגובה
+            **kwargs: שדות לעדכון
+            
+        Returns:
+            Response object או None במקרה של שגיאה
+        """
+        try:
+            response = Response.query.get(response_id)
+            if not response:
+                logger.error(f"Response {response_id} not found for update")
+                return None
+            
+            # עדכון השדות
+            for key, value in kwargs.items():
+                if hasattr(response, key):
+                    setattr(response, key, value)
+            
+            db.session.commit()
+            
+            logger.info(f"Response {response_id} updated successfully")
+            return response
+            
+        except Exception as e:
+            logger.error(f"Error updating Response {response_id}: {e}")
+            try:
+                db.session.rollback()
+            except:
+                pass
+            return None
+    
+    @staticmethod
+    def safe_delete(response_id):
+        """
+        מחיקה בטוחה של Response
+        
+        Args:
+            response_id: ID של התגובה
+            
+        Returns:
+            True אם הצליח, False אחרת
+        """
+        try:
+            response = Response.query.get(response_id)
+            if not response:
+                logger.warning(f"Response {response_id} not found for deletion")
+                return True  # כבר לא קיים
+            
+            db.session.delete(response)
+            db.session.commit()
+            
+            logger.info(f"Response {response_id} deleted successfully")
+            return True
+            
+        except Exception as e:
+            logger.error(f"Error deleting Response {response_id}: {e}")
+            try:
+                db.session.rollback()
+            except:
+                pass
+            return False
+    
     def __repr__(self):
         return f'<Response {self.id} to Message {self.message_id}>'
 

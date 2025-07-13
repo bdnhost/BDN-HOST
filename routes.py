@@ -1,6 +1,7 @@
 import logging
 import json
 from datetime import datetime, date, timedelta
+from services.session_middleware import handle_db_session_errors
 from flask import render_template, request, jsonify, redirect, url_for, flash, abort, session
 from flask_login import login_user, logout_user, current_user, login_required
 from sqlalchemy import func, desc
