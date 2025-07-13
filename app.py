@@ -71,6 +71,10 @@ with app.app_context():
     from routes_notifications import register_notification_routes  # נתיבים להתראות
     from sms_receiver import register_sms_receiver  # SMS receiver endpoints
     
+    # Register N8N integration routes
+    from routes_n8n_integration import register_n8n_routes
+    register_n8n_routes(app)
+    
     # Start notification processor in a separate thread
     from threading import Thread
     from services.notification_service import process_global_notifications

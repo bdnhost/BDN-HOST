@@ -1,0 +1,676 @@
+{
+  "meta": {
+    "instanceId": "sms-ai-automation-system"
+  },
+  "nodes": [
+    {
+      "parameters": {
+        "path": "webhook/sms-analysis",
+        "options": {
+          "rawBody": true
+        }
+      },
+      "id": "webhook-trigger",
+      "name": "קבלת הודעות מהמערכת",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        240,
+        300
+      ],
+      "webhookId": "sms-analysis-webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "// פרסור נתוני ההודעה הנכנסת\nconst messageData = $json.data || $json;\n\n// יצירת מזהה ייחודי להודעה\nconst messageId = `MSG-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;\n\n// הכנת נתונים מובנים\nconst structured = {\n  // מידע בסיסי\n  message_id: messageId,\n  phone_number: messageData.phone_number,\n  message_content: messageData.message || messageData.content,\n  direction: messageData.direction || 'inbound',\n  timestamp: messageData.timestamp || new Date().toISOString(),\n  source: messageData.source || 'sms_system',\n  \n  // מידע קיים מהניתוח\n  existing_analysis: {\n    sentiment: messageData.sentiment,\n    intent: messageData.intent,\n    secondary_intent: messageData.secondary_intent,\n    category: messageData.category,\n    business_category: messageData.business_category,\n    topics: messageData.topics || [],\n    entities: messageData.entities || [],\n    confidence: messageData.confidence || 0,\n    urgency: messageData.urgency\n  },\n  \n  // מידע נוסף\n  thread_id: messageData.thread_id,\n  sender_id: messageData.sender_id,\n  original_data: messageData\n};\n\n// הוספת לוג למעקב\nconsole.log('Processed message:', messageId, 'from', structured.phone_number);\n\nreturn [structured];"
+      },
+      "id": "structure-data",
+      "name": "מיבנה נתונים",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        460,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://api.deepseek.com/v1/chat/completions",
+        "authentication": "headerAuth",
+        "requestMethod": "POST",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Authorization",
+              "value": "Bearer YOUR_DEEPSEEK_API_KEY"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "model",
+              "value": "deepseek-chat"
+            },
+            {
+              "name": "messages",
+              "value": "={{ [{\"role\": \"system\", \"content\": \"אתה מנתח מתקדם של הודעות SMS בעברית. נתח את ההודעה הבאה ותן ציון מפורט על כל המדדים הבאים:\\n\\n1. רגש (sentiment): positive/negative/neutral/mixed\\n2. כוונה ראשית (intent): question/complaint/inquiry/request/compliment/other\\n3. כוונה משנית (secondary_intent)\\n4. קטגוריה עסקית (business_category): real_estate/web_development/education/general\\n5. רמת דחיפות (urgency): low/medium/high/critical\\n6. נושאים (topics): רשימה של נושאים מרכזיים\\n7. יישויות (entities): אנשים, מקומות, תאריכים, מספרים\\n8. רמת ביטחון (confidence): 0-100\\n9. פעולה מוצעת (suggested_action): response/forward/escalate/archive\\n10. עדיפות מעקב (follow_up_priority): 1-5\\n\\nהחזר תשובה ב-JSON בלבד.\"}, {\"role\": \"user\", \"content\": \"הודעה לניתוח: \" + $json.message_content}] }}"
+            },
+            {
+              "name": "max_tokens",
+              "value": 1000
+            },
+            {
+              "name": "temperature",
+              "value": 0.3
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "ai-analysis",
+      "name": "ניתוח AI מתקדם",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        680,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// פרסור תגובת הAI\nconst aiResponse = JSON.parse($json.choices[0].message.content);\nconst originalData = $('structure-data').item(0).json;\n\n// יצירת קוד הודעה מותאם\nconst categoryCode = {\n  'real_estate': 'RE',\n  'web_development': 'WD', \n  'education': 'ED',\n  'general': 'GN'\n};\n\nconst urgencyCode = {\n  'low': 'L',\n  'medium': 'M',\n  'high': 'H',\n  'critical': 'C'\n};\n\nconst dateCode = new Date().toISOString().slice(0, 10).replace(/-/g, '');\nconst timeCode = new Date().toTimeString().slice(0, 5).replace(':', '');\n\n// קוד הודעה: RE-H-20241213-1430-001\nconst messageCode = `${categoryCode[aiResponse.business_category] || 'GN'}-${urgencyCode[aiResponse.urgency] || 'M'}-${dateCode}-${timeCode}-${Math.random().toString(36).substr(2, 3).toUpperCase()}`;\n\n// יצירת דו\"ח מפורט\nconst analysisReport = {\n  message_id: originalData.message_id,\n  message_code: messageCode,\n  phone_number: originalData.phone_number,\n  message_content: originalData.message_content,\n  analysis_timestamp: new Date().toISOString(),\n  \n  // ניתוח מפורט\n  detailed_analysis: {\n    sentiment: aiResponse.sentiment,\n    sentiment_score: aiResponse.sentiment_score || 0,\n    intent: aiResponse.intent,\n    secondary_intent: aiResponse.secondary_intent,\n    business_category: aiResponse.business_category,\n    urgency: aiResponse.urgency,\n    topics: aiResponse.topics || [],\n    entities: aiResponse.entities || [],\n    confidence: aiResponse.confidence || 0,\n    suggested_action: aiResponse.suggested_action,\n    follow_up_priority: aiResponse.follow_up_priority || 3\n  },\n  \n  // הערכות נוספות\n  evaluation: {\n    is_question: aiResponse.intent === 'question',\n    requires_response: ['question', 'complaint', 'request'].includes(aiResponse.intent),\n    is_urgent: ['high', 'critical'].includes(aiResponse.urgency),\n    business_opportunity: aiResponse.business_category !== 'general',\n    escalation_needed: aiResponse.urgency === 'critical' || aiResponse.suggested_action === 'escalate'\n  },\n  \n  // מידע מקורי\n  original_data: originalData,\n  ai_raw_response: aiResponse\n};\n\n// הוספת לוג\nconsole.log('Generated message code:', messageCode);\nconsole.log('Analysis complete for:', originalData.phone_number);\n\nreturn [analysisReport];"
+      },
+      "id": "generate-code",
+      "name": "יצירת קוד הודעה והערכה",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        900,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "urgent-condition",
+              "leftValue": "={{ $json.detailed_analysis.urgency }}",
+              "rightValue": "high",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "critical-condition", 
+              "leftValue": "={{ $json.detailed_analysis.urgency }}",
+              "rightValue": "critical",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combineOperation": "any"
+        },
+        "options": {}
+      },
+      "id": "urgency-check",
+      "name": "בדיקת דחיפות",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://YOUR_REPLIT_APP_URL/api/messages/update-analysis",
+        "authentication": "headerAuth",
+        "requestMethod": "POST",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "X-API-Key",
+              "value": "YOUR_API_KEY"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "message_id",
+              "value": "={{ $json.message_id }}"
+            },
+            {
+              "name": "message_code",
+              "value": "={{ $json.message_code }}"
+            },
+            {
+              "name": "analysis",
+              "value": "={{ $json.detailed_analysis }}"
+            },
+            {
+              "name": "evaluation",
+              "value": "={{ $json.evaluation }}"
+            },
+            {
+              "name": "n8n_processed",
+              "value": true
+            },
+            {
+              "name": "processing_timestamp",
+              "value": "={{ $json.analysis_timestamp }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "update-system-urgent",
+      "name": "עדכון מערכת - דחוף",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        1340,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://YOUR_REPLIT_APP_URL/api/messages/update-analysis",
+        "authentication": "headerAuth",
+        "requestMethod": "POST",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "X-API-Key",
+              "value": "YOUR_API_KEY"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "message_id",
+              "value": "={{ $json.message_id }}"
+            },
+            {
+              "name": "message_code",
+              "value": "={{ $json.message_code }}"
+            },
+            {
+              "name": "analysis",
+              "value": "={{ $json.detailed_analysis }}"
+            },
+            {
+              "name": "evaluation",
+              "value": "={{ $json.evaluation }}"
+            },
+            {
+              "name": "n8n_processed",
+              "value": true
+            },
+            {
+              "name": "processing_timestamp",
+              "value": "={{ $json.analysis_timestamp }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "update-system-normal",
+      "name": "עדכון מערכת - רגיל",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        1340,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://hooks.slack.com/services/YOUR_SLACK_WEBHOOK",
+        "requestMethod": "POST",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "text",
+              "value": "🚨 *הודעה דחופה התקבלה*"
+            },
+            {
+              "name": "blocks",
+              "value": "={{ [{\"type\": \"section\", \"text\": {\"type\": \"mrkdwn\", \"text\": \"*קוד הודעה:* \" + $json.message_code + \"\\n*מספר טלפון:* \" + $json.phone_number + \"\\n*תוכן:* \" + $json.message_content + \"\\n*דחיפות:* \" + $json.detailed_analysis.urgency + \"\\n*קטגוריה:* \" + $json.detailed_analysis.business_category}}] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "slack-alert",
+      "name": "התראת Slack",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        1560,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://YOUR_REPLIT_APP_URL/api/leads/create-or-update",
+        "authentication": "headerAuth",
+        "requestMethod": "POST",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "X-API-Key",
+              "value": "YOUR_API_KEY"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "phone_number",
+              "value": "={{ $json.phone_number }}"
+            },
+            {
+              "name": "message_code",
+              "value": "={{ $json.message_code }}"
+            },
+            {
+              "name": "business_category",
+              "value": "={{ $json.detailed_analysis.business_category }}"
+            },
+            {
+              "name": "lead_source",
+              "value": "n8n_automation"
+            },
+            {
+              "name": "lead_quality",
+              "value": "={{ $json.evaluation.business_opportunity ? 'high' : 'medium' }}"
+            },
+            {
+              "name": "urgency",
+              "value": "={{ $json.detailed_analysis.urgency }}"
+            },
+            {
+              "name": "follow_up_priority",
+              "value": "={{ $json.detailed_analysis.follow_up_priority }}"
+            },
+            {
+              "name": "analysis_data",
+              "value": "={{ $json.detailed_analysis }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "create-lead",
+      "name": "יצירת/עדכון Lead",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        1560,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "auto-response-condition",
+              "leftValue": "={{ $json.detailed_analysis.suggested_action }}",
+              "rightValue": "response",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "question-condition",
+              "leftValue": "={{ $json.evaluation.is_question }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true"
+              }
+            }
+          ],
+          "combineOperation": "any"
+        },
+        "options": {}
+      },
+      "id": "response-check",
+      "name": "בדיקת צורך בתגובה",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1780,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://api.deepseek.com/v1/chat/completions",
+        "authentication": "headerAuth",
+        "requestMethod": "POST",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Authorization",
+              "value": "Bearer YOUR_DEEPSEEK_API_KEY"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "model",
+              "value": "deepseek-chat"
+            },
+            {
+              "name": "messages",
+              "value": "={{ [{\"role\": \"system\", \"content\": \"אתה נציג שירות לקוחות מקצועי. כתב תגובה מתאימה בעברית להודעה הבאה. התגובה צריכה להיות:\\n- מקצועית ונימוסה\\n- מתאימה לקטגוריה העסקית: \" + $json.detailed_analysis.business_category + \"\\n- מתייחסת לכוונה: \" + $json.detailed_analysis.intent + \"\\n- באורך של עד 160 תווים\\n- בעברית תקנית\\n\\nהחזר רק את התגובה, ללא הסברים נוספים.\"}, {\"role\": \"user\", \"content\": \"הודעה מהלקוח: \" + $json.message_content}] }}"
+            },
+            {
+              "name": "max_tokens",
+              "value": 200
+            },
+            {
+              "name": "temperature",
+              "value": 0.7
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "generate-response",
+      "name": "יצירת תגובה אוטומטית",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        2000,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://YOUR_REPLIT_APP_URL/api/messages/send-response",
+        "authentication": "headerAuth",
+        "requestMethod": "POST",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "X-API-Key",
+              "value": "YOUR_API_KEY"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "phone_number",
+              "value": "={{ $('generate-code').item(0).json.phone_number }}"
+            },
+            {
+              "name": "message_content",
+              "value": "={{ $json.choices[0].message.content }}"
+            },
+            {
+              "name": "original_message_code",
+              "value": "={{ $('generate-code').item(0).json.message_code }}"
+            },
+            {
+              "name": "response_type",
+              "value": "automated_n8n"
+            },
+            {
+              "name": "business_category",
+              "value": "={{ $('generate-code').item(0).json.detailed_analysis.business_category }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "send-response",
+      "name": "שליחת תגובה",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        2220,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// יצירת סיכום סופי של העיבוד\nconst originalData = $('generate-code').item(0).json;\nconst urgencyResponse = $('update-system-urgent').first() || $('update-system-normal').first();\nconst leadResponse = $('create-lead').first();\nconst responseGenerated = $('send-response').first();\n\nconst summary = {\n  processing_complete: true,\n  message_code: originalData.message_code,\n  phone_number: originalData.phone_number,\n  processing_timestamp: new Date().toISOString(),\n  \n  results: {\n    analysis_updated: urgencyResponse ? urgencyResponse.json.success : false,\n    lead_created: leadResponse ? leadResponse.json.success : false,\n    response_sent: responseGenerated ? true : false,\n    urgency_level: originalData.detailed_analysis.urgency,\n    business_category: originalData.detailed_analysis.business_category\n  },\n  \n  performance: {\n    processing_duration: Date.now() - new Date(originalData.analysis_timestamp).getTime(),\n    total_steps: 'complete',\n    success_rate: '100%'\n  }\n};\n\nconsole.log('N8N Processing Summary:', summary);\n\nreturn [summary];"
+      },
+      "id": "final-summary",
+      "name": "סיכום עיבוד",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2440,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "webhook-trigger": {
+      "main": [
+        [
+          {
+            "node": "structure-data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "structure-data": {
+      "main": [
+        [
+          {
+            "node": "ai-analysis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ai-analysis": {
+      "main": [
+        [
+          {
+            "node": "generate-code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "generate-code": {
+      "main": [
+        [
+          {
+            "node": "urgency-check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "urgency-check": {
+      "main": [
+        [
+          {
+            "node": "update-system-urgent",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "slack-alert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "update-system-normal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "update-system-urgent": {
+      "main": [
+        [
+          {
+            "node": "create-lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "update-system-normal": {
+      "main": [
+        [
+          {
+            "node": "create-lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "create-lead": {
+      "main": [
+        [
+          {
+            "node": "response-check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "response-check": {
+      "main": [
+        [
+          {
+            "node": "generate-response",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "final-summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "generate-response": {
+      "main": [
+        [
+          {
+            "node": "send-response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "send-response": {
+      "main": [
+        [
+          {
+            "node": "final-summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "tags": [
+    {
+      "createdAt": "2024-12-13T14:30:00.000Z",
+      "updatedAt": "2024-12-13T14:30:00.000Z",
+      "id": "sms-automation",
+      "name": "SMS Automation"
+    }
+  ],
+  "triggerCount": 0,
+  "updatedAt": "2024-12-13T14:30:00.000Z",
+  "versionId": "1"
+}

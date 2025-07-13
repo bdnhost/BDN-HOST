@@ -129,6 +129,11 @@ class Message(db.Model):
     language = db.Column(db.String(20))  # detected language
     response_type = db.Column(db.String(30))  # automated, template, personal_follow_up
     
+    # N8N integration fields
+    urgency = db.Column(db.String(20))  # low, medium, high, critical
+    confidence = db.Column(db.Float, default=0.0)  # 0-100 confidence score
+    message_metadata = db.Column(db.JSON)  # additional metadata from N8N or other sources
+    
     # Relationships
     responses = db.relationship('Response', backref='original_message', lazy='dynamic')
     
