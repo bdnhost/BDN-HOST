@@ -923,20 +923,25 @@
 </div>
 
 <!-- Send Bulk SMS Modal -->
-<div class="modal fade" id="sendBulkSmsModal" tabindex="-1" aria-labelledby="sendBulkSmsModalLabel" aria-hidden="true">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header bg-primary text-white">
+<div class="modal fade" id="sendBulkSmsModal" tabindex="-1" aria-labelledby="sendBulkSmsModalLabel" aria-hidden="true" 
+     style="pointer-events: auto !important; opacity: 1 !important;">
+    <div class="modal-dialog" style="pointer-events: auto !important;">
+        <div class="modal-content" style="pointer-events: auto !important;">
+            <div class="modal-header bg-primary text-white" style="pointer-events: auto !important;">
                 <h5 class="modal-title" id="sendBulkSmsModalLabel">
                     <i data-feather="send" class="feather-sm me-1"></i> שליחת הודעות המוניות
                 </h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close" 
+                        style="pointer-events: auto !important; cursor: pointer !important;"></button>
             </div>
-            <div class="modal-body">
-                <form id="bulk-sms-form">
-                    <div class="mb-3">
+            <div class="modal-body" style="pointer-events: auto !important;">
+                <form id="bulk-sms-form" style="pointer-events: auto !important;">
+                    <div class="mb-3" style="pointer-events: auto !important;">
                         <label for="recipient-group" class="form-label">בחר קבוצת נמענים</label>
-                        <select class="form-select" id="recipient-group">
+                        <select class="form-select" id="recipient-group" 
+                                style="pointer-events: auto !important; opacity: 1 !important; cursor: pointer !important; 
+                                       background-color: var(--bs-body-bg) !important; color: var(--bs-body-color) !important;
+                                       border: 1px solid var(--bs-border-color) !important;">
                             <option value="all">כל אנשי הקשר</option>
                             <option value="active">משתמשים פעילים בלבד</option>
                             <option value="inactive">משתמשים לא פעילים</option>
@@ -944,14 +949,20 @@
                         </select>
                     </div>
                     
-                    <div class="mb-3" id="custom-recipients" style="display: none;">
+                    <div class="mb-3" id="custom-recipients" style="display: none; pointer-events: auto !important;">
                         <label for="phone-numbers" class="form-label">הזן מספרי טלפון (מופרדים בפסיקים)</label>
-                        <textarea class="form-control" id="phone-numbers" rows="3" placeholder="05X-XXXXXXX, 05X-XXXXXXX"></textarea>
+                        <textarea class="form-control" id="phone-numbers" rows="3" placeholder="05X-XXXXXXX, 05X-XXXXXXX"
+                                  style="pointer-events: auto !important; opacity: 1 !important; cursor: text !important;
+                                         background-color: var(--bs-body-bg) !important; color: var(--bs-body-color) !important;
+                                         border: 1px solid var(--bs-border-color) !important; resize: vertical !important;"></textarea>
                     </div>
                     
-                    <div class="mb-3">
+                    <div class="mb-3" style="pointer-events: auto !important;">
                         <label for="bulk-template" class="form-label">בחר תבנית (אופציונלי)</label>
-                        <select class="form-select" id="bulk-template">
+                        <select class="form-select" id="bulk-template"
+                                style="pointer-events: auto !important; opacity: 1 !important; cursor: pointer !important;
+                                       background-color: var(--bs-body-bg) !important; color: var(--bs-body-color) !important;
+                                       border: 1px solid var(--bs-border-color) !important;">
                             <option value="">הודעה מותאמת אישית</option>
                             {% for template in templates %}
                                 <option value="{{ template.id }}">{{ template.name }}</option>
@@ -959,36 +970,47 @@
                         </select>
                     </div>
                     
-                    <div class="mb-3">
+                    <div class="mb-3" style="pointer-events: auto !important;">
                         <label for="bulk-message" class="form-label">תוכן ההודעה</label>
-                        <textarea class="form-control" id="bulk-message" rows="4" required></textarea>
+                        <textarea class="form-control" id="bulk-message" rows="4" required
+                                  style="pointer-events: auto !important; opacity: 1 !important; cursor: text !important;
+                                         background-color: var(--bs-body-bg) !important; color: var(--bs-body-color) !important;
+                                         border: 1px solid var(--bs-border-color) !important; resize: vertical !important; 
+                                         min-height: 100px !important;"></textarea>
                         <div class="d-flex justify-content-between mt-1">
                             <small id="bulk-char-count" class="text-muted">0/160 תווים</small>
                             <small class="text-muted">הודעת SMS מוגבלת ל-160 תווים</small>
                         </div>
                     </div>
                     
-                    <div class="mb-3">
+                    <div class="mb-3" style="pointer-events: auto !important;">
                         <label class="form-label">זמן שליחה</label>
-                        <div class="form-check">
-                            <input class="form-check-input" type="radio" name="send-timing" id="send-now" value="now" checked>
-                            <label class="form-check-label" for="send-now">שלח מיד</label>
+                        <div class="form-check" style="pointer-events: auto !important;">
+                            <input class="form-check-input" type="radio" name="send-timing" id="send-now" value="now" checked
+                                   style="pointer-events: auto !important; opacity: 1 !important; cursor: pointer !important;">
+                            <label class="form-check-label" for="send-now" style="cursor: pointer !important;">שלח מיד</label>
                         </div>
-                        <div class="form-check">
-                            <input class="form-check-input" type="radio" name="send-timing" id="send-scheduled" value="scheduled">
-                            <label class="form-check-label" for="send-scheduled">תזמן לזמן מאוחר יותר</label>
+                        <div class="form-check" style="pointer-events: auto !important;">
+                            <input class="form-check-input" type="radio" name="send-timing" id="send-scheduled" value="scheduled"
+                                   style="pointer-events: auto !important; opacity: 1 !important; cursor: pointer !important;">
+                            <label class="form-check-label" for="send-scheduled" style="cursor: pointer !important;">תזמן לזמן מאוחר יותר</label>
                         </div>
                     </div>
                     
-                    <div class="mb-3" id="schedule-datetime" style="display: none;">
+                    <div class="mb-3" id="schedule-datetime" style="display: none; pointer-events: auto !important;">
                         <label for="scheduled-datetime" class="form-label">בחר זמן לשליחה</label>
-                        <input type="datetime-local" class="form-control" id="scheduled-datetime">
+                        <input type="datetime-local" class="form-control" id="scheduled-datetime"
+                               style="pointer-events: auto !important; opacity: 1 !important; cursor: text !important;
+                                      background-color: var(--bs-body-bg) !important; color: var(--bs-body-color) !important;
+                                      border: 1px solid var(--bs-border-color) !important;">
                     </div>
                 </form>
             </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ביטול</button>
-                <button type="button" class="btn btn-primary" id="send-bulk-sms">
+            <div class="modal-footer" style="pointer-events: auto !important;">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" 
+                        style="pointer-events: auto !important; cursor: pointer !important; opacity: 1 !important;">ביטול</button>
+                <button type="button" class="btn btn-primary" id="send-bulk-sms"
+                        style="pointer-events: auto !important; cursor: pointer !important; opacity: 1 !important;">
                     <i data-feather="send" class="feather-sm me-1"></i> שלח הודעות
                 </button>
             </div>

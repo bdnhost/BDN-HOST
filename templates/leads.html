@@ -287,22 +287,34 @@
                     <div class="row mb-3">
                         <div class="col-md-6">
                             <label for="leadName" class="form-label">שם</label>
-                            <input type="text" class="form-control" id="leadName" name="name">
+                            <input type="text" class="form-control" id="leadName" name="name"
+                                   style="pointer-events: auto !important; opacity: 1 !important; cursor: text !important;
+                                          background-color: var(--bs-body-bg) !important; color: var(--bs-body-color) !important;
+                                          border: 1px solid var(--bs-border-color) !important;">
                         </div>
                         <div class="col-md-6">
                             <label for="leadPhone" class="form-label">מספר טלפון</label>
-                            <input type="tel" class="form-control" id="leadPhone" name="phone" required>
+                            <input type="tel" class="form-control" id="leadPhone" name="phone" required
+                                   style="pointer-events: auto !important; opacity: 1 !important; cursor: text !important;
+                                          background-color: var(--bs-body-bg) !important; color: var(--bs-body-color) !important;
+                                          border: 1px solid var(--bs-border-color) !important;">
                             <div class="form-text">הזן את המספר ללא קידומת בינלאומית</div>
                         </div>
                     </div>
                     <div class="row mb-3">
                         <div class="col-md-6">
                             <label for="leadEmail" class="form-label">אימייל</label>
-                            <input type="email" class="form-control" id="leadEmail" name="email">
+                            <input type="email" class="form-control" id="leadEmail" name="email"
+                                   style="pointer-events: auto !important; opacity: 1 !important; cursor: text !important;
+                                          background-color: var(--bs-body-bg) !important; color: var(--bs-body-color) !important;
+                                          border: 1px solid var(--bs-border-color) !important;">
                         </div>
                         <div class="col-md-6">
                             <label for="leadCategory" class="form-label">תחום עסקי</label>
-                            <select class="form-select" id="leadCategory" name="business_category">
+                            <select class="form-select" id="leadCategory" name="business_category"
+                                    style="pointer-events: auto !important; opacity: 1 !important; cursor: pointer !important;
+                                           background-color: var(--bs-body-bg) !important; color: var(--bs-body-color) !important;
+                                           border: 1px solid var(--bs-border-color) !important;">
                                 <option value="real_estate">נדל"ן</option>
                                 <option value="web_development">פיתוח אתרים</option>
                                 <option value="education">הדרכות</option>
@@ -332,7 +344,10 @@
                     </div>
                     <div class="mb-3">
                         <label for="leadNotes" class="form-label">הערות</label>
-                        <textarea class="form-control" id="leadNotes" name="notes" rows="3"></textarea>
+                        <textarea class="form-control" id="leadNotes" name="notes" rows="3"
+                                  style="pointer-events: auto !important; opacity: 1 !important; cursor: text !important;
+                                         background-color: var(--bs-body-bg) !important; color: var(--bs-body-color) !important;
+                                         border: 1px solid var(--bs-border-color) !important; resize: vertical !important;"></textarea>
                     </div>
                     <div class="mb-3">
                         <label for="leadFollowUp" class="form-label">תזכורת מעקב</label>
