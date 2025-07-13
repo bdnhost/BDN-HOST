@@ -1,15 +1,15 @@
 {% extends "layout.html" %}
 
 {% block content %}
-<!-- Dashboard Overview Section -->
-<div class="row mb-4">
-    <div class="col-12">
+<div class="container-fluid">
+    <!-- Hero Section -->
+    <div class="dashboard-hero animate-fade-in">
         <div class="card">
-            <div class="card-body py-4">
+            <div class="card-body">
                 <div class="row align-items-center">
                     <div class="col-md-7">
-                        <h2 class="mb-1 text-white">ברוך הבא למערכת SMS AI</h2>
-                        <p class="text-white-50 mb-4">נהל את התקשורת שלך, ענה להודעות ונתח לידים חדשים בעזרת בינה מלאכותית.</p>
+                        <h2 class="mb-3">ברוך הבא למערכת SMS AI</h2>
+                        <p class="text-secondary mb-4">נהל את התקשורת שלך, ענה להודעות ונתח לידים חדשים בעזרת בינה מלאכותית מתקדמת.</p>
                         
                         <div class="d-flex gap-3">
                             <a href="{{ url_for('messages') }}" class="btn btn-primary">
@@ -21,31 +21,37 @@
                         </div>
                     </div>
                     <div class="col-md-5 mt-4 mt-md-0">
-                        <div class="d-flex justify-content-center align-items-center h-100">
-                            <div class="d-flex flex-column align-items-center">
-                                <div class="d-flex gap-2 mb-3">
-                                    <div class="text-center">
-                                        <div class="stat-icon bg-primary text-white rounded-circle p-3 mb-2">
-                                            <i data-feather="message-circle" style="width: 24px; height: 24px;"></i>
+                        <div class="dashboard-stats">
+                            <div class="row g-3">
+                                <div class="col-4">
+                                    <div class="dashboard-card text-center">
+                                        <div class="dashboard-card-icon">
+                                            <i data-feather="message-circle"></i>
                                         </div>
-                                        <h3 class="m-0 text-white">{{ analytics.messages_received }}</h3>
-                                        <p class="text-white-50 small">התקבלו</p>
-                                    </div>
-                                    <div class="text-center">
-                                        <div class="stat-icon bg-success text-white rounded-circle p-3 mb-2">
-                                            <i data-feather="send" style="width: 24px; height: 24px;"></i>
-                                        </div>
-                                        <h3 class="m-0 text-white">{{ analytics.messages_sent }}</h3>
-                                        <p class="text-white-50 small">נשלחו</p>
-                                    </div>
-                                    <div class="text-center">
-                                        <div class="stat-icon bg-info text-white rounded-circle p-3 mb-2">
-                                            <i data-feather="users" style="width: 24px; height: 24px;"></i>
-                                        </div>
-                                        <h3 class="m-0 text-white">{{ total_numbers }}</h3>
-                                        <p class="text-white-50 small">אנשי קשר</p>
+                                        <div class="dashboard-card-value">{{ analytics.messages_received }}</div>
+                                        <div class="dashboard-card-title">התקבלו</div>
                                     </div>
                                 </div>
+                                <div class="col-4">
+                                    <div class="dashboard-card text-center">
+                                        <div class="dashboard-card-icon">
+                                            <i data-feather="send"></i>
+                                        </div>
+                                        <div class="dashboard-card-value">{{ analytics.messages_sent }}</div>
+                                        <div class="dashboard-card-title">נשלחו</div>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="dashboard-card text-center">
+                                        <div class="dashboard-card-icon">
+                                            <i data-feather="users"></i>
+                                        </div>
+                                        <div class="dashboard-card-value">{{ total_numbers }}</div>
+                                        <div class="dashboard-card-title">אנשי קשר</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mt-4 text-center">
                                 <button class="btn btn-primary btn-sm" id="toggle-auto-response" data-status="{% if auto_response_enabled %}on{% else %}off{% endif %}">
                                     {% if auto_response_enabled %}
                                         <i data-feather="pause" class="me-1"></i> מענה אוטומטי פעיל
@@ -60,86 +66,73 @@
             </div>
         </div>
     </div>
-</div>
 
-<!-- Module Navigator Cards -->
-<div class="row mb-4">
-    <div class="col-md-3 mb-3">
-        <div class="card h-100">
-            <div class="card-body p-4 text-center">
-                <div class="action-icon bg-primary mb-3">
-                    <i data-feather="message-square" style="width: 28px; height: 28px;"></i>
-                </div>
-                <h5 class="action-title">ניהול הודעות</h5>
-                <p class="action-desc">{{ active_threads }} שיחות פעילות ממתינות לטיפול</p>
-                <div class="module-buttons">
-                    <a href="{{ url_for('messages') }}" class="btn btn-primary">
-                        <i data-feather="inbox" class="me-1"></i> הודעות
-                    </a>
-                    <a href="{{ url_for('messages') }}?status=unread" class="btn btn-outline-primary mt-2">
-                        <i data-feather="mail" class="me-1"></i> לא נקראו
-                    </a>
-                </div>
+    <!-- Module Navigator Cards -->
+    <div class="dashboard-grid">
+        <div class="dashboard-card interactive-element animate-slide-in">
+            <div class="dashboard-card-icon">
+                <i data-feather="message-square"></i>
+            </div>
+            <div class="dashboard-card-title">ניהול הודעות</div>
+            <div class="dashboard-card-subtitle">{{ active_threads }} שיחות פעילות ממתינות לטיפול</div>
+            <div class="mt-3">
+                <a href="{{ url_for('messages') }}" class="btn btn-primary">
+                    <i data-feather="inbox" class="me-1"></i> הודעות
+                </a>
+                <a href="{{ url_for('messages') }}?status=unread" class="btn btn-secondary mt-2">
+                    <i data-feather="mail" class="me-1"></i> לא נקראו
+                </a>
+            </div>
+        </div>
+        
+        <div class="dashboard-card interactive-element animate-slide-in">
+            <div class="dashboard-card-icon">
+                <i data-feather="users"></i>
+            </div>
+            <div class="dashboard-card-title">ניהול לידים</div>
+            <div class="dashboard-card-subtitle">עקוב אחרי לידים חדשים והפוך אותם ללקוחות</div>
+            <div class="mt-3">
+                <a href="{{ url_for('leads_page') }}" class="btn btn-success">
+                    <i data-feather="user-plus" class="me-1"></i> לידים
+                </a>
+                <a href="{{ url_for('customers_page') }}" class="btn btn-secondary mt-2">
+                    <i data-feather="user-check" class="me-1"></i> לקוחות
+                </a>
+            </div>
+        </div>
+        
+        <div class="dashboard-card interactive-element animate-slide-in">
+            <div class="dashboard-card-icon">
+                <i data-feather="send"></i>
+            </div>
+            <div class="dashboard-card-title">קמפיינים</div>
+            <div class="dashboard-card-subtitle">יצירה וניהול קמפיינים שיווקיים</div>
+            <div class="mt-3">
+                <a href="{{ url_for('campaigns_page') }}" class="btn btn-warning">
+                    <i data-feather="list" class="me-1"></i> קמפיינים
+                </a>
+                <a href="#" data-bs-toggle="modal" data-bs-target="#createCampaignModal" class="btn btn-secondary mt-2">
+                    <i data-feather="plus" class="me-1"></i> קמפיין חדש
+                </a>
+            </div>
+        </div>
+        
+        <div class="dashboard-card interactive-element animate-slide-in">
+            <div class="dashboard-card-icon">
+                <i data-feather="file-text"></i>
+            </div>
+            <div class="dashboard-card-title">תבניות</div>
+            <div class="dashboard-card-subtitle">יצירה וניהול תבניות הודעות</div>
+            <div class="mt-3">
+                <a href="{{ url_for('templates') }}" class="btn btn-warning">
+                    <i data-feather="edit" class="me-1"></i> תבניות
+                </a>
+                <a href="{{ url_for('test_sms_page') }}" class="btn btn-secondary mt-2">
+                    <i data-feather="zap" class="me-1"></i> בדיקת הודעות
+                </a>
             </div>
         </div>
     </div>
-
-    <div class="col-md-3 mb-3">
-        <div class="card h-100">
-            <div class="card-body p-4 text-center">
-                <div class="action-icon bg-success mb-3">
-                    <i data-feather="users" style="width: 28px; height: 28px;"></i>
-                </div>
-                <h5 class="action-title">ניהול לידים</h5>
-                <p class="action-desc">עקוב אחרי לידים חדשים והפוך אותם ללקוחות</p>
-                <div class="module-buttons">
-                    <a href="{{ url_for('leads_page') }}" class="btn btn-success">
-                        <i data-feather="user-plus" class="me-1"></i> לידים
-                    </a>
-                    <a href="{{ url_for('customers_page') }}" class="btn btn-outline-success mt-2">
-                        <i data-feather="user-check" class="me-1"></i> לקוחות
-                    </a>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-md-3 mb-3">
-        <div class="card h-100">
-            <div class="card-body p-4 text-center">
-                <div class="action-icon" style="background: var(--accent-gradient);">
-                    <i data-feather="send" style="width: 28px; height: 28px;"></i>
-                </div>
-                <h5 class="action-title">קמפיינים</h5>
-                <p class="action-desc">יצירה וניהול קמפיינים שיווקיים</p>
-                <div class="module-buttons">
-                    <a href="{{ url_for('campaigns_page') }}" class="btn btn-warning">
-                        <i data-feather="list" class="me-1"></i> קמפיינים
-                    </a>
-                    <a href="#" data-bs-toggle="modal" data-bs-target="#createCampaignModal" class="btn btn-outline-warning mt-2">
-                        <i data-feather="plus" class="me-1"></i> קמפיין חדש
-                    </a>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-md-3 mb-3">
-        <div class="card h-100">
-            <div class="card-body p-4 text-center">
-                <div class="action-icon bg-info mb-3">
-                    <i data-feather="file-text" style="width: 28px; height: 28px;"></i>
-                </div>
-                <h5 class="action-title">תבניות</h5>
-                <p class="action-desc">יצירה וניהול תבניות הודעות</p>
-                <div class="module-buttons">
-                    <a href="{{ url_for('templates') }}" class="btn btn-info">
-                        <i data-feather="edit" class="me-1"></i> תבניות
-                    </a>
-                    <a href="{{ url_for('test_sms_page') }}" class="btn btn-outline-info mt-2">
-                        <i data-feather="zap" class="me-1"></i> בדיקת הודעות
-                    </a>
-                </div>
             </div>
         </div>
     </div>
