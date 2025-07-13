@@ -603,6 +603,71 @@
 
 {% block scripts %}
 <script>
+    // תיקון קריטי לשדות קפואים
+    function fixFrozenInputs() {
+        console.log('Fixing frozen inputs...');
+        
+        // מוסיף CSS לוודא שהשדות עובדים
+        const style = document.createElement('style');
+        style.id = 'frozen-input-fix';
+        style.textContent = `
+            input, textarea, select, button {
+                pointer-events: auto !important;
+                opacity: 1 !important;
+                cursor: text !important;
+                background: var(--bs-body-bg) !important;
+                color: var(--bs-body-color) !important;
+            }
+            
+            button, .btn {
+                cursor: pointer !important;
+            }
+            
+            .modal input, .modal textarea, .modal select {
+                pointer-events: auto !important;
+                opacity: 1 !important;
+                cursor: text !important;
+                background: var(--bs-body-bg) !important;
+                color: var(--bs-body-color) !important;
+            }
+        `;
+        
+        // מסיר CSS קיים ומוסיף חדש
+        const existingStyle = document.getElementById('frozen-input-fix');
+        if (existingStyle) {
+            existingStyle.remove();
+        }
+        document.head.appendChild(style);
+        
+        // תיקון ישיר לכל השדות
+        document.querySelectorAll('input, textarea, select').forEach(function(el) {
+            el.style.pointerEvents = 'auto';
+            el.style.opacity = '1';
+            el.style.cursor = el.tagName === 'SELECT' ? 'pointer' : 'text';
+            el.style.background = 'var(--bs-body-bg)';
+            el.style.color = 'var(--bs-body-color)';
+            
+            if (el.hasAttribute('readonly') && !el.hasAttribute('data-keep-readonly')) {
+                el.removeAttribute('readonly');
+            }
+        });
+    }
+    
+    // הפעל מיידית
+    fixFrozenInputs();
+    
+    // הפעל כש DOM נטען
+    document.addEventListener('DOMContentLoaded', fixFrozenInputs);
+    
+    // הפעל כשמודל נפתח
+    document.addEventListener('shown.bs.modal', function() {
+        setTimeout(fixFrozenInputs, 100);
+    });
+    
+    // הפעל בלולאה לוודא שהתיקון נשמר
+    setInterval(fixFrozenInputs, 1000);
+</script>
+<script>
     // Save lead button click handler
     document.getElementById('saveLeadBtn').addEventListener('click', function() {
         const form = document.getElementById('editLeadForm');

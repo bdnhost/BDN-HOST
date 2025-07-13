@@ -279,4 +279,47 @@ function updateNotificationSettings(settings) {
 }
 
 // Initialize when DOM is loaded
-document.addEventListener('DOMContentLoaded', initNotificationSystem);
+document.addEventListener('DOMContentLoaded', function() {
+    initNotificationSystem();
+    
+    // תיקון לבעיית קלט קפוא
+    setTimeout(function() {
+        const style = document.createElement('style');
+        style.textContent = `
+            /* תיקון קריטי לקלט קפוא */
+            input, textarea, select, button {
+                pointer-events: auto !important;
+                opacity: 1 !important;
+                cursor: text !important;
+            }
+            
+            button, .btn {
+                cursor: pointer !important;
+            }
+            
+            .modal input, .modal textarea, .modal select {
+                pointer-events: auto !important;
+                opacity: 1 !important;
+                cursor: text !important;
+            }
+        `;
+        document.head.appendChild(style);
+        
+        // תיקון ישיר לכל השדות
+        function fixInputs() {
+            document.querySelectorAll('input, textarea, select').forEach(function(el) {
+                el.style.pointerEvents = 'auto';
+                el.style.opacity = '1';
+                el.style.cursor = 'text';
+                if (el.hasAttribute('readonly') && !el.hasAttribute('data-keep-readonly')) {
+                    el.removeAttribute('readonly');
+                }
+            });
+        }
+        
+        fixInputs();
+        
+        // הפעל כל 500ms לוודא שהתיקון נשמר
+        setInterval(fixInputs, 500);
+    }, 100);
+});

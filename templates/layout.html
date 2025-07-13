@@ -25,6 +25,33 @@
         body {
             font-family: 'Heebo', sans-serif;
         }
+        
+        /* תיקון נוסף לטפסים קפואים */
+        input, textarea, select, button,
+        .form-control, .form-select, .form-check-input {
+            pointer-events: auto !important;
+            opacity: 1 !important;
+            cursor: text !important;
+            -webkit-user-select: text !important;
+            user-select: text !important;
+        }
+        
+        button, .btn, input[type="submit"], input[type="button"] {
+            cursor: pointer !important;
+        }
+        
+        .modal input, .modal textarea, .modal select {
+            pointer-events: auto !important;
+            opacity: 1 !important;
+            cursor: text !important;
+            background-color: var(--bs-body-bg) !important;
+            color: var(--bs-body-color) !important;
+        }
+        
+        /* תיקון לכלים שעלולים לחסום */
+        .container, .container-fluid, .row, .col, [class*="col-"] {
+            pointer-events: auto !important;
+        }
     </style>
 </head>
 <body>
