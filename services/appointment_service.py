@@ -4,19 +4,21 @@ from datetime import datetime, timedelta
 from models import Appointment, Customer
 
 
-def create_appointment(customer_id, title, start_time, duration_minutes=60, description=None, location=None, meeting_link=None, business_category=None, notes=None):
+def create_appointment(customer_id, title, start_time, end_time=None, duration_minutes=60, description=None, location=None, meeting_link=None, business_category=None, notes=None, status="scheduled"):
     """Create a new appointment for a customer
     
     Args:
         customer_id (int): Customer ID
         title (str): Appointment title
         start_time (datetime): Start time
-        duration_minutes (int): Duration in minutes
+        end_time (datetime): End time (optional, will calculate from duration_minutes if not provided)
+        duration_minutes (int): Duration in minutes (used if end_time not provided)
         description (str): Description
         location (str): Physical location
         meeting_link (str): Virtual meeting link
         business_category (str): Business category
         notes (str): Internal notes
+        status (str): Appointment status
     
     Returns:
         tuple: (Appointment object, error message)
@@ -26,8 +28,9 @@ def create_appointment(customer_id, title, start_time, duration_minutes=60, desc
         if not customer:
             return None, "לקוח לא נמצא"
         
-        # Calculate end time
-        end_time = start_time + timedelta(minutes=duration_minutes)
+        # Calculate end time if not provided
+        if end_time is None:
+            end_time = start_time + timedelta(minutes=duration_minutes)
         
         appointment = Appointment(
             customer_id=customer_id,
@@ -37,7 +40,7 @@ def create_appointment(customer_id, title, start_time, duration_minutes=60, desc
             end_time=end_time,
             location=location,
             meeting_link=meeting_link,
-            status="scheduled",
+            status=status,
             notes=notes,
             business_category=business_category or customer.business_category,
             reminder_sent=False,

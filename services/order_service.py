@@ -14,6 +14,92 @@ def generate_order_number():
     return f"{prefix}{random_chars}"
 
 
+def create_order(customer_id, items, payment_method=None, payment_status="unpaid", shipping_address=None, notes=None, business_category=None):
+    """Create a new order directly
+    
+    Args:
+        customer_id (int): Customer ID
+        items (list): List of items with product_id, quantity, unit_price, description
+        payment_method (str): Payment method
+        payment_status (str): Payment status
+        shipping_address (str): Shipping address
+        notes (str): Order notes
+        business_category (str): Business category
+    
+    Returns:
+        tuple: (Order object, error message)
+    """
+    try:
+        customer = Customer.query.get(customer_id)
+        if not customer:
+            return None, "לקוח לא נמצא"
+        
+        # Generate order number
+        order_number = generate_order_number()
+        
+        # Calculate totals
+        subtotal = 0.0
+        tax_rate = 17.0  # Israel VAT
+        
+        # Create order
+        order = Order(
+            customer_id=customer_id,
+            order_number=order_number,
+            status="pending",
+            payment_status=payment_status,
+            payment_method=payment_method,
+            shipping_address=shipping_address,
+            business_category=business_category or customer.business_category,
+            notes=notes,
+            created_at=datetime.utcnow(),
+            updated_at=datetime.utcnow()
+        )
+        
+        db.session.add(order)
+        db.session.flush()  # Get order ID without committing
+        
+        # Add items to order
+        for item_data in items:
+            description = item_data.get('description')
+            quantity = float(item_data.get('quantity', 1.0))
+            unit_price = float(item_data.get('unit_price', 0.0))
+            product_id = item_data.get('product_id')
+            
+            # Validate item data
+            if not description:
+                continue  # Skip items without description
+            
+            item = OrderItem(
+                order_id=order.id,
+                product_id=product_id,
+                description=description,
+                quantity=quantity,
+                unit_price=unit_price,
+                item_total=quantity * unit_price
+            )
+            
+            db.session.add(item)
+            
+            # Update subtotal
+            subtotal += item.item_total
+        
+        # Calculate tax and total
+        tax_amount = subtotal * (tax_rate / 100.0)
+        total = subtotal + tax_amount
+        
+        # Update order with totals
+        order.subtotal = subtotal
+        order.tax_amount = tax_amount
+        order.total = total
+        
+        db.session.commit()
+        return order, None
+    
+    except Exception as e:
+        db.session.rollback()
+        return None, str(e)
+
+
 def create_order_from_quote(quote_id, payment_method=None, payment_status="unpaid", shipping_address=None):
     """Create a new order from an existing quote
     

@@ -3041,9 +3041,64 @@ def register_routes(app):
             flash(f'שגיאה בטעינת הצעות המחיר: {str(e)}', 'danger')
             return redirect(url_for('index'))
     
-    @app.route('/quotes/new', methods=['GET'])
+    @app.route('/quotes/new', methods=['GET', 'POST'])
     def new_quote_page():
         """New quote creation page"""
+        if request.method == 'POST':
+            try:
+                # Import here to avoid circular imports
+                from services.quote_service import create_quote
+                
+                # Get form data
+                customer_id = request.form.get('customer_id')
+                title = request.form.get('title')
+                notes = request.form.get('notes', '')
+                terms = request.form.get('terms', '')
+                business_category = request.form.get('business_category', '')
+                valid_days = int(request.form.get('valid_days', 30))
+                
+                # Get items data
+                product_ids = request.form.getlist('product_id[]')
+                descriptions = request.form.getlist('description[]')
+                quantities = request.form.getlist('quantity[]')
+                unit_prices = request.form.getlist('unit_price[]')
+                discount_percentages = request.form.getlist('discount_percentage[]')
+                
+                # Build items list
+                items = []
+                for i in range(len(descriptions)):
+                    if descriptions[i].strip():  # Only add non-empty descriptions
+                        items.append({
+                            'product_id': product_ids[i] if product_ids[i] else None,
+                            'description': descriptions[i],
+                            'quantity': float(quantities[i]) if quantities[i] else 1.0,
+                            'unit_price': float(unit_prices[i]) if unit_prices[i] else 0.0,
+                            'discount_percentage': float(discount_percentages[i]) if discount_percentages[i] else 0.0
+                        })
+                
+                # Create quote
+                quote, error = create_quote(
+                    customer_id=customer_id,
+                    title=title,
+                    items=items,
+                    valid_days=valid_days,
+                    notes=notes,
+                    terms=terms,
+                    business_category=business_category
+                )
+                
+                if not quote:
+                    flash(f'שגיאה ביצירת הצעת מחיר: {error}', 'danger')
+                    return redirect(url_for('new_quote_page'))
+                
+                flash('הצעת מחיר נוצרה בהצלחה', 'success')
+                return redirect(url_for('quotes_page'))
+                
+            except Exception as e:
+                flash(f'שגיאה ביצירת הצעת מחיר: {str(e)}', 'danger')
+                return redirect(url_for('new_quote_page'))
+        
+        # GET method
         try:
             customers = Customer.query.all()
             products = Product.query.filter_by(is_active=True).all()
@@ -3063,9 +3118,65 @@ def register_routes(app):
             flash(f'שגיאה בטעינת ההזמנות: {str(e)}', 'danger')
             return redirect(url_for('index'))
     
-    @app.route('/orders/new', methods=['GET'])
+    @app.route('/orders/new', methods=['GET', 'POST'])
     def new_order_page():
         """New order creation page"""
+        if request.method == 'POST':
+            try:
+                # Import here to avoid circular imports
+                from services.order_service import create_order
+                
+                # Get form data
+                customer_id = request.form.get('customer_id')
+                payment_method = request.form.get('payment_method')
+                payment_status = request.form.get('payment_status', 'unpaid')
+                shipping_address = request.form.get('shipping_address', '')
+                notes = request.form.get('notes', '')
+                business_category = request.form.get('business_category', '')
+                
+                # Get items data
+                product_ids = request.form.getlist('product_id[]')
+                quantities = request.form.getlist('quantity[]')
+                unit_prices = request.form.getlist('unit_price[]')
+                discount_percentages = request.form.getlist('discount_percentage[]')
+                
+                # Build items list
+                items = []
+                for i in range(len(product_ids)):
+                    if product_ids[i]:  # Only add items with product selected
+                        product = Product.query.get(product_ids[i])
+                        if product:
+                            items.append({
+                                'product_id': product_ids[i],
+                                'description': product.name,
+                                'quantity': float(quantities[i]) if quantities[i] else 1.0,
+                                'unit_price': float(unit_prices[i]) if unit_prices[i] else product.price,
+                                'discount_percentage': float(discount_percentages[i]) if discount_percentages[i] else 0.0
+                            })
+                
+                # Create order
+                order, error = create_order(
+                    customer_id=customer_id,
+                    items=items,
+                    payment_method=payment_method,
+                    payment_status=payment_status,
+                    shipping_address=shipping_address,
+                    notes=notes,
+                    business_category=business_category
+                )
+                
+                if not order:
+                    flash(f'שגיאה ביצירת הזמנה: {error}', 'danger')
+                    return redirect(url_for('new_order_page'))
+                
+                flash('הזמנה נוצרה בהצלחה', 'success')
+                return redirect(url_for('orders_page'))
+                
+            except Exception as e:
+                flash(f'שגיאה ביצירת הזמנה: {str(e)}', 'danger')
+                return redirect(url_for('new_order_page'))
+        
+        # GET method
         try:
             customers = Customer.query.all()
             products = Product.query.filter_by(is_active=True).all()
@@ -3085,9 +3196,57 @@ def register_routes(app):
             flash(f'שגיאה בטעינת הפגישות: {str(e)}', 'danger')
             return redirect(url_for('index'))
     
-    @app.route('/appointments/new', methods=['GET'])
+    @app.route('/appointments/new', methods=['GET', 'POST'])
     def new_appointment_page():
         """New appointment creation page"""
+        if request.method == 'POST':
+            try:
+                # Import here to avoid circular imports
+                from services.appointment_service import create_appointment
+                from datetime import datetime
+                
+                # Get form data
+                customer_id = request.form.get('customer_id')
+                title = request.form.get('title')
+                description = request.form.get('description', '')
+                start_time_str = request.form.get('start_time')
+                end_time_str = request.form.get('end_time')
+                location = request.form.get('location', '')
+                meeting_link = request.form.get('meeting_link', '')
+                status = request.form.get('status', 'scheduled')
+                notes = request.form.get('notes', '')
+                business_category = request.form.get('business_category', '')
+                
+                # Parse datetime strings
+                start_time = datetime.fromisoformat(start_time_str.replace('T', ' '))
+                end_time = datetime.fromisoformat(end_time_str.replace('T', ' '))
+                
+                # Create appointment
+                appointment, error = create_appointment(
+                    customer_id=customer_id,
+                    title=title,
+                    description=description,
+                    start_time=start_time,
+                    end_time=end_time,
+                    location=location,
+                    meeting_link=meeting_link,
+                    status=status,
+                    notes=notes,
+                    business_category=business_category
+                )
+                
+                if not appointment:
+                    flash(f'שגיאה ביצירת פגישה: {error}', 'danger')
+                    return redirect(url_for('new_appointment_page'))
+                
+                flash('פגישה נוצרה בהצלחה', 'success')
+                return redirect(url_for('appointments_page'))
+                
+            except Exception as e:
+                flash(f'שגיאה ביצירת פגישה: {str(e)}', 'danger')
+                return redirect(url_for('new_appointment_page'))
+        
+        # GET method
         try:
             customers = Customer.query.all()
             return render_template('new_appointment.html', customers=customers)

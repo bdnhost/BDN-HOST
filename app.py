@@ -44,6 +44,15 @@ app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 # initialize the app with the extension
 db.init_app(app)
 
+# Add custom Jinja2 filters
+def nl2br(text):
+    """Convert newlines to HTML line breaks"""
+    if not text:
+        return ""
+    return text.replace('\n', '<br>\n')
+
+app.jinja_env.filters['nl2br'] = nl2br
+
 # Initialize login manager
 login_manager = LoginManager()
 login_manager.init_app(app)

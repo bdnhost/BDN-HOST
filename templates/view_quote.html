@@ -93,14 +93,14 @@
                     {% if quote.notes %}
                     <div class="mt-4">
                         <h5>הערות</h5>
-                        <p>{{ quote.notes|nl2br }}</p>
+                        <p>{{ quote.notes|nl2br|safe }}</p>
                     </div>
                     {% endif %}
 
                     {% if quote.terms %}
                     <div class="mt-4">
                         <h5>תנאים והגבלות</h5>
-                        <p>{{ quote.terms|nl2br }}</p>
+                        <p>{{ quote.terms|nl2br|safe }}</p>
                     </div>
                     {% endif %}
                 </div>
