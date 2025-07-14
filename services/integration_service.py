@@ -186,6 +186,100 @@ def receive_external_message(phone_number, message_content, source=None, metadat
             except Exception as forward_error:
                 logger.warning(f"Error forwarding to webhooks: {str(forward_error)}")
             
+            # Process auto-response if enabled
+            try:
+                from models import Setting
+                from services.llm_service import analyze_message
+                from services.sms_auto_response import get_auto_response
+                from services.sms_service import send_sms
+                from models import Response
+                
+                # Check if auto-response is enabled
+                auto_response_setting = Setting.query.filter_by(key='auto_response_enabled').first()
+                llm_auto_response_setting = Setting.query.filter_by(key='llm_auto_response_enabled').first()
+                
+                auto_response_enabled = (
+                    (auto_response_setting and auto_response_setting.value.lower() in ('true', '1', 't')) or
+                    (llm_auto_response_setting and llm_auto_response_setting.value.lower() in ('true', '1', 't')) or
+                    Config.AUTO_RESPONSE_ENABLED
+                )
+                
+                logger.info(f"Auto-response check: setting={auto_response_setting.value if auto_response_setting else 'None'}, "
+                           f"llm_setting={llm_auto_response_setting.value if llm_auto_response_setting else 'None'}, "
+                           f"config={Config.AUTO_RESPONSE_ENABLED}, enabled={auto_response_enabled}")
+                
+                if auto_response_enabled:
+                    # Get recent messages for context
+                    recent_messages = Message.query.filter_by(thread_id=thread.id).order_by(Message.sent_at.desc()).limit(5).all()
+                    message_context = {
+                        'previous_messages': [
+                            {
+                                'content': msg.content,
+                                'direction': msg.direction,
+                                'sent_at': msg.sent_at.isoformat()
+                            } for msg in recent_messages if msg.id != message.id
+                        ]
+                    }
+                    
+                    # Analyze the message with context
+                    analysis = analyze_message(message_content, context=message_context)
+                    
+                    # Update message with analysis data
+                    message.sentiment = analysis.get('sentiment')
+                    message.intent = analysis.get('intent')
+                    message.secondary_intent = analysis.get('secondary_intent')
+                    message.category = analysis.get('category')
+                    message.business_category = analysis.get('business_category', 'general')
+                    message.topics = analysis.get('topics', [])
+                    message.entities = analysis.get('entities', [])
+                    message.is_urgent = analysis.get('is_urgent', False)
+                    message.priority_level = analysis.get('priority_level', 3)
+                    message.tone = analysis.get('tone')
+                    message.language = analysis.get('language')
+                    message.response_type = analysis.get('response_type')
+                    db.session.commit()
+                    
+                    # Generate auto-response
+                    ai_response_text = get_auto_response(message_content, analysis, message.ticket_id)
+                    
+                    # Save the response
+                    response = Response(
+                        message_id=message.id,
+                        content=ai_response_text,
+                        method='ai'
+                    )
+                    db.session.add(response)
+                    db.session.commit()
+                    
+                    # Send the response via SMS
+                    sms_result = send_sms(phone_obj.number, ai_response_text)
+                    
+                    if sms_result and sms_result.get('success'):
+                        response.status = 'sent'
+                        response.sent_at = datetime.utcnow()
+                        response.external_id = sms_result.get('id')
+                        db.session.commit()
+                        
+                        # Create outbound message record
+                        outbound_message = Message(
+                            thread_id=thread.id,
+                            sender_id=phone_obj.id,
+                            content=ai_response_text,
+                            direction='outbound',
+                            status='sent',
+                            external_id=sms_result.get('id'),
+                            ticket_id=message.ticket_id
+                        )
+                        db.session.add(outbound_message)
+                        db.session.commit()
+                        
+                        logger.info(f"Auto-response sent successfully to {phone_obj.number}: {ai_response_text[:50]}...")
+                    else:
+                        logger.error(f"Failed to send auto-response SMS: {sms_result}")
+                        
+            except Exception as auto_response_error:
+                logger.error(f"Error processing auto-response: {str(auto_response_error)}", exc_info=True)
+            
             # Return success with the real message ID
             return {
                 'success': True,

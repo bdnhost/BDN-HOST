@@ -679,6 +679,10 @@ def register_routes(app):
                 Config.AUTO_RESPONSE_ENABLED
             )
             
+            logger.info(f"Auto-response check: setting={auto_response_setting.value if auto_response_setting else 'None'}, "
+                       f"llm_setting={llm_auto_response_setting.value if llm_auto_response_setting else 'None'}, "
+                       f"config={Config.AUTO_RESPONSE_ENABLED}, enabled={auto_response_enabled}")
+            
             if auto_response_enabled:
                 # Get recent messages for context
                 recent_messages = Message.query.filter_by(thread_id=thread.id).order_by(Message.sent_at.desc()).limit(5).all()
