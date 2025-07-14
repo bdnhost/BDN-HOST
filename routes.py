@@ -2519,6 +2519,12 @@ def register_routes(app):
     def bulk_delete():
         """Bulk delete records from various tables"""
         try:
+            # First, rollback any pending transactions to clear session state
+            try:
+                db.session.rollback()
+            except Exception:
+                pass
+            
             data = request.json
             table_name = data.get('table')
             ids = data.get('ids', [])
@@ -2599,6 +2605,11 @@ def register_routes(app):
                         Message.query.filter_by(thread_id=item.id).update({"is_orphaned": True})
                     
                     elif table_name == 'messages':
+                        # First, delete any related responses to prevent foreign key constraint issues
+                        related_responses = Response.query.filter_by(message_id=item.id).all()
+                        for response in related_responses:
+                            db.session.delete(response)
+                        
                         # Before deleting, check if this is the last message in a thread
                         thread = Thread.query.get(item.thread_id) if item.thread_id else None
                         if thread:
@@ -2627,7 +2638,14 @@ def register_routes(app):
             })
             
         except Exception as e:
-            db.session.rollback()
+            # Handle session rollback with proper error handling
+            try:
+                db.session.rollback()
+            except Exception as rollback_error:
+                logger.error(f"Error during rollback: {str(rollback_error)}", exc_info=True)
+                # Create a new session to continue working
+                db.session.remove()
+                
             logger.error(f"Error during bulk delete operation: {str(e)}", exc_info=True)
             return jsonify({
                 'status': 'error',
