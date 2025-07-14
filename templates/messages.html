@@ -5,14 +5,14 @@
     <h1 class="h2">All Messages</h1>
     <div class="btn-toolbar mb-2 mb-md-0">
         <div class="btn-group me-2">
-            <a href="{{ url_for('messages', direction='inbound', business=request.args.get('business')) }}" class="btn btn-sm btn-outline-secondary {% if request.args.get('direction') == 'inbound' %}active{% endif %}">
-                Inbound
+            <a href="{{ url_for('messages', direction='inbound', business=request.args.get('business')) }}" class="btn btn-sm btn-outline-secondary d-flex justify-content-center gap-1 {% if request.args.get('direction') == 'inbound' %}active{% endif %}">
+                <i data-feather="download"></i> Inbound
             </a>
-            <a href="{{ url_for('messages', direction='outbound', business=request.args.get('business')) }}" class="btn btn-sm btn-outline-secondary {% if request.args.get('direction') == 'outbound' %}active{% endif %}">
-                Outbound
+            <a href="{{ url_for('messages', direction='outbound', business=request.args.get('business')) }}" class="btn btn-sm btn-outline-secondary d-flex justify-content-center gap-1 {% if request.args.get('direction') == 'outbound' %}active{% endif %}">
+                <i data-feather="upload"></i> Outbound
             </a>
-            <a href="{{ url_for('messages', business=request.args.get('business')) }}" class="btn btn-sm btn-outline-secondary {% if not request.args.get('direction') %}active{% endif %}">
-                All
+            <a href="{{ url_for('messages', business=request.args.get('business')) }}" class="btn btn-sm btn-outline-secondary d-flex justify-content-center gap-1 {% if not request.args.get('direction') %}active{% endif %}">
+                <i data-feather="list"></i> All
             </a>
         </div>
     </div>
@@ -22,20 +22,20 @@
 <div class="d-flex flex-wrap mb-4">
     <div class="btn-group me-2">
         <a href="{{ url_for('messages', direction=request.args.get('direction'), status=request.args.get('status')) }}" 
-           class="btn btn-sm btn-outline-secondary {% if not request.args.get('business') %}active{% endif %}">
-            All Categories
+           class="btn btn-sm btn-outline-secondary d-flex justify-content-center gap-1 {% if not request.args.get('business') %}active{% endif %}">
+            <i data-feather="grid"></i> All Categories
         </a>
         <a href="{{ url_for('messages', business='real_estate', direction=request.args.get('direction'), status=request.args.get('status')) }}" 
-           class="btn btn-sm btn-outline-success {% if request.args.get('business') == 'real_estate' %}active{% endif %}">
-            <i data-feather="home" class="feather-sm"></i> נדל"ן בכפר
+           class="btn btn-sm btn-outline-success d-flex justify-content-center gap-1 {% if request.args.get('business') == 'real_estate' %}active{% endif %}">
+            <i data-feather="home"></i> נדל"ן בכפר
         </a>
         <a href="{{ url_for('messages', business='web_development', direction=request.args.get('direction'), status=request.args.get('status')) }}" 
-           class="btn btn-sm btn-outline-info {% if request.args.get('business') == 'web_development' %}active{% endif %}">
-            <i data-feather="code" class="feather-sm"></i> BDNHOST
+           class="btn btn-sm btn-outline-info d-flex justify-content-center gap-1 {% if request.args.get('business') == 'web_development' %}active{% endif %}">
+            <i data-feather="code"></i> BDNHOST
         </a>
         <a href="{{ url_for('messages', business='education', direction=request.args.get('direction'), status=request.args.get('status')) }}" 
-           class="btn btn-sm btn-outline-warning {% if request.args.get('business') == 'education' %}active{% endif %}">
-            <i data-feather="book" class="feather-sm"></i> הדרכות
+           class="btn btn-sm btn-outline-warning d-flex justify-content-center gap-1 {% if request.args.get('business') == 'education' %}active{% endif %}">
+            <i data-feather="book"></i> הדרכות
         </a>
     </div>
 </div>
@@ -47,11 +47,11 @@
             <h5 class="card-title">פעולות קבוצתיות</h5>
             <p class="text-muted"><span id="selected-count">0</span> הודעות נבחרו</p>
             <div class="d-flex">
-                <button id="bulk-delete-btn" class="btn btn-danger me-2">
-                    <i data-feather="trash-2" class="feather-sm"></i> מחק הודעות
+                <button id="bulk-delete-btn" class="btn btn-danger d-flex justify-content-center gap-1 me-2">
+                    <i data-feather="trash-2"></i> מחק הודעות
                 </button>
-                <button id="bulk-cancel-btn" class="btn btn-secondary">
-                    <i data-feather="x" class="feather-sm"></i> ביטול
+                <button id="bulk-cancel-btn" class="btn btn-secondary d-flex justify-content-center gap-1">
+                    <i data-feather="x"></i> ביטול
                 </button>
             </div>
         </div>
@@ -117,20 +117,20 @@
                             </td>
                             <td>
                                 <div class="d-flex flex-column flex-md-row justify-content-center gap-1">
-                                    <a href="{{ url_for('view_thread', thread_id=message.thread_id) }}" class="btn btn-outline-info btn-sm" data-bs-toggle="tooltip" title="View Thread">
-                                        <i class="bi bi-chat-text"></i>
+                                    <a href="{{ url_for('view_thread', thread_id=message.thread_id) }}" class="btn btn-outline-info btn-sm d-flex justify-content-center gap-1" data-bs-toggle="tooltip" title="View Thread">
+                                        <i data-feather="message-square"></i>
                                     </a>
-                                    <a href="{{ url_for('send_message', reply_to=message.id) }}" class="btn btn-outline-primary btn-sm" data-bs-toggle="tooltip" title="Reply">
-                                        <i class="bi bi-reply"></i>
+                                    <a href="{{ url_for('send_message', reply_to=message.id) }}" class="btn btn-outline-primary btn-sm d-flex justify-content-center gap-1" data-bs-toggle="tooltip" title="Reply">
+                                        <i data-feather="reply"></i>
                                     </a>
-                                    <a href="javascript:void(0)" onclick="markMessageStatus('{{ message.id }}', 'read')" class="btn btn-outline-success btn-sm" data-bs-toggle="tooltip" title="Mark as Read">
-                                        <i class="bi bi-check-circle"></i>
+                                    <a href="javascript:void(0)" onclick="markMessageStatus('{{ message.id }}', 'read')" class="btn btn-outline-success btn-sm d-flex justify-content-center gap-1" data-bs-toggle="tooltip" title="Mark as Read">
+                                        <i data-feather="check-circle"></i>
                                     </a>
-                                    <a href="javascript:void(0)" onclick="forwardMessage('{{ message.id }}')" class="btn btn-outline-secondary btn-sm" data-bs-toggle="tooltip" title="Forward">
-                                        <i class="bi bi-forward"></i>
+                                    <a href="javascript:void(0)" onclick="forwardMessage('{{ message.id }}')" class="btn btn-outline-secondary btn-sm d-flex justify-content-center gap-1" data-bs-toggle="tooltip" title="Forward">
+                                        <i data-feather="corner-up-right"></i>
                                     </a>
-                                    <a href="javascript:void(0)" onclick="deleteMessage('{{ message.id }}')" class="btn btn-outline-danger btn-sm" data-bs-toggle="tooltip" title="Delete">
-                                        <i class="bi bi-trash"></i>
+                                    <a href="javascript:void(0)" onclick="deleteMessage('{{ message.id }}')" class="btn btn-outline-danger btn-sm d-flex justify-content-center gap-1" data-bs-toggle="tooltip" title="Delete">
+                                        <i data-feather="trash"></i>
                                     </a>
                                 </div>
                             </td>

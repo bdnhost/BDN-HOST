@@ -7,11 +7,11 @@
             <div class="d-flex justify-content-between align-items-center">
                 <h2>לקוחות</h2>
                 <div>
-                    <a href="{{ url_for('leads_page') }}" class="btn btn-primary me-2">
-                        <i class="bi bi-person-plus"></i> המר ליד ללקוח
+                    <a href="{{ url_for('leads_page') }}" class="btn btn-primary d-flex justify-content-center gap-1 me-2">
+                        <i data-feather="user-plus"></i> המר ליד ללקוח
                     </a>
-                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addCustomerModal">
-                        <i class="bi bi-plus"></i> הוסף לקוח חדש
+                    <button class="btn btn-primary d-flex justify-content-center gap-1" data-bs-toggle="modal" data-bs-target="#addCustomerModal">
+                        <i data-feather="plus"></i> הוסף לקוח חדש
                     </button>
                 </div>
             </div>
@@ -25,7 +25,7 @@
                 <div class="card-body">
                     <div class="d-flex align-items-center">
                         <div class="lead-icon-container bg-info-subtle me-3">
-                            <i class="bi bi-people"></i>
+                            <i data-feather="users"></i>
                         </div>
                         <div>
                             <h5 class="mb-0">סך הכל לקוחות</h5>
@@ -41,7 +41,7 @@
                 <div class="card-body">
                     <div class="d-flex align-items-center">
                         <div class="lead-icon-container bg-real-estate-subtle me-3">
-                            <i class="bi bi-building"></i>
+                            <i data-feather="home"></i>
                         </div>
                         <div>
                             <h5 class="mb-0">נדל"ן</h5>
@@ -57,7 +57,7 @@
                 <div class="card-body">
                     <div class="d-flex align-items-center">
                         <div class="lead-icon-container bg-web-dev-subtle me-3">
-                            <i class="bi bi-code-slash"></i>
+                            <i data-feather="code"></i>
                         </div>
                         <div>
                             <h5 class="mb-0">פיתוח אתרים</h5>
@@ -73,7 +73,7 @@
                 <div class="card-body">
                     <div class="d-flex align-items-center">
                         <div class="lead-icon-container bg-education-subtle me-3">
-                            <i class="bi bi-book"></i>
+                            <i data-feather="book"></i>
                         </div>
                         <div>
                             <h5 class="mb-0">הדרכות</h5>
@@ -92,8 +92,8 @@
                 <div class="card-header d-flex justify-content-between align-items-center">
                     <h5 class="card-title">רשימת לקוחות</h5>
                     <div class="btn-group">
-                        <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
-                            <i class="bi bi-funnel"></i> סינון
+                        <button class="btn btn-sm btn-outline-secondary dropdown-toggle d-flex justify-content-center gap-1" type="button" data-bs-toggle="dropdown">
+                            <i data-feather="filter"></i> סינון
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end">
                             <li><a class="dropdown-item" href="?status=active">פעילים</a></li>
@@ -170,23 +170,23 @@
                                     <td>{{ customer.last_contact|localtime('%Y-%m-%d %H:%M:%S') if customer.last_contact else '-' }} {% if customer.last_contact %}(ישראל){% endif %}</td>
                                     <td>
                                         <div class="d-flex justify-content-center gap-1">
-                                            <a href="{{ url_for('customer_detail', customer_id=customer.id) }}" class="btn btn-outline-info btn-action-icon" data-bs-toggle="tooltip" title="צפה בפרטי הלקוח">
-                                                <i class="bi bi-eye"></i>
+                                            <a href="{{ url_for('customer_detail', customer_id=customer.id) }}" class="btn btn-outline-info btn-action-icon d-flex justify-content-center gap-1" data-bs-toggle="tooltip" title="צפה בפרטי הלקוח">
+                                                <i data-feather="eye"></i>
                                             </a>
-                                            <button class="btn btn-outline-primary btn-action-icon" onclick="openEditCustomerModal({{ customer.id }})" data-bs-toggle="tooltip" title="ערוך לקוח">
-                                                <i class="bi bi-pencil"></i>
+                                            <button class="btn btn-outline-primary btn-action-icon d-flex justify-content-center gap-1" onclick="openEditCustomerModal({{ customer.id }})" data-bs-toggle="tooltip" title="ערוך לקוח">
+                                                <i data-feather="edit"></i>
                                             </button>
-                                            <button class="btn btn-outline-success btn-action-icon" onclick="createCampaignForCustomer({{ customer.id }})" data-bs-toggle="tooltip" title="צור קמפיין">
-                                                <i class="bi bi-megaphone"></i>
+                                            <button class="btn btn-outline-success btn-action-icon d-flex justify-content-center gap-1" onclick="createCampaignForCustomer({{ customer.id }})" data-bs-toggle="tooltip" title="צור קמפיין">
+                                                <i data-feather="speaker"></i>
                                             </button>
-                                            <button class="btn btn-outline-secondary btn-action-icon" onclick="sendSmsToCustomer({{ customer.id }})" data-bs-toggle="tooltip" title="שלח SMS">
-                                                <i class="bi bi-chat-dots"></i>
+                                            <button class="btn btn-outline-secondary btn-action-icon d-flex justify-content-center gap-1" onclick="sendSmsToCustomer({{ customer.id }})" data-bs-toggle="tooltip" title="שלח SMS">
+                                                <i data-feather="message-circle"></i>
                                             </button>
-                                            <button class="btn btn-outline-warning btn-action-icon" onclick="toggleCustomerStatus({{ customer.id }})" data-bs-toggle="tooltip" title="שנה סטטוס">
-                                                <i class="bi bi-toggle-on"></i>
+                                            <button class="btn btn-outline-warning btn-action-icon d-flex justify-content-center gap-1" onclick="toggleCustomerStatus({{ customer.id }})" data-bs-toggle="tooltip" title="שנה סטטוס">
+                                                <i data-feather="toggle-right"></i>
                                             </button>
-                                            <button class="btn btn-outline-danger btn-action-icon" onclick="confirmDeleteCustomer({{ customer.id }})" data-bs-toggle="tooltip" title="מחק לקוח">
-                                                <i class="bi bi-trash"></i>
+                                            <button class="btn btn-outline-danger btn-action-icon d-flex justify-content-center gap-1" onclick="confirmDeleteCustomer({{ customer.id }})" data-bs-toggle="tooltip" title="מחק לקוח">
+                                                <i data-feather="trash"></i>
                                             </button>
                                         </div>
                                     </td>
@@ -197,15 +197,15 @@
                     </div>
                     {% else %}
                     <div class="text-center py-5">
-                        <div class="display-1 text-muted mb-3"><i class="bi bi-people"></i></div>
+                        <div class="display-1 text-muted mb-3"><i data-feather="users"></i></div>
                         <h3>אין לקוחות להצגה</h3>
                         <p class="text-muted">לא נמצאו לקוחות התואמים את הסינון שלך. נסה לשנות את קריטריוני הסינון או המר לידים ללקוחות.</p>
                         <div class="mt-3">
-                            <a href="{{ url_for('leads_page') }}" class="btn btn-primary me-2">
-                                <i class="bi bi-person-plus"></i> לידים
+                            <a href="{{ url_for('leads_page') }}" class="btn btn-primary d-flex justify-content-center gap-1 me-2">
+                                <i data-feather="user-plus"></i> לידים
                             </a>
-                            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addCustomerModal">
-                                <i class="bi bi-plus"></i> הוסף לקוח חדש
+                            <button class="btn btn-primary d-flex justify-content-center gap-1" data-bs-toggle="modal" data-bs-target="#addCustomerModal">
+                                <i data-feather="plus"></i> הוסף לקוח חדש
                             </button>
                         </div>
                     </div>
