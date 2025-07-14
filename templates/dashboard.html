@@ -1247,6 +1247,9 @@
                 const modal = new bootstrap.Modal(document.getElementById('messageAnalysisModal'));
                 modal.show();
                 
+                // Set message ID on generate response button
+                document.getElementById('generate-response-btn').setAttribute('data-message-id', messageId);
+                
                 // Reset and show loading state
                 document.getElementById('analysis-loading').style.display = 'block';
                 document.getElementById('analysis-content').style.display = 'none';
@@ -1358,6 +1361,72 @@
             // Set summary
             document.getElementById('analysis-summary').textContent = analysis.summary || 'אין סיכום זמין';
         }
+        
+        // Handle generate response button click
+        document.getElementById('generate-response-btn').addEventListener('click', function() {
+            const messageId = this.getAttribute('data-message-id');
+            const originalMessage = document.getElementById('original-message').textContent;
+            
+            // Show loading state
+            this.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> יוצר תשובה...';
+            this.disabled = true;
+            
+            // Get current analysis data
+            const analysisData = {
+                sentiment: document.getElementById('analysis-sentiment').textContent,
+                intent: document.getElementById('analysis-intent').textContent,
+                category: document.getElementById('analysis-category').textContent,
+                urgency: document.getElementById('analysis-urgency').textContent,
+                response_type: document.getElementById('analysis-response-type').textContent,
+                language: document.getElementById('analysis-language').textContent
+            };
+            
+            // Call API to generate response
+            fetch('/api/generate-response', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    message_id: messageId,
+                    original_message: originalMessage,
+                    analysis: analysisData
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    // Hide analysis modal
+                    bootstrap.Modal.getInstance(document.getElementById('messageAnalysisModal')).hide();
+                    
+                    // Show quick reply modal with generated response
+                    const quickReplyModal = new bootstrap.Modal(document.getElementById('quickReplyModal'));
+                    document.getElementById('quick-reply-message').value = data.response;
+                    document.getElementById('quick-reply-thread-id').value = data.thread_id;
+                    document.getElementById('quick-reply-phone').value = data.phone_number;
+                    
+                    // Update character count
+                    const charCount = data.response.length;
+                    document.getElementById('quick-reply-char-count').textContent = `${charCount}/160 תווים`;
+                    
+                    quickReplyModal.show();
+                    
+                    showAlert('תשובה נוצרה בהצלחה!', 'success');
+                } else {
+                    showAlert('שגיאה ביצירת התשובה: ' + (data.message || 'שגיאה לא ידועה'), 'danger');
+                }
+            })
+            .catch(error => {
+                console.error('Error generating response:', error);
+                showAlert('שגיאה בתקשורת עם השרת', 'danger');
+            })
+            .finally(() => {
+                // Reset button
+                this.innerHTML = '<i data-feather="message-square" class="feather-sm me-1"></i> צור תשובה';
+                this.disabled = false;
+                feather.replace();
+            });
+        });
         
         // Bulk SMS form - recipient group toggle
         const recipientGroup = document.getElementById('recipient-group');

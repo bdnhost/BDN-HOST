@@ -3660,4 +3660,91 @@ def register_routes(app):
         except Exception as e:
             flash(f'שגיאה במחיקת מוצר: {str(e)}', 'danger')
             return redirect(url_for('products_page'))
+
+    @app.route('/api/generate-response', methods=['POST'])
+    def generate_response():
+        """Generate an AI response based on message analysis"""
+        try:
+            data = request.get_json()
+            message_id = data.get('message_id')
+            original_message = data.get('original_message')
+            analysis = data.get('analysis', {})
+            
+            if not message_id or not original_message:
+                return jsonify({
+                    'status': 'error',
+                    'message': 'נדרש מזהה הודעה ותוכן הודעה מקורית'
+                }), 400
+            
+            # Get the message from database
+            message = Message.query.get(message_id)
+            if not message:
+                return jsonify({
+                    'status': 'error',
+                    'message': 'הודעה לא נמצאה'
+                }), 404
+            
+            # Get thread information
+            thread = Thread.query.get(message.thread_id)
+            if not thread:
+                return jsonify({
+                    'status': 'error',
+                    'message': 'שיחה לא נמצאה'
+                }), 404
+            
+            # Get phone number
+            phone_number = PhoneNumber.query.get(message.sender_id)
+            if not phone_number:
+                return jsonify({
+                    'status': 'error',
+                    'message': 'מספר טלפון לא נמצא'
+                }), 404
+            
+            # Generate response using LLM service
+            try:
+                # Prepare context for response generation
+                context = {
+                    'original_message': original_message,
+                    'sentiment': analysis.get('sentiment', 'neutral'),
+                    'intent': analysis.get('intent', 'unknown'),
+                    'category': analysis.get('category', 'general'),
+                    'urgency': analysis.get('urgency', 'normal'),
+                    'language': analysis.get('language', 'hebrew'),
+                    'business_category': message.business_category or 'general'
+                }
+                
+                # Use the auto-response service to generate response
+                response_text = get_auto_response(
+                    message_content=original_message,
+                    analysis_data=context,
+                    business_category=context['business_category']
+                )
+                
+                if not response_text:
+                    return jsonify({
+                        'status': 'error',
+                        'message': 'לא הצלחתי ליצור תשובה מתאימה'
+                    }), 500
+                
+                return jsonify({
+                    'status': 'success',
+                    'response': response_text,
+                    'thread_id': thread.id,
+                    'phone_number': phone_number.number,
+                    'message_id': message_id
+                })
+                
+            except Exception as e:
+                logger.error(f"Error generating response: {str(e)}")
+                return jsonify({
+                    'status': 'error',
+                    'message': f'שגיאה ביצירת התשובה: {str(e)}'
+                }), 500
+                
+        except Exception as e:
+            logger.error(f"Error in generate_response endpoint: {str(e)}")
+            return jsonify({
+                'status': 'error',
+                'message': f'שגיאה בעיבוד הבקשה: {str(e)}'
+            }), 500
     
