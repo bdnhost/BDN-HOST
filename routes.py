@@ -2579,35 +2579,32 @@ def register_routes(app):
                             SentCampaignMessage.query.filter_by(recipient_id=cr.id).delete()
                             db.session.delete(cr)
                         
-                        # Mark messages as orphaned
-                        # Need to get the phone number's ID first
-                        phone_number = PhoneNumber.query.get(item.phone_number_id)
-                        if phone_number:
-                            # Update messages with this phone number as sender
-                            messages = Message.query.filter_by(sender_id=phone_number.id).all()
-                            for message in messages:
-                                message.is_orphaned = True
+                        # No need to mark messages as orphaned - they can exist without lead reference
                     
                     elif table_name == 'customers':
                         # Update related leads
                         Lead.query.filter_by(converted_to_customer_id=item.id).update({"status": "active", "converted_to_customer_id": None})
-                        # Mark messages as orphaned
-                        phone_number = PhoneNumber.query.get(item.phone_number_id)
-                        if phone_number:
-                            # Update messages with this phone number as sender
-                            Message.query.filter_by(sender_id=phone_number.id).update({"is_orphaned": True})
-                            # Remove from campaigns
-                            CampaignRecipient.query.filter_by(phone_number_id=item.phone_number_id).delete()
+                        # Remove from campaigns
+                        CampaignRecipient.query.filter_by(phone_number_id=item.phone_number_id).delete()
                     
                     elif table_name == 'campaigns':
-                        # Delete related campaign messages and recipients
+                        # Delete related records in the correct order to avoid foreign key violations
+                        # First, get all campaign messages for this campaign
+                        campaign_messages = CampaignMessage.query.filter_by(campaign_id=item.id).all()
+                        
+                        # Delete all sent campaign messages that reference these campaign messages
+                        for campaign_msg in campaign_messages:
+                            SentCampaignMessage.query.filter_by(campaign_message_id=campaign_msg.id).delete()
+                        
+                        # Now delete campaign messages
                         CampaignMessage.query.filter_by(campaign_id=item.id).delete()
+                        
+                        # Finally, delete campaign recipients
                         CampaignRecipient.query.filter_by(campaign_id=item.id).delete()
-                        SentCampaignMessage.query.filter_by(campaign_id=item.id).delete()
                     
                     elif table_name == 'threads':
-                        # Mark messages as orphaned instead of deleting them
-                        Message.query.filter_by(thread_id=item.id).update({"is_orphaned": True})
+                        # Delete messages when thread is deleted
+                        Message.query.filter_by(thread_id=item.id).delete()
                     
                     elif table_name == 'messages':
                         # First, delete any related responses to prevent foreign key constraint issues
@@ -2671,13 +2668,8 @@ def register_routes(app):
                 lead.status = 'active'
                 lead.converted_to_customer_id = None
             
-            # Mark all related messages as orphaned instead of deleting them
+            # No need to mark messages as orphaned - they can exist without customer reference
             # This preserves message history while removing the customer
-            phone_number = PhoneNumber.query.get(customer.phone_number_id)
-            if phone_number:
-                messages = Message.query.filter_by(sender_id=phone_number.id).all()
-                for message in messages:
-                    message.is_orphaned = True
             
             # Remove from any campaign recipients
             CampaignRecipient.query.filter_by(phone_number_id=customer.phone_number_id).delete()
