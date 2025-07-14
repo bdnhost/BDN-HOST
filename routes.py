@@ -218,6 +218,11 @@ def register_routes(app):
         direction = request.args.get('direction', None)
         status = request.args.get('status', None)
         business_category = request.args.get('business', None)
+        per_page = request.args.get('per_page', 20, type=int)
+        
+        # Validate per_page to prevent abuse
+        if per_page not in [20, 50, 100]:
+            per_page = 20
         
         # Base query
         query = Message.query
@@ -231,7 +236,7 @@ def register_routes(app):
             query = query.filter_by(business_category=business_category)
             
         # Order by sent time, newest first
-        messages = query.order_by(Message.sent_at.desc()).paginate(page=page, per_page=20)
+        messages = query.order_by(Message.sent_at.desc()).paginate(page=page, per_page=per_page)
         
         return render_template('messages.html', messages=messages)
     
