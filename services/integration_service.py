@@ -280,6 +280,16 @@ def receive_external_message(phone_number, message_content, source=None, metadat
             except Exception as auto_response_error:
                 logger.error(f"Error processing auto-response: {str(auto_response_error)}", exc_info=True)
             
+            # Send notification for incoming message
+            try:
+                from services.notification_service import notify_new_message, get_message_notification_data
+                notification_data = get_message_notification_data(message)
+                notify_new_message(notification_data)
+                logger.info(f"Sent notification for incoming message #{message.id}")
+            except Exception as e:
+                logger.error(f"Error sending notification for incoming message: {str(e)}")
+                # Don't fail the whole request just because notifications failed
+            
             # Return success with the real message ID
             return {
                 'success': True,

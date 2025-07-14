@@ -321,9 +321,12 @@ def catch_all_webhook(path):
             logger.info(f"WEBHOOK PATH MATCH: {path} -> {webhook_path}")
             return root_webhook()
     
-    # For other GET routes, serve the normal application
-    # Fall through to rest of Flask routes
-    pass
+    # For other routes, return a proper response
+    return jsonify({
+        'status': 'not_found',
+        'message': f'Path {path} not found',
+        'timestamp': datetime.utcnow().isoformat()
+    }), 404
 
 # Combine the webhook app with the main app
 # Create a dispatcher app that will route requests to either app

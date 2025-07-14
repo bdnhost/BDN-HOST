@@ -23,7 +23,7 @@ function initNotificationSystem() {
     }
     
     // Create the audio element
-    notificationSound = new Audio('/static/sounds/notification.mp3');
+    notificationSound = new Audio('/static/sounds/notification.wav');
     notificationSound.volume = notificationSystem.soundVolume;
     
     // Load settings from localStorage if available
