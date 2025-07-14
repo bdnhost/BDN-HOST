@@ -241,6 +241,9 @@
                                             <button class="btn btn-outline-success btn-action-icon" onclick="openConvertLeadModal({{ lead.id }})" data-bs-toggle="tooltip" title="המר ללקוח">
                                                 <i class="bi bi-arrow-right"></i>
                                             </button>
+                                            <button class="btn btn-success btn-action-icon" onclick="convertLeadQuick({{ lead.id }})" data-bs-toggle="tooltip" title="המרה מהירה">
+                                                <i class="bi bi-lightning"></i>
+                                            </button>
                                             {% endif %}
                                             <button class="btn btn-outline-warning btn-action-icon" onclick="scheduleFollowUpModal({{ lead.id }})" data-bs-toggle="tooltip" title="קבע פגישת מעקב">
                                                 <i class="bi bi-calendar-plus"></i>
@@ -632,5 +635,34 @@
         vertical-align: middle;
     }
 </style>
+
+<script>
+// פונקציה להמרה מהירה של ליד ללקוח
+function convertLeadQuick(leadId) {
+    if (!confirm('האם אתה בטוח שברצונך להמיר ליד זה ללקוח? זה ייעשה עם הנתונים הקיימים.')) {
+        return;
+    }
+    
+    // צור טופס נסתר לשליחת הבקשה
+    const form = document.createElement('form');
+    form.method = 'POST';
+    form.action = `/convert_lead_quick/${leadId}`;
+    form.style.display = 'none';
+    
+    // הוסף CSRF token אם קיים
+    const csrfToken = document.querySelector('meta[name="csrf-token"]');
+    if (csrfToken) {
+        const csrfInput = document.createElement('input');
+        csrfInput.type = 'hidden';
+        csrfInput.name = 'csrf_token';
+        csrfInput.value = csrfToken.getAttribute('content');
+        form.appendChild(csrfInput);
+    }
+    
+    // הוסף לעמוד ושלח
+    document.body.appendChild(form);
+    form.submit();
+}
+</script>
 
 {% endblock %}

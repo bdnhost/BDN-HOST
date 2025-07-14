@@ -2015,6 +2015,7 @@ def register_routes(app):
             return redirect(url_for('view_lead', lead_id=lead_id))
         
     @app.route('/convert_lead/<int:lead_id>', methods=['POST'])
+    @app.route('/convert_lead_quick/<int:lead_id>', methods=['POST'])
     def convert_lead(lead_id):
         """Convert a lead to a customer"""
         try:
@@ -2023,8 +2024,8 @@ def register_routes(app):
             # יצירת לקוח חדש מהפרטים של הליד עם אתחול הערכים המתאימים
             customer = Customer()
             customer.phone_number_id = lead.phone_number_id
-            customer.name = request.form.get('name')
-            customer.email = request.form.get('email')
+            customer.name = request.form.get('name') or lead.name or 'לקוח חדש'
+            customer.email = request.form.get('email') or lead.email
             customer.business_category = request.form.get('business_category', lead.business_category)
             customer.customer_type = request.form.get('customer_type', 'individual')
             customer.company_name = request.form.get('company_name')
