@@ -187,7 +187,7 @@
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ביטול</button>
-                <form action="{{ url_for('delete_order_route', order_id=order.id) }}" method="post" style="display: inline;">
+                <form action="{{ url_for('delete_order_api', order_id=order.id) }}" method="post" style="display: inline;">
                     <button type="submit" class="btn btn-danger">מחק</button>
                 </form>
             </div>

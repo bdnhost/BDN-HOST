@@ -3345,6 +3345,63 @@ def register_routes(app):
         except Exception as e:
             return jsonify({'success': False, 'error': str(e)})
     
+    @app.route('/orders/<int:order_id>/edit', methods=['GET', 'POST'])
+    def edit_order(order_id):
+        """Edit an existing order"""
+        try:
+            order = Order.query.get_or_404(order_id)
+            
+            if request.method == 'POST':
+                # Handle form submission
+                try:
+                    # Get form data
+                    payment_method = request.form.get('payment_method')
+                    payment_status = request.form.get('payment_status')
+                    shipping_address = request.form.get('shipping_address')
+                    notes = request.form.get('notes')
+                    
+                    # Update order
+                    order.payment_method = payment_method
+                    order.payment_status = payment_status
+                    order.shipping_address = shipping_address
+                    order.notes = notes
+                    order.updated_at = datetime.utcnow()
+                    
+                    db.session.commit()
+                    flash('הזמנה עודכנה בהצלחה', 'success')
+                    return redirect(url_for('view_order', order_id=order.id))
+                    
+                except Exception as e:
+                    flash(f'שגיאה בעדכון הזמנה: {str(e)}', 'danger')
+                    return redirect(url_for('edit_order', order_id=order.id))
+            
+            # GET method - show edit form
+            return render_template('edit_order.html', order=order)
+            
+        except Exception as e:
+            flash(f'שגיאה בטעינת עמוד עריכה: {str(e)}', 'danger')
+            return redirect(url_for('orders_page'))
+    
+    @app.route('/orders/<int:order_id>/delete', methods=['POST'])
+    def delete_order_api(order_id):
+        """Delete an order via API"""
+        try:
+            order = Order.query.get_or_404(order_id)
+            
+            # Delete associated order items first
+            OrderItem.query.filter_by(order_id=order_id).delete()
+            
+            # Delete the order
+            db.session.delete(order)
+            db.session.commit()
+            
+            flash('הזמנה נמחקה בהצלחה', 'success')
+            return redirect(url_for('orders_page'))
+            
+        except Exception as e:
+            flash(f'שגיאה במחיקת הזמנה: {str(e)}', 'danger')
+            return redirect(url_for('orders_page'))
+    
     @app.route('/quote/<int:quote_id>/create-order', methods=['GET', 'POST'])
     def create_order_from_quote_route(quote_id):
         """Create an order from an existing quote"""
