@@ -7,11 +7,11 @@
             <div class="d-flex justify-content-between align-items-center">
                 <h2>לידים</h2>
                 <div class="btn-group">
-                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addLeadModal">
-                        <i class="bi bi-plus"></i> הוסף ליד חדש
+                    <button class="btn btn-primary d-flex justify-content-center gap-1" data-bs-toggle="modal" data-bs-target="#addLeadModal">
+                        <i data-feather="user-plus"></i> הוסף ליד חדש
                     </button>
-                    <a href="{{ url_for('import_leads') }}" class="btn btn-outline-primary">
-                        <i class="bi bi-upload"></i> יבוא לידים
+                    <a href="{{ url_for('import_leads') }}" class="btn btn-outline-primary d-flex justify-content-center gap-1">
+                        <i data-feather="upload"></i> יבוא לידים
                     </a>
                 </div>
             </div>
@@ -134,8 +134,8 @@
                 <div class="card-header d-flex justify-content-between align-items-center">
                     <h5 class="card-title">רשימת לידים</h5>
                     <div class="btn-group">
-                        <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
-                            <i class="bi bi-funnel"></i> סינון
+                        <button class="btn btn-sm btn-outline-secondary dropdown-toggle d-flex justify-content-center gap-1" type="button" data-bs-toggle="dropdown">
+                            <i data-feather="filter"></i> סינון
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end">
                             <li><a class="dropdown-item" href="?status=new">חדשים</a></li>
@@ -231,28 +231,28 @@
                                     </td>
                                     <td>
                                         <div class="d-flex justify-content-center gap-1">
-                                            <a href="{{ url_for('view_lead', lead_id=lead.id) }}" class="btn btn-outline-info btn-action-icon" data-bs-toggle="tooltip" title="צפה בפרטי הליד">
-                                                <i class="bi bi-eye"></i>
+                                            <a href="{{ url_for('view_lead', lead_id=lead.id) }}" class="btn btn-outline-info btn-action-icon d-flex justify-content-center gap-1" data-bs-toggle="tooltip" title="צפה בפרטי הליד">
+                                                <i data-feather="eye"></i>
                                             </a>
-                                            <button class="btn btn-outline-primary btn-action-icon" onclick="openEditLeadModal({{ lead.id }})" data-bs-toggle="tooltip" title="ערוך ליד">
-                                                <i class="bi bi-pencil"></i>
+                                            <button class="btn btn-outline-primary btn-action-icon d-flex justify-content-center gap-1" onclick="openEditLeadModal({{ lead.id }})" data-bs-toggle="tooltip" title="ערוך ליד">
+                                                <i data-feather="edit"></i>
                                             </button>
                                             {% if lead.status != 'converted' %}
-                                            <button class="btn btn-outline-success btn-action-icon" onclick="openConvertLeadModal({{ lead.id }})" data-bs-toggle="tooltip" title="המר ללקוח">
-                                                <i class="bi bi-arrow-right"></i>
+                                            <button class="btn btn-outline-success btn-action-icon d-flex justify-content-center gap-1" onclick="openConvertLeadModal({{ lead.id }})" data-bs-toggle="tooltip" title="המר ללקוח">
+                                                <i data-feather="arrow-right"></i>
                                             </button>
-                                            <button class="btn btn-success btn-action-icon" onclick="convertLeadQuick({{ lead.id }})" data-bs-toggle="tooltip" title="המרה מהירה">
-                                                <i class="bi bi-lightning"></i>
+                                            <button class="btn btn-success btn-action-icon d-flex justify-content-center gap-1" onclick="convertLeadQuick({{ lead.id }})" data-bs-toggle="tooltip" title="המרה מהירה">
+                                                <i data-feather="zap"></i>
                                             </button>
                                             {% endif %}
-                                            <button class="btn btn-outline-warning btn-action-icon" onclick="scheduleFollowUpModal({{ lead.id }})" data-bs-toggle="tooltip" title="קבע פגישת מעקב">
-                                                <i class="bi bi-calendar-plus"></i>
+                                            <button class="btn btn-outline-warning btn-action-icon d-flex justify-content-center gap-1" onclick="scheduleFollowUpModal({{ lead.id }})" data-bs-toggle="tooltip" title="קבע פגישת מעקב">
+                                                <i data-feather="calendar-plus"></i>
                                             </button>
-                                            <button class="btn btn-outline-secondary btn-action-icon" onclick="sendSmsModal({{ lead.id }})" data-bs-toggle="tooltip" title="שלח SMS">
-                                                <i class="bi bi-chat-dots"></i>
+                                            <button class="btn btn-outline-secondary btn-action-icon d-flex justify-content-center gap-1" onclick="sendSmsModal({{ lead.id }})" data-bs-toggle="tooltip" title="שלח SMS">
+                                                <i data-feather="message-circle"></i>
                                             </button>
-                                            <button class="btn btn-outline-danger btn-action-icon" onclick="confirmDeleteLead({{ lead.id }})" data-bs-toggle="tooltip" title="מחק ליד">
-                                                <i class="bi bi-trash"></i>
+                                            <button class="btn btn-outline-danger btn-action-icon d-flex justify-content-center gap-1" onclick="confirmDeleteLead({{ lead.id }})" data-bs-toggle="tooltip" title="מחק ליד">
+                                                <i data-feather="trash"></i>
                                             </button>
                                         </div>
                                     </td>
@@ -266,8 +266,8 @@
                         <div class="display-1 text-muted mb-3"><i class="bi bi-person-plus"></i></div>
                         <h3>אין לידים להצגה</h3>
                         <p class="text-muted">לא נמצאו לידים התואמים את הסינון שלך. נסה לשנות את קריטריוני הסינון או הוסף לידים חדשים.</p>
-                        <button class="btn btn-primary mt-3" data-bs-toggle="modal" data-bs-target="#addLeadModal">
-                            <i class="bi bi-plus"></i> הוסף ליד חדש
+                        <button class="btn btn-primary d-flex justify-content-center gap-1 mt-3" data-bs-toggle="modal" data-bs-target="#addLeadModal">
+                            <i data-feather="plus"></i> הוסף ליד חדש
                         </button>
                     </div>
                     {% endif %}

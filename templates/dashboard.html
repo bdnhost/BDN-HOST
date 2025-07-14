@@ -12,11 +12,11 @@
                         <p class="text-secondary mb-4">נהל את התקשורת שלך, ענה להודעות ונתח לידים חדשים בעזרת בינה מלאכותית מתקדמת.</p>
                         
                         <div class="d-flex flex-column flex-md-row gap-3">
-                            <a href="{{ url_for('messages') }}" class="btn btn-primary">
-                                <i data-feather="message-square" class="me-2"></i> ניהול הודעות
+                            <a href="{{ url_for('messages') }}" class="btn btn-primary d-flex justify-content-center gap-1">
+                                <i data-feather="message-square"></i> ניהול הודעות
                             </a>
-                            <a href="#" data-bs-toggle="modal" data-bs-target="#sendBulkSmsModal" class="btn btn-secondary">
-                                <i data-feather="send" class="me-2"></i> שליחת הודעה חדשה
+                            <a href="#" data-bs-toggle="modal" data-bs-target="#sendBulkSmsModal" class="btn btn-secondary d-flex justify-content-center gap-1">
+                                <i data-feather="send"></i> שליחת הודעה חדשה
                             </a>
                         </div>
                     </div>
@@ -52,11 +52,11 @@
                                 </div>
                             </div>
                             <div class="mt-4 text-center">
-                                <button class="btn btn-primary btn-sm" id="toggle-auto-response" data-status="{% if auto_response_enabled %}on{% else %}off{% endif %}">
+                                <button class="btn btn-primary btn-sm d-flex justify-content-center gap-1" id="toggle-auto-response" data-status="{% if auto_response_enabled %}on{% else %}off{% endif %}">
                                     {% if auto_response_enabled %}
-                                        <i data-feather="pause" class="me-1"></i> מענה אוטומטי פעיל
+                                        <i data-feather="pause"></i> מענה אוטומטי פעיל
                                     {% else %}
-                                        <i data-feather="play" class="me-1"></i> הפעל מענה אוטומטי
+                                        <i data-feather="play"></i> הפעל מענה אוטומטי
                                     {% endif %}
                                 </button>
                             </div>
@@ -76,11 +76,11 @@
             <div class="dashboard-card-title">ניהול הודעות</div>
             <div class="dashboard-card-subtitle">{{ active_threads }} שיחות פעילות ממתינות לטיפול</div>
             <div class="mt-3">
-                <a href="{{ url_for('messages') }}" class="btn btn-primary">
-                    <i data-feather="inbox" class="me-1"></i> הודעות
+                <a href="{{ url_for('messages') }}" class="btn btn-primary d-flex justify-content-center gap-1">
+                    <i data-feather="inbox"></i> הודעות
                 </a>
-                <a href="{{ url_for('messages') }}?status=unread" class="btn btn-secondary mt-2">
-                    <i data-feather="mail" class="me-1"></i> לא נקראו
+                <a href="{{ url_for('messages') }}?status=unread" class="btn btn-secondary d-flex justify-content-center gap-1 mt-2">
+                    <i data-feather="mail"></i> לא נקראו
                 </a>
             </div>
         </div>
@@ -92,11 +92,11 @@
             <div class="dashboard-card-title">ניהול לידים</div>
             <div class="dashboard-card-subtitle">עקוב אחרי לידים חדשים והפוך אותם ללקוחות</div>
             <div class="mt-3">
-                <a href="{{ url_for('leads_page') }}" class="btn btn-success">
-                    <i data-feather="user-plus" class="me-1"></i> לידים
+                <a href="{{ url_for('leads_page') }}" class="btn btn-success d-flex justify-content-center gap-1">
+                    <i data-feather="user-plus"></i> לידים
                 </a>
-                <a href="{{ url_for('customers_page') }}" class="btn btn-secondary mt-2">
-                    <i data-feather="user-check" class="me-1"></i> לקוחות
+                <a href="{{ url_for('customers_page') }}" class="btn btn-secondary d-flex justify-content-center gap-1 mt-2">
+                    <i data-feather="user-check"></i> לקוחות
                 </a>
             </div>
         </div>
@@ -108,11 +108,11 @@
             <div class="dashboard-card-title">קמפיינים</div>
             <div class="dashboard-card-subtitle">יצירה וניהול קמפיינים שיווקיים</div>
             <div class="mt-3">
-                <a href="{{ url_for('campaigns_page') }}" class="btn btn-warning">
-                    <i data-feather="list" class="me-1"></i> קמפיינים
+                <a href="{{ url_for('campaigns_page') }}" class="btn btn-warning d-flex justify-content-center gap-1">
+                    <i data-feather="list"></i> קמפיינים
                 </a>
-                <a href="#" data-bs-toggle="modal" data-bs-target="#createCampaignModal" class="btn btn-secondary mt-2">
-                    <i data-feather="plus" class="me-1"></i> קמפיין חדש
+                <a href="#" data-bs-toggle="modal" data-bs-target="#createCampaignModal" class="btn btn-secondary d-flex justify-content-center gap-1 mt-2">
+                    <i data-feather="plus"></i> קמפיין חדש
                 </a>
             </div>
         </div>
@@ -124,11 +124,11 @@
             <div class="dashboard-card-title">תבניות</div>
             <div class="dashboard-card-subtitle">יצירה וניהול תבניות הודעות</div>
             <div class="mt-3">
-                <a href="{{ url_for('templates') }}" class="btn btn-warning">
-                    <i data-feather="edit" class="me-1"></i> תבניות
+                <a href="{{ url_for('templates') }}" class="btn btn-warning d-flex justify-content-center gap-1">
+                    <i data-feather="edit"></i> תבניות
                 </a>
-                <a href="{{ url_for('test_sms_page') }}" class="btn btn-secondary mt-2">
-                    <i data-feather="zap" class="me-1"></i> בדיקת הודעות
+                <a href="{{ url_for('test_sms_page') }}" class="btn btn-secondary d-flex justify-content-center gap-1 mt-2">
+                    <i data-feather="zap"></i> בדיקת הודעות
                 </a>
             </div>
         </div>
@@ -140,11 +140,11 @@
             <div class="dashboard-card-title">הצעות מחיר</div>
             <div class="dashboard-card-subtitle">{{ active_quotes }} הצעות פעילות ממתינות לאישור</div>
             <div class="mt-3">
-                <a href="{{ url_for('quotes_page') }}" class="btn btn-info">
-                    <i data-feather="dollar-sign" class="me-1"></i> הצעות מחיר
+                <a href="{{ url_for('quotes_page') }}" class="btn btn-info d-flex justify-content-center gap-1">
+                    <i data-feather="dollar-sign"></i> הצעות מחיר
                 </a>
-                <a href="{{ url_for('new_quote_page') }}" class="btn btn-secondary mt-2">
-                    <i data-feather="plus-circle" class="me-1"></i> הצעה חדשה
+                <a href="{{ url_for('new_quote_page') }}" class="btn btn-secondary d-flex justify-content-center gap-1 mt-2">
+                    <i data-feather="plus-circle"></i> הצעה חדשה
                 </a>
             </div>
         </div>
@@ -156,11 +156,11 @@
             <div class="dashboard-card-title">הזמנות</div>
             <div class="dashboard-card-subtitle">{{ pending_orders }} הזמנות ממתינות לטיפול</div>
             <div class="mt-3">
-                <a href="{{ url_for('orders_page') }}" class="btn btn-success">
-                    <i data-feather="package" class="me-1"></i> הזמנות
+                <a href="{{ url_for('orders_page') }}" class="btn btn-success d-flex justify-content-center gap-1">
+                    <i data-feather="package"></i> הזמנות
                 </a>
-                <a href="{{ url_for('new_order_page') }}" class="btn btn-secondary mt-2">
-                    <i data-feather="plus-square" class="me-1"></i> הזמנה חדשה
+                <a href="{{ url_for('new_order_page') }}" class="btn btn-secondary d-flex justify-content-center gap-1 mt-2">
+                    <i data-feather="plus-square"></i> הזמנה חדשה
                 </a>
             </div>
         </div>
@@ -172,11 +172,11 @@
             <div class="dashboard-card-title">פגישות</div>
             <div class="dashboard-card-subtitle">{{ upcoming_appointments }} פגישות קרובות השבוע</div>
             <div class="mt-3">
-                <a href="{{ url_for('appointments_page') }}" class="btn btn-primary">
-                    <i data-feather="calendar" class="me-1"></i> פגישות
+                <a href="{{ url_for('appointments_page') }}" class="btn btn-primary d-flex justify-content-center gap-1">
+                    <i data-feather="calendar"></i> פגישות
                 </a>
-                <a href="{{ url_for('new_appointment_page') }}" class="btn btn-secondary mt-2">
-                    <i data-feather="plus" class="me-1"></i> פגישה חדשה
+                <a href="{{ url_for('new_appointment_page') }}" class="btn btn-secondary d-flex justify-content-center gap-1 mt-2">
+                    <i data-feather="plus"></i> פגישה חדשה
                 </a>
             </div>
         </div>
@@ -188,11 +188,11 @@
             <div class="dashboard-card-title">מוצרים</div>
             <div class="dashboard-card-subtitle">{{ total_products }} מוצרים ושירותים פעילים</div>
             <div class="mt-3">
-                <a href="{{ url_for('products_page') }}" class="btn btn-warning">
-                    <i data-feather="shopping-bag" class="me-1"></i> מוצרים
+                <a href="{{ url_for('products_page') }}" class="btn btn-warning d-flex justify-content-center gap-1">
+                    <i data-feather="shopping-bag"></i> מוצרים
                 </a>
-                <a href="{{ url_for('new_product_page') }}" class="btn btn-secondary mt-2">
-                    <i data-feather="plus-circle" class="me-1"></i> מוצר חדש
+                <a href="{{ url_for('new_product_page') }}" class="btn btn-secondary d-flex justify-content-center gap-1 mt-2">
+                    <i data-feather="plus-circle"></i> מוצר חדש
                 </a>
             </div>
         </div>
@@ -288,7 +288,7 @@
                                             </div>
                                             <p class="mb-0 text-white-50">{{ message.content|truncate(100) }}</p>
                                             <div class="d-flex justify-content-end mt-2">
-                                                <a href="{{ url_for('view_thread', thread_id=message.thread_id) }}" class="btn btn-sm btn-primary">הצג שיחה</a>
+                                                <a href="{{ url_for('view_thread', thread_id=message.thread_id) }}" class="btn btn-sm btn-primary d-flex justify-content-center gap-1">הצג שיחה</a>
                                             </div>
                                         </div>
                                     </div>
@@ -297,7 +297,7 @@
                                 <div class="text-center py-5">
                                     <i data-feather="message-square" class="text-white-50 mb-3" style="width: 48px; height: 48px;"></i>
                                     <h6 class="text-white-50">אין הודעות חדשות</h6>
-                                    <a href="{{ url_for('messages') }}" class="btn btn-sm btn-primary mt-3">צפה בכל ההודעות</a>
+                                    <a href="{{ url_for('messages') }}" class="btn btn-sm btn-primary d-flex justify-content-center gap-1 mt-3">צפה בכל ההודעות</a>
                                 </div>
                             {% endif %}
                         </div>
@@ -332,7 +332,7 @@
                                             <p class="mb-1 text-white-50">{{ lead.phone_number.number or 'אין מספר' }}</p>
                                             <div class="d-flex justify-content-between align-items-center mt-2">
                                                 <span class="badge badge-{{ 'success' if lead.status == 'converted' else ('warning' if lead.status == 'contacted' else 'secondary') }}">{{ lead.status }}</span>
-                                                <a href="{{ url_for('view_lead', lead_id=lead.id) }}" class="btn btn-sm btn-success">צפה בפרטים</a>
+                                                <a href="{{ url_for('view_lead', lead_id=lead.id) }}" class="btn btn-sm btn-success d-flex justify-content-center gap-1">צפה בפרטים</a>
                                             </div>
                                         </div>
                                     </div>
@@ -341,7 +341,7 @@
                                 <div class="text-center py-5">
                                     <i data-feather="users" class="text-white-50 mb-3" style="width: 48px; height: 48px;"></i>
                                     <h6 class="text-white-50">אין לידים חדשים</h6>
-                                    <a href="{{ url_for('leads_page') }}" class="btn btn-sm btn-success mt-3">צפה בכל הלידים</a>
+                                    <a href="{{ url_for('leads_page') }}" class="btn btn-sm btn-success d-flex justify-content-center gap-1 mt-3">צפה בכל הלידים</a>
                                 </div>
                             {% endif %}
                         </div>
@@ -384,7 +384,7 @@
                                                     </td>
                                                     <td>{{ campaign.recipients|length }}</td>
                                                     <td>
-                                                        <a href="{{ url_for('view_campaign', campaign_id=campaign.id) }}" class="btn btn-sm btn-primary">
+                                                        <a href="{{ url_for('view_campaign', campaign_id=campaign.id) }}" class="btn btn-sm btn-primary d-flex justify-content-center gap-1">
                                                             <i data-feather="eye" style="width: 14px; height: 14px;"></i>
                                                         </a>
                                                     </td>
@@ -397,7 +397,7 @@
                                 <div class="text-center py-5">
                                     <i data-feather="send" class="text-white-50 mb-3" style="width: 48px; height: 48px;"></i>
                                     <h6 class="text-white-50">אין קמפיינים פעילים</h6>
-                                    <a href="{{ url_for('campaigns_page') }}" class="btn btn-sm btn-warning mt-3">צור קמפיין חדש</a>
+                                    <a href="{{ url_for('campaigns_page') }}" class="btn btn-sm btn-warning d-flex justify-content-center gap-1 mt-3">צור קמפיין חדש</a>
                                 </div>
                             {% endif %}
                         </div>
@@ -417,7 +417,7 @@
         <div class="card h-100">
             <div class="card-header d-flex justify-content-between align-items-center bg-success bg-opacity-10">
                 <h5 class="mb-0 text-success"><i data-feather="users" class="feather-sm me-1"></i> לידים אחרונים</h5>
-                <a href="{{ url_for('leads_page') }}" class="btn btn-sm btn-outline-success">
+                <a href="{{ url_for('leads_page') }}" class="btn btn-sm btn-outline-success d-flex justify-content-center gap-1">
                     <i data-feather="list" class="feather-sm"></i>
                 </a>
             </div>
