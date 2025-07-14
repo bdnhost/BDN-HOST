@@ -175,6 +175,20 @@ def register_routes(app):
         if auto_response_setting:
             auto_response_enabled = auto_response_setting.value.lower() in ('true', '1', 't')
         
+        # Get statistics for new modules
+        active_quotes = Quote.query.filter_by(status='pending').count()
+        pending_orders = Order.query.filter_by(status='pending').count()
+        total_products = Product.query.filter_by(is_active=True).count()
+        
+        # Get upcoming appointments (next 7 days)
+        from datetime import datetime, timedelta
+        next_week = datetime.now() + timedelta(days=7)
+        upcoming_appointments = Appointment.query.filter(
+            Appointment.start_time >= datetime.now(),
+            Appointment.start_time <= next_week,
+            Appointment.status.in_(['scheduled', 'confirmed'])
+        ).count()
+        
         return render_template(
             'dashboard.html', 
             analytics=analytics,
@@ -183,7 +197,11 @@ def register_routes(app):
             active_threads=active_threads,
             total_numbers=total_numbers,
             templates=templates,
-            auto_response_enabled=auto_response_enabled
+            auto_response_enabled=auto_response_enabled,
+            active_quotes=active_quotes,
+            pending_orders=pending_orders,
+            upcoming_appointments=upcoming_appointments,
+            total_products=total_products
         )
     
     
@@ -3004,6 +3022,8 @@ def register_routes(app):
                 return redirect(url_for('customer_detail', customer_id=appointment.customer_id))
             except:
                 return redirect(url_for('customers_page'))
+    
+
     
     
     # Order Routes
