@@ -999,18 +999,14 @@
                         style="pointer-events: auto !important; cursor: pointer !important;"></button>
             </div>
             <div class="modal-body" style="pointer-events: auto !important;">
-                <form id="bulk-sms-form" action="{{ url_for('send_bulk_sms') }}" method="post" style="pointer-events: auto !important;">
+                <form id="bulk-sms-form" action="{{ url_for('send_sms_api') }}" method="post" style="pointer-events: auto !important;">
                     <div class="mb-3" style="pointer-events: auto !important;">
-                        <label for="recipient-group" class="form-label">בחר קבוצת נמענים</label>
-                        <select class="form-select" id="recipient-group" 
-                                style="pointer-events: auto !important; opacity: 1 !important; cursor: pointer !important; 
-                                       background-color: var(--bs-body-bg) !important; color: var(--bs-body-color) !important;
-                                       border: 1px solid var(--bs-border-color) !important;">
-                            <option value="all">כל אנשי הקשר</option>
-                            <option value="active">משתמשים פעילים בלבד</option>
-                            <option value="inactive">משתמשים לא פעילים</option>
-                            <option value="custom">הגדרה מותאמת אישית</option>
-                        </select>
+                        <label for="phone_number" class="form-label">מספר טלפון</label>
+                        <input type="tel" class="form-control" id="phone_number" name="phone_number" 
+                               placeholder="052-123-4567" required
+                               style="pointer-events: auto !important; opacity: 1 !important; cursor: text !important;
+                                      background-color: var(--bs-body-bg) !important; color: var(--bs-body-color) !important;
+                                      border: 1px solid var(--bs-border-color) !important;">
                     </div>
                     
                     <div class="mb-3" id="custom-recipients" style="display: none; pointer-events: auto !important;">
@@ -1022,8 +1018,8 @@
                     </div>
                     
                     <div class="mb-3" style="pointer-events: auto !important;">
-                        <label for="bulk-template" class="form-label">בחר תבנית (אופציונלי)</label>
-                        <select class="form-select" id="bulk-template"
+                        <label for="template_id" class="form-label">בחר תבנית (אופציונלי)</label>
+                        <select class="form-select" id="template_id" name="template_id"
                                 style="pointer-events: auto !important; opacity: 1 !important; cursor: pointer !important;
                                        background-color: var(--bs-body-bg) !important; color: var(--bs-body-color) !important;
                                        border: 1px solid var(--bs-border-color) !important;">
@@ -1035,14 +1031,14 @@
                     </div>
                     
                     <div class="mb-3" style="pointer-events: auto !important;">
-                        <label for="bulk-message" class="form-label">תוכן ההודעה</label>
-                        <textarea class="form-control" id="bulk-message" rows="4" required
+                        <label for="message" class="form-label">תוכן ההודעה</label>
+                        <textarea class="form-control" id="message" name="message" rows="4" required
                                   style="pointer-events: auto !important; opacity: 1 !important; cursor: text !important;
                                          background-color: var(--bs-body-bg) !important; color: var(--bs-body-color) !important;
                                          border: 1px solid var(--bs-border-color) !important; resize: vertical !important; 
                                          min-height: 100px !important;"></textarea>
                         <div class="d-flex justify-content-between mt-1">
-                            <small id="bulk-char-count" class="text-muted">0/160 תווים</small>
+                            <small id="message-char-count" class="text-muted">0/160 תווים</small>
                             <small class="text-muted">הודעת SMS מוגבלת ל-160 תווים</small>
                         </div>
                     </div>
@@ -1476,18 +1472,18 @@
         }
         
         // Character counter for bulk SMS
-        const bulkMessage = document.getElementById('bulk-message');
-        const bulkCharCount = document.getElementById('bulk-char-count');
+        const messageInput = document.getElementById('message');
+        const messageCharCount = document.getElementById('message-char-count');
         
-        if (bulkMessage && bulkCharCount) {
-            bulkMessage.addEventListener('input', function() {
+        if (messageInput && messageCharCount) {
+            messageInput.addEventListener('input', function() {
                 const count = this.value.length;
-                bulkCharCount.textContent = `${count}/160 תווים`;
+                messageCharCount.textContent = `${count}/160 תווים`;
                 
                 if (count > 160) {
-                    bulkCharCount.classList.add('text-danger');
+                    messageCharCount.classList.add('text-danger');
                 } else {
-                    bulkCharCount.classList.remove('text-danger');
+                    messageCharCount.classList.remove('text-danger');
                 }
             });
         }
