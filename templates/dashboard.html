@@ -24,30 +24,30 @@
                         <div class="dashboard-stats">
                             <div class="row g-2 g-md-3">
                                 <div class="col-12 col-sm-4">
-                                    <div class="dashboard-card text-center">
-                                        <div class="dashboard-card-icon">
+                                    <div class="dashboard-stat-card text-center">
+                                        <div class="dashboard-stat-icon">
                                             <i data-feather="message-circle"></i>
                                         </div>
-                                        <div class="dashboard-card-value">{{ analytics.messages_received }}</div>
-                                        <div class="dashboard-card-title">התקבלו</div>
+                                        <div class="dashboard-stat-value">{{ analytics.messages_received }}</div>
+                                        <div class="dashboard-stat-label">התקבלו</div>
                                     </div>
                                 </div>
                                 <div class="col-12 col-sm-4">
-                                    <div class="dashboard-card text-center">
-                                        <div class="dashboard-card-icon">
+                                    <div class="dashboard-stat-card text-center">
+                                        <div class="dashboard-stat-icon">
                                             <i data-feather="send"></i>
                                         </div>
-                                        <div class="dashboard-card-value">{{ analytics.messages_sent }}</div>
-                                        <div class="dashboard-card-title">נשלחו</div>
+                                        <div class="dashboard-stat-value">{{ analytics.messages_sent }}</div>
+                                        <div class="dashboard-stat-label">נשלחו</div>
                                     </div>
                                 </div>
                                 <div class="col-12 col-sm-4">
-                                    <div class="dashboard-card text-center">
-                                        <div class="dashboard-card-icon">
+                                    <div class="dashboard-stat-card text-center">
+                                        <div class="dashboard-stat-icon">
                                             <i data-feather="users"></i>
                                         </div>
-                                        <div class="dashboard-card-value">{{ total_numbers }}</div>
-                                        <div class="dashboard-card-title">אנשי קשר</div>
+                                        <div class="dashboard-stat-value">{{ total_numbers }}</div>
+                                        <div class="dashboard-stat-label">אנשי קשר</div>
                                     </div>
                                 </div>
                             </div>
@@ -194,9 +194,6 @@
                 <a href="{{ url_for('new_product_page') }}" class="btn btn-secondary mt-2">
                     <i data-feather="plus-circle" class="me-1"></i> מוצר חדש
                 </a>
-            </div>
-        </div>
-    </div>
             </div>
         </div>
     </div>
@@ -411,86 +408,7 @@
     </div>
 </div>
 
-<!-- Statistics cards -->
-<div class="row mb-4">
-    <div class="col-md-3 mb-3">
-        <div class="card stats-card h-100 bg-light">
-            <div class="card-body">
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h6 class="card-subtitle text-muted">הודעות שהתקבלו</h6>
-                    <div class="stats-icon bg-primary text-white rounded-circle p-2">
-                        <i data-feather="message-circle" style="width: 18px; height: 18px;"></i>
-                    </div>
-                </div>
-                <h2 class="display-6 fw-bold mb-1">{{ analytics.messages_received }}</h2>
-                <p class="text-success small mb-0">
-                    <i data-feather="trending-up" class="feather-sm"></i>
-                    היום
-                </p>
-            </div>
-        </div>
-    </div>
-    
-    <div class="col-md-3 mb-3">
-        <div class="card stats-card h-100 bg-light">
-            <div class="card-body">
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h6 class="card-subtitle text-muted">הודעות שנשלחו</h6>
-                    <div class="stats-icon bg-success text-white rounded-circle p-2">
-                        <i data-feather="send" style="width: 18px; height: 18px;"></i>
-                    </div>
-                </div>
-                <h2 class="display-6 fw-bold mb-1">{{ analytics.messages_sent }}</h2>
-                <p class="text-success small mb-0">
-                    <i data-feather="trending-up" class="feather-sm"></i>
-                    היום
-                </p>
-            </div>
-        </div>
-    </div>
-    
-    <div class="col-md-3 mb-3">
-        <div class="card stats-card h-100 bg-light">
-            <div class="card-body">
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h6 class="card-subtitle text-muted">אנשי קשר רשומים</h6>
-                    <div class="stats-icon bg-info text-white rounded-circle p-2">
-                        <i data-feather="users" style="width: 18px; height: 18px;"></i>
-                    </div>
-                </div>
-                <h2 class="display-6 fw-bold mb-1">{{ total_numbers }}</h2>
-                <p class="text-info small mb-0">
-                    <i data-feather="phone" class="feather-sm"></i>
-                    מספרי טלפון
-                </p>
-            </div>
-        </div>
-    </div>
-    
-    <div class="col-md-3 mb-3">
-        <div class="card stats-card h-100 bg-light">
-            <div class="card-body">
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h6 class="card-subtitle text-muted">זמן תגובה ממוצע</h6>
-                    <div class="stats-icon bg-warning text-white rounded-circle p-2">
-                        <i data-feather="clock" style="width: 18px; height: 18px;"></i>
-                    </div>
-                </div>
-                <h2 class="display-6 fw-bold mb-1">
-                    {% if analytics.average_response_time %}
-                        {{ (analytics.average_response_time / 60)|round(1) }}m
-                    {% else %}
-                        -
-                    {% endif %}
-                </h2>
-                <p class="text-warning small mb-0">
-                    <i data-feather="trending-down" class="feather-sm"></i>
-                    דקות
-                </p>
-            </div>
-        </div>
-    </div>
-</div>
+
 
 <!-- Recent Activities Section -->
 <div class="row mb-4">

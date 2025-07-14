@@ -189,6 +189,9 @@ def register_routes(app):
             Appointment.status.in_(['scheduled', 'confirmed'])
         ).count()
         
+        # Get active campaigns
+        active_campaigns = Campaign.query.filter_by(status='active').limit(3).all()
+        
         return render_template(
             'dashboard.html', 
             analytics=analytics,
@@ -201,7 +204,9 @@ def register_routes(app):
             active_quotes=active_quotes,
             pending_orders=pending_orders,
             upcoming_appointments=upcoming_appointments,
-            total_products=total_products
+            total_products=total_products,
+            active_campaigns=active_campaigns,
+            today=today
         )
     
     
