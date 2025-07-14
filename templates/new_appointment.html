@@ -1,54 +1,84 @@
 {% extends "layout.html" %}
 
-{% block title %}פגישה חדשה עם {{ customer.name }}{% endblock %}
-
 {% block content %}
-<div class="container mt-4">
-    <div class="row mb-3">
-        <div class="col-md-12">
-            <nav aria-label="breadcrumb">
-                <ol class="breadcrumb">
-                    <li class="breadcrumb-item"><a href="{{ url_for('customer_detail', customer_id=customer.id) }}">פרטי לקוח: {{ customer.name }}</a></li>
-                    <li class="breadcrumb-item active" aria-current="page">פגישה חדשה</li>
-                </ol>
-            </nav>
-        </div>
-    </div>
-    
+<div class="container-fluid">
     <div class="row">
-        <div class="col-md-12">
-            <div class="card shadow mb-4">
-                <div class="card-header">
-                    <h4 class="m-0 fw-bold">קביעת פגישה חדשה</h4>
-                </div>
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1>פגישה חדשה</h1>
+                <a href="{{ url_for('appointments_page') }}" class="btn btn-secondary">
+                    <i data-feather="arrow-left" class="me-2"></i> חזרה לפגישות
+                </a>
+            </div>
+            
+            <div class="card">
                 <div class="card-body">
-                    <form action="{{ url_for('new_appointment', customer_id=customer.id) }}" method="post">
-                        <div class="row mb-3">
+                    <form method="POST" action="{{ url_for('new_appointment_page') }}">
+                        <div class="row">
                             <div class="col-md-6">
-                                <div class="form-group mb-3">
-                                    <label for="title">כותרת הפגישה <span class="text-danger">*</span></label>
-                                    <input type="text" class="form-control" id="title" name="title" required>
+                                <div class="mb-3">
+                                    <label for="customer_id" class="form-label">לקוח</label>
+                                    <select class="form-select" name="customer_id" id="customer_id" required>
+                                        <option value="">בחר לקוח</option>
+                                        {% for customer in customers %}
+                                        <option value="{{ customer.id }}">{{ customer.name }}</option>
+                                        {% endfor %}
+                                    </select>
                                 </div>
-                                
-                                <div class="form-group mb-3">
-                                    <label for="description">תיאור</label>
-                                    <textarea class="form-control" id="description" name="description" rows="3"></textarea>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="title" class="form-label">כותרת הפגישה</label>
+                                    <input type="text" class="form-control" name="title" id="title" required placeholder="הכנס כותרת הפגישה">
                                 </div>
-                                
-                                <div class="form-group mb-3">
-                                    <label for="business_category">קטגוריה עסקית</label>
-                                    <select class="form-select" id="business_category" name="business_category">
-                                        <option value="{{ customer.business_category }}" selected>
-                                            {% if customer.business_category == 'real_estate' %}
-                                                נדל"ן
-                                            {% elif customer.business_category == 'web_development' %}
-                                                פיתוח אתרים
-                                            {% elif customer.business_category == 'education' %}
-                                                הדרכות
-                                            {% else %}
-                                                {{ customer.business_category }}
-                                            {% endif %}
-                                        </option>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="start_time" class="form-label">תאריך ושעת התחלה</label>
+                                    <input type="datetime-local" class="form-control" name="start_time" id="start_time" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="end_time" class="form-label">תאריך ושעת סיום</label>
+                                    <input type="datetime-local" class="form-control" name="end_time" id="end_time" required>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="location" class="form-label">מיקום</label>
+                                    <input type="text" class="form-control" name="location" id="location" placeholder="כתובת פיזית או תיאור מיקום">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="meeting_link" class="form-label">קישור לפגישה וירטואלית</label>
+                                    <input type="url" class="form-control" name="meeting_link" id="meeting_link" placeholder="https://zoom.us/j/123456789">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="status" class="form-label">סטטוס</label>
+                                    <select class="form-select" name="status" id="status">
+                                        <option value="scheduled">מתוכנן</option>
+                                        <option value="confirmed">אושר</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="business_category" class="form-label">קטגוריה עסקית</label>
+                                    <select class="form-select" name="business_category" id="business_category">
+                                        <option value="">בחר קטגוריה</option>
                                         <option value="real_estate">נדל"ן</option>
                                         <option value="web_development">פיתוח אתרים</option>
                                         <option value="education">הדרכות</option>
@@ -56,57 +86,22 @@
                                     </select>
                                 </div>
                             </div>
-                            
-                            <div class="col-md-6">
-                                <div class="form-group mb-3">
-                                    <label for="start_date">תאריך <span class="text-danger">*</span></label>
-                                    <input type="date" class="form-control" id="start_date" name="start_date" required>
-                                </div>
-                                
-                                <div class="form-group mb-3">
-                                    <label for="start_time">שעה <span class="text-danger">*</span></label>
-                                    <input type="time" class="form-control" id="start_time" name="start_time" required>
-                                </div>
-                                
-                                <div class="form-group mb-3">
-                                    <label for="duration_minutes">משך (דקות)</label>
-                                    <input type="number" class="form-control" id="duration_minutes" name="duration_minutes" value="60" min="15" step="15">
-                                </div>
-                            </div>
                         </div>
                         
-                        <div class="row mb-3">
-                            <div class="col-md-6">
-                                <div class="form-group mb-3">
-                                    <label for="location">מיקום</label>
-                                    <input type="text" class="form-control" id="location" name="location" placeholder="למשל: משרד בתל אביב, בית הלקוח, וכו'">
-                                </div>
-                            </div>
-                            
-                            <div class="col-md-6">
-                                <div class="form-group mb-3">
-                                    <label for="meeting_link">קישור פגישה מקוונת</label>
-                                    <input type="url" class="form-control" id="meeting_link" name="meeting_link" placeholder="https://zoom.us/j/...">
-                                </div>
-                            </div>
+                        <div class="mb-3">
+                            <label for="description" class="form-label">תיאור</label>
+                            <textarea class="form-control" name="description" id="description" rows="3" placeholder="תיאור הפגישה, נושאים לדיון, וכו'"></textarea>
                         </div>
                         
-                        <div class="form-group mb-3">
-                            <label for="notes">הערות פנימיות</label>
-                            <textarea class="form-control" id="notes" name="notes" rows="3"></textarea>
-                            <small class="text-muted">הערות אלו לשימוש פנימי בלבד ולא יישלחו ללקוח</small>
+                        <div class="mb-3">
+                            <label for="notes" class="form-label">הערות</label>
+                            <textarea class="form-control" name="notes" id="notes" rows="3" placeholder="הערות נוספות"></textarea>
                         </div>
                         
-                        <div class="form-check mb-3">
-                            <input class="form-check-input" type="checkbox" id="send_reminder" name="send_reminder">
-                            <label class="form-check-label" for="send_reminder">
-                                שלח תזכורת SMS לפני הפגישה
-                            </label>
-                        </div>
-                        
-                        <div class="d-flex justify-content-between mt-4">
-                            <a href="{{ url_for('customer_detail', customer_id=customer.id) }}" class="btn btn-outline-secondary">ביטול</a>
-                            <button type="submit" class="btn btn-primary">שמור פגישה</button>
+                        <div class="text-end">
+                            <button type="submit" class="btn btn-primary">
+                                <i data-feather="check" class="me-2"></i> צור פגישה
+                            </button>
                         </div>
                     </form>
                 </div>
@@ -116,20 +111,28 @@
 </div>
 
 <script>
-    document.addEventListener('DOMContentLoaded', function() {
-        // Set default date to today
-        const today = new Date();
-        const dateStr = today.toISOString().slice(0, 10);
-        document.getElementById('start_date').value = dateStr;
-        
-        // Set default time to current hour + 1
-        let hours = today.getHours() + 1;
-        const minutes = Math.round(today.getMinutes() / 15) * 15;
-        
-        // Format hours and minutes to have leading zeros
-        const hoursStr = hours.toString().padStart(2, '0');
-        const minutesStr = minutes.toString().padStart(2, '0');
-        document.getElementById('start_time').value = `${hoursStr}:${minutesStr}`;
+document.addEventListener('DOMContentLoaded', function() {
+    const startTimeInput = document.getElementById('start_time');
+    const endTimeInput = document.getElementById('end_time');
+    
+    // Set default start time to next hour
+    const now = new Date();
+    now.setHours(now.getHours() + 1);
+    now.setMinutes(0);
+    startTimeInput.value = now.toISOString().slice(0, 16);
+    
+    // Set default end time to 1 hour after start time
+    const endTime = new Date(now);
+    endTime.setHours(endTime.getHours() + 1);
+    endTimeInput.value = endTime.toISOString().slice(0, 16);
+    
+    // Update end time when start time changes
+    startTimeInput.addEventListener('change', function() {
+        const startTime = new Date(this.value);
+        const endTime = new Date(startTime);
+        endTime.setHours(endTime.getHours() + 1);
+        endTimeInput.value = endTime.toISOString().slice(0, 16);
     });
+});
 </script>
 {% endblock %}

@@ -1,0 +1,88 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1>הצעות מחיר</h1>
+                <a href="{{ url_for('new_quote_page') }}" class="btn btn-primary">
+                    <i data-feather="plus" class="me-2"></i> הצעת מחיר חדשה
+                </a>
+            </div>
+            
+            <div class="card">
+                <div class="card-body">
+                    {% if quotes %}
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>מספר הצעה</th>
+                                        <th>לקוח</th>
+                                        <th>כותרת</th>
+                                        <th>סכום</th>
+                                        <th>סטטוס</th>
+                                        <th>תאריך יצירה</th>
+                                        <th>תוקף עד</th>
+                                        <th>פעולות</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for quote in quotes %}
+                                    <tr>
+                                        <td>{{ quote.quote_number or quote.id }}</td>
+                                        <td>{{ quote.customer.name if quote.customer else 'לא ידוע' }}</td>
+                                        <td>{{ quote.title }}</td>
+                                        <td>₪{{ "%.2f"|format(quote.total) }}</td>
+                                        <td>
+                                            {% if quote.status == 'draft' %}
+                                                <span class="badge bg-secondary">טיוטה</span>
+                                            {% elif quote.status == 'sent' %}
+                                                <span class="badge bg-primary">נשלח</span>
+                                            {% elif quote.status == 'accepted' %}
+                                                <span class="badge bg-success">אושר</span>
+                                            {% elif quote.status == 'rejected' %}
+                                                <span class="badge bg-danger">נדחה</span>
+                                            {% elif quote.status == 'expired' %}
+                                                <span class="badge bg-warning">פג תוקף</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ quote.created_at.strftime('%d/%m/%Y') }}</td>
+                                        <td>{{ quote.valid_until.strftime('%d/%m/%Y') if quote.valid_until else 'לא הוגדר' }}</td>
+                                        <td>
+                                            <a href="{{ url_for('view_quote', quote_id=quote.id) }}" class="btn btn-sm btn-outline-primary">
+                                                <i data-feather="eye"></i>
+                                            </a>
+                                            <a href="{{ url_for('edit_quote', quote_id=quote.id) }}" class="btn btn-sm btn-outline-secondary">
+                                                <i data-feather="edit"></i>
+                                            </a>
+                                            {% if quote.status != 'accepted' %}
+                                            <form method="POST" action="{{ url_for('delete_quote_route', quote_id=quote.id) }}" class="d-inline" onsubmit="return confirm('האם אתה בטוח שברצונך למחוק הצעת מחיר זו?');">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                    <i data-feather="trash"></i>
+                                                </button>
+                                            </form>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i data-feather="file-text" class="text-muted mb-3" style="width: 64px; height: 64px;"></i>
+                            <h5 class="text-muted">אין הצעות מחיר</h5>
+                            <p class="text-muted">לא נמצאו הצעות מחיר במערכת</p>
+                            <a href="{{ url_for('new_quote_page') }}" class="btn btn-primary">
+                                <i data-feather="plus" class="me-2"></i> צור הצעת מחיר ראשונה
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

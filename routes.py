@@ -3030,6 +3030,80 @@ def register_routes(app):
 
     
     
+    # Quotes List Page
+    @app.route('/quotes', methods=['GET'])
+    def quotes_page():
+        """View all quotes"""
+        try:
+            quotes = Quote.query.order_by(Quote.created_at.desc()).all()
+            return render_template('quotes.html', quotes=quotes)
+        except Exception as e:
+            flash(f'שגיאה בטעינת הצעות המחיר: {str(e)}', 'danger')
+            return redirect(url_for('index'))
+    
+    @app.route('/quotes/new', methods=['GET'])
+    def new_quote_page():
+        """New quote creation page"""
+        try:
+            customers = Customer.query.all()
+            products = Product.query.filter_by(is_active=True).all()
+            return render_template('new_quote.html', customers=customers, products=products)
+        except Exception as e:
+            flash(f'שגיאה בטעינת דף הצעת מחיר חדשה: {str(e)}', 'danger')
+            return redirect(url_for('quotes_page'))
+    
+    # Orders List Page
+    @app.route('/orders', methods=['GET'])
+    def orders_page():
+        """View all orders"""
+        try:
+            orders = Order.query.order_by(Order.created_at.desc()).all()
+            return render_template('orders.html', orders=orders)
+        except Exception as e:
+            flash(f'שגיאה בטעינת ההזמנות: {str(e)}', 'danger')
+            return redirect(url_for('index'))
+    
+    @app.route('/orders/new', methods=['GET'])
+    def new_order_page():
+        """New order creation page"""
+        try:
+            customers = Customer.query.all()
+            products = Product.query.filter_by(is_active=True).all()
+            return render_template('new_order.html', customers=customers, products=products)
+        except Exception as e:
+            flash(f'שגיאה בטעינת דף הזמנה חדשה: {str(e)}', 'danger')
+            return redirect(url_for('orders_page'))
+    
+    # Appointments List Page
+    @app.route('/appointments', methods=['GET'])
+    def appointments_page():
+        """View all appointments"""
+        try:
+            appointments = Appointment.query.order_by(Appointment.start_time.desc()).all()
+            return render_template('appointments.html', appointments=appointments)
+        except Exception as e:
+            flash(f'שגיאה בטעינת הפגישות: {str(e)}', 'danger')
+            return redirect(url_for('index'))
+    
+    @app.route('/appointments/new', methods=['GET'])
+    def new_appointment_page():
+        """New appointment creation page"""
+        try:
+            customers = Customer.query.all()
+            return render_template('new_appointment.html', customers=customers)
+        except Exception as e:
+            flash(f'שגיאה בטעינת דף פגישה חדשה: {str(e)}', 'danger')
+            return redirect(url_for('appointments_page'))
+    
+    @app.route('/products/new', methods=['GET'])
+    def new_product_page():
+        """New product creation page"""
+        try:
+            return render_template('new_product.html')
+        except Exception as e:
+            flash(f'שגיאה בטעינת דף מוצר חדש: {str(e)}', 'danger')
+            return redirect(url_for('products_page'))
+
     # Order Routes
     @app.route('/order/<int:order_id>', methods=['GET'])
     def view_order(order_id):

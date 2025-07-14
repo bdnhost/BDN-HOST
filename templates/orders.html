@@ -1,0 +1,93 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1>הזמנות</h1>
+                <a href="{{ url_for('new_order_page') }}" class="btn btn-primary">
+                    <i data-feather="plus" class="me-2"></i> הזמנה חדשה
+                </a>
+            </div>
+            
+            <div class="card">
+                <div class="card-body">
+                    {% if orders %}
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>מספר הזמנה</th>
+                                        <th>לקוח</th>
+                                        <th>סכום</th>
+                                        <th>סטטוס</th>
+                                        <th>סטטוס תשלום</th>
+                                        <th>תאריך יצירה</th>
+                                        <th>תאריך השלמה</th>
+                                        <th>פעולות</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for order in orders %}
+                                    <tr>
+                                        <td>{{ order.order_number or order.id }}</td>
+                                        <td>{{ order.customer.name if order.customer else 'לא ידוע' }}</td>
+                                        <td>₪{{ "%.2f"|format(order.total) }}</td>
+                                        <td>
+                                            {% if order.status == 'pending' %}
+                                                <span class="badge bg-warning">ממתינה</span>
+                                            {% elif order.status == 'processing' %}
+                                                <span class="badge bg-primary">בעיבוד</span>
+                                            {% elif order.status == 'completed' %}
+                                                <span class="badge bg-success">הושלמה</span>
+                                            {% elif order.status == 'cancelled' %}
+                                                <span class="badge bg-danger">בוטלה</span>
+                                            {% elif order.status == 'refunded' %}
+                                                <span class="badge bg-secondary">הוחזרה</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if order.payment_status == 'paid' %}
+                                                <span class="badge bg-success">שולם</span>
+                                            {% elif order.payment_status == 'unpaid' %}
+                                                <span class="badge bg-danger">לא שולם</span>
+                                            {% elif order.payment_status == 'partial' %}
+                                                <span class="badge bg-warning">שולם חלקית</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ order.created_at.strftime('%d/%m/%Y') }}</td>
+                                        <td>{{ order.completed_at.strftime('%d/%m/%Y') if order.completed_at else 'לא הושלמה' }}</td>
+                                        <td>
+                                            <a href="{{ url_for('view_order', order_id=order.id) }}" class="btn btn-sm btn-outline-primary">
+                                                <i data-feather="eye"></i>
+                                            </a>
+                                            {% if order.status != 'completed' %}
+                                            <form method="POST" action="{{ url_for('delete_order_route', order_id=order.id) }}" class="d-inline" onsubmit="return confirm('האם אתה בטוח שברצונך למחוק הזמנה זו?');">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                    <i data-feather="trash"></i>
+                                                </button>
+                                            </form>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i data-feather="shopping-cart" class="text-muted mb-3" style="width: 64px; height: 64px;"></i>
+                            <h5 class="text-muted">אין הזמנות</h5>
+                            <p class="text-muted">לא נמצאו הזמנות במערכת</p>
+                            <a href="{{ url_for('new_order_page') }}" class="btn btn-primary">
+                                <i data-feather="plus" class="me-2"></i> צור הזמנה ראשונה
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

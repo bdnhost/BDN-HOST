@@ -140,10 +140,10 @@
             <div class="dashboard-card-title">הצעות מחיר</div>
             <div class="dashboard-card-subtitle">{{ active_quotes }} הצעות פעילות ממתינות לאישור</div>
             <div class="mt-3">
-                <a href="#" class="btn btn-info disabled">
+                <a href="{{ url_for('quotes_page') }}" class="btn btn-info">
                     <i data-feather="dollar-sign" class="me-1"></i> הצעות מחיר
                 </a>
-                <a href="#" class="btn btn-secondary mt-2 disabled">
+                <a href="{{ url_for('new_quote_page') }}" class="btn btn-secondary mt-2">
                     <i data-feather="plus-circle" class="me-1"></i> הצעה חדשה
                 </a>
             </div>
@@ -156,10 +156,10 @@
             <div class="dashboard-card-title">הזמנות</div>
             <div class="dashboard-card-subtitle">{{ pending_orders }} הזמנות ממתינות לטיפול</div>
             <div class="mt-3">
-                <a href="#" class="btn btn-success disabled">
+                <a href="{{ url_for('orders_page') }}" class="btn btn-success">
                     <i data-feather="package" class="me-1"></i> הזמנות
                 </a>
-                <a href="#" class="btn btn-secondary mt-2 disabled">
+                <a href="{{ url_for('new_order_page') }}" class="btn btn-secondary mt-2">
                     <i data-feather="plus-square" class="me-1"></i> הזמנה חדשה
                 </a>
             </div>
@@ -172,10 +172,10 @@
             <div class="dashboard-card-title">פגישות</div>
             <div class="dashboard-card-subtitle">{{ upcoming_appointments }} פגישות קרובות השבוע</div>
             <div class="mt-3">
-                <a href="#" class="btn btn-primary disabled">
+                <a href="{{ url_for('appointments_page') }}" class="btn btn-primary">
                     <i data-feather="calendar" class="me-1"></i> פגישות
                 </a>
-                <a href="#" class="btn btn-secondary mt-2 disabled">
+                <a href="{{ url_for('new_appointment_page') }}" class="btn btn-secondary mt-2">
                     <i data-feather="plus" class="me-1"></i> פגישה חדשה
                 </a>
             </div>
@@ -188,10 +188,10 @@
             <div class="dashboard-card-title">מוצרים</div>
             <div class="dashboard-card-subtitle">{{ total_products }} מוצרים ושירותים פעילים</div>
             <div class="mt-3">
-                <a href="#" class="btn btn-warning disabled">
+                <a href="{{ url_for('products_page') }}" class="btn btn-warning">
                     <i data-feather="shopping-bag" class="me-1"></i> מוצרים
                 </a>
-                <a href="#" class="btn btn-secondary mt-2 disabled">
+                <a href="{{ url_for('new_product_page') }}" class="btn btn-secondary mt-2">
                     <i data-feather="plus-circle" class="me-1"></i> מוצר חדש
                 </a>
             </div>
