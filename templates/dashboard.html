@@ -1438,6 +1438,57 @@
             });
         });
         
+        // Send Quick Reply
+        document.getElementById('send-quick-reply').addEventListener('click', function() {
+            const threadId = document.getElementById('quick-reply-thread-id').value;
+            const phoneNumber = document.getElementById('quick-reply-phone').value;
+            const message = document.getElementById('quick-reply-message').value;
+            
+            if (!message.trim()) {
+                showAlert('אנא הזן תוכן הודעה', 'warning');
+                return;
+            }
+            
+            // Show loading state
+            this.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> שולח...';
+            this.disabled = true;
+            
+            // Send the message
+            fetch('/send_sms', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: `thread_id=${threadId}&phone_number=${phoneNumber}&message=${encodeURIComponent(message)}`
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showAlert('הודעה נשלחה בהצלחה!', 'success');
+                    // Hide the modal
+                    bootstrap.Modal.getInstance(document.getElementById('quickReplyModal')).hide();
+                    // Clear the form
+                    document.getElementById('quick-reply-message').value = '';
+                    // Refresh the page to show the new message
+                    setTimeout(() => {
+                        location.reload();
+                    }, 1000);
+                } else {
+                    showAlert('שגיאה בשליחת ההודעה: ' + (data.message || 'שגיאה לא ידועה'), 'danger');
+                }
+            })
+            .catch(error => {
+                console.error('Error sending message:', error);
+                showAlert('שגיאה בתקשורת עם השרת', 'danger');
+            })
+            .finally(() => {
+                // Reset button
+                this.innerHTML = '<i data-feather="send" class="feather-sm me-1"></i> שלח';
+                this.disabled = false;
+                feather.replace();
+            });
+        });
+        
         // Bulk SMS form - recipient group toggle
         const recipientGroup = document.getElementById('recipient-group');
         const customRecipients = document.getElementById('custom-recipients');
