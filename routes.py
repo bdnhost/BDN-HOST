@@ -3746,4 +3746,79 @@ def register_routes(app):
                 'status': 'error',
                 'message': f'שגיאה בעיבוד הבקשה: {str(e)}'
             }), 500
+
+    @app.route('/send_sms', methods=['POST'])
+    @handle_db_session_errors
+    def send_sms():
+        """Send SMS message via quick reply"""
+        try:
+            # Get form data
+            thread_id = request.form.get('thread_id')
+            phone_number = request.form.get('phone_number')
+            message = request.form.get('message')
+            
+            if not all([thread_id, phone_number, message]):
+                return jsonify({
+                    'success': False,
+                    'message': 'חסרים פרטים נדרשים'
+                }), 400
+            
+            # Get thread
+            thread = Thread.query.get(thread_id)
+            if not thread:
+                return jsonify({
+                    'success': False,
+                    'message': 'שיחה לא נמצאה'
+                }), 404
+            
+            # Get phone number record
+            phone_record = PhoneNumber.query.filter_by(number=phone_number).first()
+            if not phone_record:
+                return jsonify({
+                    'success': False,
+                    'message': 'מספר טלפון לא נמצא'
+                }), 404
+            
+            # Send SMS using the SMS service
+            from services.sms_service import send_sms as send_sms_service
+            
+            try:
+                result = send_sms_service(phone_number, message)
+                
+                if result.get('success'):
+                    # Create outgoing message record
+                    outgoing_message = Message(
+                        thread_id=thread_id,
+                        sender_id=phone_record.id,
+                        content=message,
+                        direction='outgoing',
+                        status='sent'
+                    )
+                    db.session.add(outgoing_message)
+                    db.session.commit()
+                    
+                    return jsonify({
+                        'success': True,
+                        'message': 'הודעה נשלחה בהצלחה'
+                    })
+                else:
+                    error_message = result.get('error', 'שגיאה לא ידועה')
+                    return jsonify({
+                        'success': False,
+                        'message': f'שגיאה בשליחת SMS: {error_message}'
+                    }), 500
+                    
+            except Exception as e:
+                logger.error(f"Error sending SMS: {str(e)}")
+                return jsonify({
+                    'success': False,
+                    'message': f'שגיאה בשליחת SMS: {str(e)}'
+                }), 500
+                
+        except Exception as e:
+            logger.error(f"Error in send_sms endpoint: {str(e)}")
+            return jsonify({
+                'success': False,
+                'message': f'שגיאה בעיבוד הבקשה: {str(e)}'
+            }), 500
     
