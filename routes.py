@@ -3254,9 +3254,42 @@ def register_routes(app):
             flash(f'שגיאה בטעינת דף פגישה חדשה: {str(e)}', 'danger')
             return redirect(url_for('appointments_page'))
     
-    @app.route('/products/new', methods=['GET'])
+    @app.route('/products/new', methods=['GET', 'POST'])
     def new_product_page():
         """New product creation page"""
+        if request.method == 'POST':
+            try:
+                # Import here to avoid circular imports
+                from services.product_service import create_product
+                
+                # Get form data
+                name = request.form.get('name')
+                description = request.form.get('description', '')
+                price = float(request.form.get('price', 0))
+                category = request.form.get('category', '')
+                business_category = request.form.get('business_category', '')
+                
+                # Create product
+                product, error = create_product(
+                    name=name,
+                    description=description,
+                    price=price,
+                    category=category,
+                    business_category=business_category
+                )
+                
+                if not product:
+                    flash(f'שגיאה ביצירת מוצר: {error}', 'danger')
+                    return redirect(url_for('new_product_page'))
+                
+                flash('מוצר נוצר בהצלחה', 'success')
+                return redirect(url_for('products_page'))
+                
+            except Exception as e:
+                flash(f'שגיאה ביצירת מוצר: {str(e)}', 'danger')
+                return redirect(url_for('new_product_page'))
+        
+        # GET method
         try:
             return render_template('new_product.html')
         except Exception as e:
@@ -3267,20 +3300,50 @@ def register_routes(app):
     @app.route('/order/<int:order_id>', methods=['GET'])
     def view_order(order_id):
         """View order details"""
-        order = Order.query.get(order_id)
-        if not order:
-            flash('הזמנה לא נמצאה', 'error')
-            return redirect(url_for('customers_page'))
-        
-        # קבלת פרטי הלקוח ישירות מהמסד נתונים
-        customer = Customer.query.get(order.customer_id) 
-        if not customer:
-            flash('הלקוח המקושר להזמנה לא נמצא', 'error')
-            return redirect(url_for('customers_page'))
+        try:
+            order = Order.query.get_or_404(order_id)
+            return render_template('view_order.html', order=order)
+        except Exception as e:
+            flash(f'שגיאה בטעינת פרטי הזמנה: {str(e)}', 'danger')
+            return redirect(url_for('orders_page'))
+    
+    @app.route('/orders/<int:order_id>/status', methods=['POST'])
+    def update_order_status(order_id):
+        """Update order status via API"""
+        try:
+            order = Order.query.get_or_404(order_id)
+            data = request.get_json()
+            status = data.get('status')
             
-        # For now, just show an informational message
-        flash('צפייה בפרטי הזמנה תתאפשר בהמשך', 'info')
-        return redirect(url_for('customer_detail', customer_id=customer.id))
+            if status not in ['pending', 'processing', 'completed', 'cancelled']:
+                return jsonify({'success': False, 'error': 'סטטוס לא תקין'})
+            
+            order.status = status
+            order.updated_at = datetime.utcnow()
+            db.session.commit()
+            
+            return jsonify({'success': True})
+        except Exception as e:
+            return jsonify({'success': False, 'error': str(e)})
+    
+    @app.route('/orders/<int:order_id>/payment-status', methods=['POST'])
+    def update_order_payment_status(order_id):
+        """Update order payment status via API"""
+        try:
+            order = Order.query.get_or_404(order_id)
+            data = request.get_json()
+            payment_status = data.get('payment_status')
+            
+            if payment_status not in ['unpaid', 'paid', 'partial', 'refunded', 'failed']:
+                return jsonify({'success': False, 'error': 'סטטוס תשלום לא תקין'})
+            
+            order.payment_status = payment_status
+            order.updated_at = datetime.utcnow()
+            db.session.commit()
+            
+            return jsonify({'success': True})
+        except Exception as e:
+            return jsonify({'success': False, 'error': str(e)})
     
     @app.route('/quote/<int:quote_id>/create-order', methods=['GET', 'POST'])
     def create_order_from_quote_route(quote_id):

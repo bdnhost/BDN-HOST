@@ -52,25 +52,13 @@
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="mb-3">
-                                    <label for="location" class="form-label">מיקום</label>
-                                    <input type="text" class="form-control" name="location" id="location" placeholder="כתובת פיזית או תיאור מיקום">
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="mb-3">
-                                    <label for="meeting_link" class="form-label">קישור לפגישה וירטואלית</label>
-                                    <input type="url" class="form-control" name="meeting_link" id="meeting_link" placeholder="https://zoom.us/j/123456789">
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <div class="row">
-                            <div class="col-md-6">
-                                <div class="mb-3">
                                     <label for="status" class="form-label">סטטוס</label>
                                     <select class="form-select" name="status" id="status">
                                         <option value="scheduled">מתוכנן</option>
-                                        <option value="confirmed">אושר</option>
+                                        <option value="confirmed">מאושר</option>
+                                        <option value="cancelled">בוטל</option>
+                                        <option value="completed">הושלם</option>
+                                        <option value="rescheduled">נדחה</option>
                                     </select>
                                 </div>
                             </div>
@@ -89,13 +77,28 @@
                         </div>
                         
                         <div class="mb-3">
-                            <label for="description" class="form-label">תיאור</label>
-                            <textarea class="form-control" name="description" id="description" rows="3" placeholder="תיאור הפגישה, נושאים לדיון, וכו'"></textarea>
+                            <label for="description" class="form-label">תיאור הפגישה</label>
+                            <textarea class="form-control" name="description" id="description" rows="3" placeholder="תיאור מפורט של הפגישה"></textarea>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="location" class="form-label">מיקום</label>
+                                    <input type="text" class="form-control" name="location" id="location" placeholder="כתובת או מיקום הפגישה">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="meeting_link" class="form-label">קישור לפגישה וירטואלית</label>
+                                    <input type="url" class="form-control" name="meeting_link" id="meeting_link" placeholder="https://zoom.us/j/123456789">
+                                </div>
+                            </div>
                         </div>
                         
                         <div class="mb-3">
                             <label for="notes" class="form-label">הערות</label>
-                            <textarea class="form-control" name="notes" id="notes" rows="3" placeholder="הערות נוספות"></textarea>
+                            <textarea class="form-control" name="notes" id="notes" rows="3" placeholder="הערות פנימיות"></textarea>
                         </div>
                         
                         <div class="text-end">
@@ -115,13 +118,13 @@ document.addEventListener('DOMContentLoaded', function() {
     const startTimeInput = document.getElementById('start_time');
     const endTimeInput = document.getElementById('end_time');
     
-    // Set default start time to next hour
+    // Set default start time to current time + 1 hour
     const now = new Date();
     now.setHours(now.getHours() + 1);
     now.setMinutes(0);
     startTimeInput.value = now.toISOString().slice(0, 16);
     
-    // Set default end time to 1 hour after start time
+    // Set default end time to start time + 1 hour
     const endTime = new Date(now);
     endTime.setHours(endTime.getHours() + 1);
     endTimeInput.value = endTime.toISOString().slice(0, 16);

@@ -13,7 +13,7 @@
             
             <div class="card">
                 <div class="card-body">
-                    <form method="POST" action="{{ url_for('create_product_route') }}">
+                    <form method="POST" action="{{ url_for('new_product_page') }}">
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="mb-3">
@@ -23,29 +23,8 @@
                             </div>
                             <div class="col-md-6">
                                 <div class="mb-3">
-                                    <label for="sku" class="form-label">קוד מוצר (SKU)</label>
-                                    <input type="text" class="form-control" name="sku" id="sku" placeholder="קוד מוצר ייחודי">
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <div class="row">
-                            <div class="col-md-4">
-                                <div class="mb-3">
-                                    <label for="price" class="form-label">מחיר (₪)</label>
-                                    <input type="number" class="form-control" name="price" id="price" required min="0" step="0.01" placeholder="0.00">
-                                </div>
-                            </div>
-                            <div class="col-md-4">
-                                <div class="mb-3">
-                                    <label for="cost" class="form-label">עלות (₪)</label>
-                                    <input type="number" class="form-control" name="cost" id="cost" min="0" step="0.01" placeholder="0.00">
-                                </div>
-                            </div>
-                            <div class="col-md-4">
-                                <div class="mb-3">
-                                    <label for="tax_rate" class="form-label">מע"מ (%)</label>
-                                    <input type="number" class="form-control" name="tax_rate" id="tax_rate" value="17" min="0" max="100" step="0.01">
+                                    <label for="price" class="form-label">מחיר</label>
+                                    <input type="number" class="form-control" name="price" id="price" step="0.01" min="0" required placeholder="0.00">
                                 </div>
                             </div>
                         </div>
@@ -54,13 +33,15 @@
                             <div class="col-md-6">
                                 <div class="mb-3">
                                     <label for="category" class="form-label">קטגוריה</label>
-                                    <select class="form-select" name="category" id="category" required>
+                                    <select class="form-select" name="category" id="category">
                                         <option value="">בחר קטגוריה</option>
-                                        <option value="real_estate">נדל"ן</option>
-                                        <option value="web_development">פיתוח אתרים</option>
-                                        <option value="education">הדרכות</option>
+                                        <option value="service">שירות</option>
+                                        <option value="product">מוצר</option>
                                         <option value="consultation">ייעוץ</option>
-                                        <option value="general">כללי</option>
+                                        <option value="training">הדרכה</option>
+                                        <option value="software">תוכנה</option>
+                                        <option value="hardware">חומרה</option>
+                                        <option value="other">אחר</option>
                                     </select>
                                 </div>
                             </div>
@@ -79,36 +60,8 @@
                         </div>
                         
                         <div class="mb-3">
-                            <label for="description" class="form-label">תיאור</label>
+                            <label for="description" class="form-label">תיאור המוצר</label>
                             <textarea class="form-control" name="description" id="description" rows="4" placeholder="תיאור מפורט של המוצר או השירות"></textarea>
-                        </div>
-                        
-                        <div class="mb-3">
-                            <label for="notes" class="form-label">הערות</label>
-                            <textarea class="form-control" name="notes" id="notes" rows="3" placeholder="הערות נוספות"></textarea>
-                        </div>
-                        
-                        <div class="row">
-                            <div class="col-md-6">
-                                <div class="mb-3">
-                                    <div class="form-check">
-                                        <input class="form-check-input" type="checkbox" name="is_service" id="is_service">
-                                        <label class="form-check-label" for="is_service">
-                                            זהו שירות (לא מוצר פיזי)
-                                        </label>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="mb-3">
-                                    <div class="form-check">
-                                        <input class="form-check-input" type="checkbox" name="is_active" id="is_active" checked>
-                                        <label class="form-check-label" for="is_active">
-                                            מוצר פעיל
-                                        </label>
-                                    </div>
-                                </div>
-                            </div>
                         </div>
                         
                         <div class="text-end">
