@@ -1395,24 +1395,34 @@
             })
             .then(response => response.json())
             .then(data => {
+                console.log('Response received:', data);
                 if (data.status === 'success') {
+                    console.log('Success! Response:', data.response);
+                    
                     // Hide analysis modal
-                    bootstrap.Modal.getInstance(document.getElementById('messageAnalysisModal')).hide();
+                    const analysisModal = bootstrap.Modal.getInstance(document.getElementById('messageAnalysisModal'));
+                    if (analysisModal) {
+                        analysisModal.hide();
+                    }
                     
-                    // Show quick reply modal with generated response
-                    const quickReplyModal = new bootstrap.Modal(document.getElementById('quickReplyModal'));
-                    document.getElementById('quick-reply-message').value = data.response;
-                    document.getElementById('quick-reply-thread-id').value = data.thread_id;
-                    document.getElementById('quick-reply-phone').value = data.phone_number;
-                    
-                    // Update character count
-                    const charCount = data.response.length;
-                    document.getElementById('quick-reply-char-count').textContent = `${charCount}/160 תווים`;
-                    
-                    quickReplyModal.show();
-                    
-                    showAlert('תשובה נוצרה בהצלחה!', 'success');
+                    // Wait a moment for the modal to hide, then show quick reply
+                    setTimeout(() => {
+                        // Show quick reply modal with generated response
+                        const quickReplyModal = new bootstrap.Modal(document.getElementById('quickReplyModal'));
+                        document.getElementById('quick-reply-message').value = data.response;
+                        document.getElementById('quick-reply-thread-id').value = data.thread_id;
+                        document.getElementById('quick-reply-phone').value = data.phone_number;
+                        
+                        // Update character count
+                        const charCount = data.response.length;
+                        document.getElementById('quick-reply-char-count').textContent = `${charCount}/160 תווים`;
+                        
+                        quickReplyModal.show();
+                        
+                        showAlert('תשובה נוצרה בהצלחה! הודעה מוכנה לשליחה.', 'success');
+                    }, 300);
                 } else {
+                    console.error('Error response:', data);
                     showAlert('שגיאה ביצירת התשובה: ' + (data.message || 'שגיאה לא ידועה'), 'danger');
                 }
             })

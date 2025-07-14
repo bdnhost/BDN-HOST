@@ -3716,8 +3716,7 @@ def register_routes(app):
                 # Use the auto-response service to generate response
                 response_text = get_auto_response(
                     message_content=original_message,
-                    analysis_data=context,
-                    business_category=context['business_category']
+                    analysis=context
                 )
                 
                 if not response_text:
