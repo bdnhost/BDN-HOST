@@ -35,7 +35,7 @@ class ModalManager {
         // הוסף event listeners
         this.setupEventListeners();
         
-        // בצע תיקון מחזורי
+        // בצע תיקון מחזורי (פחות תכוף)
         this.startPeriodicFix();
         
         console.log('Modal fix system initialized with', this.modals.size, 'modals');
