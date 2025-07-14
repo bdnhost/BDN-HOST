@@ -250,7 +250,7 @@
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ביטול</button>
-                <button type="button" class="btn btn-primary" id="createCampaignBtn">צור קמפיין</button>
+                <button type="button" class="btn btn-primary" id="createCampaignBtn" onclick="submitCampaignForm()">צור קמפיין</button>
             </div>
         </div>
     </div>
@@ -261,6 +261,29 @@
 {% block scripts %}
 <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
 <script>
+    // תיקון ייעודי לטופס קמפיין
+    function submitCampaignForm() {
+        const form = document.getElementById('createCampaignForm');
+        if (form) {
+            console.log('Submitting campaign form...');
+            
+            // וודא שהטופס פונקציונלי
+            const inputs = form.querySelectorAll('input, select, textarea');
+            inputs.forEach(input => {
+                input.style.pointerEvents = 'auto';
+                input.style.opacity = '1';
+                input.removeAttribute('disabled');
+            });
+            
+            // בדוק תקינות
+            if (form.checkValidity()) {
+                form.submit();
+            } else {
+                form.reportValidity();
+            }
+        }
+    }
+    
     document.addEventListener('DOMContentLoaded', function() {
         // Initialize bulk actions for campaigns table
         document.querySelectorAll('.campaign-table').forEach(function(table) {
@@ -271,6 +294,62 @@
         if (typeof feather !== 'undefined') {
             feather.replace();
         }
+        
+        // תיקון ייעודי לחלון קמפיין
+        const createCampaignModal = document.getElementById('createCampaignModal');
+        if (createCampaignModal) {
+            createCampaignModal.addEventListener('show.bs.modal', function() {
+                console.log('Campaign modal opening...');
+                
+                // תקן את כל השדות
+                const inputs = this.querySelectorAll('input, select, textarea');
+                inputs.forEach(input => {
+                    input.style.pointerEvents = 'auto';
+                    input.style.opacity = '1';
+                    input.style.cursor = 'text';
+                    input.removeAttribute('disabled');
+                    input.removeAttribute('readonly');
+                });
+                
+                // תקן כפתורים
+                const buttons = this.querySelectorAll('button');
+                buttons.forEach(btn => {
+                    btn.style.pointerEvents = 'auto';
+                    btn.style.opacity = '1';
+                    btn.style.cursor = 'pointer';
+                });
+            });
+        }
+        
+        // תיקון לתזמון
+        document.getElementById('campaignSchedule').addEventListener('change', function() {
+            const scheduleOptions = document.getElementById('scheduleOptions');
+            if (this.checked) {
+                scheduleOptions.classList.remove('d-none');
+            } else {
+                scheduleOptions.classList.add('d-none');
+            }
+        });
+        
+        // תיקון לאפשרויות לידים
+        document.getElementById('targetLeads').addEventListener('change', function() {
+            const leadOptions = document.getElementById('leadOptions');
+            if (this.checked) {
+                leadOptions.classList.remove('d-none');
+            } else {
+                leadOptions.classList.add('d-none');
+            }
+        });
+        
+        // תיקון לאפשרויות לקוחות
+        document.getElementById('targetCustomers').addEventListener('change', function() {
+            const customerOptions = document.getElementById('customerOptions');
+            if (this.checked) {
+                customerOptions.classList.remove('d-none');
+            } else {
+                customerOptions.classList.add('d-none');
+            }
+        });
         
         // Add bulk delete functionality to the 'cancel campaign' button in each row
         document.querySelectorAll('.text-danger').forEach(function(link) {
