@@ -62,7 +62,7 @@ logger = setup_logger()
 DB_PATH = "sms_messages.db"
 
 # הגדרות עבור מערכת העיקרית
-DEFAULT_MAIN_SYSTEM_URL = "http://localhost:5000/api/external/receive-message"
+DEFAULT_MAIN_SYSTEM_URL = "http://localhost:5000/receive_sms"
 DEFAULT_MAIN_SYSTEM_API_KEY = ""  # יש למלא את ה-API key במשתנה סביבה
 DEFAULT_PORT = 5555
 
