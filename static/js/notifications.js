@@ -180,6 +180,11 @@ function notifyNewMessage(messageData) {
         `התקבלה הודעה חדשה מ-${sender}`,
         'primary'
     );
+    
+    // Show popup notification if available
+    if (typeof popupNotifications !== 'undefined') {
+        popupNotifications.showSMSNotification(content, sender);
+    }
 }
 
 /**
@@ -210,6 +215,15 @@ function notifyNewLead(leadData) {
         `ליד חדש נרשם למערכת: ${name}`,
         'success'
     );
+    
+    // Show popup notification if available
+    if (typeof popupNotifications !== 'undefined') {
+        popupNotifications.showLeadNotification({
+            name: name,
+            phoneNumber: phone,
+            businessCategory: leadData.business_category || 'כללי'
+        });
+    }
 }
 
 /**

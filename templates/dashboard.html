@@ -59,6 +59,9 @@
                                         <i data-feather="play"></i> הפעל מענה אוטומטי
                                     {% endif %}
                                 </button>
+                                <button class="btn btn-outline-info btn-sm d-flex justify-content-center gap-1 mt-2" onclick="testNotification()">
+                                    <i data-feather="bell"></i> בדוק התראות
+                                </button>
                             </div>
                         </div>
                     </div>
@@ -1648,6 +1651,78 @@
         // Initialize all feather icons
         feather.replace();
         
+        // Initialize popup notifications
+        if (typeof popupNotifications !== 'undefined') {
+            console.log('Popup notifications system ready');
+        }
+        
+        // Notification control functions
+        window.toggleNotificationSound = function() {
+            if (typeof popupNotifications !== 'undefined') {
+                popupNotifications.toggleSound();
+                const soundText = document.getElementById('sound-toggle-text');
+                if (soundText) {
+                    soundText.textContent = popupNotifications.settings.soundEnabled ? 'השתק צלילים' : 'הפעל צלילים';
+                }
+            }
+        };
+        
+        window.toggleNotificationAutoHide = function() {
+            if (typeof popupNotifications !== 'undefined') {
+                popupNotifications.toggleAutoHide();
+                const autoHideText = document.getElementById('autohide-toggle-text');
+                if (autoHideText) {
+                    autoHideText.textContent = popupNotifications.settings.autoHide ? 'בטל הסתרה אוטומטית' : 'הפעל הסתרה אוטומטית';
+                }
+            }
+        };
+        
+        window.clearAllNotifications = function() {
+            if (typeof popupNotifications !== 'undefined') {
+                popupNotifications.clearAll();
+                showAlert('כל ההתראות נוקו', 'info');
+            }
+        };
+        
+        window.testNotification = function() {
+            if (typeof popupNotifications !== 'undefined') {
+                popupNotifications.showSMSNotification('זוהי הודעת בדיקה של מערכת ההתראות', '050-1234567');
+            }
+        };
+        
+        // Override existing notification handlers to include popup notifications
+        const originalNotifyNewMessage = window.notifyNewMessage;
+        window.notifyNewMessage = function(messageData) {
+            // Call original handler
+            if (originalNotifyNewMessage) {
+                originalNotifyNewMessage(messageData);
+            }
+            
+            // Add popup notification
+            if (typeof popupNotifications !== 'undefined') {
+                const content = messageData.content || messageData.message || 'הודעה חדשה';
+                const sender = messageData.sender_phone || messageData.phone_number || messageData.from || 'מספר לא ידוע';
+                popupNotifications.showSMSNotification(content, sender);
+            }
+        };
+        
+        const originalNotifyNewLead = window.notifyNewLead;
+        window.notifyNewLead = function(leadData) {
+            // Call original handler
+            if (originalNotifyNewLead) {
+                originalNotifyNewLead(leadData);
+            }
+            
+            // Add popup notification
+            if (typeof popupNotifications !== 'undefined') {
+                popupNotifications.showLeadNotification({
+                    name: leadData.name || 'ליד חדש',
+                    phoneNumber: leadData.phone_number || leadData.phone || 'מספר לא ידוע',
+                    businessCategory: leadData.business_category || 'כללי'
+                });
+            }
+        };
+        
         // פונקציה לשליחת הודעות קבוצתיות
         window.submitBulkSmsForm = function() {
             const form = document.getElementById('bulk-sms-form');
@@ -1672,4 +1747,8 @@
         }
     });
 </script>
+
+<!-- Popup Notifications Script -->
+<script src="{{ url_for('static', filename='js/popup-notifications.js') }}"></script>
+
 {% endblock %}
