@@ -608,11 +608,11 @@ def add_filtered_recipients_to_campaign(campaign_id, recipient_type='leads', bus
             customer_query = customer_query.filter(Customer.status.in_(statuses))
     
     # Apply interest level filter if provided
-    if interest_min is not None:
+    if interest_min is not None and interest_min != '':
         if recipient_type in ['leads', 'all']:
             lead_query = lead_query.filter(Lead.interest_level >= interest_min)
     
-    if interest_max is not None:
+    if interest_max is not None and interest_max != '':
         if recipient_type in ['leads', 'all']:
             lead_query = lead_query.filter(Lead.interest_level <= interest_max)
     

@@ -1766,12 +1766,18 @@ def register_routes(app):
             max_recipients = request.form.get('max_recipients')
             
             # Transform parameters as needed
-            if interest_min:
+            if interest_min and interest_min.strip():
                 interest_min = int(interest_min)
-            if interest_max:
+            else:
+                interest_min = None
+            if interest_max and interest_max.strip():
                 interest_max = int(interest_max)
-            if max_recipients:
+            else:
+                interest_max = None
+            if max_recipients and max_recipients.strip():
                 max_recipients = int(max_recipients)
+            else:
+                max_recipients = None
             
             # Apply filters and add recipients
             added_count = add_filtered_recipients_to_campaign(
