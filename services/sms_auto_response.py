@@ -84,7 +84,7 @@ def get_auto_response(message_content, analysis=None, ticket_id=None):
 ⏰ תוקף ההצעה: {quote.valid_until.strftime('%d/%m/%Y')}
 
 👀 לצפיה בהצעה המלאה:
-https://ai-message-analytics-yaaqovb.replit.app/quote/{quote_id}
+https://3a34dfb4-303b-416e-974e-c7b867296333-00-328f3yh68mqi4.spock.replit.dev/quote/{quote_id}
 
 ההצעה כוללת פירוט מלא של כל השירותים והעלויות.
 
