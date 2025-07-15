@@ -176,7 +176,8 @@ def register_routes(app):
             auto_response_enabled = auto_response_setting.value.lower() in ('true', '1', 't')
         
         # Get statistics for new modules
-        active_quotes = Quote.query.filter_by(status='pending').count()
+        from models import PriceQuote
+        active_quotes = PriceQuote.query.filter(PriceQuote.status.in_(['pending', 'sent'])).count()
         pending_orders = Order.query.filter_by(status='pending').count()
         total_products = Product.query.filter_by(is_active=True).count()
         
@@ -3078,11 +3079,12 @@ def register_routes(app):
     
     # Quotes List Page
     @app.route('/quotes', methods=['GET'])
+    @login_required
     def quotes_page():
         """View all quotes"""
         try:
-            quotes = Quote.query.order_by(Quote.created_at.desc()).all()
-            return render_template('quotes.html', quotes=quotes)
+            quotes = PriceQuote.query.order_by(PriceQuote.created_at.desc()).all()
+            return render_template('admin_quotes.html', quotes=quotes)
         except Exception as e:
             flash(f'שגיאה בטעינת הצעות המחיר: {str(e)}', 'danger')
             return redirect(url_for('index'))
