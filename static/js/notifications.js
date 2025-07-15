@@ -185,6 +185,12 @@ function notifyNewMessage(messageData) {
     if (typeof popupNotifications !== 'undefined') {
         popupNotifications.showSMSNotification(content, sender);
     }
+    
+    // Update notification indicator
+    if (typeof window.notificationIndicator !== 'undefined') {
+        window.notificationIndicator.incrementCounter();
+        console.log('Notification indicator updated for new message');
+    }
 }
 
 /**
@@ -223,6 +229,12 @@ function notifyNewLead(leadData) {
             phoneNumber: phone,
             businessCategory: leadData.business_category || 'כללי'
         });
+    }
+    
+    // Update notification indicator
+    if (typeof window.notificationIndicator !== 'undefined') {
+        window.notificationIndicator.incrementCounter();
+        console.log('Notification indicator updated for new lead');
     }
 }
 

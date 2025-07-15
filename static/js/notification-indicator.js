@@ -19,42 +19,58 @@ class NotificationIndicator {
         // Update display
         this.updateDisplay();
         
-        // Bind events
-        this.bindEvents();
+        // Bind events after a short delay to ensure other scripts are loaded
+        setTimeout(() => {
+            this.bindEvents();
+        }, 100);
         
         console.log('Notification indicator initialized with counter:', this.messageCounter);
     }
 
     bindEvents() {
-        // Listen for new message events
-        if (typeof window.notifyNewMessage === 'function') {
-            const originalNotifyNewMessage = window.notifyNewMessage;
-            window.notifyNewMessage = (messageData) => {
-                // Call original handler
-                originalNotifyNewMessage(messageData);
-                
-                // Update indicator
-                this.incrementCounter();
-                
-                // Play sound
-                this.playNotificationSound();
-            };
-        }
-        
-        // Listen for new lead events
-        if (typeof window.notifyNewLead === 'function') {
-            const originalNotifyNewLead = window.notifyNewLead;
-            window.notifyNewLead = (leadData) => {
-                // Call original handler
-                originalNotifyNewLead(leadData);
-                
-                // Update indicator for leads too
-                this.incrementCounter();
-                
-                // Play sound
-                this.playNotificationSound();
-            };
-        }
+        // Wait for other scripts to load, then override notification functions
+        setTimeout(() => {
+            // Listen for new message events
+            if (typeof window.notifyNewMessage === 'function') {
+                const originalNotifyNewMessage = window.notifyNewMessage;
+                window.notifyNewMessage = (messageData) => {
+                    console.log('NotificationIndicator: New message received', messageData);
+                    
+                    // Call original handler
+                    originalNotifyNewMessage(messageData);
+                    
+                    // Update indicator
+                    this.incrementCounter();
+                    
+                    // Play sound
+                    this.playNotificationSound();
+                };
+                console.log('NotificationIndicator: Overrode notifyNewMessage');
+            } else {
+                console.log('NotificationIndicator: notifyNewMessage not found, will try again');
+                // Try again in 1 second
+                setTimeout(() => this.bindEvents(), 1000);
+                return;
+            }
+            
+            // Listen for new lead events
+            if (typeof window.notifyNewLead === 'function') {
+                const originalNotifyNewLead = window.notifyNewLead;
+                window.notifyNewLead = (leadData) => {
+                    console.log('NotificationIndicator: New lead received', leadData);
+                    
+                    // Call original handler
+                    originalNotifyNewLead(leadData);
+                    
+                    // Update indicator for leads too
+                    this.incrementCounter();
+                    
+                    // Play sound
+                    this.playNotificationSound();
+                };
+                console.log('NotificationIndicator: Overrode notifyNewLead');
+            }
+        }, 500);
     }
 
     updateDisplay() {
@@ -134,8 +150,11 @@ class NotificationIndicator {
     }
 }
 
-// Initialize the notification indicator
-window.notificationIndicator = new NotificationIndicator();
+// Initialize the notification indicator when DOM is ready
+document.addEventListener('DOMContentLoaded', function() {
+    window.notificationIndicator = new NotificationIndicator();
+    console.log('Global notification indicator initialized');
+});
 
 // Global functions for backward compatibility
 window.handleNotificationClick = function() {
