@@ -243,3 +243,41 @@ A comprehensive real-time notification system that provides visual and audio ale
 7. User clicks indicator → counter resets and navigates to dashboard
 
 This system provides immediate visual feedback for incoming messages and ensures users never miss important communications.
+
+## Campaign JSON Data Handling Fix (Added 2025-07-15)
+
+### Problem Resolved
+Fixed critical JSON serialization error: "the JSON object must be str, bytes or bytearray, not dict" when adding recipients to campaigns.
+
+### Root Cause
+The issue was caused by incorrect handling of JSON data for database storage. The system was using `json.dumps()` to convert dict objects to strings before storing them in `db.JSON` columns, but SQLAlchemy's JSON columns expect dict/list objects directly, not JSON strings.
+
+### Solution Implemented
+1. **New Function**: Created `safe_json_data()` function in `services/campaign_service.py` that:
+   - Returns dict/list objects directly for db.JSON columns
+   - Handles both dict and string inputs correctly
+   - Parses JSON strings back to dict objects when needed
+   - Wraps non-dict data in appropriate dict structure
+
+2. **Systematic Replacement**: Replaced all `json.dumps()` calls with `safe_json_data()` for:
+   - `CampaignRecipient.custom_fields` assignments
+   - Campaign recipient creation in all service functions
+   - Manual and filtered recipient addition processes
+
+3. **Database Compatibility**: Ensured proper data types for SQLAlchemy JSON columns:
+   - `custom_fields` column now receives dict objects directly
+   - No more double-encoding or string conversion issues
+   - Maintains backward compatibility with existing JSON data
+
+### Files Modified
+- `services/campaign_service.py` - Core fix implementation
+- `routes.py` - Added missing `/campaigns/new` route
+- `templates/create_campaign.html` - Created campaign creation template
+
+### Impact
+- Campaign recipient addition now works reliably
+- No more JSON serialization errors
+- Improved data integrity for campaign management
+- Enhanced user experience with proper error handling
+
+This fix ensures that all campaign functionality works correctly and resolves the persistent JSON handling issues that were affecting the campaign management system.
