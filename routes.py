@@ -9,7 +9,7 @@ from sqlalchemy import func, desc
 from app import db
 from models import PhoneNumber, Thread, Message, Response, Template, Analytics, Setting, Lead, Customer, Campaign, CampaignMessage, CampaignRecipient, SentCampaignMessage, Quote, Order, Appointment, Product, QuoteItem, OrderItem, User
 from forms import LoginForm, CreateAdminForm
-from services.sms_service import parse_incoming_sms, send_sms
+from services.sms_service import parse_incoming_sms, send_sms as send_sms_service
 from services.llm_service import analyze_message
 from services.sms_auto_response import get_auto_response
 from services.analytics_service import update_analytics
@@ -864,7 +864,7 @@ def register_routes(app):
                 final_message = template.render(template_vars)
             
             # Send the SMS via SMS4FREE
-            sms_result = send_sms(phone_number, final_message)
+            sms_result = send_sms_service(phone_number, final_message)
             
             if not sms_result or not sms_result.get('success'):
                 return jsonify({'status': 'error', 'message': 'Failed to send SMS'}), 500
