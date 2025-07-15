@@ -119,8 +119,18 @@
         }
         .status-pending { background: #fff3cd; color: #856404; }
         .status-approved { background: #d4edda; color: #155724; }
+        .status-accepted { background: #d4edda; color: #155724; }
         .status-declined { background: #f8d7da; color: #721c24; }
         .status-expired { background: #f8d7da; color: #721c24; }
+        .status-converted_to_order { background: #cce5ff; color: #004085; }
+        .btn-convert {
+            background: #007bff;
+            color: white;
+        }
+        .btn-convert:hover {
+            background: #0056b3;
+            transform: translateY(-2px);
+        }
     </style>
 </head>
 <body>
@@ -153,7 +163,13 @@
                     <span class="detail-label">סטטוס:</span>
                     <span class="detail-value">
                         <span class="status-badge status-{{ quote.status }}">
-                            {% if quote.status == 'pending' %}בהמתנה{% elif quote.status == 'approved' %}אושרה{% elif quote.status == 'declined' %}נדחתה{% elif quote.status == 'expired' %}פג תוקף{% endif %}
+                            {% if quote.status == 'pending' %}בהמתנה
+                            {% elif quote.status == 'approved' %}אושרה
+                            {% elif quote.status == 'accepted' %}מאושרת
+                            {% elif quote.status == 'declined' %}נדחתה
+                            {% elif quote.status == 'expired' %}פג תוקף
+                            {% elif quote.status == 'converted_to_order' %}הומרה להזמנה
+                            {% else %}{{ quote.status }}{% endif %}
                         </span>
                     </span>
                 </div>
@@ -202,11 +218,22 @@
             </div>
             
             <div class="action-buttons">
-                <button class="btn-custom btn-approve" onclick="approveQuote()">
+                <button class="btn-custom btn-approve" onclick="acceptQuote()">
                     ✅ אישור הצעה
                 </button>
                 <button class="btn-custom btn-decline" onclick="declineQuote()">
                     ❌ דחיית הצעה
+                </button>
+            </div>
+            {% elif quote.status == 'accepted' %}
+            <div style="background: #d4edda; padding: 20px; border-radius: 10px; text-align: center; color: #155724; margin-bottom: 20px;">
+                <strong>✅ הצעה זו אושרה בהצלחה!</strong><br>
+                נציג יצור איתך קשר בקרוב לתיאום הפרטים.
+            </div>
+            
+            <div class="action-buttons">
+                <button class="btn-custom btn-convert" onclick="convertToOrder()">
+                    🛒 המרה להזמנה
                 </button>
             </div>
             {% elif quote.status == 'approved' %}
@@ -224,14 +251,19 @@
                 <strong>⏰ הצעה זו פגה תוקף</strong><br>
                 יש לפנות לקבלת הצעה חדשה.
             </div>
+            {% elif quote.status == 'converted_to_order' %}
+            <div style="background: #cce5ff; padding: 20px; border-radius: 10px; text-align: center; color: #004085;">
+                <strong>🛒 הצעה זו הומרה להזמנה בהצלחה!</strong><br>
+                ההזמנה בהכנה ונעדכן אותך על התקדמות.
+            </div>
             {% endif %}
         </div>
     </div>
 
     <script>
-        function approveQuote() {
+        function acceptQuote() {
             if (confirm('האם אתה בטוח שברצונך לאשר הצעה זו?')) {
-                fetch('/quote/{{ quote.quote_id }}/approve', {
+                fetch('/quote/{{ quote.quote_id }}/accept', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -249,6 +281,30 @@
                 .catch(error => {
                     console.error('Error:', error);
                     alert('שגיאה באישור ההצעה');
+                });
+            }
+        }
+
+        function convertToOrder() {
+            if (confirm('האם אתה בטוח שברצונך להמיר הצעה זו להזמנה?')) {
+                fetch('/quote/{{ quote.quote_id }}/convert_to_order', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        alert('הצעה הומרה להזמנה בהצלחה! מספר הזמנה: ' + data.order_id);
+                        location.reload();
+                    } else {
+                        alert('שגיאה בהמרת ההצעה: ' + data.message);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('שגיאה בהמרת ההצעה להזמנה');
                 });
             }
         }

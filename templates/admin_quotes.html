@@ -41,9 +41,11 @@
                                             {% elif quote.status == 'pending' %}
                                                 <span class="badge bg-warning">ממתינה</span>
                                             {% elif quote.status == 'accepted' %}
-                                                <span class="badge bg-success">אושרה</span>
+                                                <span class="badge bg-success">מאושרת</span>
                                             {% elif quote.status == 'rejected' %}
                                                 <span class="badge bg-danger">נדחתה</span>
+                                            {% elif quote.status == 'converted_to_order' %}
+                                                <span class="badge bg-info">הומרה להזמנה</span>
                                             {% elif quote.status == 'expired' %}
                                                 <span class="badge bg-dark">פג תוקף</span>
                                             {% elif quote.status == 'viewed' %}
@@ -63,6 +65,11 @@
                                             <a href="{{ url_for('approve_quote', quote_id=quote.quote_id) }}" class="btn btn-sm btn-outline-success" title="אישור">
                                                 <i data-feather="check"></i>
                                             </a>
+                                            {% endif %}
+                                            {% if quote.status == 'accepted' %}
+                                            <button class="btn btn-sm btn-outline-primary" onclick="convertQuoteToOrder('{{ quote.quote_id }}')" title="המרה להזמנה">
+                                                <i data-feather="shopping-cart"></i>
+                                            </button>
                                             {% endif %}
                                         </td>
                                     </tr>
@@ -132,5 +139,29 @@
 <script>
     // Initialize Feather icons
     feather.replace();
+    
+    function convertQuoteToOrder(quoteId) {
+        if (confirm('האם אתה בטוח שברצונך להמיר הצעה זו להזמנה?')) {
+            fetch('/quote/' + quoteId + '/convert_to_order', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('הצעה הומרה להזמנה בהצלחה! מספר הזמנה: ' + data.order_id);
+                    location.reload();
+                } else {
+                    alert('שגיאה בהמרת ההצעה: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('שגיאה בהמרת ההצעה להזמנה');
+            });
+        }
+    }
 </script>
 {% endblock %}

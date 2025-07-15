@@ -244,6 +244,114 @@ def register_price_quote_routes(app):
             logger.error(f"שגיאה באישור הצעת מחיר {quote_id}: {str(e)}")
             return jsonify({'success': False, 'message': 'שגיאה באישור הצעת המחיר'})
     
+    @app.route('/quote/<quote_id>/convert_to_order', methods=['POST'])
+    def convert_quote_to_order(quote_id):
+        """
+        המרת הצעת מחיר להזמנה
+        
+        Args:
+            quote_id: מזהה הצעת המחיר
+        """
+        try:
+            # איתור הצעת המחיר
+            quote = PriceQuote.query.filter_by(quote_id=quote_id).first()
+            if not quote:
+                return jsonify({'success': False, 'message': 'הצעת המחיר לא נמצאה'})
+            
+            # בדיקת סטטוס - רק הצעות מאושרות יכולות להיות מומרות
+            if quote.status != 'accepted':
+                return jsonify({'success': False, 'message': 'ניתן להמיר רק הצעות מחיר מאושרות'})
+            
+            # בדיקה אם כבר קיימת הזמנה עבור הצעת מחיר זו
+            from models import Order
+            existing_order = Order.query.filter_by(quote_id=quote.id).first()
+            if existing_order:
+                return jsonify({
+                    'success': False, 
+                    'message': 'הצעת המחיר כבר הומרה להזמנה',
+                    'order_id': existing_order.id
+                })
+            
+            # יצירת הזמנה חדשה
+            order = Order()
+            order.quote_id = quote.id
+            order.customer_id = quote.customer_id
+            order.lead_id = quote.lead_id
+            order.phone_number_id = quote.phone_number_id
+            order.total_amount = quote.total_amount
+            order.currency = quote.currency
+            order.status = 'pending'
+            order.payment_status = 'pending'
+            order.created_at = datetime.utcnow()
+            order.updated_at = datetime.utcnow()
+            
+            # יצירת מזהה הזמנה
+            order.order_id = f"ORD-{datetime.utcnow().strftime('%Y%m%d-%H%M%S')}"
+            
+            db.session.add(order)
+            
+            # יצירת פריטי הזמנה מפריטי הצעת המחיר
+            from models import OrderItem
+            for quote_item in quote.sms_quote_items:
+                order_item = OrderItem()
+                order_item.order_id = order.id
+                order_item.name = quote_item.name
+                order_item.description = quote_item.description
+                order_item.quantity = quote_item.quantity
+                order_item.unit_price = quote_item.unit_price
+                order_item.total_price = quote_item.total_price
+                db.session.add(order_item)
+            
+            # עדכון סטטוס הצעת המחיר
+            quote.status = 'converted_to_order'
+            quote.converted_at = datetime.utcnow()
+            
+            db.session.commit()
+            
+            # שליחת הודעת אישור ללקוח
+            customer_name = ""
+            if quote.customer:
+                customer_name = quote.customer.name
+            elif quote.lead:
+                customer_name = quote.lead.name
+            
+            order_message = f"""
+🎉 מעולה {customer_name}!
+
+ההזמנה שלך נוצרה בהצלחה! 
+
+📋 מספר הזמנה: {order.order_id}
+💰 סכום: {order.total_amount:,.0f} {order.currency}
+📅 תאריך הזמנה: {order.created_at.strftime('%d/%m/%Y')}
+
+📦 סטטוס הזמנה: בהכנה
+💳 סטטוס תשלום: ממתין
+
+נתחיל בעבודה בהקדם! נעדכן אותך על התקדמות ההזמנה.
+
+יש שאלות? אנחנו כאן בשבילך! 😊
+            """.strip()
+            
+            # שליחת הודעת אישור
+            send_sms(
+                phone_number=quote.phone_number.number,
+                message=order_message
+            )
+            
+            logger.info(f"הצעת מחיר {quote_id} הומרה להזמנה {order.order_id}")
+            
+            return jsonify({
+                'success': True, 
+                'message': 'הצעת המחיר הומרה להזמנה בהצלחה!',
+                'order_id': order.order_id,
+                'redirect': url_for('view_order', order_id=order.id)
+            })
+            
+        except Exception as e:
+            logger.error(f"שגיאה בהמרת הצעת מחיר {quote_id} להזמנה: {str(e)}")
+            db.session.rollback()
+            return jsonify({'success': False, 'message': 'שגיאה בהמרת הצעת המחיר להזמנה'})
+    
     @app.route('/quote/<quote_id>/reject', methods=['POST'])
     def reject_quote(quote_id):
         """
