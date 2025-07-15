@@ -9,7 +9,7 @@ def get_israel_timezone():
     return Config.TIMEZONE
 
 
-def get_local_time(utc_time: Optional[dt] = None) -> dt:
+def get_local_time(utc_time: Optional[Union[dt, str]] = None) -> dt:
     """
     Convert UTC time to local time (Israel time).
     
@@ -21,6 +21,16 @@ def get_local_time(utc_time: Optional[dt] = None) -> dt:
     """
     if utc_time is None:
         utc_time = dt.utcnow()
+    
+    # Handle string input
+    if isinstance(utc_time, str):
+        try:
+            utc_time = dt.fromisoformat(utc_time.replace('Z', '+00:00'))
+        except ValueError:
+            try:
+                utc_time = dt.strptime(utc_time, '%Y-%m-%d %H:%M:%S')
+            except ValueError:
+                utc_time = dt.utcnow()
     
     # Add offset for Israel time (UTC+3)
     return utc_time + timedelta(hours=Config.TIMEZONE_OFFSET)

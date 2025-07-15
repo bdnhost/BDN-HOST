@@ -3802,6 +3802,7 @@ def register_routes(app):
             }), 500
 
     @app.route('/send_sms', methods=['POST'])
+    @login_required
     @handle_db_session_errors
     def send_sms():
         """Send SMS message via quick reply"""
