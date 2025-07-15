@@ -292,11 +292,35 @@ class PriceQuoteService:
             if not self.should_create_quote(message):
                 return None
                 
-            # ניתוח הבקשה
-            analysis = self.analyze_quote_request(message)
-            if not analysis:
-                logger.warning(f"לא הצלחתי לנתח בקשת הצעת מחיר עבור הודעה {message.id}")
-                return None
+            # ניתוח הבקשה - משתמש בנתונים קיימים או ניתוח בסיסי
+            analysis = {}
+            if message.business_category and message.intent:
+                # אם יש כבר נתוני ניתוח, השתמש בהם
+                analysis = {
+                    'service_type': self._extract_service_type(message.content, message.business_category),
+                    'service_details': message.content,
+                    'urgency': 'medium',
+                    'business_category': message.business_category,
+                    'intent': message.intent,
+                    'quote_complexity': 'simple',
+                    'estimated_response_time': '24'
+                }
+                logger.info(f"משתמש בניתוח קיים עבור הודעה {message.id}")
+            else:
+                # ניתוח מלא רק אם אין נתונים קיימים
+                analysis = self.analyze_quote_request(message)
+                if not analysis:
+                    logger.warning(f"לא הצלחתי לנתח בקשת הצעת מחיר עבור הודעה {message.id}")
+                    # יצירת ניתוח בסיסי
+                    analysis = {
+                        'service_type': 'שירות כללי',
+                        'service_details': message.content,
+                        'urgency': 'medium',
+                        'business_category': message.business_category or 'general',
+                        'intent': message.intent or 'price_inquiry',
+                        'quote_complexity': 'simple',
+                        'estimated_response_time': '24'
+                    }
             
             # איתור הלקוח או הליד
             phone_number = PhoneNumber.query.get(message.sender_id)
@@ -522,3 +546,39 @@ class PriceQuoteService:
             'terms': 'תנאי תשלום: 30 יום',
             'business_info': {'phone': '054-4995151'}
         })
+    
+    def _extract_service_type(self, content: str, business_category: str) -> str:
+        """חילוץ סוג השירות מתוכן ההודעה"""
+        content_lower = content.lower()
+        
+        if business_category == 'education':
+            if 'הדרכה פרטית' in content_lower or 'שיעור פרטי' in content_lower:
+                return 'הדרכה פרטית'
+            elif 'קורס' in content_lower or 'חבילה' in content_lower:
+                return 'חבילת קורס'
+            elif 'סדנה' in content_lower:
+                return 'סדנה'
+            else:
+                return 'שירותי הדרכה'
+                
+        elif business_category == 'web_development':
+            if 'אתר' in content_lower:
+                return 'פיתוח אתר'
+            elif 'אפליקציה' in content_lower or 'אפ' in content_lower:
+                return 'פיתוח אפליקציה'
+            elif 'צאטבוט' in content_lower or 'בוט' in content_lower:
+                return 'צאטבוט'
+            else:
+                return 'פיתוח תוכנה'
+                
+        elif business_category == 'real_estate':
+            if 'מכירה' in content_lower:
+                return 'שירותי מכירה'
+            elif 'השכרה' in content_lower:
+                return 'שירותי השכרה'
+            elif 'הערכה' in content_lower or 'שווי' in content_lower:
+                return 'הערכת שווי'
+            else:
+                return 'שירותי נדל"ן'
+                
+        return 'שירות כללי'

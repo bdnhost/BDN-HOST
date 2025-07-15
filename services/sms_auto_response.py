@@ -34,11 +34,42 @@ def get_auto_response(message_content, analysis=None, ticket_id=None):
         if quote_service.should_create_quote(temp_message):
             logger.info("זוהתה בקשת הצעת מחיר, מפעיל שירות הצעות מחיר")
             
-            # Find the actual message in the database
+            # Find the actual message in the database - try different approaches
             try:
+                from sqlalchemy import text
+                from app import db
+                
+                # Try to find the message by content (exact match)
                 actual_message = Message.query.filter_by(content=message_content).order_by(Message.id.desc()).first()
+                
+                # If not found, try finding by similar content
+                if not actual_message:
+                    # Search for messages with similar content
+                    messages = Message.query.filter(
+                        Message.content.contains(message_content.strip()[:30])  # First 30 chars
+                    ).order_by(Message.id.desc()).limit(5).all()
+                    
+                    if messages:
+                        # Find the most recent one that matches business category
+                        for msg in messages:
+                            if msg.business_category == analysis.get('business_category'):
+                                actual_message = msg
+                                break
+                        
+                        # If still not found, use the most recent one
+                        if not actual_message:
+                            actual_message = messages[0]
+                
                 if actual_message:
                     logger.info(f"נמצאה הודעה {actual_message.id} עבור יצירת הצעת מחיר")
+                    
+                    # Update the message with analysis data if not already set
+                    if not actual_message.business_category and analysis:
+                        actual_message.business_category = analysis.get('business_category', 'general')
+                        actual_message.intent = analysis.get('intent')
+                        db.session.commit()
+                        logger.info(f"עודכנה הודעה {actual_message.id} עם נתוני ניתוח")
+                    
                     quote_id = quote_service.create_quote(actual_message)
                     if quote_id:
                         logger.info(f"הצעת מחיר נוצרה: {quote_id}")
