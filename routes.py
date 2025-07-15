@@ -7,7 +7,7 @@ from flask_login import login_user, logout_user, current_user, login_required
 from sqlalchemy import func, desc
 
 from app import db
-from models import PhoneNumber, Thread, Message, Response, Template, Analytics, Setting, Lead, Customer, Campaign, CampaignMessage, CampaignRecipient, SentCampaignMessage, Quote, Order, Appointment, Product, QuoteItem, OrderItem, User
+from models import PhoneNumber, Thread, Message, Response, Template, Analytics, Setting, Lead, Customer, Campaign, CampaignMessage, CampaignRecipient, SentCampaignMessage, Quote, Order, Appointment, Product, QuoteItem, OrderItem, User, PriceQuote
 from forms import LoginForm, CreateAdminForm
 from services.sms_service import parse_incoming_sms, send_sms as send_sms_service
 from services.llm_service import analyze_message
@@ -176,7 +176,6 @@ def register_routes(app):
             auto_response_enabled = auto_response_setting.value.lower() in ('true', '1', 't')
         
         # Get statistics for new modules
-        from models import PriceQuote
         active_quotes = PriceQuote.query.filter(PriceQuote.status.in_(['pending', 'sent'])).count()
         pending_orders = Order.query.filter_by(status='pending').count()
         total_products = Product.query.filter_by(is_active=True).count()
@@ -3086,6 +3085,7 @@ def register_routes(app):
             quotes = PriceQuote.query.order_by(PriceQuote.created_at.desc()).all()
             return render_template('admin_quotes.html', quotes=quotes)
         except Exception as e:
+            logger.error(f"Error loading quotes: {str(e)}", exc_info=True)
             flash(f'שגיאה בטעינת הצעות המחיר: {str(e)}', 'danger')
             return redirect(url_for('index'))
     
