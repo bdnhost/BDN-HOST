@@ -503,6 +503,11 @@ class Brand(db.Model):
     # תוכן לדוגמה
     sample_content = db.Column(db.JSON, nullable=True)  # תוכן לדוגמה לפלטפורמות שונות
     
+    # AI Integration Fields
+    ai_description = db.Column(db.Text, nullable=True)  # תיאור מותג ל-AI
+    ai_instructions = db.Column(db.Text, nullable=True)  # הוראות ל-AI
+    ai_context = db.Column(db.JSON, nullable=True)  # הקשר נוסף ל-AI
+    
     is_active = db.Column(db.Boolean, default=True)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
@@ -564,40 +569,46 @@ class Brand(db.Model):
             
             code = category_mapping.get(json_data.get('industry'), json_data.get('code', 'bdnhost'))
             
-            brand = Brand(
-                name=json_data.get('name'),
-                code=code,
-                company_name=json_data.get('company_name'),
-                description=json_data.get('description'),
-                slogan=json_data.get('slogan'),
-                industry=json_data.get('industry'),
-                target_audience=json_data.get('target_audience'),
-                brand_personality=json_data.get('brand_personality'),
-                tone_of_voice=json_data.get('tone_of_voice'),
-                mission=json_data.get('mission'),
-                vision=json_data.get('vision'),
-                brand_values=json_data.get('brand_values', []),
-                keywords=json_data.get('keywords', []),
-                content_guidelines=json_data.get('content_guidelines', {}),
-                ai_description=json_data.get('ai_description'),
-                ai_capabilities=json_data.get('ai_capabilities'),
-                ai_prompt_instructions=json_data.get('ai_prompt_instructions'),
-                specialized_prompts=json_data.get('specialized_prompts', {}),
-                automation_rules=json_data.get('automation_rules', {}),
-                visual_style=json_data.get('visual_style', {}),
-                social_media_strategy=json_data.get('social_media_strategy', {}),
-                competitor_analysis=json_data.get('competitor_analysis', {}),
-                content_templates=json_data.get('content_templates', []),
-                sample_content=json_data.get('sample_content', {}),
-                contact_phone=json_data.get('contact_phone'),
-                contact_email=json_data.get('contact_email'),
-                website_url=json_data.get('website_url'),
-                address_line1=json_data.get('address_line1'),
-                city=json_data.get('city'),
-                payment_terms=json_data.get('payment_terms'),
-                quote_validity_days=json_data.get('quote_validity_days', 30),
-                is_active=json_data.get('is_active', True)
-            )
+            # Create brand instance with safe field assignment
+            brand = Brand()
+            
+            # Basic fields
+            brand.name = json_data.get('name')
+            brand.code = code
+            brand.company_name = json_data.get('company_name')
+            brand.description = json_data.get('description')
+            brand.slogan = json_data.get('slogan')
+            brand.industry = json_data.get('industry')
+            brand.target_audience = json_data.get('target_audience')
+            brand.brand_personality = json_data.get('brand_personality')
+            brand.tone_of_voice = json_data.get('tone_of_voice')
+            brand.mission = json_data.get('mission')
+            brand.vision = json_data.get('vision')
+            brand.brand_values = json_data.get('brand_values', [])
+            brand.keywords = json_data.get('keywords', [])
+            brand.content_guidelines = json_data.get('content_guidelines', {})
+            brand.visual_style = json_data.get('visual_style', {})
+            brand.social_media_strategy = json_data.get('social_media_strategy', {})
+            brand.competitor_analysis = json_data.get('competitor_analysis', {})
+            brand.content_templates = json_data.get('content_templates', [])
+            brand.sample_content = json_data.get('sample_content', {})
+            brand.contact_phone = json_data.get('contact_phone')
+            brand.contact_email = json_data.get('contact_email')
+            brand.website_url = json_data.get('website_url')
+            brand.address_line1 = json_data.get('address_line1')
+            brand.city = json_data.get('city')
+            brand.payment_terms = json_data.get('payment_terms')
+            brand.quote_validity_days = json_data.get('quote_validity_days', 30)
+            brand.is_active = json_data.get('is_active', True)
+            
+            # AI fields (safe assignment)
+            try:
+                brand.ai_description = json_data.get('ai_description')
+                brand.ai_instructions = json_data.get('ai_prompt_instructions')
+                brand.ai_context = json_data.get('ai_capabilities')
+            except Exception as e:
+                logging.warning(f"Could not set AI fields: {str(e)}")
+                # Continue without AI fields if they don't exist in database
             
             # הוספת נתוני עיצוב אם קיימים
             if 'visual_style' in json_data:
@@ -614,6 +625,16 @@ class Brand(db.Model):
                     brand.font_family = visual['font_family']
                 if 'image_style' in visual:
                     brand.image_style = visual['image_style']
+            
+            # Save the brand to database
+            try:
+                db.session.add(brand)
+                db.session.commit()
+                logging.info(f"Successfully imported brand {brand.name} with code {brand.code}")
+            except Exception as e:
+                db.session.rollback()
+                logging.error(f"Error saving brand to database: {str(e)}")
+                raise
             
             return brand
             

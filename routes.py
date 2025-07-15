@@ -3309,15 +3309,20 @@ def register_routes(app):
                     existing_brand.font_family = brand.font_family
                     existing_brand.image_style = brand.image_style
                     
+                    # Update AI fields safely
+                    try:
+                        existing_brand.ai_description = brand.ai_description
+                        existing_brand.ai_instructions = brand.ai_instructions
+                        existing_brand.ai_context = brand.ai_context
+                    except Exception as e:
+                        logging.warning(f"Could not update AI fields: {str(e)}")
+                    
                     db.session.commit()
                     return jsonify({'success': True, 'message': 'Brand updated successfully', 'brand_id': existing_brand.id})
                 else:
                     return jsonify({'success': False, 'error': 'Brand already exists. Check "overwrite existing" to replace it.'}), 409
             
-            # Add new brand
-            db.session.add(brand)
-            db.session.commit()
-            
+            # Brand already added in import_from_json method
             return jsonify({'success': True, 'message': 'Brand imported successfully', 'brand_id': brand.id})
             
         except Exception as e:
