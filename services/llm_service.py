@@ -115,39 +115,48 @@ class LLMService:
             dict: Analysis results including sentiment, intent, etc.
         """
         try:
-            # Create context section if provided
-            context_section = ""
-            if context and 'previous_messages' in context:
-                prev_msgs = context['previous_messages'][:3]  # Use up to 3 most recent messages
-                if prev_msgs:
-                    context_section = "Previous messages:\n"
-                    for i, msg in enumerate(prev_msgs):
-                        # Check if the message is a string or dictionary
+            # Create enhanced context from previous messages with better formatting
+            context_info = ""
+            if context and context.get('previous_messages'):
+                previous_msgs = context['previous_messages'][:3]  # Use up to 3 most recent messages
+                if previous_msgs:
+                    context_lines = []
+                    for msg in previous_msgs:
                         if isinstance(msg, dict):
-                            direction = "User" if msg.get('direction') == 'inbound' else "System"
+                            direction = "👤 User" if msg.get('direction') == 'inbound' else "🤖 Assistant"
                             content = msg.get('content', '')
-                        else:
-                            # If message is a string or other type, handle it safely
-                            direction = "User"
-                            content = str(msg)
-                        context_section += f"{direction}: {content}\n"
-                    context_section += "\n"
+                            if content:
+                                context_lines.append(f"{direction}: {content}")
                     
-            # Create enhanced analysis prompt with improved categorization guidance for DeepSeek
+                    if context_lines:
+                        context_info = f"""
+                        CONVERSATION HISTORY (most recent first):
+                        {chr(10).join(context_lines)}
+                        
+                        This conversation history helps understand the current message context and flow.
+                        """
+            
             analysis_prompt = f"""
-            Analyze the following SMS message and provide detailed structured output with these fields:
-            - sentiment: (positive, negative, neutral, or mixed)
-            - primary_intent: (question, complaint, inquiry, feedback, request, response, etc.)
+            Analyze the following SMS message with its conversation context and provide detailed structured output:
+            
+            {context_info}
+            
+            CURRENT MESSAGE TO ANALYZE: "{message}"
+            
+            Provide analysis with these fields:
+            - sentiment: (positive, negative, neutral, or mixed) - consider the conversation flow
+            - primary_intent: (question, complaint, inquiry, feedback, request, response, follow_up, etc.)
             - secondary_intent: (additional intent if any, or null)
             - category: (support, sales, billing, technical, personal, general, etc.) 
             - topics: (array of specific topics mentioned in the message)
             - entities: (array of specific named entities like products, services, dates, etc.)
-            - is_urgent: (true or false based on urgency)
-            - priority_level: (1-5 scale, where 5 is highest priority)
-            - suggested_response_type: (automated, template, personal_follow_up)
+            - is_urgent: (true or false based on urgency indicators and conversation context)
+            - priority_level: (1-5 scale, where 5 is highest priority - consider conversation history)
+            - suggested_response_type: (automated, template, personal_follow_up) - based on complexity and context
             - tone: (formal, casual, angry, satisfied, confused, etc.)
             - language: (detected language of the message - use 'he' for Hebrew)
-            - summary: (brief 1-2 sentence summary)
+            - summary: (brief 1-2 sentence summary including conversation context if relevant)
+            - conversation_stage: (first_contact, follow_up, ongoing, closing, complaint_escalation)
             - business_category: Classify this message into EXACTLY ONE of these business categories, paying careful attention to these specific criteria:
             
               1. "real_estate" - Assign this category when the message mentions ANY of the following topics:
@@ -190,7 +199,9 @@ class LLMService:
               
               4. "general" - ONLY assign this if the message definitely cannot be classified into any of the above categories.
             
-            {context_section}Current SMS: "{message}"
+            {context_info}
+            
+            CURRENT MESSAGE TO ANALYZE: "{message}"
             
             Analyze deeply, considering both Hebrew and English content, but respond only with a valid JSON object containing all these fields.  
             Make sure your business_category classification is ACCURATE based on the specific criteria above, and is one of: "real_estate", "web_development", "education", or "general".  
@@ -287,7 +298,7 @@ class LLMService:
                 
                 # Build rich context from all available analysis data
                 context = f"""
-                Message analysis:
+                MESSAGE ANALYSIS CONTEXT:
                 - Sentiment: {analysis.get('sentiment', 'unknown')}
                 - Primary Intent: {analysis.get('intent', 'unknown')}
                 - Secondary Intent: {analysis.get('secondary_intent', 'none')}
@@ -299,7 +310,10 @@ class LLMService:
                 - Urgency: {'Urgent' if analysis.get('is_urgent') else 'Not urgent'}
                 - Tone: {analysis.get('tone', 'neutral')}
                 - Language: {analysis.get('language', 'unknown')}
+                - Conversation Stage: {analysis.get('conversation_stage', 'unknown')}
                 - Suggested Response Type: {analysis.get('response_type', 'automated')}
+                
+                Use this analysis to craft a contextually appropriate response that matches the user's emotional state and intent.
                 """
             
             # Add ticket information if available
@@ -349,7 +363,7 @@ class LLMService:
                 Please customize your response to match the user's inquiry and business domain if possible.
                 """
             
-            # Create response prompt
+            # Create enhanced response prompt with conversation history
             response_prompt = f"""
             {business_context}
             
@@ -358,16 +372,25 @@ class LLMService:
             User SMS message: "{message}"
             {ticket_info}
             
-            Write a professional, courteous response to this SMS message. The response must be:
-            1. Concise and clear - SMS has a 160 character limit, so be succinct
-            2. Direct and helpful - address the user's needs directly
-            3. Personalized based on the message content
-            4. Professional in tone, but warm and friendly
-            {'5. In Hebrew since the user messaged in Hebrew' if is_hebrew else '5. In clear, simple English'}
+            Write a contextual, intelligent response to this SMS message. The response must be:
+            1. CONTEXT-AWARE - Consider the conversation history and previous messages
+            2. PERSONALIZED - Address the specific user's needs and previous interactions
+            3. BUSINESS-FOCUSED - Provide relevant information based on the business category
+            4. CONCISE - SMS has a 160 character limit, so be direct and helpful
+            5. NATURAL - Use conversational tone, not robotic or templated language
+            {'6. In Hebrew since the user messaged in Hebrew' if is_hebrew else '6. In clear, simple English'}
             
-            Don't introduce yourself or use pleasantries that waste characters. Go straight to addressing the query.
-            If including a phone number, format it with dashes for readability (e.g., 054-499-5151).
-            Your SMS response must be brief - aim for under 160 characters if possible.
+            IMPORTANT INSTRUCTIONS:
+            - If this is a follow-up message in a conversation, acknowledge the previous interaction
+            - If the user asked a specific question, answer it directly 
+            - If they're inquiring about services, provide relevant details from the business context
+            - If they're showing interest, guide them to the next step (call, visit website, etc.)
+            - If they're unsatisfied, acknowledge their concern and offer a solution
+            - Include contact information only when relevant to their specific inquiry
+            - Never use generic phrases like "תודה על פנייתך" unless truly appropriate
+            
+            Format phone numbers with dashes (e.g., 054-499-5151) for better readability.
+            Aim for under 160 characters while being helpful and personal.
             """
             
             # Call DeepSeek API

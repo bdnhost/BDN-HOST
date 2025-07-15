@@ -694,15 +694,18 @@ def register_routes(app):
                        f"config={Config.AUTO_RESPONSE_ENABLED}, enabled={auto_response_enabled}")
             
             if auto_response_enabled:
-                # Get recent messages for context
-                recent_messages = Message.query.filter_by(thread_id=thread.id).order_by(Message.sent_at.desc()).limit(5).all()
+                # Get recent messages for context (exclude current message)
+                recent_messages = Message.query.filter_by(thread_id=thread.id).filter(Message.id != message.id).order_by(Message.sent_at.desc()).limit(5).all()
                 message_context = {
                     'previous_messages': [
                         {
                             'content': msg.content,
                             'direction': msg.direction,
-                            'sent_at': msg.sent_at.isoformat()
-                        } for msg in recent_messages if msg.id != message.id
+                            'sent_at': msg.sent_at.isoformat(),
+                            'sentiment': msg.sentiment,
+                            'intent': msg.intent,
+                            'business_category': msg.business_category
+                        } for msg in recent_messages
                     ]
                 }
                 
