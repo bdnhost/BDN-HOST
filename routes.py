@@ -27,7 +27,7 @@ from services.customer_service import (get_customer_by_id, update_customer, upda
 from services.quote_service import get_quotes_for_customer, create_quote, delete_quote
 from services.order_service import get_orders_for_customer, create_order_from_quote, delete_order
 from services.appointment_service import get_appointments_for_customer, create_appointment, delete_appointment
-from services.product_service import get_products_by_business_category
+from services.product_service import product_service
 from config import Config
 
 logger = logging.getLogger(__name__)
@@ -2744,7 +2744,7 @@ def register_routes(app):
         # Products related to this customer's business category
         products = []
         if customer.business_category:
-            products = get_products_by_business_category(customer.business_category)
+            products = product_service.get_products_by_category(customer.business_category)
         
         today = datetime.now().date()
         
@@ -2913,7 +2913,7 @@ def register_routes(app):
         # GET method - display form
         products = []
         if customer.business_category:
-            products = get_products_by_business_category(customer.business_category)
+            products = product_service.get_products_by_category(customer.business_category)
         
         return render_template('new_quote.html', customer=customer, products=products)
     

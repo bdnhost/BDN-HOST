@@ -424,6 +424,86 @@ class User(UserMixin, db.Model):
         return f'<User {self.username}>'
 
 
+# =============================================================================
+# Enhanced Product & Service Management Models
+# =============================================================================
+
+class Brand(db.Model):
+    """מותגים עסקיים"""
+    __tablename__ = 'brand'
+    
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(100), nullable=False)
+    code = db.Column(db.String(20), unique=True, nullable=False)  # bdnhost, real_estate, education
+    description = db.Column(db.Text, nullable=True)
+    logo_url = db.Column(db.String(255), nullable=True)
+    primary_color = db.Column(db.String(7), nullable=True)  # HEX color
+    secondary_color = db.Column(db.String(7), nullable=True)
+    contact_email = db.Column(db.String(100), nullable=True)
+    contact_phone = db.Column(db.String(20), nullable=True)
+    website_url = db.Column(db.String(255), nullable=True)
+    is_active = db.Column(db.Boolean, default=True)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    
+    # Relationships
+    categories = db.relationship('ServiceCategory', backref='brand', lazy='dynamic')
+    products = db.relationship('Product', backref='brand', lazy='dynamic')
+    
+    def __repr__(self):
+        return f'<Brand {self.name}>'
+
+class ServiceCategory(db.Model):
+    """קטגוריות שירותים"""
+    __tablename__ = 'service_category'
+    
+    id = db.Column(db.Integer, primary_key=True)
+    brand_id = db.Column(db.Integer, db.ForeignKey('brand.id'), nullable=False)
+    name = db.Column(db.String(100), nullable=False)
+    description = db.Column(db.Text, nullable=True)
+    icon = db.Column(db.String(50), nullable=True)  # Font Awesome icon class
+    sort_order = db.Column(db.Integer, default=0)
+    is_active = db.Column(db.Boolean, default=True)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    
+    # Relationships - removed due to schema conflicts
+    
+    def __repr__(self):
+        return f'<ServiceCategory {self.name}>'
+
+class ServiceVariant(db.Model):
+    """וריאציות שירות (גדלים, צבעים, אפשרויות)"""
+    __tablename__ = 'service_variant'
+    
+    id = db.Column(db.Integer, primary_key=True)
+    product_id = db.Column(db.Integer, db.ForeignKey('product.id'), nullable=False)
+    name = db.Column(db.String(100), nullable=False)
+    description = db.Column(db.Text, nullable=True)
+    sku = db.Column(db.String(50), unique=True, nullable=True)
+    
+    # Pricing adjustments
+    price_adjustment = db.Column(db.Float, default=0)  # תוספת או הפחתה למחיר הבסיס
+    adjustment_type = db.Column(db.String(20), default='amount')  # amount, percentage
+    
+    # Variant details
+    attributes = db.Column(db.JSON, nullable=True)  # מאפיינים ספציפיים
+    is_default = db.Column(db.Boolean, default=False)
+    is_active = db.Column(db.Boolean, default=True)
+    sort_order = db.Column(db.Integer, default=0)
+    
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    
+    def get_final_price(self):
+        """מחזיר את המחיר הסופי עם התאמות"""
+        base_price = self.product.get_current_price()
+        if self.adjustment_type == 'percentage':
+            return base_price + (base_price * self.price_adjustment / 100)
+        else:
+            return base_price + self.price_adjustment
+    
+    def __repr__(self):
+        return f'<ServiceVariant {self.name}>'
+
+
 class APIKey(db.Model):
     """API keys for third-party integrations"""
     id = db.Column(db.Integer, primary_key=True)
@@ -676,6 +756,10 @@ class SMSQuoteItem(db.Model):
     unit_price = db.Column(db.Float, default=0.0)
     total_price = db.Column(db.Float, default=0.0)
     sort_order = db.Column(db.Integer, default=0)
+    product_id = db.Column(db.Integer, db.ForeignKey('product.id'), nullable=True)  # אופציונלי
+    
+    # Relationships
+    product = db.relationship('Product', backref='sms_quote_items_rel')
     
     def __repr__(self):
         return f'<SMSQuoteItem {self.name} - {self.quantity} x {self.unit_price}>'
@@ -786,19 +870,63 @@ class Product(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(200), nullable=False)
     description = db.Column(db.Text)
+    short_description = db.Column(db.String(500))
     sku = db.Column(db.String(50), unique=True)  # Stock keeping unit
-    price = db.Column(db.Float, default=0.0)
+    
+    # Enhanced pricing
+    price = db.Column(db.Float, default=0.0)  # Base price
     sale_price = db.Column(db.Float)  # Optional sale price
     cost = db.Column(db.Float)  # Cost price for profit calculation
+    currency = db.Column(db.String(10), default='ILS')
+    pricing_type = db.Column(db.String(20), default='fixed')  # fixed, hourly, monthly, custom
+    
+    # Product categorization
     category = db.Column(db.String(50), nullable=False)  # Uses ProductCategory enum
     business_category = db.Column(db.String(50))  # Which business domain
+    brand_id = db.Column(db.Integer, db.ForeignKey('brand.id'), nullable=True)
+    
+    # Enhanced product details
+    duration = db.Column(db.String(50))  # משך זמן השירות
+    complexity = db.Column(db.String(20), default='medium')  # simple, medium, complex
+    delivery_time = db.Column(db.String(100))  # זמן אספקה
+    
+    # Features and specifications
+    features = db.Column(db.JSON)  # רשימת תכונות
+    specifications = db.Column(db.JSON)  # מפרטים טכניים
+    requirements = db.Column(db.JSON)  # דרישות מהלקוח
+    
+    # Tags and keywords
+    tags = db.Column(db.JSON)  # תגיות לחיפוש
+    keywords = db.Column(db.JSON)  # מילות מפתח
+    
+    # Status and visibility
     is_active = db.Column(db.Boolean, default=True)
     is_service = db.Column(db.Boolean, default=False)  # True for services, False for physical products
+    is_featured = db.Column(db.Boolean, default=False)
+    is_popular = db.Column(db.Boolean, default=False)
+    sort_order = db.Column(db.Integer, default=0)
+    
+    # System fields
     tax_rate = db.Column(db.Float, default=17.0)  # Israel VAT
     notes = db.Column(db.Text)
     image_path = db.Column(db.String(255))  # Path to product image
+    gallery_images = db.Column(db.JSON)  # Multiple images
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    
+    # Relationships
+    variants = db.relationship('ServiceVariant', backref='product', lazy='dynamic', cascade='all, delete-orphan')
+    # Note: SMS quote items and quote items managed through backref from their respective models
+    
+    def get_current_price(self):
+        """מחזיר את המחיר הנוכחי (מחיר מבצע או מחיר בסיס)"""
+        return self.sale_price if self.sale_price else self.price
+    
+    def get_discount_percentage(self):
+        """מחזיר אחוז הנחה אם קיים מחיר מבצע"""
+        if self.sale_price and self.price > self.sale_price:
+            return round(((self.price - self.sale_price) / self.price) * 100)
+        return 0
     
     def __repr__(self):
         return f'<Product {self.name} - {self.price}>'

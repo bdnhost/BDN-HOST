@@ -139,7 +139,14 @@ class PriceQuoteService:
         # מידע עסקי בסיסי לכל קטגוריה
         manifest = self._get_business_info(business_category)
         
-        # בחירת תבנית מחיר בהתאם לקטגוריה
+        # שימוש בשירות המוצרים לקבלת מוצרים רלוונטיים
+        from services.product_service import product_service
+        
+        # מציאת מוצרים רלוונטיים
+        service_type = analysis.get('service_type', '')
+        relevant_products = product_service.get_products_for_quote(business_category, service_type)
+        
+        # בחירת תבנית מחיר בהתאם לקטגוריה - fallback אם אין מוצרים
         price_templates = {
             'web_development': {
                 'basic_website': {'price': 2500, 'description': 'אתר בסיסי'},
@@ -163,20 +170,34 @@ class PriceQuoteService:
         
         # יצירת פריטי הצעת מחיר
         quote_items = []
-        base_templates = price_templates.get(business_category, {})
         
-        # בחירת פריטים רלוונטיים בהתאם לניתוח
-        service_type = analysis.get('service_type', '').lower()
-        
-        for template_key, template_data in base_templates.items():
-            if any(keyword in service_type for keyword in template_key.split('_')):
+        # עדיפות למוצרים מהקטלוג
+        if relevant_products:
+            # שימוש במוצרים מהקטלוג
+            for product in relevant_products[:3]:  # מקסימום 3 מוצרים
                 quote_items.append({
-                    'name': template_data['description'],
-                    'description': f"{template_data['description']} - {analysis.get('service_details', '')}",
+                    'name': product.name,
+                    'description': product.description or product.short_description,
                     'quantity': 1,
-                    'unit_price': template_data['price'],
-                    'total_price': template_data['price']
+                    'unit_price': product.get_current_price(),
+                    'total_price': product.get_current_price(),
+                    'product_id': product.id
                 })
+        else:
+            # fallback לתבניות קבועות
+            base_templates = price_templates.get(business_category, {})
+            service_type = analysis.get('service_type', '').lower()
+            
+            for template_key, template_data in base_templates.items():
+                if any(keyword in service_type for keyword in template_key.split('_')):
+                    quote_items.append({
+                        'name': template_data['description'],
+                        'description': f"{template_data['description']} - {analysis.get('service_details', '')}",
+                        'quantity': 1,
+                        'unit_price': template_data['price'],
+                        'total_price': template_data['price']
+                    })
+                    break  # רק פריט אחד מתאים
         
         # אם לא נמצאו פריטים רלוונטיים, הוסף פריט כללי
         if not quote_items:
@@ -290,7 +311,8 @@ class PriceQuoteService:
                     description=item_data['description'],
                     quantity=item_data['quantity'],
                     unit_price=item_data['unit_price'],
-                    total_price=item_data['total_price']
+                    total_price=item_data['total_price'],
+                    product_id=item_data.get('product_id')  # שדה חדש
                 )
                 db.session.add(quote_item)
             
