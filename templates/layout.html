@@ -407,7 +407,7 @@
                     </a>
                 </li>
                 <li class="nav-item">
-                    <div class="notification-indicator" id="new-message-indicator" onclick="handleNotificationClick()">
+                    <div class="notification-indicator" id="new-message-indicator" onclick="window.notificationIndicator?.handleClick()">
                         <div class="indicator-icon">
                             <i data-feather="bell"></i>
                         </div>
@@ -592,6 +592,18 @@
     <script src="{{ url_for('static', filename='js/notifications.js') }}"></script>
     <!-- Using polling for notifications instead of SSE for better reliability -->
     <script src="{{ url_for('static', filename='js/notifications-polling.js') }}"></script>
+    
+    <!-- Notification Click Handler -->
+    <script>
+        function handleNotificationClick() {
+            if (window.notificationIndicator) {
+                window.notificationIndicator.handleClick();
+            } else {
+                // Fallback to direct navigation if indicator not ready
+                window.location.href = '/messages';
+            }
+        }
+    </script>
 
     <!-- Form Fix JS -->
     <script src="{{ url_for('static', filename='js/simple-form-fix.js') }}"></script>

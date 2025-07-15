@@ -304,7 +304,7 @@ class NotificationIndicator {
 
     handleClick() {
         this.resetCounter();
-        window.location.href = '/';
+        window.location.href = '/messages';
     }
 
     // Public API methods
