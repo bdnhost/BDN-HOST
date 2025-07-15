@@ -116,6 +116,9 @@ class NotificationIndicator {
                         // Play sound once for all new messages
                         this.playNotificationSound();
                         
+                        // Update the dashboard messages if we're on the dashboard
+                        this.updateDashboardMessages(newMessages);
+                        
                         // Update the last processed message ID
                         const latestMessageId = Math.max(...data.messages.map(msg => msg.id));
                         localStorage.setItem('lastProcessedMessageId', latestMessageId.toString());
@@ -130,6 +133,79 @@ class NotificationIndicator {
             .catch(error => {
                 console.error('Error polling for messages:', error);
             });
+    }
+
+    updateDashboardMessages(newMessages) {
+        // Update the dashboard messages teaser if we're on the dashboard
+        const messagesContent = document.getElementById('dashboard-messages-content');
+        if (!messagesContent) {
+            console.log('NotificationIndicator: Not on dashboard, skipping message update');
+            return;
+        }
+        
+        console.log('NotificationIndicator: Updating dashboard messages with', newMessages.length, 'new messages');
+        
+        // Check if we have messages to show
+        if (newMessages.length === 0) {
+            console.log('NotificationIndicator: No new messages to update in dashboard');
+            return;
+        }
+        
+        // Add new messages to the top
+        newMessages.forEach(message => {
+            const messageElement = this.createMessageElement(message);
+            messagesContent.insertBefore(messageElement, messagesContent.firstChild);
+        });
+        
+        // Remove old messages to keep only the latest 5
+        const allMessages = messagesContent.querySelectorAll('.d-flex.mb-4.align-items-start');
+        if (allMessages.length > 5) {
+            for (let i = 5; i < allMessages.length; i++) {
+                allMessages[i].remove();
+            }
+        }
+        
+        // Re-initialize feather icons for new elements
+        if (typeof feather !== 'undefined') {
+            feather.replace();
+        }
+        
+        console.log('NotificationIndicator: Dashboard messages updated successfully');
+    }
+
+    createMessageElement(message) {
+        // Create the message element HTML
+        const messageDiv = document.createElement('div');
+        messageDiv.className = 'd-flex mb-4 align-items-start animate-fade-in';
+        messageDiv.style.animationDelay = '0s';
+        
+        // Format timestamp
+        const messageTime = new Date(message.timestamp);
+        const timeString = messageTime.toLocaleTimeString('he-IL', { 
+            hour: '2-digit', 
+            minute: '2-digit', 
+            second: '2-digit' 
+        });
+        
+        messageDiv.innerHTML = `
+            <div class="flex-shrink-0">
+                <div class="message-sender-icon ${message.direction === 'inbound' ? 'bg-success' : 'bg-primary'} text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 42px; height: 42px;">
+                    <i data-feather="${message.direction === 'inbound' ? 'user' : 'send'}" style="width: 18px; height: 18px;"></i>
+                </div>
+            </div>
+            <div class="flex-grow-1 ms-3">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <h6 class="mb-0">${message.sender}</h6>
+                    <small class="text-white-50">${timeString}</small>
+                </div>
+                <p class="mb-0 text-white-50">${message.content.length > 100 ? message.content.substring(0, 100) + '...' : message.content}</p>
+                <div class="d-flex justify-content-end mt-2">
+                    <a href="/messages" class="btn btn-sm btn-primary d-flex justify-content-center gap-1">הצג שיחה</a>
+                </div>
+            </div>
+        `;
+        
+        return messageDiv;
     }
 
     updateDisplay() {
