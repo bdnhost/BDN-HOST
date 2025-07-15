@@ -28,49 +28,84 @@ class NotificationIndicator {
     }
 
     bindEvents() {
-        // Wait for other scripts to load, then override notification functions
-        setTimeout(() => {
-            // Listen for new message events
-            if (typeof window.notifyNewMessage === 'function') {
-                const originalNotifyNewMessage = window.notifyNewMessage;
-                window.notifyNewMessage = (messageData) => {
-                    console.log('NotificationIndicator: New message received', messageData);
-                    
-                    // Call original handler
-                    originalNotifyNewMessage(messageData);
-                    
-                    // Update indicator
-                    this.incrementCounter();
-                    
-                    // Play sound
-                    this.playNotificationSound();
-                };
-                console.log('NotificationIndicator: Overrode notifyNewMessage');
-            } else {
-                console.log('NotificationIndicator: notifyNewMessage not found, will try again');
-                // Try again in 1 second
-                setTimeout(() => this.bindEvents(), 1000);
-                return;
+        // Override notification functions immediately
+        this.overrideNotificationFunctions();
+        
+        // Also set up SSE listener to catch notifications directly
+        this.setupSSEListener();
+        
+        // Listen for localStorage changes (for cross-tab synchronization)
+        window.addEventListener('storage', (e) => {
+            if (e.key === 'messageCounter') {
+                this.messageCounter = parseInt(e.newValue, 10) || 0;
+                this.updateDisplay();
+            }
+        });
+    }
+    
+    overrideNotificationFunctions() {
+        // Override notification functions immediately
+        const originalNotifyNewMessage = window.notifyNewMessage;
+        window.notifyNewMessage = (messageData) => {
+            console.log('NotificationIndicator: New message received', messageData);
+            
+            // Call original handler if it exists
+            if (originalNotifyNewMessage) {
+                originalNotifyNewMessage(messageData);
             }
             
-            // Listen for new lead events
-            if (typeof window.notifyNewLead === 'function') {
-                const originalNotifyNewLead = window.notifyNewLead;
-                window.notifyNewLead = (leadData) => {
-                    console.log('NotificationIndicator: New lead received', leadData);
-                    
-                    // Call original handler
-                    originalNotifyNewLead(leadData);
-                    
-                    // Update indicator for leads too
-                    this.incrementCounter();
-                    
-                    // Play sound
-                    this.playNotificationSound();
-                };
-                console.log('NotificationIndicator: Overrode notifyNewLead');
+            // Update indicator
+            this.incrementCounter();
+            
+            // Play sound
+            this.playNotificationSound();
+        };
+        
+        const originalNotifyNewLead = window.notifyNewLead;
+        window.notifyNewLead = (leadData) => {
+            console.log('NotificationIndicator: New lead received', leadData);
+            
+            // Call original handler if it exists
+            if (originalNotifyNewLead) {
+                originalNotifyNewLead(leadData);
             }
-        }, 500);
+            
+            // Update indicator for leads too
+            this.incrementCounter();
+            
+            // Play sound
+            this.playNotificationSound();
+        };
+        
+        console.log('NotificationIndicator: Overrode notification functions');
+    }
+    
+    setupSSEListener() {
+        // Listen for SSE events directly
+        if (typeof EventSource !== 'undefined') {
+            const eventSource = new EventSource('/notifications/stream');
+            
+            eventSource.onmessage = (event) => {
+                try {
+                    const data = JSON.parse(event.data);
+                    console.log('NotificationIndicator: SSE message received', data);
+                    
+                    // Check if this is a new message or lead notification
+                    if (data.type === 'new_message' || data.type === 'new_lead') {
+                        this.incrementCounter();
+                        this.playNotificationSound();
+                    }
+                } catch (e) {
+                    console.error('Error parsing SSE data:', e);
+                }
+            };
+            
+            eventSource.onerror = (error) => {
+                console.error('SSE error:', error);
+            };
+            
+            console.log('NotificationIndicator: SSE listener set up');
+        }
     }
 
     updateDisplay() {
