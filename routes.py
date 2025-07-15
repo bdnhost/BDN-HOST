@@ -3821,4 +3821,34 @@ def register_routes(app):
                 'success': False,
                 'message': f'שגיאה בעיבוד הבקשה: {str(e)}'
             }), 500
-    
+
+    @app.route('/api/messages/recent', methods=['GET'])
+    @login_required
+    def get_recent_messages():
+        """Get recent messages for notification polling"""
+        minutes = request.args.get('minutes', 5, type=int)
+        
+        # Get messages from the last N minutes
+        cutoff_time = datetime.utcnow() - timedelta(minutes=minutes)
+        
+        messages = Message.query.filter(
+            Message.sent_at >= cutoff_time,
+            Message.direction == 'inbound'
+        ).order_by(Message.sent_at.desc()).limit(50).all()
+        
+        message_data = []
+        for msg in messages:
+            phone_number = PhoneNumber.query.get(msg.sender_id)
+            message_data.append({
+                'id': msg.id,
+                'content': msg.content,
+                'sender': phone_number.number if phone_number else 'Unknown',
+                'timestamp': msg.sent_at.isoformat(),
+                'direction': msg.direction
+            })
+        
+        return jsonify({
+            'success': True,
+            'messages': message_data,
+            'count': len(message_data)
+        })

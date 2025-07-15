@@ -90,23 +90,39 @@ class NotificationIndicator {
     }
     
     pollForNotifications() {
-        // Simple polling to check for new messages
-        fetch('/api/notifications/poll?last_id=0')
+        // Check for new messages by polling the database directly
+        fetch('/api/messages/recent?minutes=1')
             .then(response => response.json())
             .then(data => {
-                if (data.notifications && data.notifications.length > 0) {
-                    console.log('NotificationIndicator: New notifications received via polling', data.notifications);
-                    // Update counter for each notification
-                    data.notifications.forEach(notification => {
-                        if (notification.type === 'new_message' || notification.type === 'new_lead') {
+                if (data.messages && data.messages.length > 0) {
+                    console.log('NotificationIndicator: New messages found via polling', data.messages);
+                    
+                    // Get the last processed message ID from localStorage
+                    const lastProcessedId = localStorage.getItem('lastProcessedMessageId') || '0';
+                    const lastId = parseInt(lastProcessedId, 10);
+                    
+                    // Count new messages
+                    const newMessages = data.messages.filter(msg => msg.id > lastId);
+                    
+                    if (newMessages.length > 0) {
+                        console.log(`NotificationIndicator: Found ${newMessages.length} new messages`);
+                        
+                        // Increment counter for each new message
+                        newMessages.forEach(message => {
                             this.incrementCounter();
-                            this.playNotificationSound();
-                        }
-                    });
+                        });
+                        
+                        // Play sound once for all new messages
+                        this.playNotificationSound();
+                        
+                        // Update the last processed message ID
+                        const latestMessageId = Math.max(...data.messages.map(msg => msg.id));
+                        localStorage.setItem('lastProcessedMessageId', latestMessageId.toString());
+                    }
                 }
             })
             .catch(error => {
-                console.error('Error polling for notifications:', error);
+                console.error('Error polling for messages:', error);
             });
     }
 
