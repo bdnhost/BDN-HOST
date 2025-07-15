@@ -96,7 +96,7 @@
                 <i data-feather="users"></i>
             </div>
             <div class="dashboard-card-title">ניהול לידים</div>
-            <div class="dashboard-card-subtitle">עקוב אחרי לידים חדשים והפוך אותם ללקוחות</div>
+            <div class="dashboard-card-subtitle">{{ recent_leads_count }} לידים חדשים השבוע</div>
             <div class="mt-3">
                 <a href="{{ url_for('leads_page') }}" class="btn btn-success d-flex justify-content-center gap-1">
                     <i data-feather="user-plus"></i> לידים
@@ -112,7 +112,7 @@
                 <i data-feather="send"></i>
             </div>
             <div class="dashboard-card-title">קמפיינים</div>
-            <div class="dashboard-card-subtitle">יצירה וניהול קמפיינים שיווקיים</div>
+            <div class="dashboard-card-subtitle">{{ active_campaigns|length }} קמפיינים פעילים</div>
             <div class="mt-3">
                 <a href="{{ url_for('campaigns_page') }}" class="btn btn-warning d-flex justify-content-center gap-1">
                     <i data-feather="list"></i> קמפיינים
@@ -128,7 +128,7 @@
                 <i data-feather="file-text"></i>
             </div>
             <div class="dashboard-card-title">תבניות</div>
-            <div class="dashboard-card-subtitle">יצירה וניהול תבניות הודעות</div>
+            <div class="dashboard-card-subtitle">{{ recent_messages_count }} הודעות השבוע</div>
             <div class="mt-3">
                 <a href="{{ url_for('templates') }}" class="btn btn-warning d-flex justify-content-center gap-1">
                     <i data-feather="edit"></i> תבניות
@@ -199,6 +199,22 @@
                 </a>
                 <a href="{{ url_for('new_product_page') }}" class="btn btn-secondary d-flex justify-content-center gap-1 mt-2">
                     <i data-feather="plus-circle"></i> מוצר חדש
+                </a>
+            </div>
+        </div>
+        
+        <div class="dashboard-card interactive-element animate-slide-in">
+            <div class="dashboard-card-icon">
+                <i data-feather="tag"></i>
+            </div>
+            <div class="dashboard-card-title">מותגים</div>
+            <div class="dashboard-card-subtitle">{{ total_brands }} מותגים פעילים</div>
+            <div class="mt-3">
+                <a href="{{ url_for('manage_brands') }}" class="btn btn-info d-flex justify-content-center gap-1">
+                    <i data-feather="layers"></i> מותגים
+                </a>
+                <a href="{{ url_for('integrations') }}" class="btn btn-secondary d-flex justify-content-center gap-1 mt-2">
+                    <i data-feather="settings"></i> הגדרות
                 </a>
             </div>
         </div>

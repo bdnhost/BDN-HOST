@@ -102,6 +102,22 @@ def register_routes(app):
         flash('התנתקת בהצלחה מהמערכת', 'success')
         return redirect(url_for('login'))
     
+    @app.route('/api/send-sms-simple', methods=['POST'])
+    @login_required
+    def send_sms_simple():
+        """Simple API endpoint for sending SMS messages"""
+        data = request.get_json()
+        if not data or 'phone_number' not in data or 'message' not in data:
+            return jsonify({'success': False, 'error': 'Missing required fields'}), 400
+        
+        # Use the SMS service to send message
+        result = send_sms_service(data['phone_number'], data['message'])
+        
+        if result.get('success'):
+            return jsonify({'success': True, 'message_id': result.get('message_id')})
+        else:
+            return jsonify({'success': False, 'error': result.get('error')}), 500
+    
     @app.route('/setup-admin', methods=['GET', 'POST'])
     def setup_admin():
         """First-time admin user setup route"""
@@ -192,6 +208,19 @@ def register_routes(app):
         # Get active campaigns
         active_campaigns = Campaign.query.filter_by(status='active').limit(3).all()
         
+        # Get brand statistics
+        total_brands = Brand.query.filter_by(is_active=True).count()
+        
+        # Get recent message statistics
+        recent_messages_count = Message.query.filter(
+            Message.sent_at >= datetime.now() - timedelta(days=7)
+        ).count()
+        
+        # Get lead conversion stats
+        recent_leads_count = Lead.query.filter(
+            Lead.created_at >= datetime.now() - timedelta(days=7)
+        ).count()
+        
         return render_template(
             'dashboard.html', 
             analytics=analytics,
@@ -206,6 +235,9 @@ def register_routes(app):
             upcoming_appointments=upcoming_appointments,
             total_products=total_products,
             active_campaigns=active_campaigns,
+            total_brands=total_brands,
+            recent_messages_count=recent_messages_count,
+            recent_leads_count=recent_leads_count,
             today=today
         )
     

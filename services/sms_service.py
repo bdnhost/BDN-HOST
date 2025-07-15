@@ -31,14 +31,23 @@ def send_sms(phone_number, message, sender=None):
         # Save original format for logging
         original_number = phone_number
         
-        # For SMS4FREE we don't need to modify the number format - the API expects exact format
-        # Just strip any non-digits or unwanted prefixes to be safe
-        if phone_number.startswith('+'):
-            phone_number = phone_number[1:]
+        # Format phone number correctly for SMS4FREE API
+        # Remove any non-digits first
+        phone_number = ''.join(filter(str.isdigit, phone_number))
         
-        # Remove any default country code if present - SMS4FREE API prefers format without it
-        if phone_number.startswith(Config.DEFAULT_COUNTRY_CODE) and len(phone_number) > len(Config.DEFAULT_COUNTRY_CODE):
-            phone_number = phone_number[len(Config.DEFAULT_COUNTRY_CODE):]
+        # Handle Israeli phone numbers correctly
+        if phone_number.startswith('972'):
+            # International format - keep as is
+            pass
+        elif phone_number.startswith('0'):
+            # Local format - remove leading 0 and add country code
+            phone_number = '972' + phone_number[1:]
+        elif len(phone_number) == 9 and phone_number[0] in '5':
+            # Mobile number without 0 prefix - add country code
+            phone_number = '972' + phone_number
+        elif len(phone_number) == 10 and phone_number.startswith('05'):
+            # Full local format - remove 0 and add country code
+            phone_number = '972' + phone_number[1:]
         
         if original_number != phone_number:
             log_sms_event('number_formatted', {
@@ -104,35 +113,25 @@ def send_sms(phone_number, message, sender=None):
                 'error': error_message
             }
             
-        # Try both formats - first as application/x-www-form-urlencoded since it seems more reliable with SMS4FREE
+        # Make the API call using form data (SMS4FREE prefers this format)
         try:
-            # Format 1: Send as URL-encoded form data
-            form_response = requests.post(
-                Config.SMS4FREE_API_URL,
-                data=params,
-                headers={'Content-Type': 'application/x-www-form-urlencoded'}
-            )
-            response = form_response
-            logger.debug(f"SMS API form response: {response.status_code} - {response.text}")
-            
-            # If form data failed, try JSON
-            if response.status_code != 200 or 'error' in response.text.lower():
-                logger.debug("Form data request failed, trying JSON format")
-                json_response = requests.post(
-                    Config.SMS4FREE_API_URL,
-                    json=params,
-                    headers={'Content-Type': 'application/json'}
-                )
-                response = json_response
-                logger.debug(f"SMS API JSON response: {response.status_code} - {response.text}")
-        except Exception as req_err:
-            # Fallback to JSON if form data fails
-            logger.warning(f"Form data request failed: {str(req_err)}, trying JSON format")
             response = requests.post(
                 Config.SMS4FREE_API_URL,
-                json=params,
-                headers={'Content-Type': 'application/json'}
+                data=params,
+                headers={'Content-Type': 'application/x-www-form-urlencoded'},
+                timeout=30
             )
+        except requests.exceptions.RequestException as e:
+            error_message = f"Network error while sending SMS: {str(e)}"
+            logger.error(error_message)
+            log_sms_event('network_error', {
+                'error': str(e),
+                'recipient': phone_number
+            }, error_message)
+            return {
+                'success': False,
+                'error': error_message
+            }
         
         logger.debug(f"SMS API response: {response.status_code} - {response.text}")
         
@@ -183,10 +182,26 @@ def send_sms(phone_number, message, sender=None):
                         'error': f"API Error: {error_message} (code: {error_code})"
                     }
             except ValueError:
-                # Could not parse JSON
-                log_sms_event('parsing_error', {
-                    'response_text': response.text[:100],  # Truncate for logging
-                }, "Could not parse API response as JSON")
+                # Could not parse JSON - might be successful with non-JSON response
+                if "success" in response.text.lower() or "succeeded" in response.text.lower():
+                    # Treat as success even if not JSON
+                    message_id = f"{int(datetime.now().timestamp())}.success"
+                    log_sms_event('outgoing_success', {
+                        'message_id': message_id,
+                        'recipient': phone_number,
+                        'response_text': response.text[:100]
+                    }, f"Successfully sent SMS to {phone_number} (ID: {message_id})")
+                    
+                    return {
+                        'success': True,
+                        'message_id': message_id,
+                        'response': response.text
+                    }
+                else:
+                    # Could not parse JSON and no success indication
+                    log_sms_event('parsing_error', {
+                        'response_text': response.text[:100],
+                    }, "Could not parse API response as JSON")
         
         
         # If we reach here, something went wrong
