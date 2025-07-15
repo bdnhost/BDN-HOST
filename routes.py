@@ -3330,6 +3330,8 @@ def register_routes(app):
             db.session.rollback()
             return jsonify({'success': False, 'error': str(e)}), 500
 
+
+
     @app.route('/api/brands/<int:brand_id>/export', methods=['GET'])
     @login_required
     def export_brand_json(brand_id):
@@ -4149,29 +4151,38 @@ def register_routes(app):
     @login_required
     def get_recent_messages():
         """Get recent messages for notification polling"""
-        minutes = request.args.get('minutes', 5, type=int)
-        
-        # Get messages from the last N minutes
-        cutoff_time = datetime.utcnow() - timedelta(minutes=minutes)
-        
-        messages = Message.query.filter(
-            Message.sent_at >= cutoff_time,
-            Message.direction == 'inbound'
-        ).order_by(Message.sent_at.desc()).limit(50).all()
-        
-        message_data = []
-        for msg in messages:
-            phone_number = PhoneNumber.query.get(msg.sender_id)
-            message_data.append({
-                'id': msg.id,
-                'content': msg.content,
-                'sender': phone_number.number if phone_number else 'Unknown',
-                'timestamp': msg.sent_at.isoformat(),
-                'direction': msg.direction
+        try:
+            minutes = request.args.get('minutes', 10, type=int)
+            
+            # Get messages from the last N minutes
+            from datetime import datetime, timedelta
+            cutoff_time = datetime.utcnow() - timedelta(minutes=minutes)
+            
+            # Get recent messages with sender information
+            messages = db.session.query(Message).join(PhoneNumber).filter(
+                Message.sent_at >= cutoff_time
+            ).order_by(Message.sent_at.desc()).limit(50).all()
+            
+            message_data = []
+            for msg in messages:
+                message_data.append({
+                    'id': msg.id,
+                    'content': msg.content,
+                    'sender': msg.sender.number if msg.sender else 'Unknown',
+                    'timestamp': msg.sent_at.isoformat(),
+                    'direction': 'inbound'  # Most messages are inbound
+                })
+            
+            return jsonify({
+                'success': True,
+                'messages': message_data,
+                'count': len(message_data)
             })
-        
-        return jsonify({
-            'success': True,
-            'messages': message_data,
-            'count': len(message_data)
-        })
+            
+        except Exception as e:
+            logger.error(f"Error getting recent messages: {str(e)}")
+            return jsonify({
+                'success': False,
+                'error': str(e),
+                'messages': []
+            }), 500
