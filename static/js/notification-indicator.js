@@ -91,11 +91,11 @@ class NotificationIndicator {
     
     pollForNotifications() {
         // Check for new messages by polling the database directly
-        fetch('/api/messages/recent?minutes=1')
+        fetch('/api/messages/recent?minutes=10')
             .then(response => response.json())
             .then(data => {
-                if (data.messages && data.messages.length > 0) {
-                    console.log('NotificationIndicator: New messages found via polling', data.messages);
+                if (data.success && data.messages && data.messages.length > 0) {
+                    console.log('NotificationIndicator: Messages found via polling', data.messages.length, 'messages');
                     
                     // Get the last processed message ID from localStorage
                     const lastProcessedId = localStorage.getItem('lastProcessedMessageId') || '0';
@@ -105,10 +105,11 @@ class NotificationIndicator {
                     const newMessages = data.messages.filter(msg => msg.id > lastId);
                     
                     if (newMessages.length > 0) {
-                        console.log(`NotificationIndicator: Found ${newMessages.length} new messages`);
+                        console.log(`NotificationIndicator: Found ${newMessages.length} new messages since last check`);
                         
                         // Increment counter for each new message
                         newMessages.forEach(message => {
+                            console.log('NotificationIndicator: Processing new message:', message.id, message.content.substring(0, 50));
                             this.incrementCounter();
                         });
                         
@@ -118,7 +119,12 @@ class NotificationIndicator {
                         // Update the last processed message ID
                         const latestMessageId = Math.max(...data.messages.map(msg => msg.id));
                         localStorage.setItem('lastProcessedMessageId', latestMessageId.toString());
+                        console.log('NotificationIndicator: Updated last processed message ID to:', latestMessageId);
+                    } else {
+                        console.log('NotificationIndicator: No new messages found');
                     }
+                } else {
+                    console.log('NotificationIndicator: No messages returned from API');
                 }
             })
             .catch(error => {
