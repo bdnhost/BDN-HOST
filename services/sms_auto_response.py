@@ -73,12 +73,34 @@ def get_auto_response(message_content, analysis=None, ticket_id=None):
                     quote_id = quote_service.create_quote(actual_message)
                     if quote_id:
                         logger.info(f"הצעת מחיר נוצרה: {quote_id}")
-                        # שליחת לינק עם הצעת המחיר
-                        sent_notification = quote_service.send_quote_notification(quote_id)
-                        if sent_notification:
-                            return f"קיבלתי את בקשתך להצעת מחיר. אני מכין עבורך הצעה מותאמת אישית ואשלח אליך לינק לצפיה תוך זמן קצר. מספר הצעה: {quote_id}"
+                        
+                        # Get quote details for personalized response
+                        quote = quote_service.get_quote_by_id(quote_id)
+                        if quote:
+                            # Create personalized response with quote details
+                            personalized_response = f"""הכנתי עבורך הצעת מחיר מותאמת אישית 📋
+
+💰 סה"כ: {quote.total_amount:,} {quote.currency}
+⏰ תוקף ההצעה: {quote.valid_until.strftime('%d/%m/%Y')}
+
+👀 לצפיה בהצעה המלאה:
+https://ai-message-analytics-yaaqovb.replit.app/quote/{quote_id}
+
+ההצעה כוללת פירוט מלא של כל השירותים והעלויות.
+
+יש לך שאלות? אשמח לעזור! 😊"""
+                            
+                            # Send the quote notification
+                            sent_notification = quote_service.send_quote_notification(quote_id)
+                            if sent_notification:
+                                logger.info(f"הודעת הצעת מחיר נשלחה בהצלחה עבור {quote_id}")
+                            else:
+                                logger.error(f"שליחת הודעת הצעת מחיר נכשלה עבור {quote_id}")
+                            
+                            return personalized_response
                         else:
-                            return f"קיבלתי את בקשתך להצעת מחיר {quote_id}. אני מכין עבורך הצעה מותאמת אישית ואשלח אליך לינק לצפיה בקרוב."
+                            # Fallback if quote not found
+                            return f"הצעת מחיר {quote_id} נוצרה בהצלחה! אשלח אליך לינק לצפיה בקרוב."
                     else:
                         logger.warning("נכשל ביצירת הצעת מחיר, ממשיך לתגובה רגילה")
                 else:
