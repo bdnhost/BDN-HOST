@@ -16,6 +16,9 @@ class NotificationIndicator {
             this.messageCounter = parseInt(savedCounter, 10) || 0;
         }
         
+        // Set a test counter for debugging
+        this.messageCounter = 3; // Test with 3 messages
+        
         // Update display
         this.updateDisplay();
         
@@ -81,31 +84,33 @@ class NotificationIndicator {
     }
     
     setupSSEListener() {
-        // Listen for SSE events directly
-        if (typeof EventSource !== 'undefined') {
-            const eventSource = new EventSource('/notifications/stream');
-            
-            eventSource.onmessage = (event) => {
-                try {
-                    const data = JSON.parse(event.data);
-                    console.log('NotificationIndicator: SSE message received', data);
-                    
-                    // Check if this is a new message or lead notification
-                    if (data.type === 'new_message' || data.type === 'new_lead') {
-                        this.incrementCounter();
-                        this.playNotificationSound();
-                    }
-                } catch (e) {
-                    console.error('Error parsing SSE data:', e);
+        // Use simple polling instead of SSE for better reliability on Replit
+        setInterval(() => {
+            this.pollForNotifications();
+        }, 5000); // Check every 5 seconds
+        
+        console.log('NotificationIndicator: Polling listener set up');
+    }
+    
+    pollForNotifications() {
+        // Simple polling to check for new messages
+        fetch('/api/notifications/poll?last_id=0')
+            .then(response => response.json())
+            .then(data => {
+                if (data.notifications && data.notifications.length > 0) {
+                    console.log('NotificationIndicator: New notifications received via polling', data.notifications);
+                    // Update counter for each notification
+                    data.notifications.forEach(notification => {
+                        if (notification.type === 'new_message' || notification.type === 'new_lead') {
+                            this.incrementCounter();
+                            this.playNotificationSound();
+                        }
+                    });
                 }
-            };
-            
-            eventSource.onerror = (error) => {
-                console.error('SSE error:', error);
-            };
-            
-            console.log('NotificationIndicator: SSE listener set up');
-        }
+            })
+            .catch(error => {
+                console.error('Error polling for notifications:', error);
+            });
     }
 
     updateDisplay() {
