@@ -1,7 +1,57 @@
 import logging
 from config import Config
+from models import Brand
 
 logger = logging.getLogger(__name__)
+
+def get_brand_ai_context(analysis=None):
+    """
+    Get comprehensive brand context for AI responses
+    
+    Args:
+        analysis (dict): Message analysis data
+        
+    Returns:
+        dict: Brand context for AI prompts
+    """
+    # Get business category from analysis
+    business_category = analysis.get('business_category') if analysis else None
+    
+    # Get brand from database
+    brand = Brand.get_brand_by_category(business_category) if business_category else None
+    
+    if not brand:
+        # Default brand context
+        return {
+            'name': 'השירותים שלנו',
+            'personality': 'מקצועי ונגיש',
+            'tone': 'ענייני וחברותי',
+            'values': ['איכות', 'שירות', 'מהימנות'],
+            'mission': 'לספק שירותים איכותיים',
+            'guidelines': {
+                'do': ['שפה נגישה', 'תגובה מהירה', 'פתרון בעיות'],
+                'dont': ['שפה טכנית', 'הבטחות יתר', 'תגובות קרות']
+            }
+        }
+    
+    # Build comprehensive brand context
+    context = {
+        'name': brand.name,
+        'description': brand.description,
+        'industry': brand.industry,
+        'personality': brand.brand_personality,
+        'tone': brand.tone_of_voice,
+        'mission': brand.mission,
+        'vision': brand.vision,
+        'values': brand.brand_values or [],
+        'keywords': brand.keywords or [],
+        'target_audience': brand.target_audience,
+        'guidelines': brand.content_guidelines or {},
+        'social_strategy': brand.social_media_strategy or {},
+        'templates': brand.content_templates or []
+    }
+    
+    return context
 
 def get_auto_response(message_content, analysis=None, ticket_id=None):
     """
@@ -111,6 +161,9 @@ https://3a34dfb4-303b-416e-974e-c7b867296333-00-328f3yh68mqi4.spock.replit.dev/q
     except Exception as e:
         logger.error(f"שגיאה בבדיקת הצעת מחיר: {str(e)}")
     
+    # Get comprehensive brand profile for AI response
+    brand_context = get_brand_ai_context(analysis)
+    
     # Check if we should use AI-generated response or template
     use_ai_response = True
     
@@ -123,11 +176,16 @@ https://3a34dfb4-303b-416e-974e-c7b867296333-00-328f3yh68mqi4.spock.replit.dev/q
         if response_type in ['personal_follow_up'] or conversation_stage in ['follow_up', 'ongoing']:
             use_ai_response = True
     
-    # Try AI-generated response first
+    # Try AI-generated response first with brand context
     if use_ai_response:
         try:
             llm_service = LLMService()
-            ai_response = llm_service.generate_response(message_content, analysis, ticket_id)
+            ai_response = llm_service.generate_response(
+                message_content, 
+                analysis, 
+                ticket_id, 
+                brand_context=brand_context
+            )
             if ai_response and len(ai_response.strip()) > 0:
                 return ai_response
         except Exception as e:

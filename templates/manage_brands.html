@@ -6,9 +6,14 @@
         <div class="col-12">
             <div class="d-sm-flex align-items-center justify-content-between mb-4">
                 <h1 class="h3 mb-0 text-gray-800">ניהול מותגים</h1>
-                <a href="#" class="d-none d-sm-inline-block btn btn-sm btn-primary shadow-sm" onclick="showAddBrandModal()">
-                    <i class="fas fa-plus fa-sm text-white-50"></i> הוספת מותג חדש
-                </a>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-sm btn-success shadow-sm" onclick="showImportJsonModal()">
+                        <i class="fas fa-upload fa-sm text-white-50"></i> יבוא JSON
+                    </button>
+                    <button class="btn btn-sm btn-primary shadow-sm" onclick="showAddBrandModal()">
+                        <i class="fas fa-plus fa-sm text-white-50"></i> הוספת מותג חדש
+                    </button>
+                </div>
             </div>
             
             <div class="card shadow mb-4">
@@ -64,6 +69,9 @@
                                         </button>
                                         <button class="btn btn-sm btn-outline-info" onclick="viewBrand({{ brand.id }})">
                                             <i class="fas fa-eye"></i> צפייה
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-secondary" onclick="exportBrandJson({{ brand.id }})">
+                                            <i class="fas fa-download"></i> יצוא JSON
                                         </button>
                                         <button class="btn btn-sm btn-outline-{{ 'danger' if brand.is_active else 'success' }}" onclick="toggleBrandStatus({{ brand.id }})">
                                             <i class="fas fa-{{ 'pause' if brand.is_active else 'play' }}"></i> {{ 'השבת' if brand.is_active else 'הפעל' }}
@@ -122,6 +130,26 @@
                             <div class="mb-3">
                                 <label for="description" class="form-label">תיאור</label>
                                 <textarea class="form-control" id="description" name="description" rows="3"></textarea>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="industry" class="form-label">תעשיה</label>
+                                <input type="text" class="form-control" id="industry" name="industry">
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="targetAudience" class="form-label">קהל יעד</label>
+                                <textarea class="form-control" id="targetAudience" name="target_audience" rows="2"></textarea>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="brandPersonality" class="form-label">אישיות המותג</label>
+                                <input type="text" class="form-control" id="brandPersonality" name="brand_personality">
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="toneOfVoice" class="form-label">טון קול</label>
+                                <input type="text" class="form-control" id="toneOfVoice" name="tone_of_voice">
                             </div>
                         </div>
                         
@@ -192,6 +220,25 @@
                                 <label for="quoteValidityDays" class="form-label">תוקף הצעה (ימים)</label>
                                 <input type="number" class="form-control" id="quoteValidityDays" name="quote_validity_days" value="30">
                             </div>
+                            
+                            <div class="mb-3">
+                                <label for="mission" class="form-label">מטרה</label>
+                                <textarea class="form-control" id="mission" name="mission" rows="2"></textarea>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="vision" class="form-label">חזון</label>
+                                <textarea class="form-control" id="vision" name="vision" rows="2"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="mb-3">
+                                <label for="keywords" class="form-label">מילות מפתח (מופרדות בפסיקים)</label>
+                                <textarea class="form-control" id="keywords" name="keywords" rows="2" placeholder="AI לעסקים, אוטומציה, פיתוח מערכות"></textarea>
+                            </div>
                         </div>
                     </div>
                     
@@ -208,6 +255,42 @@
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ביטול</button>
                 <button type="button" class="btn btn-primary" onclick="saveBrand()">שמירה</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Import JSON Modal -->
+<div class="modal fade" id="importJsonModal" tabindex="-1" aria-labelledby="importJsonModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="importJsonModalLabel">יבוא מותג מ-JSON</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="importJsonForm">
+                    <div class="mb-3">
+                        <label for="jsonData" class="form-label">נתוני JSON</label>
+                        <textarea class="form-control" id="jsonData" name="json_data" rows="15" placeholder="הדבק כאן את נתוני ה-JSON של המותג..."></textarea>
+                        <div class="form-text">הדבק נתוני JSON מלאים של המותג כולל שדות מתקדמים</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="overwriteExisting" name="overwrite_existing">
+                            <label class="form-check-label" for="overwriteExisting">
+                                החלף מותג קיים אם נמצא
+                            </label>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ביטול</button>
+                <button type="button" class="btn btn-success" onclick="importJsonData()">
+                    <i class="fas fa-upload"></i> יבוא מותג
+                </button>
             </div>
         </div>
     </div>
@@ -292,6 +375,19 @@ function fillBrandForm(brand) {
     document.getElementById('paymentTerms').value = brand.payment_terms || '';
     document.getElementById('quoteValidityDays').value = brand.quote_validity_days || 30;
     document.getElementById('isActive').checked = brand.is_active;
+    
+    // שדות מתקדמים חדשים
+    document.getElementById('industry').value = brand.industry || '';
+    document.getElementById('targetAudience').value = brand.target_audience || '';
+    document.getElementById('brandPersonality').value = brand.brand_personality || '';
+    document.getElementById('toneOfVoice').value = brand.tone_of_voice || '';
+    document.getElementById('mission').value = brand.mission || '';
+    document.getElementById('vision').value = brand.vision || '';
+    
+    // מילות מפתח
+    if (brand.keywords && Array.isArray(brand.keywords)) {
+        document.getElementById('keywords').value = brand.keywords.join(', ');
+    }
 }
 
 function saveBrand() {
@@ -305,6 +401,11 @@ function saveBrand() {
     
     // המרת checkbox לבוליאני
     brandData.is_active = document.getElementById('isActive').checked;
+    
+    // טיפול במילות מפתח
+    if (brandData.keywords) {
+        brandData.keywords = brandData.keywords.split(',').map(k => k.trim()).filter(k => k);
+    }
     
     const brandId = document.getElementById('brandId').value;
     const url = brandId ? `/api/brands/${brandId}` : '/api/brands';
@@ -353,6 +454,77 @@ function toggleBrandStatus(brandId) {
         console.error('Error:', error);
         alert('שגיאה בשינוי סטטוס המותג');
     });
+}
+
+function showImportJsonModal() {
+    document.getElementById('importJsonForm').reset();
+    new bootstrap.Modal(document.getElementById('importJsonModal')).show();
+}
+
+function importJsonData() {
+    const jsonData = document.getElementById('jsonData').value.trim();
+    const overwriteExisting = document.getElementById('overwriteExisting').checked;
+    
+    if (!jsonData) {
+        alert('אנא הדבק נתוני JSON');
+        return;
+    }
+    
+    try {
+        JSON.parse(jsonData); // בדיקת תקינות JSON
+    } catch (e) {
+        alert('נתוני JSON לא תקינים');
+        return;
+    }
+    
+    fetch('/api/brands/import', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            json_data: jsonData,
+            overwrite_existing: overwriteExisting
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('המותג יובא בהצלחה!');
+            location.reload();
+        } else {
+            alert('שגיאה ביבוא המותג: ' + data.error);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('שגיאה ביבוא המותג');
+    });
+}
+
+function exportBrandJson(brandId) {
+    fetch(`/api/brands/${brandId}/export`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                const jsonData = JSON.stringify(data.brand_data, null, 2);
+                const blob = new Blob([jsonData], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `brand_${brandId}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            } else {
+                alert('שגיאה ביצוא המותג: ' + data.error);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('שגיאה ביצוא המותג');
+        });
 }
 </script>
 

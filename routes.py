@@ -3083,6 +3083,13 @@ def register_routes(app):
         """דף ניהול מותגים"""
         brands = Brand.query.all()
         return render_template('manage_brands.html', brands=brands)
+    
+    @app.route('/brands/<int:brand_id>')
+    @login_required
+    def view_brand(brand_id):
+        """הצגת פרטי מותג מקיף"""
+        brand = Brand.query.get_or_404(brand_id)
+        return render_template('view_brand.html', brand=brand)
 
     @app.route('/api/brands', methods=['GET', 'POST'])
     @login_required
@@ -3219,6 +3226,84 @@ def register_routes(app):
         except Exception as e:
             logger.error(f"Error toggling brand status: {str(e)}")
             return jsonify({'success': False, 'error': str(e)})
+
+    @app.route('/api/brands/import', methods=['POST'])
+    @login_required
+    def import_brand_json():
+        """יבוא מותג מ-JSON"""
+        try:
+            data = request.get_json()
+            json_data = data.get('json_data')
+            overwrite_existing = data.get('overwrite_existing', False)
+            
+            if not json_data:
+                return jsonify({'success': False, 'error': 'No JSON data provided'}), 400
+            
+            # Parse JSON data
+            try:
+                brand_data = json.loads(json_data)
+            except json.JSONDecodeError:
+                return jsonify({'success': False, 'error': 'Invalid JSON format'}), 400
+            
+            # Create brand from JSON
+            brand = Brand.import_from_json(brand_data)
+            if not brand:
+                return jsonify({'success': False, 'error': 'Failed to create brand from JSON'}), 400
+            
+            # Check if brand already exists
+            existing_brand = Brand.query.filter_by(code=brand.code).first()
+            if existing_brand:
+                if overwrite_existing:
+                    # Update existing brand
+                    existing_brand.name = brand.name
+                    existing_brand.description = brand.description
+                    existing_brand.industry = brand.industry
+                    existing_brand.target_audience = brand.target_audience
+                    existing_brand.brand_personality = brand.brand_personality
+                    existing_brand.tone_of_voice = brand.tone_of_voice
+                    existing_brand.keywords = brand.keywords
+                    existing_brand.content_guidelines = brand.content_guidelines
+                    existing_brand.visual_style = brand.visual_style
+                    existing_brand.social_media_strategy = brand.social_media_strategy
+                    existing_brand.competitor_analysis = brand.competitor_analysis
+                    existing_brand.content_templates = brand.content_templates
+                    existing_brand.brand_values = brand.brand_values
+                    existing_brand.mission = brand.mission
+                    existing_brand.vision = brand.vision
+                    existing_brand.sample_content = brand.sample_content
+                    existing_brand.primary_color = brand.primary_color
+                    existing_brand.secondary_color = brand.secondary_color
+                    existing_brand.logo_url = brand.logo_url
+                    existing_brand.font_family = brand.font_family
+                    existing_brand.image_style = brand.image_style
+                    
+                    db.session.commit()
+                    return jsonify({'success': True, 'message': 'Brand updated successfully', 'brand_id': existing_brand.id})
+                else:
+                    return jsonify({'success': False, 'error': 'Brand already exists. Check "overwrite existing" to replace it.'}), 409
+            
+            # Add new brand
+            db.session.add(brand)
+            db.session.commit()
+            
+            return jsonify({'success': True, 'message': 'Brand imported successfully', 'brand_id': brand.id})
+            
+        except Exception as e:
+            logger.error(f"Error importing brand: {str(e)}")
+            db.session.rollback()
+            return jsonify({'success': False, 'error': str(e)}), 500
+
+    @app.route('/api/brands/<int:brand_id>/export', methods=['GET'])
+    @login_required
+    def export_brand_json(brand_id):
+        """יצוא מותג ל-JSON"""
+        try:
+            brand = Brand.query.get_or_404(brand_id)
+            brand_data = brand.export_to_json()
+            return jsonify({'success': True, 'brand_data': brand_data})
+        except Exception as e:
+            logger.error(f"Error exporting brand: {str(e)}")
+            return jsonify({'success': False, 'error': str(e)}), 500
 
     # Quotes List Page
     @app.route('/quotes', methods=['GET'])

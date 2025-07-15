@@ -1,0 +1,345 @@
+{% extends "layout.html" %}
+
+{% block title %}{{ brand.name }} - פרטי מותג{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3">{{ brand.name }}</h1>
+                <div>
+                    <a href="{{ url_for('brands') }}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-right"></i> חזור לרשימת המותגים
+                    </a>
+                    <button class="btn btn-primary" onclick="editBrand({{ brand.id }})">
+                        <i class="fas fa-edit"></i> עריכה
+                    </button>
+                    <button class="btn btn-success" onclick="exportBrandJson({{ brand.id }})">
+                        <i class="fas fa-download"></i> יצוא JSON
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Brand Status -->
+            <div class="row mb-4">
+                <div class="col-md-12">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <h5 class="card-title">{{ brand.name }}</h5>
+                                <span class="badge badge-{{ 'success' if brand.is_active else 'secondary' }}">
+                                    {{ 'פעיל' if brand.is_active else 'לא פעיל' }}
+                                </span>
+                            </div>
+                            <p class="card-text">{{ brand.description or 'אין תיאור' }}</p>
+                            <small class="text-muted">קוד מותג: {{ brand.code }}</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Brand Identity -->
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">זהות המותג</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row mb-3">
+                                <div class="col-sm-4"><strong>תעשייה:</strong></div>
+                                <div class="col-sm-8">{{ brand.industry or 'לא מוגדר' }}</div>
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col-sm-4"><strong>קהל יעד:</strong></div>
+                                <div class="col-sm-8">{{ brand.target_audience or 'לא מוגדר' }}</div>
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col-sm-4"><strong>אישיות המותג:</strong></div>
+                                <div class="col-sm-8">{{ brand.brand_personality or 'לא מוגדר' }}</div>
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col-sm-4"><strong>טון דיבור:</strong></div>
+                                <div class="col-sm-8">{{ brand.tone_of_voice or 'לא מוגדר' }}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">חזון ומשימה</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <strong>משימה:</strong>
+                                <p>{{ brand.mission or 'לא מוגדר' }}</p>
+                            </div>
+                            <div class="mb-3">
+                                <strong>חזון:</strong>
+                                <p>{{ brand.vision or 'לא מוגדר' }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Keywords and Values -->
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">מילות מפתח</h5>
+                        </div>
+                        <div class="card-body">
+                            {% if brand.keywords %}
+                                {% for keyword in brand.keywords %}
+                                    <span class="badge badge-primary me-1 mb-1">{{ keyword }}</span>
+                                {% endfor %}
+                            {% else %}
+                                <p class="text-muted">לא הוגדרו מילות מפתח</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">ערכי המותג</h5>
+                        </div>
+                        <div class="card-body">
+                            {% if brand.brand_values %}
+                                <ul class="list-unstyled">
+                                    {% for value in brand.brand_values %}
+                                        <li><i class="fas fa-check text-success me-2"></i>{{ value }}</li>
+                                    {% endfor %}
+                                </ul>
+                            {% else %}
+                                <p class="text-muted">לא הוגדרו ערכי מותג</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Content Guidelines -->
+            {% if brand.content_guidelines %}
+            <div class="row mb-4">
+                <div class="col-md-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">הנחיות תוכן</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                {% if brand.content_guidelines.get('doList') %}
+                                <div class="col-md-6">
+                                    <h6 class="text-success">מה לעשות:</h6>
+                                    <ul>
+                                        {% for item in brand.content_guidelines.doList %}
+                                            <li>{{ item }}</li>
+                                        {% endfor %}
+                                    </ul>
+                                </div>
+                                {% endif %}
+                                
+                                {% if brand.content_guidelines.get('dontList') %}
+                                <div class="col-md-6">
+                                    <h6 class="text-danger">מה לא לעשות:</h6>
+                                    <ul>
+                                        {% for item in brand.content_guidelines.dontList %}
+                                            <li>{{ item }}</li>
+                                        {% endfor %}
+                                    </ul>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- Visual Style -->
+            {% if brand.visual_style %}
+            <div class="row mb-4">
+                <div class="col-md-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">עיצוב ויזואלי</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                {% if brand.visual_style.get('primaryColors') %}
+                                <div class="col-md-4">
+                                    <h6>צבעים עיקריים:</h6>
+                                    <div class="d-flex flex-wrap">
+                                        {% for color in brand.visual_style.primaryColors %}
+                                            <div class="me-2 mb-2">
+                                                <div style="width: 30px; height: 30px; background-color: {{ color }}; border: 1px solid #ccc; border-radius: 3px;"></div>
+                                                <small class="d-block text-center">{{ color }}</small>
+                                            </div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                                {% endif %}
+                                
+                                {% if brand.visual_style.get('secondaryColors') %}
+                                <div class="col-md-4">
+                                    <h6>צבעים משניים:</h6>
+                                    <div class="d-flex flex-wrap">
+                                        {% for color in brand.visual_style.secondaryColors %}
+                                            <div class="me-2 mb-2">
+                                                <div style="width: 30px; height: 30px; background-color: {{ color }}; border: 1px solid #ccc; border-radius: 3px;"></div>
+                                                <small class="d-block text-center">{{ color }}</small>
+                                            </div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                                {% endif %}
+                                
+                                {% if brand.visual_style.get('fontFamily') %}
+                                <div class="col-md-4">
+                                    <h6>גופן:</h6>
+                                    <p style="font-family: {{ brand.visual_style.fontFamily }}">{{ brand.visual_style.fontFamily }}</p>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- Social Media Strategy -->
+            {% if brand.social_media_strategy %}
+            <div class="row mb-4">
+                <div class="col-md-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">אסטרטגיית רשתות חברתיות</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                {% if brand.social_media_strategy.get('platforms') %}
+                                <div class="col-md-6">
+                                    <h6>פלטפורמות:</h6>
+                                    <ul class="list-unstyled">
+                                        {% for platform in brand.social_media_strategy.platforms %}
+                                            <li><i class="fas fa-globe me-2"></i>{{ platform }}</li>
+                                        {% endfor %}
+                                    </ul>
+                                </div>
+                                {% endif %}
+                                
+                                <div class="col-md-6">
+                                    <h6>פרטים:</h6>
+                                    <ul class="list-unstyled">
+                                        {% if brand.social_media_strategy.get('postingFrequency') %}
+                                            <li><strong>תדירות פרסום:</strong> {{ brand.social_media_strategy.postingFrequency }}</li>
+                                        {% endif %}
+                                        {% if brand.social_media_strategy.get('hashtagStrategy') %}
+                                            <li><strong>אסטרטגיית האשטגים:</strong> {{ brand.social_media_strategy.hashtagStrategy }}</li>
+                                        {% endif %}
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- Sample Content -->
+            {% if brand.sample_content %}
+            <div class="row mb-4">
+                <div class="col-md-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">דוגמאות תוכן</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                {% for platform, content in brand.sample_content.items() %}
+                                <div class="col-md-6 mb-3">
+                                    <h6>{{ platform.title() }}:</h6>
+                                    <div class="card bg-light">
+                                        <div class="card-body">
+                                            <p class="card-text">{{ content }}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- Contact Information -->
+            <div class="row mb-4">
+                <div class="col-md-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">פרטי יצירת קשר</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <ul class="list-unstyled">
+                                        <li><strong>טלפון:</strong> {{ brand.contact_phone or 'לא מוגדר' }}</li>
+                                        <li><strong>דוא"ל:</strong> {{ brand.contact_email or 'לא מוגדר' }}</li>
+                                        <li><strong>אתר:</strong> {{ brand.website_url or 'לא מוגדר' }}</li>
+                                    </ul>
+                                </div>
+                                <div class="col-md-6">
+                                    <ul class="list-unstyled">
+                                        <li><strong>כתובת:</strong> {{ brand.address_line1 or 'לא מוגדר' }}</li>
+                                        <li><strong>עיר:</strong> {{ brand.city or 'לא מוגדר' }}</li>
+                                        <li><strong>תנאי תשלום:</strong> {{ brand.payment_terms or 'לא מוגדר' }}</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function editBrand(brandId) {
+    window.location.href = `/brands/${brandId}/edit`;
+}
+
+function exportBrandJson(brandId) {
+    fetch(`/api/brands/${brandId}/export`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                const jsonData = JSON.stringify(data.brand_data, null, 2);
+                const blob = new Blob([jsonData], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `brand_${brandId}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            } else {
+                alert('שגיאה ביצוא המותג: ' + data.error);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('שגיאה ביצוא המותג');
+        });
+}
+</script>
+{% endblock %}

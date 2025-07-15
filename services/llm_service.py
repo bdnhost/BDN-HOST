@@ -276,7 +276,7 @@ class LLMService:
             logger.error(f"Error in message analysis: {str(e)}", exc_info=True)
             return default_analysis_result(message)
 
-    def generate_response(self, message, analysis=None, ticket_id=None):
+    def generate_response(self, message, analysis=None, ticket_id=None, brand_context=None):
         """
         Generate a response to an SMS message using DeepSeek LLM API
         
@@ -284,6 +284,7 @@ class LLMService:
             message (str): The original SMS message
             analysis (dict, optional): Message analysis results
             ticket_id (str, optional): Ticket ID from external system
+            brand_context (dict, optional): Brand profile context for response
             
         Returns:
             str: Generated response text
@@ -331,9 +332,37 @@ class LLMService:
             # Get business domain for adding context to response generation
             business_domain = analysis.get('business_category', 'general') if analysis else 'general'
             
-            # Add specific business context based on the classified domain
+            # Add comprehensive brand context for response generation
             business_context = ""
-            if business_domain in manifests:
+            if brand_context:
+                # Use comprehensive brand profile
+                brand_guidelines = brand_context.get('guidelines', {})
+                do_list = brand_guidelines.get('do', [])
+                dont_list = brand_guidelines.get('dont', [])
+                
+                business_context = f"""
+                BRAND CONTEXT: You represent "{brand_context.get('name', 'השירותים שלנו')}"
+                
+                Brand Identity:
+                - Description: {brand_context.get('description', 'פתרונות איכותיים לעסקים')}
+                - Industry: {brand_context.get('industry', 'כללי')}
+                - Brand Personality: {brand_context.get('personality', 'מקצועי ונגיש')}
+                - Tone of Voice: {brand_context.get('tone', 'ענייני וחברותי')}
+                - Mission: {brand_context.get('mission', 'לספק שירותים איכותיים')}
+                - Vision: {brand_context.get('vision', 'להיות מובילים בתחום')}
+                - Target Audience: {brand_context.get('target_audience', 'לקוחות עסקיים')}
+                
+                Brand Values: {', '.join(brand_context.get('values', []))}
+                Keywords: {', '.join(brand_context.get('keywords', []))}
+                
+                Content Guidelines:
+                DO: {', '.join(do_list)}
+                DON'T: {', '.join(dont_list)}
+                
+                Response Style: Always maintain the brand's personality and tone. Use language that reflects the brand values and mission.
+                """
+            elif business_domain in manifests:
+                # Fallback to manifest data
                 domain_info = manifests[business_domain]
                 services_list = "\n".join([f"- {service}" for service in domain_info.get("services", [])])
                 

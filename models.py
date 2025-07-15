@@ -429,7 +429,7 @@ class User(UserMixin, db.Model):
 # =============================================================================
 
 class Brand(db.Model):
-    """מותגים עסקיים"""
+    """מותגים עסקיים מתקדמים עם פרופיל מלא"""
     __tablename__ = 'brand'
     
     id = db.Column(db.Integer, primary_key=True)
@@ -470,6 +470,38 @@ class Brand(db.Model):
     slogan = db.Column(db.String(200), nullable=True)
     about_text = db.Column(db.Text, nullable=True)
     specialties = db.Column(db.JSON, nullable=True)  # התמחויות
+    
+    # שדות מתקדמים לפרופיל מותג מלא
+    industry = db.Column(db.String(100), nullable=True)  # תעשיה
+    target_audience = db.Column(db.Text, nullable=True)  # קהל יעד
+    brand_personality = db.Column(db.String(200), nullable=True)  # אישיות המותג
+    tone_of_voice = db.Column(db.String(200), nullable=True)  # טון קול
+    keywords = db.Column(db.JSON, nullable=True)  # מילות מפתח
+    
+    # הנחיות תוכן
+    content_guidelines = db.Column(db.JSON, nullable=True)  # הנחיות תוכן (do/don't lists)
+    
+    # עיצוב ויזואלי מתקדם
+    visual_style = db.Column(db.JSON, nullable=True)  # סגנון ויזואלי
+    font_family = db.Column(db.String(100), nullable=True)  # משפחת גופנים
+    image_style = db.Column(db.String(200), nullable=True)  # סגנון תמונות
+    
+    # אסטרטגיית מדיה חברתית
+    social_media_strategy = db.Column(db.JSON, nullable=True)  # אסטרטגיית מדיה חברתית
+    
+    # ניתוח מתחרים
+    competitor_analysis = db.Column(db.JSON, nullable=True)  # ניתוח מתחרים
+    
+    # תבניות תוכן
+    content_templates = db.Column(db.JSON, nullable=True)  # תבניות תוכן לפלטפורמות שונות
+    
+    # ערכי מותג
+    brand_values = db.Column(db.JSON, nullable=True)  # ערכי המותג
+    mission = db.Column(db.Text, nullable=True)  # מטרה
+    vision = db.Column(db.Text, nullable=True)  # חזון
+    
+    # תוכן לדוגמה
+    sample_content = db.Column(db.JSON, nullable=True)  # תוכן לדוגמה לפלטפורמות שונות
     
     is_active = db.Column(db.Boolean, default=True)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
@@ -518,6 +550,145 @@ class Brand(db.Model):
         
         brand_code = category_mapping.get(business_category, 'bdnhost')
         return Brand.query.filter_by(code=brand_code).first()
+    
+    @staticmethod
+    def import_from_json(json_data):
+        """יבוא מותג מנתוני JSON"""
+        try:
+            # מיפוי קטגוריות
+            category_mapping = {
+                'טכנולוגיה ובינה מלאכותית': 'bdnhost',
+                'נדל"ן': 'real_estate',
+                'הדרכות': 'education'
+            }
+            
+            code = category_mapping.get(json_data.get('industry'), json_data.get('code', 'bdnhost'))
+            
+            brand = Brand(
+                name=json_data.get('name'),
+                code=code,
+                company_name=json_data.get('company_name'),
+                description=json_data.get('description'),
+                slogan=json_data.get('slogan'),
+                industry=json_data.get('industry'),
+                target_audience=json_data.get('target_audience'),
+                brand_personality=json_data.get('brand_personality'),
+                tone_of_voice=json_data.get('tone_of_voice'),
+                mission=json_data.get('mission'),
+                vision=json_data.get('vision'),
+                brand_values=json_data.get('brand_values', []),
+                keywords=json_data.get('keywords', []),
+                content_guidelines=json_data.get('content_guidelines', {}),
+                ai_description=json_data.get('ai_description'),
+                ai_capabilities=json_data.get('ai_capabilities'),
+                ai_prompt_instructions=json_data.get('ai_prompt_instructions'),
+                specialized_prompts=json_data.get('specialized_prompts', {}),
+                automation_rules=json_data.get('automation_rules', {}),
+                visual_style=json_data.get('visual_style', {}),
+                social_media_strategy=json_data.get('social_media_strategy', {}),
+                competitor_analysis=json_data.get('competitor_analysis', {}),
+                content_templates=json_data.get('content_templates', []),
+                sample_content=json_data.get('sample_content', {}),
+                contact_phone=json_data.get('contact_phone'),
+                contact_email=json_data.get('contact_email'),
+                website_url=json_data.get('website_url'),
+                address_line1=json_data.get('address_line1'),
+                city=json_data.get('city'),
+                payment_terms=json_data.get('payment_terms'),
+                quote_validity_days=json_data.get('quote_validity_days', 30),
+                is_active=json_data.get('is_active', True)
+            )
+            
+            # הוספת נתוני עיצוב אם קיימים
+            if 'visual_style' in json_data:
+                visual = json_data['visual_style']
+                if 'primary_colors' in visual and visual['primary_colors']:
+                    brand.primary_color = visual['primary_colors'][0]
+                if 'secondary_colors' in visual and visual['secondary_colors']:
+                    brand.secondary_color = visual['secondary_colors'][0]
+                if 'accent_colors' in visual and visual['accent_colors']:
+                    brand.accent_color = visual['accent_colors'][0]
+                if 'logo_url' in visual:
+                    brand.logo_url = visual['logo_url']
+                if 'font_family' in visual:
+                    brand.font_family = visual['font_family']
+                if 'image_style' in visual:
+                    brand.image_style = visual['image_style']
+            
+            return brand
+            
+        except Exception as e:
+            logging.error(f"Error importing brand from JSON: {str(e)}")
+            return None
+    
+    def export_to_json(self):
+        """יצוא מותג לפורמט JSON"""
+        return {
+            'name': self.name,
+            'code': self.code,
+            'company_name': self.company_name,
+            'description': self.description,
+            'slogan': self.slogan,
+            'industry': self.industry,
+            'target_audience': self.target_audience,
+            'brand_personality': self.brand_personality,
+            'tone_of_voice': self.tone_of_voice,
+            'mission': self.mission,
+            'vision': self.vision,
+            'brand_values': self.brand_values or [],
+            'keywords': self.keywords or [],
+            'content_guidelines': self.content_guidelines or {},
+            'ai_description': self.ai_description,
+            'ai_capabilities': self.ai_capabilities,
+            'ai_prompt_instructions': self.ai_prompt_instructions,
+            'specialized_prompts': self.specialized_prompts or {},
+            'automation_rules': self.automation_rules or {},
+            'visual_style': {
+                'primary_colors': [self.primary_color] if self.primary_color else [],
+                'secondary_colors': [self.secondary_color] if self.secondary_color else [],
+                'accent_colors': [self.accent_color] if self.accent_color else [],
+                'logo_url': self.logo_url,
+                'font_family': self.font_family,
+                'image_style': self.image_style
+            },
+            'social_media_strategy': self.social_media_strategy or {},
+            'competitor_analysis': self.competitor_analysis or {},
+            'content_templates': self.content_templates or [],
+            'sample_content': self.sample_content or {},
+            'contact_phone': self.contact_phone,
+            'contact_email': self.contact_email,
+            'website_url': self.website_url,
+            'address_line1': self.address_line1,
+            'city': self.city,
+            'payment_terms': self.payment_terms,
+            'quote_validity_days': self.quote_validity_days,
+            'is_active': self.is_active
+        }
+    
+    def get_ai_prompt_context(self):
+        """החזר קונטקסט למודל AI"""
+        context = {
+            'brand_name': self.name,
+            'description': self.description,
+            'industry': self.industry,
+            'target_audience': self.target_audience,
+            'brand_personality': self.brand_personality,
+            'tone_of_voice': self.tone_of_voice,
+            'keywords': self.keywords or [],
+            'brand_values': self.brand_values or [],
+            'mission': self.mission,
+            'vision': self.vision
+        }
+        
+        # הוספת הנחיות תוכן
+        if self.content_guidelines:
+            context['content_guidelines'] = self.content_guidelines
+        
+        # הוספת תבניות תוכן
+        if self.content_templates:
+            context['content_templates'] = self.content_templates
+            
+        return context
     
     def __repr__(self):
         return f'<Brand {self.name}>'
