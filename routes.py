@@ -3620,6 +3620,35 @@ def register_routes(app):
         except Exception as e:
             return jsonify({'status': 'error', 'message': str(e)}), 500
 
+    @app.route('/api/products/<int:product_id>')
+    def get_product_api(product_id):
+        """Get product details for editing - API endpoint"""
+        try:
+            product = Product.query.get(product_id)
+            if not product:
+                return jsonify({'status': 'error', 'message': 'Product not found'}), 404
+
+            # Convert to dict
+            product_data = {
+                'id': product.id,
+                'name': product.name,
+                'description': product.description,
+                'price': product.price,
+                'sku': product.sku,
+                'category': product.category,
+                'business_category': product.business_category,
+                'is_service': product.is_service,
+                'is_active': product.is_active,
+                'cost': product.cost,
+                'sale_price': getattr(product, 'sale_price', None)
+            }
+
+            return jsonify(product_data)
+
+        except Exception as e:
+            logger.error(f"Error fetching product {product_id}: {str(e)}")
+            return jsonify({'status': 'error', 'message': str(e)}), 500
+
     @app.route('/products/update', methods=['POST'])
     def update_product():
         """Update an existing product"""

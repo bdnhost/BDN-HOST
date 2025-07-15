@@ -314,3 +314,39 @@ The price quote service was still referencing old product service methods and ha
 - Eliminates discrepancies between catalog and customer quotes
 
 This ensures that when customers request quotes for services like "private lessons", they receive accurate pricing based on the actual product catalog rather than outdated templates.
+
+## Auto-Response & Product Editing System Fix (Added 2025-07-15)
+
+### Problems Resolved
+1. **Auto-response system fallback**: When price quotes were generated, the system was falling back to AI-generated responses instead of using the quote-specific responses
+2. **Product editing interface**: Product editing modal showed empty fields because the API endpoint `/api/products/{id}` was missing
+
+### Root Causes
+1. Auto-response system was using AI-generated responses after creating quotes instead of returning the personalized quote response
+2. Frontend was calling `/api/products/{id}` but only `/products/get` endpoint existed
+
+### Solutions Implemented
+1. **Enhanced Auto-Response System**: Modified `services/sms_auto_response.py` to:
+   - Get quote details after creation using `get_quote_by_id()`
+   - Generate personalized responses with actual quote amounts and expiration dates
+   - Include direct link to quote viewing page
+   - Prevent fallback to generic AI responses when quotes are created
+
+2. **Added Product API Endpoint**: Added `/api/products/<int:product_id>` route in `routes.py` to:
+   - Return complete product details as JSON
+   - Support the frontend product editing interface
+   - Include all product fields including `sale_price`
+
+### Impact
+- **Message 344**: Automatically received complete quote Q20250715-Q1583O with 2,200 ILS total
+- **Product editing**: Now works correctly with populated form fields
+- **Quote responses**: Show actual amounts, expiration dates, and direct links
+- **SMS delivery**: Automated quote notifications sent successfully via SMS4FREE API
+
+### Test Results
+- Quote generation works automatically for education inquiries
+- Product editing interface displays all product details correctly
+- SMS notifications deliver complete quote information to customers
+- System maintains full synchronization between quote generation and product catalog
+
+This comprehensive fix ensures that both the customer-facing quote system and the admin product management interface work seamlessly together.
