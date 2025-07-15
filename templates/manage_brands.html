@@ -1,0 +1,359 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<div class="container-fluid px-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-sm-flex align-items-center justify-content-between mb-4">
+                <h1 class="h3 mb-0 text-gray-800">ניהול מותגים</h1>
+                <a href="#" class="d-none d-sm-inline-block btn btn-sm btn-primary shadow-sm" onclick="showAddBrandModal()">
+                    <i class="fas fa-plus fa-sm text-white-50"></i> הוספת מותג חדש
+                </a>
+            </div>
+            
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">רשימת מותגים</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        {% for brand in brands %}
+                        <div class="col-md-4 mb-4">
+                            <div class="card brand-card" style="border-right: 4px solid {{ brand.primary_color or '#007bff' }};">
+                                <div class="card-body">
+                                    <div class="brand-header d-flex align-items-center mb-3">
+                                        {% if brand.logo_url %}
+                                        <img src="{{ brand.logo_url }}" alt="לוגו {{ brand.name }}" class="brand-logo-small me-3" style="width: 50px; height: 50px; object-fit: cover; border-radius: 8px;">
+                                        {% endif %}
+                                        <div>
+                                            <h5 class="card-title mb-1">{{ brand.name }}</h5>
+                                            <span class="badge badge-{{ 'success' if brand.is_active else 'secondary' }}">
+                                                {{ 'פעיל' if brand.is_active else 'לא פעיל' }}
+                                            </span>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="brand-info">
+                                        <p class="card-text">
+                                            <strong>שם החברה:</strong> {{ brand.company_name or 'לא מוגדר' }}<br>
+                                            <strong>קטגוריה:</strong> {{ brand.code }}<br>
+                                            <strong>טלפון:</strong> {{ brand.contact_phone or 'לא מוגדר' }}<br>
+                                            <strong>אימייל:</strong> {{ brand.contact_email or 'לא מוגדר' }}
+                                        </p>
+                                        
+                                        {% if brand.slogan %}
+                                        <p class="text-muted fst-italic">"{{ brand.slogan }}"</p>
+                                        {% endif %}
+                                        
+                                        {% if brand.primary_color %}
+                                        <div class="brand-colors mb-3">
+                                            <span class="color-box" style="background-color: {{ brand.primary_color }};" title="צבע ראשי"></span>
+                                            {% if brand.secondary_color %}
+                                            <span class="color-box" style="background-color: {{ brand.secondary_color }};" title="צבע משני"></span>
+                                            {% endif %}
+                                            {% if brand.accent_color %}
+                                            <span class="color-box" style="background-color: {{ brand.accent_color }};" title="צבע מבטא"></span>
+                                            {% endif %}
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                    
+                                    <div class="brand-actions">
+                                        <button class="btn btn-sm btn-outline-primary" onclick="editBrand({{ brand.id }})">
+                                            <i class="fas fa-edit"></i> עריכה
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-info" onclick="viewBrand({{ brand.id }})">
+                                            <i class="fas fa-eye"></i> צפייה
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-{{ 'danger' if brand.is_active else 'success' }}" onclick="toggleBrandStatus({{ brand.id }})">
+                                            <i class="fas fa-{{ 'pause' if brand.is_active else 'play' }}"></i> {{ 'השבת' if brand.is_active else 'הפעל' }}
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- מודל הוספת/עריכת מותג -->
+<div class="modal fade" id="brandModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="brandModalTitle">הוספת מותג חדש</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="brandForm">
+                    <input type="hidden" id="brandId" name="brand_id">
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="brandName" class="form-label">שם המותג</label>
+                                <input type="text" class="form-control" id="brandName" name="name" required>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="brandCode" class="form-label">קוד המותג</label>
+                                <select class="form-select" id="brandCode" name="code" required>
+                                    <option value="">בחר קטגוריה</option>
+                                    <option value="bdnhost">פיתוח אתרים</option>
+                                    <option value="real_estate">נדל"ן</option>
+                                    <option value="education">הדרכות</option>
+                                </select>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="companyName" class="form-label">שם החברה</label>
+                                <input type="text" class="form-control" id="companyName" name="company_name">
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="slogan" class="form-label">סלוגן</label>
+                                <input type="text" class="form-control" id="slogan" name="slogan">
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="description" class="form-label">תיאור</label>
+                                <textarea class="form-control" id="description" name="description" rows="3"></textarea>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="contactPhone" class="form-label">טלפון</label>
+                                <input type="tel" class="form-control" id="contactPhone" name="contact_phone">
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="contactEmail" class="form-label">אימייל</label>
+                                <input type="email" class="form-control" id="contactEmail" name="contact_email">
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="websiteUrl" class="form-label">אתר אינטרנט</label>
+                                <input type="url" class="form-control" id="websiteUrl" name="website_url">
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="logoUrl" class="form-label">לוגו (URL)</label>
+                                <input type="url" class="form-control" id="logoUrl" name="logo_url">
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="mb-3">
+                                        <label for="primaryColor" class="form-label">צבע ראשי</label>
+                                        <input type="color" class="form-control form-control-color" id="primaryColor" name="primary_color">
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="mb-3">
+                                        <label for="secondaryColor" class="form-label">צבע משני</label>
+                                        <input type="color" class="form-control form-control-color" id="secondaryColor" name="secondary_color">
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="mb-3">
+                                        <label for="accentColor" class="form-label">צבע מבטא</label>
+                                        <input type="color" class="form-control form-control-color" id="accentColor" name="accent_color">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="addressLine1" class="form-label">כתובת</label>
+                                <input type="text" class="form-control" id="addressLine1" name="address_line1">
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="city" class="form-label">עיר</label>
+                                <input type="text" class="form-control" id="city" name="city">
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="paymentTerms" class="form-label">תנאי תשלום</label>
+                                <textarea class="form-control" id="paymentTerms" name="payment_terms" rows="2"></textarea>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="quoteValidityDays" class="form-label">תוקף הצעה (ימים)</label>
+                                <input type="number" class="form-control" id="quoteValidityDays" name="quote_validity_days" value="30">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="isActive" name="is_active" checked>
+                            <label class="form-check-label" for="isActive">
+                                מותג פעיל
+                            </label>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ביטול</button>
+                <button type="button" class="btn btn-primary" onclick="saveBrand()">שמירה</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.brand-card {
+    transition: all 0.3s ease;
+}
+
+.brand-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+}
+
+.color-box {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border-radius: 4px;
+    margin-left: 5px;
+    border: 1px solid #ddd;
+}
+
+.brand-actions {
+    margin-top: 15px;
+}
+
+.brand-actions .btn {
+    margin-left: 5px;
+}
+
+.brand-logo-small {
+    border: 1px solid #ddd;
+}
+</style>
+
+<script>
+// פונקציות JavaScript לניהול מותגים
+function showAddBrandModal() {
+    document.getElementById('brandModalTitle').textContent = 'הוספת מותג חדש';
+    document.getElementById('brandForm').reset();
+    document.getElementById('brandId').value = '';
+    new bootstrap.Modal(document.getElementById('brandModal')).show();
+}
+
+function editBrand(brandId) {
+    // שליפת נתוני המותג
+    fetch(`/api/brands/${brandId}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                fillBrandForm(data.brand);
+                document.getElementById('brandModalTitle').textContent = 'עריכת מותג';
+                new bootstrap.Modal(document.getElementById('brandModal')).show();
+            } else {
+                alert('שגיאה בשליפת נתוני המותג: ' + data.error);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('שגיאה בטעינת נתוני המותג');
+        });
+}
+
+function fillBrandForm(brand) {
+    document.getElementById('brandId').value = brand.id;
+    document.getElementById('brandName').value = brand.name || '';
+    document.getElementById('brandCode').value = brand.code || '';
+    document.getElementById('companyName').value = brand.company_name || '';
+    document.getElementById('slogan').value = brand.slogan || '';
+    document.getElementById('description').value = brand.description || '';
+    document.getElementById('contactPhone').value = brand.contact_phone || '';
+    document.getElementById('contactEmail').value = brand.contact_email || '';
+    document.getElementById('websiteUrl').value = brand.website_url || '';
+    document.getElementById('logoUrl').value = brand.logo_url || '';
+    document.getElementById('primaryColor').value = brand.primary_color || '#007bff';
+    document.getElementById('secondaryColor').value = brand.secondary_color || '#6c757d';
+    document.getElementById('accentColor').value = brand.accent_color || '#28a745';
+    document.getElementById('addressLine1').value = brand.address_line1 || '';
+    document.getElementById('city').value = brand.city || '';
+    document.getElementById('paymentTerms').value = brand.payment_terms || '';
+    document.getElementById('quoteValidityDays').value = brand.quote_validity_days || 30;
+    document.getElementById('isActive').checked = brand.is_active;
+}
+
+function saveBrand() {
+    const form = document.getElementById('brandForm');
+    const formData = new FormData(form);
+    
+    const brandData = {};
+    for (let [key, value] of formData.entries()) {
+        brandData[key] = value;
+    }
+    
+    // המרת checkbox לבוליאני
+    brandData.is_active = document.getElementById('isActive').checked;
+    
+    const brandId = document.getElementById('brandId').value;
+    const url = brandId ? `/api/brands/${brandId}` : '/api/brands';
+    const method = brandId ? 'PUT' : 'POST';
+    
+    fetch(url, {
+        method: method,
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(brandData)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert(brandId ? 'המותג עודכן בהצלחה' : 'המותג נוסף בהצלחה');
+            location.reload();
+        } else {
+            alert('שגיאה בשמירת המותג: ' + data.error);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('שגיאה בשמירת המותג');
+    });
+}
+
+function viewBrand(brandId) {
+    window.location.href = `/brands/${brandId}`;
+}
+
+function toggleBrandStatus(brandId) {
+    fetch(`/api/brands/${brandId}/toggle-status`, {
+        method: 'POST'
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('סטטוס המותג שונה בהצלחה');
+            location.reload();
+        } else {
+            alert('שגיאה בשינוי סטטוס המותג: ' + data.error);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('שגיאה בשינוי סטטוס המותג');
+    });
+}
+</script>
+
+{% endblock %}

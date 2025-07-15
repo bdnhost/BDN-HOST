@@ -362,6 +362,12 @@
                         <span>מוצרים ושירותים</span>
                     </a>
                 </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if request.path.startswith('/brands') %}active{% endif %}" href="{{ url_for('manage_brands') }}">
+                        <i data-feather="award"></i>
+                        <span>ניהול מותגים</span>
+                    </a>
+                </li>
             </ul>
             
             <div class="nav-title">שיווק</div>
@@ -454,6 +460,8 @@
                         תורים
                     {% elif request.path.startswith('/products') %}
                         מוצרים ושירותים
+                    {% elif request.path.startswith('/brands') %}
+                        ניהול מותגים
                     {% elif request.path.startswith('/campaigns') %}
                         קמפיינים
                     {% elif request.path.startswith('/templates') %}

@@ -7,7 +7,7 @@ from flask_login import login_user, logout_user, current_user, login_required
 from sqlalchemy import func, desc
 
 from app import db
-from models import PhoneNumber, Thread, Message, Response, Template, Analytics, Setting, Lead, Customer, Campaign, CampaignMessage, CampaignRecipient, SentCampaignMessage, Quote, Order, Appointment, Product, QuoteItem, OrderItem, User, PriceQuote
+from models import PhoneNumber, Thread, Message, Response, Template, Analytics, Setting, Lead, Customer, Campaign, CampaignMessage, CampaignRecipient, SentCampaignMessage, Quote, Order, Appointment, Product, QuoteItem, OrderItem, User, PriceQuote, Brand
 from forms import LoginForm, CreateAdminForm
 from services.sms_service import parse_incoming_sms, send_sms as send_sms_service
 from services.llm_service import analyze_message
@@ -3076,6 +3076,150 @@ def register_routes(app):
 
     
     
+    # Brand Management Routes
+    @app.route('/brands')
+    @login_required
+    def manage_brands():
+        """דף ניהול מותגים"""
+        brands = Brand.query.all()
+        return render_template('manage_brands.html', brands=brands)
+
+    @app.route('/api/brands', methods=['GET', 'POST'])
+    @login_required
+    def api_brands():
+        """API למותגים"""
+        if request.method == 'GET':
+            brands = Brand.query.all()
+            return jsonify({
+                'success': True,
+                'brands': [{
+                    'id': brand.id,
+                    'name': brand.name,
+                    'code': brand.code,
+                    'company_name': brand.company_name,
+                    'is_active': brand.is_active
+                } for brand in brands]
+            })
+        
+        elif request.method == 'POST':
+            try:
+                data = request.get_json()
+                brand = Brand(
+                    name=data['name'],
+                    code=data['code'],
+                    company_name=data.get('company_name'),
+                    description=data.get('description'),
+                    slogan=data.get('slogan'),
+                    contact_phone=data.get('contact_phone'),
+                    contact_email=data.get('contact_email'),
+                    website_url=data.get('website_url'),
+                    logo_url=data.get('logo_url'),
+                    primary_color=data.get('primary_color'),
+                    secondary_color=data.get('secondary_color'),
+                    accent_color=data.get('accent_color'),
+                    address_line1=data.get('address_line1'),
+                    city=data.get('city'),
+                    payment_terms=data.get('payment_terms'),
+                    quote_validity_days=int(data.get('quote_validity_days', 30)),
+                    is_active=data.get('is_active', True)
+                )
+                
+                db.session.add(brand)
+                db.session.commit()
+                
+                return jsonify({'success': True, 'message': 'מותג נוסף בהצלחה'})
+                
+            except Exception as e:
+                logger.error(f"Error adding brand: {str(e)}")
+                return jsonify({'success': False, 'error': str(e)})
+
+    @app.route('/api/brands/<int:brand_id>', methods=['GET', 'PUT', 'DELETE'])
+    @login_required
+    def api_brand(brand_id):
+        """API למותג בודד"""
+        brand = Brand.query.get_or_404(brand_id)
+        
+        if request.method == 'GET':
+            return jsonify({
+                'success': True,
+                'brand': {
+                    'id': brand.id,
+                    'name': brand.name,
+                    'code': brand.code,
+                    'company_name': brand.company_name,
+                    'description': brand.description,
+                    'slogan': brand.slogan,
+                    'contact_phone': brand.contact_phone,
+                    'contact_email': brand.contact_email,
+                    'website_url': brand.website_url,
+                    'logo_url': brand.logo_url,
+                    'primary_color': brand.primary_color,
+                    'secondary_color': brand.secondary_color,
+                    'accent_color': brand.accent_color,
+                    'address_line1': brand.address_line1,
+                    'city': brand.city,
+                    'payment_terms': brand.payment_terms,
+                    'quote_validity_days': brand.quote_validity_days,
+                    'is_active': brand.is_active
+                }
+            })
+        
+        elif request.method == 'PUT':
+            try:
+                data = request.get_json()
+                
+                brand.name = data.get('name', brand.name)
+                brand.code = data.get('code', brand.code)
+                brand.company_name = data.get('company_name', brand.company_name)
+                brand.description = data.get('description', brand.description)
+                brand.slogan = data.get('slogan', brand.slogan)
+                brand.contact_phone = data.get('contact_phone', brand.contact_phone)
+                brand.contact_email = data.get('contact_email', brand.contact_email)
+                brand.website_url = data.get('website_url', brand.website_url)
+                brand.logo_url = data.get('logo_url', brand.logo_url)
+                brand.primary_color = data.get('primary_color', brand.primary_color)
+                brand.secondary_color = data.get('secondary_color', brand.secondary_color)
+                brand.accent_color = data.get('accent_color', brand.accent_color)
+                brand.address_line1 = data.get('address_line1', brand.address_line1)
+                brand.city = data.get('city', brand.city)
+                brand.payment_terms = data.get('payment_terms', brand.payment_terms)
+                brand.quote_validity_days = int(data.get('quote_validity_days', brand.quote_validity_days))
+                brand.is_active = data.get('is_active', brand.is_active)
+                
+                db.session.commit()
+                
+                return jsonify({'success': True, 'message': 'מותג עודכן בהצלחה'})
+                
+            except Exception as e:
+                logger.error(f"Error updating brand: {str(e)}")
+                return jsonify({'success': False, 'error': str(e)})
+        
+        elif request.method == 'DELETE':
+            try:
+                db.session.delete(brand)
+                db.session.commit()
+                
+                return jsonify({'success': True, 'message': 'מותג נמחק בהצלחה'})
+                
+            except Exception as e:
+                logger.error(f"Error deleting brand: {str(e)}")
+                return jsonify({'success': False, 'error': str(e)})
+
+    @app.route('/api/brands/<int:brand_id>/toggle-status', methods=['POST'])
+    @login_required
+    def toggle_brand_status(brand_id):
+        """החלפת סטטוס מותג"""
+        try:
+            brand = Brand.query.get_or_404(brand_id)
+            brand.is_active = not brand.is_active
+            db.session.commit()
+            
+            return jsonify({'success': True, 'message': 'סטטוס המותג שונה בהצלחה'})
+            
+        except Exception as e:
+            logger.error(f"Error toggling brand status: {str(e)}")
+            return jsonify({'success': False, 'error': str(e)})
+
     # Quotes List Page
     @app.route('/quotes', methods=['GET'])
     @login_required

@@ -436,18 +436,88 @@ class Brand(db.Model):
     name = db.Column(db.String(100), nullable=False)
     code = db.Column(db.String(20), unique=True, nullable=False)  # bdnhost, real_estate, education
     description = db.Column(db.Text, nullable=True)
+    
+    # פרטי חברה מלאים
+    company_name = db.Column(db.String(150), nullable=True)
+    company_registration_number = db.Column(db.String(50), nullable=True)
+    tax_id = db.Column(db.String(50), nullable=True)
+    
+    # כתובת מלאה
+    address_line1 = db.Column(db.String(200), nullable=True)
+    address_line2 = db.Column(db.String(200), nullable=True)
+    city = db.Column(db.String(100), nullable=True)
+    postal_code = db.Column(db.String(20), nullable=True)
+    country = db.Column(db.String(100), nullable=True, default='ישראל')
+    
+    # פרטי יצירת קשר
+    contact_email = db.Column(db.String(100), nullable=True)
+    contact_phone = db.Column(db.String(20), nullable=True)
+    contact_fax = db.Column(db.String(20), nullable=True)
+    website_url = db.Column(db.String(255), nullable=True)
+    
+    # עיצוב ומיתוג
     logo_url = db.Column(db.String(255), nullable=True)
     primary_color = db.Column(db.String(7), nullable=True)  # HEX color
     secondary_color = db.Column(db.String(7), nullable=True)
-    contact_email = db.Column(db.String(100), nullable=True)
-    contact_phone = db.Column(db.String(20), nullable=True)
-    website_url = db.Column(db.String(255), nullable=True)
+    accent_color = db.Column(db.String(7), nullable=True)
+    
+    # תנאי תשלום והצעה
+    payment_terms = db.Column(db.Text, nullable=True)  # תנאי תשלום
+    quote_validity_days = db.Column(db.Integer, default=30)  # תוקף הצעה בימים
+    quote_footer_text = db.Column(db.Text, nullable=True)  # טקסט בתחתית הצעה
+    
+    # מידע נוסף
+    slogan = db.Column(db.String(200), nullable=True)
+    about_text = db.Column(db.Text, nullable=True)
+    specialties = db.Column(db.JSON, nullable=True)  # התמחויות
+    
     is_active = db.Column(db.Boolean, default=True)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     
     # Relationships
     categories = db.relationship('ServiceCategory', backref='brand', lazy='dynamic')
     products = db.relationship('Product', backref='brand', lazy='dynamic')
+    
+    def get_full_address(self):
+        """החזר כתובת מלאה"""
+        address_parts = []
+        if self.address_line1:
+            address_parts.append(self.address_line1)
+        if self.address_line2:
+            address_parts.append(self.address_line2)
+        if self.city:
+            address_parts.append(self.city)
+        if self.postal_code:
+            address_parts.append(self.postal_code)
+        if self.country:
+            address_parts.append(self.country)
+        return ', '.join(address_parts)
+    
+    def get_contact_info(self):
+        """החזר מידע קשר מלא"""
+        contact = {}
+        if self.contact_phone:
+            contact['phone'] = self.contact_phone
+        if self.contact_email:
+            contact['email'] = self.contact_email
+        if self.contact_fax:
+            contact['fax'] = self.contact_fax
+        if self.website_url:
+            contact['website'] = self.website_url
+        return contact
+    
+    @staticmethod
+    def get_brand_by_category(business_category):
+        """קבל מותג לפי קטגוריה עסקית"""
+        category_mapping = {
+            'web_development': 'bdnhost',
+            'real_estate': 'real_estate', 
+            'education': 'education'
+        }
+        
+        brand_code = category_mapping.get(business_category, 'bdnhost')
+        return Brand.query.filter_by(code=brand_code).first()
     
     def __repr__(self):
         return f'<Brand {self.name}>'
@@ -704,6 +774,7 @@ class PriceQuote(db.Model):
     phone_number_id = db.Column(db.Integer, db.ForeignKey('phone_number.id'), nullable=False)
     lead_id = db.Column(db.Integer, db.ForeignKey('lead.id'), nullable=True)
     customer_id = db.Column(db.Integer, db.ForeignKey('customer.id'), nullable=True)
+    brand_id = db.Column(db.Integer, db.ForeignKey('brand.id'), nullable=True)
     business_category = db.Column(db.String(50))
     status = db.Column(db.String(20), default='draft')  # draft, sent, viewed, accepted, rejected, expired
     content = db.Column(db.JSON)  # Full quote content
@@ -723,6 +794,7 @@ class PriceQuote(db.Model):
     customer = db.relationship('Customer', backref='price_quotes')
     phone_number = db.relationship('PhoneNumber', backref='price_quotes')
     message = db.relationship('Message', backref='price_quotes')
+    brand = db.relationship('Brand', backref='price_quotes')
     
     def __repr__(self):
         return f'<PriceQuote {self.quote_id}>'

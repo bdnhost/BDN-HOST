@@ -23,7 +23,7 @@ import string
 
 from models import (
     Message, Lead, Customer, PhoneNumber, 
-    PriceQuote, SMSQuoteItem, db
+    PriceQuote, SMSQuoteItem, Brand, db
 )
 from services.llm_service import LLMService
 from services.sms_service import send_sms
@@ -380,6 +380,9 @@ class PriceQuoteService:
             # יצירת תוכן הצעת המחיר
             quote_content = self.generate_quote_content(message, analysis, customer_info)
             
+            # מציאת מותג מתאים
+            brand = Brand.get_brand_by_category(message.business_category)
+            
             # יצירת מזהה ייחודי
             quote_id = self._generate_quote_id()
             
@@ -390,6 +393,7 @@ class PriceQuoteService:
                 phone_number_id=phone_number.id,
                 lead_id=lead.id if lead else None,
                 customer_id=customer.id if customer else None,
+                brand_id=brand.id if brand else None,
                 business_category=message.business_category or 'web_development',
                 status='draft',
                 content=quote_content,
