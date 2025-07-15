@@ -256,7 +256,7 @@ def add_individual_recipients(campaign_id, phone_numbers, custom_fields=None):
                 customer_id=customer.id if customer else None,
                 status='pending',
                 current_sequence=0,
-                custom_fields=json.dumps(custom_fields.get(number, {})) if custom_fields else None
+                custom_fields=json.dumps(custom_fields.get(number, {})) if custom_fields and isinstance(custom_fields, dict) else None
             )
             db.session.add(recipient)
             recipients_added += 1
@@ -752,7 +752,13 @@ def add_manual_recipients_to_campaign(campaign_id, phone_numbers, custom_fields=
         
         # Apply custom fields
         if custom_fields:
-            recipient.custom_fields = json.dumps(custom_fields)
+            # Ensure custom_fields is a dict before JSON encoding
+            if isinstance(custom_fields, str):
+                # If it's already a JSON string, use it as is
+                recipient.custom_fields = custom_fields
+            else:
+                # If it's a dict, convert to JSON string
+                recipient.custom_fields = json.dumps(custom_fields)
         elif lead or customer:
             # Default custom fields from lead or customer
             cf = {}
