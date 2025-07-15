@@ -122,6 +122,55 @@ class PriceQuoteService:
             logger.error(f"שגיאה בניתוח בקשת הצעת מחיר: {str(e)}")
             return {}
     
+    def get_product_pricing(self, business_category: str, service_type: str = None) -> List[Dict]:
+        """
+        קבלת מחירי מוצרים מהקטלוג החדש
+        
+        Args:
+            business_category: קטגוריית עסק
+            service_type: סוג השירות (אופציונלי)
+            
+        Returns:
+            רשימת מוצרים עם מחירים
+        """
+        from models import Product, Brand
+        
+        try:
+            # חיפוש מוצרים לפי קטגוריה עסקית
+            products = Product.query.filter_by(
+                business_category=business_category,
+                is_active=True
+            ).all()
+            
+            product_list = []
+            for product in products:
+                # קבלת מידע על המותג
+                brand = Brand.query.get(product.brand_id)
+                brand_name = brand.name if brand else "לא מוגדר"
+                
+                product_info = {
+                    'id': product.id,
+                    'name': product.name,
+                    'description': product.description or product.short_description,
+                    'price': float(product.price),
+                    'currency': product.currency or 'ILS',
+                    'brand': brand_name,
+                    'category': product.category or product.business_category,
+                    'is_service': product.is_service,
+                    'is_featured': product.is_featured,
+                    'complexity': getattr(product, 'complexity', 'medium'),
+                    'delivery_time': getattr(product, 'delivery_time', None),
+                    'features': getattr(product, 'features', []),
+                    'pricing_type': getattr(product, 'pricing_type', 'fixed')
+                }
+                product_list.append(product_info)
+            
+            return product_list
+            
+        except Exception as e:
+            logger.error(f"שגיאה בקבלת מחירי מוצרים: {str(e)}")
+            return []
+    
     def generate_quote_content(self, message: Message, analysis: Dict, 
                              customer_info: Optional[Dict] = None) -> Dict:
         """
@@ -139,12 +188,9 @@ class PriceQuoteService:
         # מידע עסקי בסיסי לכל קטגוריה
         manifest = self._get_business_info(business_category)
         
-        # שימוש בשירות המוצרים לקבלת מוצרים רלוונטיים
-        from services.product_service import product_service
-        
-        # מציאת מוצרים רלוונטיים
+        # מציאת מוצרים רלוונטיים מהקטלוג החדש
         service_type = analysis.get('service_type', '')
-        relevant_products = product_service.get_products_for_quote(business_category, service_type)
+        relevant_products = self.get_product_pricing(business_category, service_type)
         
         # בחירת תבנית מחיר בהתאם לקטגוריה - fallback אם אין מוצרים
         price_templates = {
@@ -173,15 +219,15 @@ class PriceQuoteService:
         
         # עדיפות למוצרים מהקטלוג
         if relevant_products:
-            # שימוש במוצרים מהקטלוג
+            # שימוש במוצרים מהקטלוג החדש
             for product in relevant_products[:3]:  # מקסימום 3 מוצרים
                 quote_items.append({
-                    'name': product.name,
-                    'description': product.description or product.short_description,
+                    'name': product['name'],
+                    'description': product['description'],
                     'quantity': 1,
-                    'unit_price': product.get_current_price(),
-                    'total_price': product.get_current_price(),
-                    'product_id': product.id
+                    'unit_price': product['price'],
+                    'total_price': product['price'],
+                    'product_id': product['id']
                 })
         else:
             # fallback לתבניות קבועות
