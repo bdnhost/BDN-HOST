@@ -36,25 +36,35 @@ def register_price_quote_routes(app):
             # איתור הצעת המחיר
             quote = PriceQuote.query.filter_by(quote_id=quote_id).first()
             if not quote:
-                flash('הצעת המחיר לא נמצאה או פג תוקפה', 'error')
-                return render_template('quote_not_found.html')
+                logger.error(f"Quote not found: {quote_id}")
+                return jsonify({
+                    'status': 'not_found',
+                    'message': f'Path quote/{quote_id} not found',
+                    'timestamp': datetime.utcnow().isoformat()
+                }), 404
             
             # בדיקת תוקף
             if quote.is_expired():
                 quote.status = 'expired'
-                db.session.commit()
-                flash('הצעת המחיר פגה תוקף', 'warning')
-                return render_template('quote_expired.html', quote=quote)
+                try:
+                    db.session.commit()
+                except Exception as e:
+                    logger.error(f"Error updating quote status: {str(e)}")
+                    db.session.rollback()
+                return render_template('view_quote.html', quote=quote)
             
             # סימון הצעת המחיר כנצפתה
-            quote_service.mark_quote_viewed(quote_id)
+            try:
+                quote_service.mark_quote_viewed(quote_id)
+            except Exception as e:
+                logger.error(f"Error marking quote as viewed: {str(e)}")
             
             # הכנת נתוני הצעת המחיר לתצוגה
             quote_data = {
                 'quote_id': quote.quote_id,
                 'business_category': quote.business_category,
                 'status': quote.status,
-                'status_display': quote.get_status_display(),
+                'status_display': quote.get_status_display() if hasattr(quote, 'get_status_display') else quote.status,
                 'total_amount': quote.total_amount,
                 'currency': quote.currency,
                 'valid_until': quote.valid_until,
@@ -88,15 +98,77 @@ def register_price_quote_routes(app):
                     'total_price': item.total_price
                 })
             
-            return render_template('quote_view.html', 
-                                 quote=quote_data,
-                                 customer=customer_info,
-                                 items=quote_items)
+            return render_template('view_quote.html', quote=quote)
             
         except Exception as e:
             logger.error(f"שגיאה בטעינת הצעת מחיר {quote_id}: {str(e)}")
-            flash('שגיאה בטעינת הצעת המחיר', 'error')
-            return render_template('quote_error.html')
+            return jsonify({
+                'status': 'error',
+                'message': f'Error loading quote: {str(e)}',
+                'timestamp': datetime.utcnow().isoformat()
+            }), 500
+    
+    @app.route('/quote/<quote_id>/approve', methods=['POST'])
+    def approve_quote(quote_id):
+        """
+        אישור הצעת מחיר
+        
+        Args:
+            quote_id: מזהה הצעת המחיר
+        """
+        try:
+            # איתור הצעת המחיר
+            quote = PriceQuote.query.filter_by(quote_id=quote_id).first()
+            if not quote:
+                return jsonify({'success': False, 'message': 'הצעת המחיר לא נמצאה'})
+            
+            # בדיקת תוקף
+            if hasattr(quote, 'is_expired') and quote.is_expired():
+                return jsonify({'success': False, 'message': 'הצעת המחיר פגה תוקף'})
+            
+            # עדכון סטטוס להצעה מאושרת
+            quote.status = 'approved'
+            try:
+                db.session.commit()
+            except Exception as e:
+                logger.error(f"Error updating quote status: {str(e)}")
+                db.session.rollback()
+                return jsonify({'success': False, 'message': 'שגיאה בעדכון הצעת המחיר'})
+            
+            return jsonify({'success': True, 'message': 'הצעת המחיר אושרה בהצלחה!'})
+            
+        except Exception as e:
+            logger.error(f"Error approving quote {quote_id}: {str(e)}")
+            return jsonify({'success': False, 'message': f'שגיאה באישור הצעת המחיר: {str(e)}'})
+    
+    @app.route('/quote/<quote_id>/decline', methods=['POST'])
+    def decline_quote(quote_id):
+        """
+        דחיית הצעת מחיר
+        
+        Args:
+            quote_id: מזהה הצעת המחיר
+        """
+        try:
+            # איתור הצעת המחיר
+            quote = PriceQuote.query.filter_by(quote_id=quote_id).first()
+            if not quote:
+                return jsonify({'success': False, 'message': 'הצעת המחיר לא נמצאה'})
+            
+            # עדכון סטטוס להצעה נדחתה
+            quote.status = 'declined'
+            try:
+                db.session.commit()
+            except Exception as e:
+                logger.error(f"Error updating quote status: {str(e)}")
+                db.session.rollback()
+                return jsonify({'success': False, 'message': 'שגיאה בעדכון הצעת המחיר'})
+            
+            return jsonify({'success': True, 'message': 'הצעת המחיר נדחתה.'})
+            
+        except Exception as e:
+            logger.error(f"Error declining quote {quote_id}: {str(e)}")
+            return jsonify({'success': False, 'message': f'שגיאה בדחיית הצעת המחיר: {str(e)}'})
     
     @app.route('/quote/<quote_id>/accept', methods=['POST'])
     def accept_quote(quote_id):

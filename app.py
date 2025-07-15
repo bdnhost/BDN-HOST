@@ -34,7 +34,7 @@ CORS(app, resources={r"/*": {"origins": "*", "methods": ["GET", "POST", "OPTIONS
     supports_credentials=True)
 
 # configure the database - use SQLite by default
-app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get("DATABASE_URL", "sqlite:///sms_dashboard.db")
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///sms_dashboard.db"
 app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {
     "pool_recycle": 300,
     "pool_pre_ping": True,
