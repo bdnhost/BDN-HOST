@@ -58,18 +58,47 @@ class PriceQuoteService:
             'הצעה', 'צעה', 'כמה זה', 'מה זה עולה', 'איך המחיר',
             'אתה לוקח', 'אתם לוקחים', 'איך נשלם', 'מה התמורה',
             'מה הפרקטיקה', 'מה העלות', 'מה הסכום', 'כמה לשלם',
-            'בכמה', 'לכמה', 'price', 'cost', 'quote', 'budget'
+            'בכמה', 'לכמה', 'price', 'cost', 'quote', 'budget',
+            'כמה יעלה', 'מה יעלה', 'תמחיר', 'תעריף'
+        ]
+        
+        # מילות מפתח לשירותים
+        service_keywords = [
+            'אני מעוניין', 'אני צריך', 'אני רוצה', 'אשמח',
+            'בקשה', 'פנייה', 'הדרכה פרטית', 'שיעור פרטי',
+            'קורס', 'סדנה', 'הדרכה', 'שירות'
         ]
         
         content = message.content.lower()
         
-        # בדיקה אם יש מילת מפתח
-        for keyword in price_keywords:
-            if keyword in content:
+        # בדיקה אם יש מילת מפתח מחיר
+        has_price_keyword = any(keyword in content for keyword in price_keywords)
+        
+        # בדיקה אם יש מילת מפתח שירות
+        has_service_keyword = any(keyword in content for keyword in service_keywords)
+        
+        # בדיקה לפי קטגוריה עסקית
+        if message.business_category == 'education':
+            # עבור חינוך - גם בקשת שירות מספיקה
+            if has_price_keyword or has_service_keyword:
+                logger.info(f"זוהתה בקשת הצעת מחיר לחינוך: {content[:50]}...")
+                return True
+                
+        elif message.business_category in ['web_development', 'real_estate']:
+            # עבור שאר הקטגוריות
+            if has_price_keyword or has_service_keyword:
+                logger.info(f"זוהתה בקשת הצעת מחיר ל-{message.business_category}")
                 return True
                 
         # בדיקה באמצעות AI לזיהוי מתוחכם יותר
-        if message.intent in ['price_inquiry', 'quote_request']:
+        if message.intent in ['price_inquiry', 'quote_request', 'inquiry', 'service_request']:
+            if message.business_category in ['education', 'web_development', 'real_estate']:
+                logger.info(f"זוהתה בקשת הצעת מחיר לפי intent: {message.intent}")
+                return True
+        
+        # אם אין קטגוריה אבל יש מילות מפתח חזקות
+        if not message.business_category and has_price_keyword:
+            logger.info("זוהתה בקשת הצעת מחיר ללא קטגוריה")
             return True
             
         return False
