@@ -15,6 +15,34 @@ from services.sms_service import send_sms
 logger = logging.getLogger(__name__)
 
 
+def safe_json_dumps(data):
+    """
+    Safely convert data to JSON string, handling cases where data is already a JSON string
+    
+    Args:
+        data: Data to convert to JSON string (dict, list, str, or None)
+        
+    Returns:
+        str: JSON string representation of the data
+    """
+    if data is None:
+        return None
+    
+    # If it's already a string, check if it's valid JSON
+    if isinstance(data, str):
+        try:
+            # Try to parse it as JSON to validate it
+            json.loads(data)
+            # If successful, it's already a valid JSON string
+            return data
+        except (json.JSONDecodeError, ValueError):
+            # If it fails, treat it as a regular string and encode it
+            return json.dumps(data)
+    
+    # If it's a dict, list, or other data type, convert to JSON
+    return json.dumps(data)
+
+
 def create_campaign(name, campaign_type, template_id, sender_number=None, description=None):
     """
     Create a new campaign
@@ -256,7 +284,7 @@ def add_individual_recipients(campaign_id, phone_numbers, custom_fields=None):
                 customer_id=customer.id if customer else None,
                 status='pending',
                 current_sequence=0,
-                custom_fields=json.dumps(custom_fields.get(number, {})) if custom_fields and isinstance(custom_fields, dict) else None
+                custom_fields=safe_json_dumps(custom_fields.get(number, {})) if custom_fields and isinstance(custom_fields, dict) else None
             )
             db.session.add(recipient)
             recipients_added += 1
@@ -660,7 +688,7 @@ def add_filtered_recipients_to_campaign(campaign_id, recipient_type='leads', bus
                 'lead_name': entity.name,
                 'business_category': entity.business_category
             }
-            recipient.custom_fields = json.dumps(custom_fields)
+            recipient.custom_fields = safe_json_dumps(custom_fields)
         elif isinstance(entity, Customer):
             recipient.customer_id = entity.id
             # Add custom fields for template rendering
@@ -670,7 +698,7 @@ def add_filtered_recipients_to_campaign(campaign_id, recipient_type='leads', bus
                 'company': entity.company_name,
                 'business_category': entity.business_category
             }
-            recipient.custom_fields = json.dumps(custom_fields)
+            recipient.custom_fields = safe_json_dumps(custom_fields)
         
         db.session.add(recipient)
         added_count += 1
@@ -752,13 +780,8 @@ def add_manual_recipients_to_campaign(campaign_id, phone_numbers, custom_fields=
         
         # Apply custom fields
         if custom_fields:
-            # Ensure custom_fields is a dict before JSON encoding
-            if isinstance(custom_fields, str):
-                # If it's already a JSON string, use it as is
-                recipient.custom_fields = custom_fields
-            else:
-                # If it's a dict, convert to JSON string
-                recipient.custom_fields = json.dumps(custom_fields)
+            # Use safe_json_dumps to handle both string and dict inputs
+            recipient.custom_fields = safe_json_dumps(custom_fields)
         elif lead or customer:
             # Default custom fields from lead or customer
             cf = {}
@@ -771,7 +794,7 @@ def add_manual_recipients_to_campaign(campaign_id, phone_numbers, custom_fields=
                 cf['customer_name'] = customer.name
                 cf['company'] = customer.company_name
                 cf['business_category'] = customer.business_category
-            recipient.custom_fields = json.dumps(cf)
+            recipient.custom_fields = safe_json_dumps(cf)
         
         db.session.add(recipient)
         added_count += 1
@@ -1163,7 +1186,7 @@ def add_recipient_to_campaign_by_type(campaign_type, lead_id=None, customer_id=N
             customer_id=customer_id,
             status='pending',
             current_sequence=0,
-            custom_fields=json.dumps(cf)
+            custom_fields=safe_json_dumps(cf)
         )
         
         db.session.add(recipient)

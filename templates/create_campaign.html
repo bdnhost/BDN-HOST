@@ -1,0 +1,78 @@
+{% extends "layout.html" %}
+
+{% block title %}יצירת קמפיין חדש{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="text-center">יצירת קמפיין חדש</h2>
+                    {% if customer %}
+                    <p class="text-center text-muted">עבור לקוח: {{ customer.name }}</p>
+                    {% endif %}
+                </div>
+                
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('create_campaign') }}">
+                        {% if customer %}
+                        <input type="hidden" name="customer_id" value="{{ customer.id }}">
+                        {% endif %}
+                        
+                        <div class="mb-3">
+                            <label for="name" class="form-label">שם הקמפיין</label>
+                            <input type="text" class="form-control" id="name" name="name" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="description" class="form-label">תיאור הקמפיין</label>
+                            <textarea class="form-control" id="description" name="description" rows="3"></textarea>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="campaign_type" class="form-label">סוג הקמפיין</label>
+                            <select class="form-select" id="campaign_type" name="campaign_type" required>
+                                <option value="">בחר סוג קמפיין</option>
+                                <option value="real_estate">נדל"ן</option>
+                                <option value="web_development">פיתוח אתרים</option>
+                                <option value="education">הדרכות</option>
+                                <option value="general">כללי</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="template_id" class="form-label">תבנית הודעה</label>
+                            <select class="form-select" id="template_id" name="template_id" required>
+                                <option value="">בחר תבנית</option>
+                                {% for template in templates %}
+                                <option value="{{ template.id }}">{{ template.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="sender_number" class="form-label">מספר שולח</label>
+                            <input type="text" class="form-control" id="sender_number" name="sender_number" 
+                                   placeholder="השאר ריק להשתמש במספר ברירת מחדל">
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <button type="submit" class="btn btn-primary w-100">
+                                    <i class="fas fa-plus"></i> צור קמפיין
+                                </button>
+                            </div>
+                            <div class="col-md-6">
+                                <a href="{{ url_for('campaigns_page') }}" class="btn btn-secondary w-100">
+                                    <i class="fas fa-arrow-right"></i> ביטול
+                                </a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

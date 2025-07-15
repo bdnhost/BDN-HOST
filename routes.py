@@ -2097,6 +2097,22 @@ def register_routes(app):
             flash(f'שגיאה בהמרת הליד: {str(e)}', 'danger')
             return redirect(url_for('view_lead', lead_id=lead_id))
         
+    @app.route('/campaigns/new', methods=['GET'])
+    def new_campaign():
+        """Create new campaign form"""
+        customer_id = request.args.get('customer_id')
+        customer = None
+        if customer_id:
+            customer = Customer.query.get(customer_id)
+        
+        # Get available templates for campaign
+        templates = Template.query.filter_by(is_active=True).all()
+        campaign_templates = [t for t in templates if getattr(t, 'is_campaign_template', False)]
+        
+        return render_template('create_campaign.html', 
+                              customer=customer, 
+                              templates=campaign_templates)
+    
     @app.route('/create_campaign', methods=['POST'])
     def create_campaign():
         """Create a new campaign"""
