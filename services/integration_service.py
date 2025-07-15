@@ -282,8 +282,14 @@ def receive_external_message(phone_number, message_content, source=None, metadat
             
             # Send notification for incoming message
             try:
-                from services.notification_service import notify_new_message, get_message_notification_data
-                notification_data = get_message_notification_data(message)
+                from services.notification_service import notify_new_message
+                notification_data = {
+                    'id': message.id,
+                    'sender_number': phone_obj.number,
+                    'content': message_content[:100] + '...' if len(message_content) > 100 else message_content,
+                    'timestamp': datetime.now().isoformat(),
+                    'type': 'new_message'
+                }
                 notify_new_message(notification_data)
                 logger.info(f"Sent notification for incoming message #{message.id}")
             except Exception as e:

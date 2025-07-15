@@ -16,9 +16,6 @@ class NotificationIndicator {
             this.messageCounter = parseInt(savedCounter, 10) || 0;
         }
         
-        // Set a test counter for debugging
-        this.messageCounter = 3; // Test with 3 messages
-        
         // Update display
         this.updateDisplay();
         
@@ -180,7 +177,7 @@ class NotificationIndicator {
 
     handleClick() {
         this.resetCounter();
-        window.location.href = '/messages';
+        window.location.href = '/';
     }
 
     // Public API methods

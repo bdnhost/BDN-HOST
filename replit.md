@@ -203,3 +203,43 @@ Messages receive unique codes in format: `{CATEGORY}-{URGENCY}-{DATE}-{TIME}-{RA
 This integration significantly enhances the system's automation capabilities and provides a robust platform for advanced SMS message processing and customer engagement.
 
 The system is designed for high availability and scalability, with robust error handling and monitoring capabilities. The architecture supports both manual message management and automated campaign execution, making it suitable for businesses of various sizes.
+
+## Real-time Notification System (Added 2025-07-15)
+
+### Overview
+A comprehensive real-time notification system that provides visual and audio alerts for incoming SMS messages directly in the dashboard navigation menu.
+
+### Features
+1. **Visual Notification Indicator**: Red badge with counter in navigation menu under "הגדרות" (Settings)
+2. **Real-time Updates**: Automatic counter increment when new messages arrive
+3. **Visual Animations**: Pulsing red background and blinking counter for active notifications
+4. **Audio Alerts**: Notification sound when new messages are received
+5. **Click-to-Reset**: Counter resets to 0 when user clicks on the indicator
+6. **Persistent Counter**: Uses localStorage to maintain counter across page refreshes
+7. **Polling System**: Reliable 5-second polling instead of SSE for better Replit compatibility
+
+### Technical Implementation
+- **JavaScript**: `static/js/notification-indicator.js` - Main notification indicator logic
+- **CSS**: Inline styles in `templates/layout.html` for indicator styling and animations
+- **Backend**: `services/notification_service.py` - Notification processing and distribution
+- **Routes**: `routes_notifications.py` - API endpoints for notification polling
+- **Integration**: `services/integration_service.py` - Notification trigger for incoming messages
+
+### User Experience
+- Notification counter appears in navigation menu as red badge
+- Counter shows number of unread messages
+- Pulsing animation draws attention to new notifications
+- Audio feedback confirms message receipt
+- Single click resets counter and navigates to message dashboard
+- Works reliably across page refreshes and browser sessions
+
+### System Flow
+1. SMS message received → `receive_external_message()` function processes
+2. Notification created with message details and sent to notification service
+3. Notification service broadcasts to all connected clients via polling API
+4. Client-side JavaScript receives notification and increments counter
+5. Visual indicator updates with new count and activates animations
+6. Audio alert plays to notify user of new message
+7. User clicks indicator → counter resets and navigates to dashboard
+
+This system provides immediate visual feedback for incoming messages and ensures users never miss important communications.
