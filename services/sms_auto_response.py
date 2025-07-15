@@ -17,6 +17,46 @@ def get_auto_response(message_content, analysis=None, ticket_id=None):
     """
     # Import LLM service for AI-generated responses
     from services.llm_service import LLMService
+    from services.price_quote_service import PriceQuoteService
+    
+    # Check if this is a price quote request first
+    try:
+        from models import Message
+        # Create a temporary message object for the quote service
+        temp_message = Message()
+        temp_message.content = message_content
+        temp_message.business_category = analysis.get('business_category') if analysis else None
+        temp_message.intent = analysis.get('intent') if analysis else None
+        
+        quote_service = PriceQuoteService()
+        
+        # Check if we should create a quote
+        if quote_service.should_create_quote(temp_message):
+            logger.info("זוהתה בקשת הצעת מחיר, מפעיל שירות הצעות מחיר")
+            
+            # Find the actual message in the database
+            try:
+                actual_message = Message.query.filter_by(content=message_content).order_by(Message.id.desc()).first()
+                if actual_message:
+                    logger.info(f"נמצאה הודעה {actual_message.id} עבור יצירת הצעת מחיר")
+                    quote_id = quote_service.create_quote(actual_message)
+                    if quote_id:
+                        logger.info(f"הצעת מחיר נוצרה: {quote_id}")
+                        # שליחת לינק עם הצעת המחיר
+                        sent_notification = quote_service.send_quote_notification(quote_id)
+                        if sent_notification:
+                            return f"קיבלתי את בקשתך להצעת מחיר. אני מכין עבורך הצעה מותאמת אישית ואשלח אליך לינק לצפיה תוך זמן קצר. מספר הצעה: {quote_id}"
+                        else:
+                            return f"קיבלתי את בקשתך להצעת מחיר {quote_id}. אני מכין עבורך הצעה מותאמת אישית ואשלח אליך לינק לצפיה בקרוב."
+                    else:
+                        logger.warning("נכשל ביצירת הצעת מחיר, ממשיך לתגובה רגילה")
+                else:
+                    logger.warning(f"לא נמצאה הודעה במסד הנתונים עבור תוכן: {message_content[:50]}...")
+            except Exception as e:
+                logger.error(f"שגיאה במציאת הודעה: {str(e)}")
+                
+    except Exception as e:
+        logger.error(f"שגיאה בבדיקת הצעת מחיר: {str(e)}")
     
     # Check if we should use AI-generated response or template
     use_ai_response = True

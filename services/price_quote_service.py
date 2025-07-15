@@ -54,7 +54,11 @@ class PriceQuoteService:
             'מחיר', 'הצעת מחיר', 'עלות', 'כמה עולה', 'מה המחיר',
             'תמחור', 'תמחירי', 'מחירים', 'חבילה', 'פקאג',
             'פקג', 'עלות פיתוח', 'עלות הפרויקט', 'תקציב',
-            'השקעה', 'מבצע', 'מחיר מיוחד', 'הנחה'
+            'השקעה', 'מבצע', 'מחיר מיוחד', 'הנחה',
+            'הצעה', 'צעה', 'כמה זה', 'מה זה עולה', 'איך המחיר',
+            'אתה לוקח', 'אתם לוקחים', 'איך נשלם', 'מה התמורה',
+            'מה הפרקטיקה', 'מה העלות', 'מה הסכום', 'כמה לשלם',
+            'בכמה', 'לכמה', 'price', 'cost', 'quote', 'budget'
         ]
         
         content = message.content.lower()
@@ -107,7 +111,13 @@ class PriceQuoteService:
         
         try:
             analysis = self.llm_service.analyze_message(prompt)
-            return json.loads(analysis) if analysis else {}
+            # אם התוצאה היא מחרוזת JSON, נפרק אותה
+            if analysis and isinstance(analysis, str):
+                return json.loads(analysis)
+            elif analysis and isinstance(analysis, dict):
+                return analysis
+            else:
+                return {}
         except Exception as e:
             logger.error(f"שגיאה בניתוח בקשת הצעת מחיר: {str(e)}")
             return {}
@@ -260,12 +270,12 @@ class PriceQuoteService:
                 phone_number_id=phone_number.id,
                 lead_id=lead.id if lead else None,
                 customer_id=customer.id if customer else None,
-                business_category=message.business_category,
+                business_category=message.business_category or 'web_development',
                 status='draft',
                 content=quote_content,
-                total_amount=quote_content['total'],
+                total_amount=float(quote_content['total']),
                 currency=quote_content['currency'],
-                valid_until=datetime.fromisoformat(quote_content['valid_until'].replace('Z', '+00:00')),
+                valid_until=datetime.fromisoformat(quote_content['valid_until'].replace('Z', '+00:00')) if isinstance(quote_content['valid_until'], str) else quote_content['valid_until'],
                 created_at=datetime.now()
             )
             
@@ -287,11 +297,24 @@ class PriceQuoteService:
             db.session.commit()
             
             logger.info(f"נוצרה הצעת מחיר {quote_id} עבור הודעה {message.id}")
+            
+            # שליחת הודעה עם הצעת המחיר
+            try:
+                sent = self.send_quote_notification(quote_id)
+                logger.info(f"הודעה נשלחה: {sent}")
+            except Exception as e:
+                logger.warning(f"שגיאה בשליחת הודעה: {str(e)}")
+            
             return quote_id
             
         except Exception as e:
             logger.error(f"שגיאה ביצירת הצעת מחיר: {str(e)}")
-            db.session.rollback()
+            import traceback
+            logger.error(traceback.format_exc())
+            try:
+                db.session.rollback()
+            except:
+                pass
             return None
     
     def generate_quote_link(self, quote_id: str) -> str:
