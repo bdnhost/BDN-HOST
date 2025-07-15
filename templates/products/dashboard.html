@@ -100,7 +100,7 @@
             </div>
             
             <!-- מותגים -->
-            <div class="row">
+            <div class="row mb-4">
                 {% for brand in brands %}
                 <div class="col-md-4 mb-4">
                     <div class="card h-100">
@@ -130,13 +130,72 @@
                                     <i class="fas fa-eye"></i> צפה במוצרים
                                 </a>
                                 <small class="text-muted">
-                                    {{ brand.products.filter_by(is_active=True).count() }} מוצרים
+                                    {{ products|selectattr('brand_id', 'equalto', brand.id)|list|length }} מוצרים
                                 </small>
                             </div>
                         </div>
                     </div>
                 </div>
                 {% endfor %}
+            </div>
+            
+            <!-- רשימת מוצרים -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">כל המוצרים והשירותים</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>שם המוצר</th>
+                                    <th>מותג</th>
+                                    <th>מחיר</th>
+                                    <th>קטגוריה</th>
+                                    <th>מומלץ</th>
+                                    <th>פעולות</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for product in products %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ product.name }}</strong>
+                                        {% if product.short_description %}
+                                        <br><small class="text-muted">{{ product.short_description }}</small>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% for brand in brands %}
+                                            {% if brand.id == product.brand_id %}
+                                                <span class="badge badge-info">{{ brand.name }}</span>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </td>
+                                    <td>{{ product.price|int }} ₪</td>
+                                    <td>{{ product.category or product.business_category }}</td>
+                                    <td>
+                                        {% if product.is_featured %}
+                                            <span class="badge badge-success">מומלץ</span>
+                                        {% else %}
+                                            <span class="badge badge-secondary">רגיל</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <a href="{{ url_for('product_detail', product_id=product.id) }}" class="btn btn-sm btn-primary">
+                                            <i class="fas fa-eye"></i> צפה
+                                        </a>
+                                        <a href="{{ url_for('edit_product', product_id=product.id) }}" class="btn btn-sm btn-warning">
+                                            <i class="fas fa-edit"></i> ערוך
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
             
             {% if not brands %}

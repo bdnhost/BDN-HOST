@@ -22,12 +22,16 @@ def register_product_catalog_routes(app):
         try:
             brands = brand_service.get_all_brands()
             
+            # כל המוצרים
+            products = Product.query.filter_by(is_active=True).all()
+            
             # סטטיסטיקות
-            total_products = Product.query.filter_by(is_active=True).count()
-            featured_products = Product.query.filter_by(is_active=True, is_featured=True).count()
+            total_products = len(products)
+            featured_products = len([p for p in products if p.is_featured])
             
             return render_template('products/dashboard.html',
                                  brands=brands,
+                                 products=products,
                                  total_products=total_products,
                                  featured_products=featured_products)
         except Exception as e:
