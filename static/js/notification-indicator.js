@@ -16,6 +16,19 @@ class NotificationIndicator {
             this.messageCounter = parseInt(savedCounter, 10) || 0;
         }
         
+        // Reset the last processed message ID to allow new messages to be detected
+        // This ensures that when the app loads, it will detect recent messages as new
+        const currentTime = Date.now();
+        const lastResetTime = localStorage.getItem('lastResetTime') || '0';
+        const timeSinceReset = currentTime - parseInt(lastResetTime, 10);
+        
+        // Reset every 30 minutes to ensure fresh detection
+        if (timeSinceReset > 30 * 60 * 1000) {
+            localStorage.removeItem('lastProcessedMessageId');
+            localStorage.setItem('lastResetTime', currentTime.toString());
+            console.log('NotificationIndicator: Reset detection system for fresh message tracking');
+        }
+        
         // Update display
         this.updateDisplay();
         
@@ -236,8 +249,24 @@ class NotificationIndicator {
 
     resetCounter() {
         this.messageCounter = 0;
+        localStorage.setItem('messageCounter', '0');
+        
+        // Also reset the last processed message ID to the latest message
+        fetch('/api/messages/recent?minutes=1')
+            .then(response => response.json())
+            .then(data => {
+                if (data.success && data.messages && data.messages.length > 0) {
+                    const latestMessageId = Math.max(...data.messages.map(msg => msg.id));
+                    localStorage.setItem('lastProcessedMessageId', latestMessageId.toString());
+                    console.log('NotificationIndicator: Reset and updated last processed message ID to:', latestMessageId);
+                }
+            })
+            .catch(error => {
+                console.error('Error updating last processed message ID:', error);
+            });
+        
         this.updateDisplay();
-        console.log('Message counter reset');
+        console.log('Message counter reset to 0');
     }
 
     setCounter(count) {
