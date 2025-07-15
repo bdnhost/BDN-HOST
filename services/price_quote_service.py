@@ -395,7 +395,7 @@ class PriceQuoteService:
                 content=quote_content,
                 total_amount=float(quote_content['total']),
                 currency=quote_content['currency'],
-                valid_until=datetime.fromisoformat(quote_content['valid_until'].replace('Z', '+00:00')) if isinstance(quote_content['valid_until'], str) else quote_content['valid_until'],
+                valid_until=self._parse_datetime(quote_content['valid_until']),
                 created_at=datetime.now()
             )
             
@@ -530,6 +530,30 @@ class PriceQuoteService:
         timestamp = datetime.now().strftime('%Y%m%d')
         random_suffix = ''.join(secrets.choice(string.ascii_uppercase + string.digits) for _ in range(6))
         return f"Q{timestamp}-{random_suffix}"
+    
+    def _parse_datetime(self, date_value):
+        """מתפקד בטיפול בתאריכים מפורמטים שונים"""
+        from datetime import datetime, timedelta
+        
+        if isinstance(date_value, datetime):
+            return date_value
+        elif isinstance(date_value, str):
+            try:
+                # נסיון לפענח תאריך ISO
+                if 'T' in date_value:
+                    # אם יש Z בסוף, תחליף אותו
+                    if date_value.endswith('Z'):
+                        date_value = date_value[:-1] + '+00:00'
+                    return datetime.fromisoformat(date_value)
+                else:
+                    # נסיון לפענח פורמט אחר
+                    return datetime.fromisoformat(date_value)
+            except (ValueError, TypeError):
+                # אם הפענוח נכשל, החזר תאריך עכשיו + 30 יום
+                return datetime.now() + timedelta(days=30)
+        else:
+            # אם זה לא תאריך וגם לא string, החזר ברירת מחדל
+            return datetime.now() + timedelta(days=30)
     
     def get_quote_by_id(self, quote_id: str) -> Optional[PriceQuote]:
         """איתור הצעת מחיר לפי מזהה"""

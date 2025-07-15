@@ -54,7 +54,14 @@ def nl2br(text):
     """Convert newlines to HTML line breaks"""
     if not text:
         return ""
-    return text.replace('\n', '<br>\n')
+    # אם הטקסט הוא dict, נכרה לו הטכלה למספר
+    if isinstance(text, dict):
+        return str(text)
+    # אם הטקסט הוא string, נבצע החלפת שורות
+    if isinstance(text, str):
+        return text.replace('\n', '<br>\n')
+    # אם זה לא string וגם לא dict, נהפוך אותו לstring
+    return str(text)
 
 app.jinja_env.filters['nl2br'] = nl2br
 

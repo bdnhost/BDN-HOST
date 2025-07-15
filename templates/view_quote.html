@@ -168,10 +168,31 @@
                 </div>
             </div>
             
-            {% if quote.content %}
+            {% if quote_items %}
             <div class="quote-details">
                 <h5>פרטי ההצעה:</h5>
-                <p>{{ quote.content|nl2br|safe }}</p>
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>שירות</th>
+                            <th>תיאור</th>
+                            <th>כמות</th>
+                            <th>מחיר יחידה</th>
+                            <th>סה"כ</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in quote_items %}
+                        <tr>
+                            <td>{{ item.name }}</td>
+                            <td>{{ item.description }}</td>
+                            <td>{{ item.quantity }}</td>
+                            <td>{{ "{:,.0f}".format(item.unit_price) }} ₪</td>
+                            <td>{{ "{:,.0f}".format(item.total_price) }} ₪</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
             </div>
             {% endif %}
             

@@ -43,65 +43,69 @@ def register_price_quote_routes(app):
                     'timestamp': datetime.utcnow().isoformat()
                 }), 404
             
-            # בדיקת תוקף
-            if quote.is_expired():
-                quote.status = 'expired'
-                try:
-                    db.session.commit()
-                except Exception as e:
-                    logger.error(f"Error updating quote status: {str(e)}")
-                    db.session.rollback()
-                return render_template('view_quote.html', quote=quote)
-            
             # סימון הצעת המחיר כנצפתה
             try:
                 quote_service.mark_quote_viewed(quote_id)
             except Exception as e:
                 logger.error(f"Error marking quote as viewed: {str(e)}")
             
-            # הכנת נתוני הצעת המחיר לתצוגה
-            quote_data = {
-                'quote_id': quote.quote_id,
-                'business_category': quote.business_category,
-                'status': quote.status,
-                'status_display': quote.get_status_display() if hasattr(quote, 'get_status_display') else quote.status,
-                'total_amount': quote.total_amount,
-                'currency': quote.currency,
-                'valid_until': quote.valid_until,
-                'created_at': quote.created_at,
-                'content': quote.content
-            }
-            
-            # מידע על הלקוח
-            customer_info = {}
-            if quote.customer:
-                customer_info = {
-                    'name': quote.customer.name,
-                    'company': quote.customer.company_name,
-                    'phone': quote.phone_number.number if quote.phone_number else None
-                }
-            elif quote.lead:
-                customer_info = {
-                    'name': quote.lead.name,
-                    'company': None,
-                    'phone': quote.phone_number.number if quote.phone_number else None
-                }
+            # בדיקת תוקף
+            is_expired = False
+            try:
+                is_expired = quote.is_expired()
+                if is_expired:
+                    quote.status = 'expired'
+                    db.session.commit()
+            except Exception as e:
+                logger.error(f"Error checking expiration: {str(e)}")
+                db.session.rollback()
             
             # פריטי הצעת המחיר
             quote_items = []
-            for item in quote.sms_quote_items:
-                quote_items.append({
-                    'name': item.name,
-                    'description': item.description,
-                    'quantity': item.quantity,
-                    'unit_price': item.unit_price,
-                    'total_price': item.total_price
-                })
+            try:
+                for item in quote.sms_quote_items:
+                    quote_items.append({
+                        'name': item.name,
+                        'description': item.description,
+                        'quantity': item.quantity,
+                        'unit_price': item.unit_price,
+                        'total_price': item.total_price
+                    })
+            except Exception as e:
+                logger.error(f"Error loading quote items: {str(e)}")
+                # אם אין פריטים, נוסיף פריט בסיסי
+                quote_items = [{
+                    'name': 'שירותים מקצועיים',
+                    'description': 'שירותים מקצועיים מותאמים אישית',
+                    'quantity': 1,
+                    'unit_price': quote.total_amount,
+                    'total_price': quote.total_amount
+                }]
             
-            return render_template('view_quote.html', quote=quote)
+            # מידע על הלקוח
+            customer_info = {'name': 'לקוח', 'company': None, 'phone': None}
+            try:
+                if quote.customer:
+                    customer_info = {
+                        'name': quote.customer.name,
+                        'company': quote.customer.company_name,
+                        'phone': quote.phone_number.number if quote.phone_number else None
+                    }
+                elif quote.lead:
+                    customer_info = {
+                        'name': quote.lead.name,
+                        'company': None,
+                        'phone': quote.phone_number.number if quote.phone_number else None
+                    }
+            except Exception as e:
+                logger.error(f"Error loading customer info: {str(e)}")
+            
+            return render_template('view_quote.html', quote=quote, quote_items=quote_items, customer_info=customer_info, is_expired=is_expired)
             
         except Exception as e:
             logger.error(f"שגיאה בטעינת הצעת מחיר {quote_id}: {str(e)}")
+            import traceback
+            logger.error(traceback.format_exc())
             return jsonify({
                 'status': 'error',
                 'message': f'Error loading quote: {str(e)}',
