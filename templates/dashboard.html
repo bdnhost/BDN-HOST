@@ -1688,23 +1688,13 @@
             if (typeof popupNotifications !== 'undefined') {
                 popupNotifications.showSMSNotification('זוהי הודעת בדיקה של מערכת ההתראות', '050-1234567');
             }
+            // Test the notification indicator
+            if (typeof window.notificationIndicator !== 'undefined') {
+                window.notificationIndicator.test();
+            }
         };
         
-        // Override existing notification handlers to include popup notifications
-        const originalNotifyNewMessage = window.notifyNewMessage;
-        window.notifyNewMessage = function(messageData) {
-            // Call original handler
-            if (originalNotifyNewMessage) {
-                originalNotifyNewMessage(messageData);
-            }
-            
-            // Add popup notification
-            if (typeof popupNotifications !== 'undefined') {
-                const content = messageData.content || messageData.message || 'הודעה חדשה';
-                const sender = messageData.sender_phone || messageData.phone_number || messageData.from || 'מספר לא ידוע';
-                popupNotifications.showSMSNotification(content, sender);
-            }
-        };
+        // Notification indicator will be handled by the shared notification-indicator.js file
         
         const originalNotifyNewLead = window.notifyNewLead;
         window.notifyNewLead = function(leadData) {

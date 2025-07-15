@@ -27,6 +27,9 @@
     <!-- Modal Fix Script - Load Early -->
     <script src="{{ url_for('static', filename='js/modal-fix-new.js') }}"></script>
     
+    <!-- Notification Indicator System -->
+    <script src="{{ url_for('static', filename='js/notification-indicator.js') }}"></script>
+    
     <style>
         body {
             font-family: 'Heebo', sans-serif;
@@ -120,6 +123,103 @@
                 padding: 0.75rem 1rem;
             }
         }
+        
+        /* מחוון הודעות חדשות */
+        .notification-indicator {
+            display: flex;
+            align-items: center;
+            padding: 0.5rem 1rem;
+            margin: 0.25rem 0;
+            border-radius: 0.5rem;
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            opacity: 0.7;
+        }
+        
+        .notification-indicator:hover {
+            opacity: 1;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+        
+        .notification-indicator.active {
+            background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%);
+            border-color: rgba(239, 68, 68, 0.3);
+            opacity: 1;
+            animation: pulse-notification 1.5s infinite;
+        }
+        
+        .notification-indicator.active .indicator-icon {
+            animation: shake-bell 0.5s ease-in-out infinite;
+        }
+        
+        @keyframes pulse-notification {
+            0%, 100% { 
+                box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
+                transform: scale(1);
+            }
+            50% { 
+                box-shadow: 0 0 0 10px rgba(239, 68, 68, 0);
+                transform: scale(1.02);
+            }
+        }
+        
+        @keyframes shake-bell {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-15deg); }
+            75% { transform: rotate(15deg); }
+        }
+        
+        .indicator-icon {
+            margin-left: 0.5rem;
+            color: white;
+        }
+        
+        .indicator-text {
+            display: flex;
+            flex-direction: column;
+            color: white;
+            font-size: 0.85rem;
+        }
+        
+        .indicator-title {
+            font-weight: 500;
+            margin-bottom: 0.1rem;
+        }
+        
+        .indicator-counter {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #fbbf24;
+            background: rgba(251, 191, 36, 0.2);
+            padding: 0.1rem 0.3rem;
+            border-radius: 0.3rem;
+            display: inline-block;
+            min-width: 1.2rem;
+            text-align: center;
+        }
+        
+        .indicator-counter.zero {
+            opacity: 0.5;
+        }
+        
+        /* הסתר מחוון במובייל אם נחוץ */
+        @media (max-width: 768px) {
+            .notification-indicator {
+                padding: 0.4rem 0.8rem;
+                font-size: 0.8rem;
+            }
+            
+            .indicator-text {
+                font-size: 0.8rem;
+            }
+            
+            .indicator-counter {
+                font-size: 0.7rem;
+            }
+        }
     </style>
 </head>
 <body>
@@ -196,6 +296,17 @@
                         <i data-feather="settings"></i>
                         <span>הגדרות</span>
                     </a>
+                </li>
+                <li class="nav-item">
+                    <div class="notification-indicator" id="new-message-indicator" onclick="handleNotificationClick()">
+                        <div class="indicator-icon">
+                            <i data-feather="bell"></i>
+                        </div>
+                        <div class="indicator-text">
+                            <span class="indicator-title">הודעות חדשות</span>
+                            <span class="indicator-counter" id="message-counter">0</span>
+                        </div>
+                    </div>
                 </li>
             </ul>
             
