@@ -1,0 +1,219 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1>ניהול הצעות מחיר</h1>
+                <div>
+                    <button class="btn btn-primary" onclick="location.reload()">
+                        <i class="fas fa-sync"></i> רענן
+                    </button>
+                </div>
+            </div>
+
+            <!-- Summary Cards -->
+            <div class="row mb-4">
+                <div class="col-lg-3 col-md-6 mb-3">
+                    <div class="card bg-primary text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h4>{{ quotes|selectattr('status', 'equalto', 'draft')|list|length }}</h4>
+                                    <p class="mb-0">טיוטות</p>
+                                </div>
+                                <div class="align-self-center">
+                                    <i class="fas fa-edit fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-3 col-md-6 mb-3">
+                    <div class="card bg-info text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h4>{{ quotes|selectattr('status', 'equalto', 'sent')|list|length }}</h4>
+                                    <p class="mb-0">נשלחו</p>
+                                </div>
+                                <div class="align-self-center">
+                                    <i class="fas fa-paper-plane fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-3 col-md-6 mb-3">
+                    <div class="card bg-success text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h4>{{ quotes|selectattr('status', 'equalto', 'accepted')|list|length }}</h4>
+                                    <p class="mb-0">אושרו</p>
+                                </div>
+                                <div class="align-self-center">
+                                    <i class="fas fa-check-circle fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-3 col-md-6 mb-3">
+                    <div class="card bg-warning text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h4>{{ quotes|selectattr('status', 'equalto', 'viewed')|list|length }}</h4>
+                                    <p class="mb-0">נצפו</p>
+                                </div>
+                                <div class="align-self-center">
+                                    <i class="fas fa-eye fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quotes Table -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-file-invoice-dollar"></i> רשימת הצעות מחיר
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if quotes %}
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover">
+                            <thead>
+                                <tr>
+                                    <th>מספר הצעה</th>
+                                    <th>לקוח</th>
+                                    <th>טלפון</th>
+                                    <th>תחום עסקי</th>
+                                    <th>סכום</th>
+                                    <th>סטטוס</th>
+                                    <th>נוצר</th>
+                                    <th>תוקף</th>
+                                    <th>פעולות</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for quote in quotes %}
+                                <tr class="{% if quote.is_expired %}table-danger{% elif quote.status == 'accepted' %}table-success{% elif quote.status == 'viewed' %}table-info{% endif %}">
+                                    <td>
+                                        <strong>{{ quote.quote_id }}</strong>
+                                    </td>
+                                    <td>
+                                        {{ quote.customer_name or 'לא צוין' }}
+                                    </td>
+                                    <td>
+                                        <a href="tel:{{ quote.phone_number }}">{{ quote.phone_number }}</a>
+                                    </td>
+                                    <td>
+                                        {% if quote.business_category == 'real_estate' %}
+                                            <span class="badge badge-primary">נדל"ן</span>
+                                        {% elif quote.business_category == 'web_development' %}
+                                            <span class="badge badge-info">פיתוח אתרים</span>
+                                        {% elif quote.business_category == 'education' %}
+                                            <span class="badge badge-success">חינוך</span>
+                                        {% else %}
+                                            <span class="badge badge-secondary">כללי</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <strong>{{ "{:,.0f}".format(quote.total_amount) }} {{ quote.currency }}</strong>
+                                    </td>
+                                    <td>
+                                        {% if quote.status == 'draft' %}
+                                            <span class="badge badge-secondary">{{ quote.status_display }}</span>
+                                        {% elif quote.status == 'sent' %}
+                                            <span class="badge badge-info">{{ quote.status_display }}</span>
+                                        {% elif quote.status == 'viewed' %}
+                                            <span class="badge badge-warning">{{ quote.status_display }}</span>
+                                        {% elif quote.status == 'accepted' %}
+                                            <span class="badge badge-success">{{ quote.status_display }}</span>
+                                        {% elif quote.status == 'rejected' %}
+                                            <span class="badge badge-danger">{{ quote.status_display }}</span>
+                                        {% else %}
+                                            <span class="badge badge-light">{{ quote.status_display }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {{ quote.created_at.strftime('%d/%m/%Y %H:%M') }}
+                                    </td>
+                                    <td>
+                                        {% if quote.is_expired %}
+                                            <span class="text-danger">
+                                                <i class="fas fa-exclamation-triangle"></i> 
+                                                {{ quote.valid_until.strftime('%d/%m/%Y') }}
+                                            </span>
+                                        {% else %}
+                                            {{ quote.valid_until.strftime('%d/%m/%Y') }}
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm">
+                                            <a href="/quote/{{ quote.quote_id }}" class="btn btn-primary btn-sm" target="_blank">
+                                                <i class="fas fa-eye"></i> צפה
+                                            </a>
+                                            <a href="/admin/quotes/{{ quote.quote_id }}/details" class="btn btn-info btn-sm">
+                                                <i class="fas fa-info-circle"></i> פרטים
+                                            </a>
+                                            {% if quote.status not in ['accepted', 'rejected'] %}
+                                            <button class="btn btn-warning btn-sm" onclick="resendQuote('{{ quote.quote_id }}')">
+                                                <i class="fas fa-paper-plane"></i> שלח שוב
+                                            </button>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-file-invoice-dollar fa-3x text-muted mb-3"></i>
+                        <h4 class="text-muted">אין הצעות מחיר עדיין</h4>
+                        <p class="text-muted">הצעות מחיר יופיעו כאן כשהן ייווצרו אוטומטית מהודעות SMS</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function resendQuote(quoteId) {
+    if (confirm('האם אתה בטוח שברצונך לשלוח שוב את הצעת המחיר?')) {
+        fetch(`/admin/quotes/${quoteId}/resend`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('הצעת המחיר נשלחה בהצלחה!');
+                location.reload();
+            } else {
+                alert('שגיאה בשליחת הצעת המחיר: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('שגיאה בשליחת הצעת המחיר');
+        });
+    }
+}
+</script>
+{% endblock %}

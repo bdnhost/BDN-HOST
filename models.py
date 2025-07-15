@@ -614,6 +614,73 @@ class QuoteItem(db.Model):
         return f'<QuoteItem {self.description} - {self.quantity} x {self.unit_price}>'
 
 
+class PriceQuote(db.Model):
+    """Price quotes for leads and customers - SMS based quotes"""
+    __tablename__ = 'price_quote'
+    
+    id = db.Column(db.Integer, primary_key=True)
+    quote_id = db.Column(db.String(50), unique=True, nullable=False)
+    message_id = db.Column(db.Integer, db.ForeignKey('message.id'), nullable=False)
+    phone_number_id = db.Column(db.Integer, db.ForeignKey('phone_number.id'), nullable=False)
+    lead_id = db.Column(db.Integer, db.ForeignKey('lead.id'), nullable=True)
+    customer_id = db.Column(db.Integer, db.ForeignKey('customer.id'), nullable=True)
+    business_category = db.Column(db.String(50))
+    status = db.Column(db.String(20), default='draft')  # draft, sent, viewed, accepted, rejected, expired
+    content = db.Column(db.JSON)  # Full quote content
+    total_amount = db.Column(db.Float, nullable=False)
+    currency = db.Column(db.String(10), default='ILS')
+    valid_until = db.Column(db.DateTime, nullable=False)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    sent_at = db.Column(db.DateTime)
+    viewed_at = db.Column(db.DateTime)
+    accepted_at = db.Column(db.DateTime)
+    rejected_at = db.Column(db.DateTime)
+    acceptance_notes = db.Column(db.Text)  # Notes when accepting/rejecting
+    
+    # Relationships
+    sms_quote_items = db.relationship('SMSQuoteItem', backref='price_quote', lazy='dynamic')
+    lead = db.relationship('Lead', backref='price_quotes')
+    customer = db.relationship('Customer', backref='price_quotes')
+    phone_number = db.relationship('PhoneNumber', backref='price_quotes')
+    message = db.relationship('Message', backref='price_quotes')
+    
+    def __repr__(self):
+        return f'<PriceQuote {self.quote_id}>'
+    
+    def is_expired(self):
+        """Check if quote is expired"""
+        return datetime.utcnow() > self.valid_until
+    
+    def get_status_display(self):
+        """Get Hebrew status display"""
+        status_map = {
+            'draft': 'טיוטה',
+            'sent': 'נשלחה',
+            'viewed': 'נצפתה',
+            'accepted': 'אושרה',
+            'rejected': 'נדחתה',
+            'expired': 'פגה תוקף'
+        }
+        return status_map.get(self.status, self.status)
+
+
+class SMSQuoteItem(db.Model):
+    """Individual items in SMS-based price quotes"""
+    __tablename__ = 'sms_quote_item'
+    
+    id = db.Column(db.Integer, primary_key=True)
+    quote_id = db.Column(db.Integer, db.ForeignKey('price_quote.id'), nullable=False)
+    name = db.Column(db.String(200), nullable=False)
+    description = db.Column(db.Text)
+    quantity = db.Column(db.Float, default=1.0)
+    unit_price = db.Column(db.Float, default=0.0)
+    total_price = db.Column(db.Float, default=0.0)
+    sort_order = db.Column(db.Integer, default=0)
+    
+    def __repr__(self):
+        return f'<SMSQuoteItem {self.name} - {self.quantity} x {self.unit_price}>'
+
+
 class OrderStatus(str, Enum):
     """Enumeration for order status"""
     PENDING = 'pending'

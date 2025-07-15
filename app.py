@@ -94,6 +94,10 @@ with app.app_context():
     
     db.create_all()
     register_routes(app)
+    
+    # Register price quote routes
+    from routes_price_quotes import register_price_quote_routes
+    register_price_quote_routes(app)
     register_direct_webhook(app)  # רישום נתיב ה-webhook עבור SMS4FREE
     register_sms4free_webhook(app)  # רישום נתיב מיוחד עבור SMS4FREE
     register_landing_routes(app)  # רישום נתיבי API לטפסים מדפי נחיתה

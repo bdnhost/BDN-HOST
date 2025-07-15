@@ -1,0 +1,433 @@
+"""
+Price Quote Service - שירות יצירת הצעות מחיר אוטומטיות
+
+שירות זה מטפל ביצירת הצעות מחיר אוטומטיות על בסיס הודעות SMS
+שמתקבלות מלידים ולקוחות קיימים. השירות כולל:
+
+1. זיהוי דרישות להצעת מחיר בהודעות
+2. ניתוח הבקשה וחילוץ פרטי השירות הנדרש
+3. יצירת הצעת מחיר מותאמת אישית
+4. שליחת לינק לצפיה בהצעה
+5. מעקב אחר צפייה והגעה על הצעות
+
+מערכת זו משתלבת עם מערכת הניתוח הקיימת ומשתמשת במודל הבינה המלאכותית
+כדי להבין את כוונות הלקוח ולהציע מחיר מדויק.
+"""
+
+import json
+import logging
+from datetime import datetime, timedelta
+from typing import Dict, Optional, Tuple, List
+import secrets
+import string
+
+from models import (
+    Message, Lead, Customer, PhoneNumber, 
+    PriceQuote, SMSQuoteItem, db
+)
+from services.llm_service import LLMService
+from services.sms_service import send_sms
+# מספיק להתייחס לקטגוריות עסקיות מבלי לייבא את הקובץ business_manifests
+
+logger = logging.getLogger(__name__)
+
+
+class PriceQuoteService:
+    """שירות יצירת הצעות מחיר אוטומטיות"""
+    
+    def __init__(self):
+        self.llm_service = LLMService()
+        # SMS service is available as a function from services.sms_service
+        
+    def should_create_quote(self, message: Message) -> bool:
+        """
+        בדיקה אם הודעה דורשת יצירת הצעת מחיר
+        
+        Args:
+            message: ההודעה לבדיקה
+            
+        Returns:
+            True אם צריך ליצור הצעת מחיר
+        """
+        # מילות מפתח שמעידות על בקשת הצעת מחיר
+        price_keywords = [
+            'מחיר', 'הצעת מחיר', 'עלות', 'כמה עולה', 'מה המחיר',
+            'תמחור', 'תמחירי', 'מחירים', 'חבילה', 'פקאג',
+            'פקג', 'עלות פיתוח', 'עלות הפרויקט', 'תקציב',
+            'השקעה', 'מבצע', 'מחיר מיוחד', 'הנחה'
+        ]
+        
+        content = message.content.lower()
+        
+        # בדיקה אם יש מילת מפתח
+        for keyword in price_keywords:
+            if keyword in content:
+                return True
+                
+        # בדיקה באמצעות AI לזיהוי מתוחכם יותר
+        if message.intent in ['price_inquiry', 'quote_request']:
+            return True
+            
+        return False
+    
+    def analyze_quote_request(self, message: Message) -> Dict:
+        """
+        ניתוח בקשת הצעת מחיר והחזרת פרטים מובנים
+        
+        Args:
+            message: ההודעה לניתוח
+            
+        Returns:
+            מידע מנותח על הבקשה
+        """
+        # הכנת הפרומפט לניתוח
+        business_context = ""
+        if message.business_category:
+            business_context = f"עסק בתחום {message.business_category or 'כללי'}"
+        
+        prompt = f"""
+        נתח את הבקשה הבאה להצעת מחיר:
+        
+        הודעה: "{message.content}"
+        קטגוריה עסקית: {message.business_category or 'לא מזוהה'}
+        מעקב ביהבאס: {business_context}
+        
+        אנא זהה והחזר בפורמט JSON:
+        {{
+            "service_type": "סוג השירות הנדרש",
+            "service_details": "פרטים ספציפיים על השירות",
+            "urgency": "low/medium/high",
+            "budget_indication": "אינדיקציה על תקציב אם קיימת",
+            "timeline": "לוח זמנים נדרש אם קיים",
+            "special_requirements": "דרישות מיוחדות",
+            "quote_complexity": "simple/medium/complex",
+            "estimated_response_time": "זמן תגובה מוערך בשעות"
+        }}
+        """
+        
+        try:
+            analysis = self.llm_service.analyze_message(prompt)
+            return json.loads(analysis) if analysis else {}
+        except Exception as e:
+            logger.error(f"שגיאה בניתוח בקשת הצעת מחיר: {str(e)}")
+            return {}
+    
+    def generate_quote_content(self, message: Message, analysis: Dict, 
+                             customer_info: Optional[Dict] = None) -> Dict:
+        """
+        יצירת תוכן הצעת המחיר
+        
+        Args:
+            message: ההודעה המקורית
+            analysis: הניתוח של הבקשה
+            customer_info: מידע על הלקוח
+            
+        Returns:
+            תוכן הצעת המחיר
+        """
+        business_category = message.business_category or 'general'
+        # מידע עסקי בסיסי לכל קטגוריה
+        manifest = self._get_business_info(business_category)
+        
+        # בחירת תבנית מחיר בהתאם לקטגוריה
+        price_templates = {
+            'web_development': {
+                'basic_website': {'price': 2500, 'description': 'אתר בסיסי'},
+                'ecommerce': {'price': 8000, 'description': 'אתר מסחר אלקטרוני'},
+                'custom_app': {'price': 15000, 'description': 'אפליקציה מותאמת'},
+                'ai_integration': {'price': 12000, 'description': 'שילוב בינה מלאכותית'}
+            },
+            'real_estate': {
+                'property_management': {'price': 1500, 'description': 'ניהול נכס חודשי'},
+                'sales_commission': {'price': 2.5, 'description': 'עמלת מכירה באחוזים'},
+                'rental_service': {'price': 500, 'description': 'שירות השכרה'},
+                'consultation': {'price': 300, 'description': 'ייעוץ נדל"ני'}
+            },
+            'education': {
+                'private_lesson': {'price': 200, 'description': 'שיעור פרטי'},
+                'course_package': {'price': 1200, 'description': 'חבילת קורס'},
+                'workshop': {'price': 800, 'description': 'סדנה'},
+                'consultation': {'price': 250, 'description': 'ייעוץ מקצועי'}
+            }
+        }
+        
+        # יצירת פריטי הצעת מחיר
+        quote_items = []
+        base_templates = price_templates.get(business_category, {})
+        
+        # בחירת פריטים רלוונטיים בהתאם לניתוח
+        service_type = analysis.get('service_type', '').lower()
+        
+        for template_key, template_data in base_templates.items():
+            if any(keyword in service_type for keyword in template_key.split('_')):
+                quote_items.append({
+                    'name': template_data['description'],
+                    'description': f"{template_data['description']} - {analysis.get('service_details', '')}",
+                    'quantity': 1,
+                    'unit_price': template_data['price'],
+                    'total_price': template_data['price']
+                })
+        
+        # אם לא נמצאו פריטים רלוונטיים, הוסף פריט כללי
+        if not quote_items:
+            quote_items.append({
+                'name': analysis.get('service_type', 'שירות מותאם'),
+                'description': analysis.get('service_details', 'שירות מותאם לצרכים שלך'),
+                'quantity': 1,
+                'unit_price': 1000,
+                'total_price': 1000
+            })
+        
+        # חישוב סה"כ
+        total_price = sum(item['total_price'] for item in quote_items)
+        
+        # יצירת הנחה אם רלוונטי
+        discount = 0
+        if customer_info and customer_info.get('is_returning_customer'):
+            discount = total_price * 0.1  # 10% הנחה ללקוח חוזר
+        
+        final_price = total_price - discount
+        
+        return {
+            'items': quote_items,
+            'subtotal': total_price,
+            'discount': discount,
+            'total': final_price,
+            'currency': 'ILS',
+            'valid_until': (datetime.now() + timedelta(days=30)).isoformat(),
+            'terms': manifest.get('terms', 'תנאי תשלום: 30 יום'),
+            'business_info': manifest.get('business_info', {}),
+            'special_notes': analysis.get('special_requirements', '')
+        }
+    
+    def create_quote(self, message: Message) -> Optional[str]:
+        """
+        יצירת הצעת מחיר שלמה
+        
+        Args:
+            message: ההודעה שמבקשת הצעת מחיר
+            
+        Returns:
+            מזהה ייחודי של הצעת המחיר או None אם נכשל
+        """
+        try:
+            # בדיקה אם צריך ליצור הצעת מחיר
+            if not self.should_create_quote(message):
+                return None
+                
+            # ניתוח הבקשה
+            analysis = self.analyze_quote_request(message)
+            if not analysis:
+                logger.warning(f"לא הצלחתי לנתח בקשת הצעת מחיר עבור הודעה {message.id}")
+                return None
+            
+            # איתור הלקוח או הליד
+            phone_number = PhoneNumber.query.get(message.sender_id)
+            if not phone_number:
+                logger.error(f"לא נמצא מספר טלפון עבור הודעה {message.id}")
+                return None
+            
+            lead = Lead.query.filter_by(phone_number_id=phone_number.id).first()
+            customer = Customer.query.filter_by(phone_number_id=phone_number.id).first()
+            
+            # הכנת מידע על הלקוח
+            customer_info = {}
+            if customer:
+                customer_info = {
+                    'name': customer.name,
+                    'company': customer.company_name,
+                    'is_returning_customer': True,
+                    'business_category': customer.business_category
+                }
+            elif lead:
+                customer_info = {
+                    'name': lead.name,
+                    'company': None,
+                    'is_returning_customer': False,
+                    'business_category': lead.business_category
+                }
+            
+            # יצירת תוכן הצעת המחיר
+            quote_content = self.generate_quote_content(message, analysis, customer_info)
+            
+            # יצירת מזהה ייחודי
+            quote_id = self._generate_quote_id()
+            
+            # שמירת הצעת המחיר במסד הנתונים
+            quote = PriceQuote(
+                quote_id=quote_id,
+                message_id=message.id,
+                phone_number_id=phone_number.id,
+                lead_id=lead.id if lead else None,
+                customer_id=customer.id if customer else None,
+                business_category=message.business_category,
+                status='draft',
+                content=quote_content,
+                total_amount=quote_content['total'],
+                currency=quote_content['currency'],
+                valid_until=datetime.fromisoformat(quote_content['valid_until'].replace('Z', '+00:00')),
+                created_at=datetime.now()
+            )
+            
+            db.session.add(quote)
+            db.session.flush()
+            
+            # הוספת פריטי הצעת המחיר
+            for item_data in quote_content['items']:
+                quote_item = SMSQuoteItem(
+                    quote_id=quote.id,
+                    name=item_data['name'],
+                    description=item_data['description'],
+                    quantity=item_data['quantity'],
+                    unit_price=item_data['unit_price'],
+                    total_price=item_data['total_price']
+                )
+                db.session.add(quote_item)
+            
+            db.session.commit()
+            
+            logger.info(f"נוצרה הצעת מחיר {quote_id} עבור הודעה {message.id}")
+            return quote_id
+            
+        except Exception as e:
+            logger.error(f"שגיאה ביצירת הצעת מחיר: {str(e)}")
+            db.session.rollback()
+            return None
+    
+    def generate_quote_link(self, quote_id: str) -> str:
+        """
+        יצירת לינק לצפיה בהצעת מחיר
+        
+        Args:
+            quote_id: מזהה הצעת המחיר
+            
+        Returns:
+            לינק לצפיה בהצעת המחיר
+        """
+        # יצירת לינק לצפיה בהצעת המחיר
+        base_url = "https://ai-message-analytics-yaaqovb.replit.app"
+        return f"{base_url}/quote/{quote_id}"
+    
+    def send_quote_notification(self, quote_id: str) -> bool:
+        """
+        שליחת הודעה עם לינק לצפיה בהצעת מחיר
+        
+        Args:
+            quote_id: מזהה הצעת המחיר
+            
+        Returns:
+            True אם ההודעה נשלחה בהצלחה
+        """
+        try:
+            # איתור הצעת המחיר
+            quote = PriceQuote.query.filter_by(quote_id=quote_id).first()
+            if not quote:
+                logger.error(f"לא נמצאה הצעת מחיר {quote_id}")
+                return False
+            
+            # איתור מספר הטלפון
+            phone_number = PhoneNumber.query.get(quote.phone_number_id)
+            if not phone_number:
+                logger.error(f"לא נמצא מספר טלפון עבור הצעת מחיר {quote_id}")
+                return False
+            
+            # יצירת הודעה
+            quote_link = self.generate_quote_link(quote_id)
+            customer_name = ""
+            
+            if quote.customer:
+                customer_name = quote.customer.name
+            elif quote.lead:
+                customer_name = quote.lead.name
+            
+            message_content = f"""
+שלום {customer_name}!
+
+הכנתי עבורך הצעת מחיר מותאמת אישית 📋
+
+💰 סה"כ: {quote.total_amount:,.0f} {quote.currency}
+⏰ תוקף ההצעה: {quote.valid_until.strftime('%d/%m/%Y')}
+
+👀 לצפיה בהצעה המלאה:
+{quote_link}
+
+ההצעה כוללת פירוט מלא של כל השירותים והעלויות.
+
+יש לך שאלות? אשמח לעזור! 😊
+            """.strip()
+            
+            # שליחת ההודעה
+            result = send_sms(
+                phone_number=phone_number.number,
+                message=message_content
+            )
+            
+            # בדיקה אם ההודעה נשלחה בהצלחה
+            success = result and result.get('success', False)
+            
+            if success:
+                # עדכון סטטוס הצעת המחיר
+                quote.status = 'sent'
+                quote.sent_at = datetime.now()
+                db.session.commit()
+                
+                logger.info(f"נשלחה הודעת הצעת מחיר {quote_id} ל-{phone_number.number}")
+                return True
+            else:
+                logger.error(f"שגיאה בשליחת הודעת הצעת מחיר {quote_id}")
+                return False
+                
+        except Exception as e:
+            logger.error(f"שגיאה בשליחת התראת הצעת מחיר: {str(e)}")
+            return False
+    
+    def _generate_quote_id(self) -> str:
+        """יצירת מזהה ייחודי להצעת מחיר"""
+        timestamp = datetime.now().strftime('%Y%m%d')
+        random_suffix = ''.join(secrets.choice(string.ascii_uppercase + string.digits) for _ in range(6))
+        return f"Q{timestamp}-{random_suffix}"
+    
+    def get_quote_by_id(self, quote_id: str) -> Optional[PriceQuote]:
+        """איתור הצעת מחיר לפי מזהה"""
+        return PriceQuote.query.filter_by(quote_id=quote_id).first()
+    
+    def mark_quote_viewed(self, quote_id: str) -> bool:
+        """סימון הצעת מחיר כנצפתה"""
+        try:
+            quote = self.get_quote_by_id(quote_id)
+            if quote:
+                quote.viewed_at = datetime.now()
+                if quote.status == 'sent':
+                    quote.status = 'viewed'
+                db.session.commit()
+                logger.info(f"הצעת מחיר {quote_id} נצפתה")
+                return True
+            return False
+        except Exception as e:
+            logger.error(f"שגיאה בסימון הצעת מחיר כנצפתה: {str(e)}")
+            return False
+    
+    def _get_business_info(self, business_category: str) -> dict:
+        """קבלת מידע עסקי לפי קטגוריה"""
+        business_info = {
+            'web_development': {
+                'name': 'BDNHOST',
+                'terms': 'תנאי תשלום: 50% מקדמה, 50% עם מסירת המוצר',
+                'business_info': {'phone': '054-4995151', 'website': 'https://bdnhost.net'}
+            },
+            'real_estate': {
+                'name': 'נדל"ן בכפר',
+                'terms': 'תנאי תשלום: 30 יום מיום הוצאת החשבונית',
+                'business_info': {'phone': '054-4995151', 'description': 'מתמחים בנדל"ן כפרי'}
+            },
+            'education': {
+                'name': 'שירותי חינוך',
+                'terms': 'תנאי תשלום: תשלום מראש לפני תחילת הקורס',
+                'business_info': {'phone': '054-4995151', 'description': 'שירותי חינוך מקצועי'}
+            }
+        }
+        return business_info.get(business_category, {
+            'name': 'שירותים מקצועיים',
+            'terms': 'תנאי תשלום: 30 יום',
+            'business_info': {'phone': '054-4995151'}
+        })
