@@ -188,8 +188,7 @@
             {% endif %}
 
             <!-- Action Buttons -->
-            <!-- DEBUG: Status is: {{ quote.status }} -->
-            {% if quote.status in ['sent', 'viewed'] %}
+            {% if quote.status == 'sent' or quote.status == 'viewed' %}
             <div class="action-buttons" id="actionButtons">
                 <button type="button" class="btn btn-accept" onclick="showAcceptModal()">
                     <i class="fas fa-check"></i> אשר הצעה
@@ -198,8 +197,6 @@
                     <i class="fas fa-times"></i> דחה הצעה
                 </button>
             </div>
-            {% else %}
-            <!-- DEBUG: Status {{ quote.status }} not in ['sent', 'viewed'] -->
             {% endif %}
 
             <!-- Loading -->
