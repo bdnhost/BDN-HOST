@@ -188,7 +188,7 @@
             {% endif %}
 
             <!-- Action Buttons -->
-            {% if quote.status not in ['accepted', 'rejected', 'expired'] %}
+            {% if quote.status in ['sent', 'viewed'] %}
             <div class="action-buttons" id="actionButtons">
                 <button type="button" class="btn btn-accept" onclick="showAcceptModal()">
                     <i class="fas fa-check"></i> אשר הצעה
