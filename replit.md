@@ -661,3 +661,38 @@ User requested a simpler approach to quote approval instead of buttons on the qu
 - Routes handle both GET and POST requests for maximum compatibility
 
 This approach provides the simplest possible user experience - customers just click the link that matches their decision.
+
+## Quote-to-Order Conversion System Fix (Added 2025-07-16)
+
+### Problem Resolved
+Fixed critical foreign key constraint error when converting price quotes to orders. The system was failing with "foreign key constraint 'order_quote_id_fkey' violation" because Order table expected references to the Quote table, but PriceQuote records were being used.
+
+### Root Cause
+The Order model had a foreign key reference to the Quote table, but the conversion system was passing PriceQuote IDs, creating a mismatch between table relationships.
+
+### Solution Implemented
+1. **Added Convert Route**: Created `/quote/{quote_id}/convert_to_order` endpoint in `routes_price_quotes.py` to handle quote-to-order conversion
+2. **Fixed Foreign Key Issue**: Modified `services/order_service.py` to set `quote_id=None` for orders created from PriceQuote records, preventing foreign key violations
+3. **Customer Association**: Added logic to automatically associate quotes with existing customers when leads are converted
+4. **Proper Order Creation**: Ensured orders are created with correct totals, items, and status from PriceQuote data
+
+### Technical Details
+- Route: `POST /quote/{quote_id}/convert_to_order`
+- Returns JSON response with order details and redirect URL
+- Handles both successful conversion and error cases
+- Maintains data integrity by not forcing incompatible foreign key relationships
+
+### Test Results
+- Successfully converted quote Q20250716-GXRGK1 to order ORD-20250716-7KC1S8
+- Order created with 3 items totaling 22,500 ILS
+- All quote items properly transferred to order items
+- Customer association working correctly
+- Order status set to "pending" with payment status "unpaid"
+
+### Impact
+- Quote-to-order conversion now works reliably through the web interface
+- Foreign key constraint errors completely resolved
+- Proper separation between Quote and PriceQuote table relationships
+- Enhanced order management system with accurate data transfer
+
+This fix ensures that customers can successfully convert price quotes to orders without database constraint errors.

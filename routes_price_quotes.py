@@ -322,4 +322,49 @@ def register_price_quote_routes(app):
             flash('שגיאה בטעינת פרטי הצעת המחיר', 'error')
             return redirect(url_for('admin_quotes'))
 
+    @app.route('/quote/<quote_id>/convert_to_order', methods=['POST'])
+    def convert_quote_to_order(quote_id):
+        """
+        המרת הצעת מחיר להזמנה
+        
+        Args:
+            quote_id: מזהה הצעת המחיר
+        """
+        try:
+            # איתור הצעת המחיר
+            quote = PriceQuote.query.filter_by(quote_id=quote_id).first()
+            if not quote:
+                logger.error(f"Quote not found for conversion: {quote_id}")
+                return jsonify({
+                    'status': 'error',
+                    'message': f'הצעת מחיר {quote_id} לא נמצאה'
+                }), 404
+            
+            # יצירת הזמנה מהצעת המחיר
+            from services.order_service import create_order_from_quote
+            order, error = create_order_from_quote(quote.id)
+            
+            if order:
+                logger.info(f"Successfully converted quote {quote_id} to order {order.order_number}")
+                return jsonify({
+                    'status': 'success',
+                    'message': 'הצעת המחיר הומרה בהצלחה להזמנה',
+                    'order_number': order.order_number,
+                    'order_id': order.id,
+                    'redirect_url': url_for('view_order', order_id=order.id)
+                }), 200
+            else:
+                logger.error(f"Failed to convert quote {quote_id} to order: {error}")
+                return jsonify({
+                    'status': 'error',
+                    'message': f'שגיאה בהמרת הצעת המחיר: {error}'
+                }), 500
+                
+        except Exception as e:
+            logger.error(f"Error converting quote {quote_id} to order: {str(e)}")
+            return jsonify({
+                'status': 'error',
+                'message': f'שגיאה פנימית בהמרת הצעת המחיר: {str(e)}'
+            }), 500
+
     logger.info("Price quote routes registered successfully")
