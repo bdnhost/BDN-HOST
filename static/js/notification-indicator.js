@@ -114,6 +114,9 @@ class NotificationIndicator {
                     const lastProcessedId = localStorage.getItem('lastProcessedMessageId') || '0';
                     const lastId = parseInt(lastProcessedId, 10);
                     
+                    console.log('NotificationIndicator: Last processed ID:', lastId);
+                    console.log('NotificationIndicator: Message IDs from API:', data.messages.map(msg => msg.id));
+                    
                     // Count new messages
                     const newMessages = data.messages.filter(msg => msg.id > lastId);
                     
@@ -138,6 +141,7 @@ class NotificationIndicator {
                         console.log('NotificationIndicator: Updated last processed message ID to:', latestMessageId);
                     } else {
                         console.log('NotificationIndicator: No new messages found');
+                        console.log('NotificationIndicator: All message IDs are <= lastId:', lastId);
                     }
                 } else {
                     console.log('NotificationIndicator: No messages returned from API');
