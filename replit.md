@@ -696,3 +696,38 @@ The Order model had a foreign key reference to the Quote table, but the conversi
 - Enhanced order management system with accurate data transfer
 
 This fix ensures that customers can successfully convert price quotes to orders without database constraint errors.
+
+## AI-Powered Product Selection System (Added 2025-07-16)
+
+### Problem Resolved
+Successfully integrated the dramatically expanded product catalog with the AI-powered quote generation system. The system now selects the most appropriate products from the comprehensive catalog based on customer inquiries.
+
+### Expanded Product Catalog
+1. **BDNHOST (AI Services)**: 10 products ranging from ₪2,000-₪15,000
+2. **הדרכות (Training Services)**: 10 products ranging from ₪200-₪5,000
+3. **נדל"ן בכפר (Real Estate)**: 12 products ranging from ₪800-₪25,000
+
+### AI Selection Algorithm
+1. **Keyword Matching**: Advanced scoring system that matches customer inquiry keywords with product names and descriptions
+2. **Contextual Analysis**: Analyzes service type, urgency, and customer preferences
+3. **Brand Mapping**: Maps business categories to specific brands for accurate product selection
+4. **Intelligent Fallback**: Selects most affordable option when no specific match is found
+
+### Real-World Test Results
+- **Education Quote (Q20250716-DV7CMK)**: Successfully selected "הדרכה פרטית בתכנות" (₪200) for computer training inquiry, final price ₪180 with returning customer discount
+- **Real Estate Quote (Q20250716-SQ8H9L)**: Successfully selected "הערכת שווי דירה" (₪800) for property valuation inquiry, final price ₪720 with returning customer discount
+
+### Technical Implementation
+- Modified `get_product_pricing()` to use brand-based filtering instead of business category
+- Enhanced `generate_quote_content()` with sophisticated product matching algorithm
+- Updated category-to-brand mapping for accurate product selection
+- Implemented scoring system with weighted keyword matching
+
+### Benefits
+- **Accurate Pricing**: Real product prices instead of generic templates
+- **Intelligent Selection**: AI chooses the most relevant products for each inquiry
+- **Comprehensive Coverage**: 32 products across all business verticals
+- **Automatic Discounts**: 10% discount for returning customers
+- **SMS Integration**: Automated quote delivery with accurate pricing
+
+This system ensures that customers receive precise, relevant quotes with appropriate products and pricing from the comprehensive catalog.

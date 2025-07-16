@@ -165,35 +165,61 @@ class PriceQuoteService:
         from models import Product, Brand
         
         try:
-            # חיפוש מוצרים לפי קטגוריה עסקית
+            # מיפוי קטגוריות עסקיות למותגים
+            category_brand_map = {
+                'web_development': 'BDNHOST פתרונות AI ואוטומציה',
+                'education': 'הדרכות', 
+                'real_estate': 'נדל"ן בכפר'
+            }
+            
+            # חיפוש מוצרים לפי מותג
+            brand_name = category_brand_map.get(business_category)
+            if not brand_name:
+                logger.warning(f"לא נמצא מותג עבור קטגוריה {business_category}")
+                return []
+                
+            brand = Brand.query.filter_by(name=brand_name).first()
+            if not brand:
+                logger.warning(f"לא נמצא מותג {brand_name} במסד הנתונים")
+                return []
+                
+            # חיפוש מוצרים פעילים של המותג
             products = Product.query.filter_by(
-                business_category=business_category,
+                brand_id=brand.id,
                 is_active=True
-            ).all()
+            ).order_by(Product.price.asc()).all()
             
             product_list = []
             for product in products:
-                # קבלת מידע על המותג
-                brand = Brand.query.get(product.brand_id)
-                brand_name = brand.name if brand else "לא מוגדר"
-                
                 product_info = {
                     'id': product.id,
                     'name': product.name,
                     'description': product.description or product.short_description,
                     'price': float(product.price),
                     'currency': product.currency or 'ILS',
-                    'brand': brand_name,
+                    'brand': brand.name,
                     'category': product.category or product.business_category,
                     'is_service': product.is_service,
                     'is_featured': product.is_featured,
                     'complexity': getattr(product, 'complexity', 'medium'),
                     'delivery_time': getattr(product, 'delivery_time', None),
+                    'duration': getattr(product, 'duration', None),
                     'features': getattr(product, 'features', []),
                     'pricing_type': getattr(product, 'pricing_type', 'fixed')
                 }
                 product_list.append(product_info)
             
+            # סינון לפי סוג השירות אם צוין
+            if service_type:
+                filtered_products = []
+                for product in product_list:
+                    if service_type.lower() in product['name'].lower() or service_type.lower() in product['description'].lower():
+                        filtered_products.append(product)
+                
+                # אם נמצאו מוצרים מסוננים, החזר אותם
+                if filtered_products:
+                    return filtered_products
+                    
             return product_list
             
         except Exception as e:
@@ -246,17 +272,87 @@ class PriceQuoteService:
         # יצירת פריטי הצעת מחיר
         quote_items = []
         
-        # עדיפות למוצרים מהקטלוג
+        # עדיפות למוצרים מהקטלוג החדש
         if relevant_products:
-            # שימוש במוצרים מהקטלוג החדש
-            for product in relevant_products[:3]:  # מקסימום 3 מוצרים
+            # בחירת מוצרים מתאימים לפי מילות מפתח
+            message_content = message.content.lower()
+            
+            # רשימת מוצרים עם ציון התאמה
+            product_scores = []
+            for product in relevant_products:
+                score = 0
+                product_name = product['name'].lower()
+                product_desc = product['description'].lower()
+                
+                # ציון התאמה למילות מפתח בהודעה
+                if 'פרטי' in message_content and 'פרטי' in product_name:
+                    score += 5
+                if 'קורס' in message_content and 'קורס' in product_name:
+                    score += 5
+                if 'הדרכה' in message_content and 'הדרכה' in product_name:
+                    score += 5
+                if 'אתר' in message_content and 'אתר' in product_name:
+                    score += 5
+                if 'בוט' in message_content and 'בוט' in product_name:
+                    score += 5
+                if 'מכירה' in message_content and 'מכירה' in product_name:
+                    score += 5
+                if 'השכרה' in message_content and 'השכרה' in product_name:
+                    score += 5
+                if 'הערכה' in message_content and 'הערכה' in product_name:
+                    score += 5
+                if 'ניהול' in message_content and 'ניהול' in product_name:
+                    score += 5
+                if 'צילום' in message_content and 'צילום' in product_name:
+                    score += 5
+                if 'שיווק' in message_content and 'שיווק' in product_name:
+                    score += 5
+                if 'דירה' in message_content and 'דירה' in product_name:
+                    score += 3
+                if 'בית' in message_content and 'בית' in product_name:
+                    score += 3
+                if 'יועץ' in message_content and 'יועץ' in product_name:
+                    score += 3
+                if 'מלמד' in message_content and 'מלמד' in product_name:
+                    score += 3
+                if 'אוטומציה' in message_content and 'אוטומציה' in product_name:
+                    score += 3
+                if 'מחשוב' in message_content and 'מחשוב' in product_name:
+                    score += 3
+                if 'בטיחות' in message_content and 'בטיחות' in product_name:
+                    score += 3
+                
+                # דרג גם לפי תחום השירות
+                if service_type:
+                    if service_type.lower() in product_name or service_type.lower() in product_desc:
+                        score += 8
+                
+                product_scores.append((product, score))
+            
+            # מיון לפי ציון התאמה
+            product_scores.sort(key=lambda x: x[1], reverse=True)
+            
+            # בחירת המוצר הכי מתאים
+            if product_scores and product_scores[0][1] > 0:
+                best_product = product_scores[0][0]
                 quote_items.append({
-                    'name': product['name'],
-                    'description': product['description'],
+                    'name': best_product['name'],
+                    'description': best_product['description'],
                     'quantity': 1,
-                    'unit_price': product['price'],
-                    'total_price': product['price'],
-                    'product_id': product['id']
+                    'unit_price': best_product['price'],
+                    'total_price': best_product['price'],
+                    'product_id': best_product['id']
+                })
+            else:
+                # אם אין התאמה מיוחדת, קח את הזול ביותר
+                cheapest_product = min(relevant_products, key=lambda x: x['price'])
+                quote_items.append({
+                    'name': cheapest_product['name'],
+                    'description': cheapest_product['description'],
+                    'quantity': 1,
+                    'unit_price': cheapest_product['price'],
+                    'total_price': cheapest_product['price'],
+                    'product_id': cheapest_product['id']
                 })
         else:
             # fallback לתבניות קבועות
