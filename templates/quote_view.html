@@ -187,8 +187,7 @@
             </div>
             {% endif %}
 
-            <!-- Action Buttons -->
-            {% if quote.status == 'sent' or quote.status == 'viewed' %}
+            <!-- Action Buttons - Always show for testing -->
             <div class="action-buttons" id="actionButtons">
                 <button type="button" class="btn btn-accept" onclick="showAcceptModal()">
                     <i class="fas fa-check"></i> אשר הצעה
@@ -197,7 +196,7 @@
                     <i class="fas fa-times"></i> דחה הצעה
                 </button>
             </div>
-            {% endif %}
+            <!-- Status debug: {{ quote.status }} -->
 
             <!-- Loading -->
             <div class="loading" id="loading">

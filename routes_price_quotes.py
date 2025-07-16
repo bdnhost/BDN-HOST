@@ -100,7 +100,7 @@ def register_price_quote_routes(app):
             except Exception as e:
                 logger.error(f"Error loading customer info: {str(e)}")
             
-            return render_template('view_quote.html', quote=quote, quote_items=quote_items, customer_info=customer_info, is_expired=is_expired)
+            return render_template('quote_view.html', quote=quote, quote_items=quote_items, customer=customer_info, is_expired=is_expired)
             
         except Exception as e:
             logger.error(f"שגיאה בטעינת הצעת מחיר {quote_id}: {str(e)}")
