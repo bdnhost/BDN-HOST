@@ -11,7 +11,110 @@ from config import Config
 logger = logging.getLogger(__name__)
 
 # יצירת Blueprint לנתיבי האינטגרציה עם דפי נחיתה
-landing_bp = Blueprint('landing_pages', __name__, url_prefix='/api/landing')
+landing_bp = Blueprint('landing_pages', __name__, url_prefix='/api/landing-pages')
+
+
+@landing_bp.route('/<int:page_id>/submit', methods=['POST'])
+def submit_landing_page_form(page_id):
+    """
+    נתיב לשליחת טופס מדף נחיתה ספציפי
+    
+    מקבל את נתוני הטופס מדף נחיתה ומוסיף אותם כליד חדש במערכת
+    """
+    try:
+        # קבלת הנתונים מהבקשה
+        data = request.form if request.form else request.json
+        
+        if not data:
+            return jsonify({
+                'success': False,
+                'message': 'לא התקבלו נתונים'
+            }), 400
+        
+        # בדיקת השדות הנדרשים
+        if not data.get('name') or not data.get('phone'):
+            return jsonify({
+                'success': False,
+                'message': 'שם ומספר טלפון הם שדות חובה'
+            }), 400
+        
+        # הוספת תחילית מספר טלפון (כמו 0) אם צריך
+        phone_number = data.get('phone')
+        if phone_number.startswith('+'):
+            phone_number = phone_number[1:]
+        if not phone_number.startswith('0') and not phone_number.startswith('972'):
+            phone_number = '0' + phone_number
+        
+        # בדיקה אם מספר הטלפון כבר קיים
+        phone = PhoneNumber.query.filter_by(number=phone_number).first()
+        
+        # אם מספר הטלפון לא קיים, צור אחד חדש
+        if not phone:
+            phone = PhoneNumber(number=phone_number)
+            db.session.add(phone)
+            db.session.commit()
+        
+        # בדיקה אם הליד כבר קיים
+        existing_lead = Lead.query.filter_by(phone_number_id=phone.id).first()
+        
+        if existing_lead:
+            # עדכון ליד קיים
+            existing_lead.name = data.get('name')
+            existing_lead.email = data.get('email', existing_lead.email)
+            existing_lead.business_category = data.get('business_category', existing_lead.business_category)
+            existing_lead.updated_at = datetime.utcnow()
+            existing_lead.status = 'new'  # לעדכן את הסטטוס ל'חדש' כי הליד יצר פנייה חדשה
+            
+            # הוספת מידע נוסף לשדה ההערות
+            source_info = f"\n\n--- פנייה חדשה מדף נחיתה ({datetime.utcnow().strftime('%Y-%m-%d %H:%M')}) ---\n"
+            if data.get('source'):
+                source_info += f"\nמקור: {data.get('source')}"
+            if data.get('message'):
+                source_info += f"\nהודעה: {data.get('message')}"
+            
+            existing_lead.notes = (existing_lead.notes or '') + source_info
+            
+            db.session.commit()
+            lead = existing_lead
+        else:
+            # יצירת ליד חדש
+            lead = Lead(
+                name=data.get('name'),
+                email=data.get('email'),
+                phone_number_id=phone.id,
+                business_category=data.get('business_category', 'general'),
+                status='new',
+                created_at=datetime.utcnow(),
+                updated_at=datetime.utcnow()
+            )
+            
+            # הוספת מידע מהטופס להערות
+            source_info = f"--- פנייה מדף נחיתה ({datetime.utcnow().strftime('%Y-%m-%d %H:%M')}) ---\n"
+            if data.get('source'):
+                source_info += f"\nמקור: {data.get('source')}"
+            if data.get('message'):
+                source_info += f"\nהודעה: {data.get('message')}"
+            
+            lead.notes = source_info
+            
+            db.session.add(lead)
+            db.session.commit()
+        
+        # רשום הצלחה בלוג
+        logger.info(f"Landing page form submitted successfully - Lead ID: {lead.id}, Phone: {phone_number}, Name: {data.get('name')}")
+        
+        return jsonify({
+            'success': True,
+            'message': 'הפנייה התקבלה בהצלחה! נחזור אליך בקרוב.',
+            'lead_id': lead.id
+        }), 200
+        
+    except Exception as e:
+        logger.error(f"Error processing landing page form: {str(e)}")
+        return jsonify({
+            'success': False,
+            'message': 'שגיאה בעיבוד הטופס. נסו שוב מאוחר יותר.'
+        }), 500
 
 
 @landing_bp.route('/lead', methods=['POST'])
