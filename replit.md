@@ -251,6 +251,9 @@ A comprehensive real-time notification system that provides visual and audio ale
 - **✅ Lead management**: Automatic lead updates functioning properly
 - **✅ Custom domain**: https://sms4bizz.top available and working
 - **✅ System stability**: All components operating normally
+- **✅ OUTGOING SMS FIXED**: SMS4FREE API now working with proper JSON format
+- **✅ API Integration**: Changed from form-urlencoded to application/json format
+- **✅ Test Results**: Successfully sent test messages with {"status":1,"message":"Succeeded"} response
 
 ### Technical Issues
 - **Webhook Server Instability**: Standalone webhook server on port 5555 cannot maintain connection
@@ -489,3 +492,54 @@ Fixed SMS webhook reception issues where messages from real phones weren't being
 - Professional quote delivery with working links
 
 The system now provides end-to-end SMS automation with automated quote generation for all three business categories: web development, education, and real estate.
+
+## SMS4FREE API Integration Fix (Added 2025-07-16)
+
+### Problem Resolved
+Fixed critical SMS4FREE API integration issue where outgoing SMS messages were failing due to incorrect request format. The system was using form-urlencoded format instead of JSON format as required by the SMS4FREE API documentation.
+
+### Root Cause
+The SMS service was sending requests using:
+- `Content-Type: application/x-www-form-urlencoded`
+- `data=params` parameter
+- Multiple fallback attempts with different URLs
+
+However, SMS4FREE API documentation clearly specifies:
+- `Content-Type: application/json`
+- `json=params` parameter
+- Single API endpoint: `https://api.sms4free.co.il/ApiSMS/v2/SendSMS`
+
+### Solution Implemented
+1. **Updated SMS Service**: Modified `services/sms_service.py` to use correct JSON format:
+   - Changed from `data=params` to `json=params`
+   - Updated headers to `Content-Type: application/json`
+   - Removed unnecessary fallback attempts
+   - Fixed API URL to use v2 endpoint
+
+2. **Response Handling**: Enhanced response parsing to handle JSON responses properly:
+   - Parse JSON response format: `{"status":1,"message":"Succeeded"}`
+   - Interpret status > 0 as success (number of recipients)
+   - Handle error codes with proper error messages
+
+3. **Configuration Update**: Updated `config.py` to use correct API URL:
+   - Changed default URL to `https://api.sms4free.co.il/ApiSMS/v2/SendSMS`
+
+### API Credentials Used
+- API Key: `iHXHOETxM`
+- Username: `0544995151`
+- Password: `59505289`
+
+### Test Results
+- **Message 1**: "בדיקה עם פורמט JSON - SMS4BIZZ" - ✅ Successfully delivered
+- **Message 2**: "בדיקה נוספת - המערכת תיקנה! 🎉" - ✅ Successfully delivered
+- **API Response**: `{"status":1,"message":"Succeeded"}` - ✅ Proper JSON format
+- **Integration Status**: Fully operational with real SMS delivery
+
+### Impact
+- Outgoing SMS functionality completely restored
+- Real SMS messages delivered to actual phone numbers
+- Proper error handling and logging implemented
+- System now follows SMS4FREE API documentation exactly
+- No more mock or fallback responses - only real SMS delivery
+
+This fix ensures reliable SMS delivery through the SMS4FREE API using the correct JSON format as specified in their documentation.
