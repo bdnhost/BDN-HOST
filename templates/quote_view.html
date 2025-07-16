@@ -144,38 +144,55 @@
             <!-- Quote Items -->
             <div class="quote-items">
                 <h4><i class="fas fa-list"></i> פריטי הצעת המחיר</h4>
-                {% for item in items %}
-                <div class="quote-item">
-                    <div class="row align-items-center">
-                        <div class="col-md-6">
-                            <strong>{{ item.name }}</strong>
-                            {% if item.description %}
-                            <br><small class="text-muted">{{ item.description }}</small>
-                            {% endif %}
-                        </div>
-                        <div class="col-md-2 text-center">
-                            <strong>כמות:</strong> {{ item.quantity }}
-                        </div>
-                        <div class="col-md-2 text-center">
-                            <strong>מחיר יחידה:</strong><br>
-                            {{ "{:,.0f}".format(item.unit_price) }} {{ quote.currency }}
-                        </div>
-                        <div class="col-md-2 text-center">
-                            <strong>סה"כ:</strong><br>
-                            {{ "{:,.0f}".format(item.total_price) }} {{ quote.currency }}
-                        </div>
-                    </div>
+                
+                <!-- Items count info -->
+                <p class="mb-3"><small class="text-muted">הצעה זו כוללת {{ quote_items|length }} פריטים</small></p>
+                
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>שירות</th>
+                                <th>תיאור</th>
+                                <th>כמות</th>
+                                <th>מחיר יחידה</th>
+                                <th>סה"כ</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in quote_items %}
+                            <tr>
+                                <td>{{ item.name }}</td>
+                                <td>{{ item.description }}</td>
+                                <td>{{ item.quantity }}</td>
+                                <td>{{ "{:,.0f}".format(item.unit_price) }} ₪</td>
+                                <td>{{ "{:,.0f}".format(item.total_price) }} ₪</td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="5" class="text-center text-muted">
+                                    <p>לא נמצאו פריטים להצעת המחיר</p>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                        <tfoot>
+                            <tr class="table-active">
+                                <td colspan="4"><strong>סה"כ להצעה:</strong></td>
+                                <td><strong>{{ "{:,.0f}".format(quote.total_amount) }} ₪</strong></td>
+                            </tr>
+                        </tfoot>
+                    </table>
                 </div>
-                {% endfor %}
             </div>
 
             <!-- Quote Total -->
             <div class="quote-total">
                 <h3><i class="fas fa-calculator"></i> סה"כ להצעה</h3>
-                <h2 class="text-primary">{{ "{:,.0f}".format(quote.total_amount) }} {{ quote.currency }}</h2>
+                <h2 class="text-primary">{{ "{:,.0f}".format(quote.total_amount) }} ILS</h2>
                 <p class="text-muted mb-0">
                     <i class="fas fa-calendar-alt"></i> 
-                    תוקף עד: {{ quote.valid_until.strftime('%d/%m/%Y') }}
+                    תוקף עד: {{ quote.expires_at.strftime('%d/%m/%Y') if quote.expires_at else 'לא מוגבל' }}
                 </p>
             </div>
 
