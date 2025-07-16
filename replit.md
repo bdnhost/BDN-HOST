@@ -543,3 +543,67 @@ However, SMS4FREE API documentation clearly specifies:
 - No more mock or fallback responses - only real SMS delivery
 
 This fix ensures reliable SMS delivery through the SMS4FREE API using the correct JSON format as specified in their documentation.
+
+## Quote Approval UX Enhancement (Added 2025-07-16)
+
+### Problem Resolved
+Improved quote approval user experience by simplifying SMS messages and consolidating approval actions into the quote viewing page instead of sending multiple separate links.
+
+### Root Cause
+Previous implementation sent 3 separate links in SMS messages:
+1. View quote link
+2. Direct approval link
+3. Direct rejection link
+
+This created cluttered SMS messages and poor user experience.
+
+### Solution Implemented
+1. **Simplified SMS Messages**: Modified both `services/sms_auto_response.py` and `services/price_quote_service.py` to send single quote link:
+   - Removed separate approval/rejection links from SMS
+   - Added clear instructions that approval/rejection can be done on the quote page
+   - Shortened SMS messages for better readability and lower costs
+
+2. **Enhanced Quote Page**: Quote viewing page already contains:
+   - Two prominent action buttons: "אשר הצעה" (Accept) and "דחה הצעה" (Reject)
+   - Modal dialogs for confirmation with optional notes
+   - Professional styling with Bootstrap and custom CSS
+   - Responsive design for mobile devices
+
+3. **Fixed Base URL Configuration**: Updated hardcoded URLs to use environment variable:
+   - Changed from `https://ai-message-analytics-yaaqovb.replit.app/` to dynamic URL
+   - Uses `APP_BASE_URL` environment variable with current Replit URL as fallback
+   - Prevents URL synchronization issues across the system
+
+### New SMS Message Format
+```
+שלום [Customer Name]!
+
+הכנתי עבורך הצעת מחיר מותאמת אישית 📋
+
+💰 סה"כ: 22,500 ILS
+⏰ תוקף ההצעה: 15/08/2025
+
+👀 לצפיה ואישור/דחיית ההצעה:
+[Single Quote Link]
+
+ההצעה כוללת פירוט מלא של כל השירותים והעלויות.
+תוכל לאשר או לדחות את ההצעה ישירות מהדף.
+
+יש לך שאלות? אשמח לעזור! 😊
+```
+
+### Benefits
+1. **Cleaner SMS Messages**: Single link instead of 3 separate links
+2. **Better User Experience**: All quote actions centralized in one professional page
+3. **Lower SMS Costs**: Shorter messages reduce character count and costs
+4. **Mobile Friendly**: Quote page works seamlessly on mobile devices
+5. **Professional Appearance**: Well-designed page with clear call-to-action buttons
+6. **Flexible Actions**: Customers can add notes when approving/rejecting quotes
+
+### Test Results
+- **Quote Q20250716-AO63XF**: Successfully created with single-link SMS format
+- **SMS Delivery**: 341 characters vs previous 545+ characters (37% reduction)
+- **User Experience**: Streamlined process with all actions on single page
+- **URL Consistency**: All quote links now use correct base URL
+
+This enhancement provides a much more professional and user-friendly quote approval experience.

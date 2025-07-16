@@ -131,22 +131,17 @@ def get_auto_response(message_content, analysis=None, ticket_id=None):
                             import os
                             base_url = os.environ.get("APP_BASE_URL", "https://3a34dfb4-303b-416e-974e-c7b867296333-00-328f3yh68mqi4.spock.replit.dev")
                             
-                            # Create personalized response with ALL quote links
+                            # Create personalized response with single quote link
                             personalized_response = f"""הכנתי עבורך הצעת מחיר מותאמת אישית 📋
 
 💰 סה"כ: {quote.total_amount:,} {quote.currency}
 ⏰ תוקף ההצעה: {quote.valid_until.strftime('%d/%m/%Y')}
 
-👀 לצפיה בהצעה המלאה:
+👀 לצפיה ואישור/דחיית ההצעה:
 {base_url}/quote/{quote_id}
 
-✅ לאישור ההצעה:
-{base_url}/quote/{quote_id}/accept
-
-❌ לדחיית ההצעה:
-{base_url}/quote/{quote_id}/reject
-
 ההצעה כוללת פירוט מלא של כל השירותים והעלויות.
+תוכל לאשר או לדחות את ההצעה ישירות מהדף.
 
 יש לך שאלות? אשמח לעזור! 😊"""
                             
