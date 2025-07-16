@@ -1,0 +1,102 @@
+{% extends "layout.html" %}
+
+{% block title %}דפי נחיתה{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+  <div class="row">
+    <div class="col-12">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3">דפי נחיתה</h1>
+        <a href="{{ url_for('landing_pages_admin.create_landing_page') }}" class="btn btn-primary">
+          <i class="fas fa-plus"></i> דף נחיתה חדש
+        </a>
+      </div>
+
+      {% if pages %}
+        <div class="row">
+          {% for page in pages %}
+            <div class="col-md-6 col-lg-4 mb-4">
+              <div class="card h-100">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                  <h5 class="card-title mb-0">{{ page.title }}</h5>
+                  <span class="badge badge-{{ 'success' if page.status.value == 'published' else 'secondary' }}">
+                    {{ 'פורסם' if page.status.value == 'published' else 'טיוטה' }}
+                  </span>
+                </div>
+                <div class="card-body">
+                  <p class="card-text">{{ page.subtitle or page.description[:100] + '...' if page.description else 'אין תיאור' }}</p>
+                  <div class="mb-2">
+                    <small class="text-muted">
+                      <i class="fas fa-building"></i> {{ page.brand.name }}
+                    </small>
+                  </div>
+                  <div class="mb-2">
+                    <small class="text-muted">
+                      <i class="fas fa-eye"></i> {{ page.views_count }} צפיות
+                    </small>
+                  </div>
+                  <div class="mb-2">
+                    <small class="text-muted">
+                      <i class="fas fa-chart-line"></i> {{ page.conversions_count }} המרות
+                    </small>
+                  </div>
+                  {% if page.status.value == 'published' %}
+                    <div class="mb-2">
+                      <small class="text-success">
+                        <i class="fas fa-globe"></i> 
+                        <a href="{{ url_for('landing_pages_admin.public_landing_page', slug=page.slug) }}" target="_blank">
+                          צפה בדף
+                        </a>
+                      </small>
+                    </div>
+                  {% endif %}
+                </div>
+                <div class="card-footer">
+                  <div class="btn-group w-100" role="group">
+                    <a href="{{ url_for('landing_pages_admin.view_landing_page', page_id=page.id) }}" 
+                       class="btn btn-sm btn-outline-primary">צפה</a>
+                    <a href="{{ url_for('landing_pages_admin.edit_landing_page', page_id=page.id) }}" 
+                       class="btn btn-sm btn-outline-secondary">ערוך</a>
+                    {% if page.status.value == 'published' %}
+                      <form method="POST" action="{{ url_for('landing_pages_admin.unpublish_landing_page', page_id=page.id) }}" style="display:inline;">
+                        <button type="submit" class="btn btn-sm btn-outline-warning">הסר פרסום</button>
+                      </form>
+                    {% else %}
+                      <form method="POST" action="{{ url_for('landing_pages_admin.publish_landing_page', page_id=page.id) }}" style="display:inline;">
+                        <button type="submit" class="btn btn-sm btn-outline-success">פרסם</button>
+                      </form>
+                    {% endif %}
+                  </div>
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="alert alert-info text-center">
+          <h4>אין דפי נחיתה</h4>
+          <p>עדיין לא יצרת דפי נחיתה. התחל ביצירת הדף הראשון שלך!</p>
+          <a href="{{ url_for('landing_pages_admin.create_landing_page') }}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> צור דף נחיתה חדש
+          </a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+$(document).ready(function() {
+  // Add confirmation for unpublish/publish actions
+  $('form[action*="unpublish"], form[action*="publish"]').on('submit', function(e) {
+    const action = $(this).find('button').text();
+    if (!confirm('האם אתה בטוח שברצונך ל' + action + '?')) {
+      e.preventDefault();
+    }
+  });
+});
+</script>
+{% endblock %}

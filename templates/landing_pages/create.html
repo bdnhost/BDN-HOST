@@ -1,0 +1,173 @@
+{% extends "layout.html" %}
+
+{% block title %}צור דף נחיתה{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+  <div class="row">
+    <div class="col-12">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3">צור דף נחיתה חדש</h1>
+        <a href="{{ url_for('landing_pages_admin.landing_pages_list') }}" class="btn btn-secondary">
+          <i class="fas fa-arrow-left"></i> חזור לרשימה
+        </a>
+      </div>
+
+      <form method="POST" action="{{ url_for('landing_pages_admin.create_landing_page') }}">
+        <div class="row">
+          <div class="col-md-8">
+            <div class="card">
+              <div class="card-header">
+                <h5 class="card-title mb-0">פרטי הדף</h5>
+              </div>
+              <div class="card-body">
+                <div class="form-group">
+                  <label for="brand_id">מותג *</label>
+                  <select class="form-control" id="brand_id" name="brand_id" required>
+                    <option value="">בחר מותג</option>
+                    {% for brand in brands %}
+                      <option value="{{ brand.id }}">{{ brand.name }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="title">כותרת *</label>
+                  <input type="text" class="form-control" id="title" name="title" required 
+                         placeholder="למשל: שירותי פיתוח אתרים מתקדמים">
+                </div>
+
+                <div class="form-group">
+                  <label for="subtitle">תת-כותרת</label>
+                  <input type="text" class="form-control" id="subtitle" name="subtitle" 
+                         placeholder="תיאור קצר נוסף">
+                </div>
+
+                <div class="form-group">
+                  <label for="description">תיאור</label>
+                  <textarea class="form-control" id="description" name="description" rows="4" 
+                            placeholder="תיאור מפורט של השירות או המוצר"></textarea>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-4">
+            <div class="card">
+              <div class="card-header">
+                <h5 class="card-title mb-0">אפשרויות</h5>
+              </div>
+              <div class="card-body">
+                <div class="form-group">
+                  <label for="template_id">תבנית (אופציונלי)</label>
+                  <select class="form-control" id="template_id" name="template_id">
+                    <option value="">בחר תבנית</option>
+                    {% for template in templates %}
+                      <option value="{{ template.id }}">{{ template.name }}</option>
+                    {% endfor %}
+                  </select>
+                  <small class="form-text text-muted">
+                    אם לא תבחר תבנית, הדף יווצר עם הגדרות ברירת מחדל
+                  </small>
+                </div>
+
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" id="auto_generate" name="auto_generate" value="1">
+                  <label class="form-check-label" for="auto_generate">
+                    יצירת תוכן אוטומטי
+                  </label>
+                  <small class="form-text text-muted">
+                    יצירת תוכן אוטומטי בהתבסס על פרטי המותג
+                  </small>
+                </div>
+              </div>
+            </div>
+
+            <div class="card mt-3">
+              <div class="card-header">
+                <h5 class="card-title mb-0">מידע נוסף</h5>
+              </div>
+              <div class="card-body">
+                <div class="alert alert-info">
+                  <h6>מה זה דף נחיתה?</h6>
+                  <p class="mb-0">
+                    דף נחיתה הוא דף יעודי שמיועד להמיר מבקרים ללידים או לקוחות. 
+                    הדף יכלול כפתור SMS לפנייה מהירה וטופס יצירת קשר.
+                  </p>
+                </div>
+
+                <div class="alert alert-warning">
+                  <h6>טיפים ליצירת דף יעיל:</h6>
+                  <ul class="mb-0">
+                    <li>כותרת ברורה ומשכנעת</li>
+                    <li>תיאור קצר ומובן</li>
+                    <li>קריאה לפעולה ברורה</li>
+                    <li>עיצוב פשוט ומאורגן</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row mt-4">
+          <div class="col-12">
+            <div class="text-center">
+              <button type="submit" class="btn btn-primary btn-lg">
+                <i class="fas fa-plus"></i> צור דף נחיתה
+              </button>
+              <a href="{{ url_for('landing_pages_admin.landing_pages_list') }}" class="btn btn-secondary btn-lg ml-2">
+                <i class="fas fa-times"></i> בטל
+              </a>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+$(document).ready(function() {
+  // Brand selection handler
+  $('#brand_id').change(function() {
+    const brandId = $(this).val();
+    if (brandId) {
+      // Could add AJAX call here to get brand-specific templates or suggestions
+      console.log('Brand selected:', brandId);
+    }
+  });
+
+  // Auto-generate checkbox handler
+  $('#auto_generate').change(function() {
+    if ($(this).is(':checked')) {
+      $('#template_id').val('').prop('disabled', true);
+    } else {
+      $('#template_id').prop('disabled', false);
+    }
+  });
+
+  // Form validation
+  $('form').submit(function(e) {
+    const brandId = $('#brand_id').val();
+    const title = $('#title').val().trim();
+    
+    if (!brandId) {
+      alert('אנא בחר מותג');
+      e.preventDefault();
+      return false;
+    }
+    
+    if (!title) {
+      alert('אנא הכנס כותרת');
+      e.preventDefault();
+      return false;
+    }
+    
+    return true;
+  });
+});
+</script>
+{% endblock %}

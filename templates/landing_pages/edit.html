@@ -1,0 +1,244 @@
+{% extends "layout.html" %}
+
+{% block title %}עריכת דף נחיתה{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+  <div class="row">
+    <div class="col-12">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3">עריכת דף נחיתה: {{ page.title }}</h1>
+        <div class="btn-group">
+          <a href="{{ url_for('landing_pages_admin.view_landing_page', page_id=page.id) }}" class="btn btn-info">
+            <i class="fas fa-eye"></i> צפה בדף
+          </a>
+          <a href="{{ url_for('landing_pages_admin.landing_pages_list') }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> חזור לרשימה
+          </a>
+        </div>
+      </div>
+
+      <form method="POST" action="{{ url_for('landing_pages_admin.edit_landing_page', page_id=page.id) }}">
+        <div class="row">
+          <div class="col-md-8">
+            <div class="card">
+              <div class="card-header">
+                <h5 class="card-title mb-0">פרטי הדף</h5>
+              </div>
+              <div class="card-body">
+                <div class="form-group">
+                  <label for="title">כותרת *</label>
+                  <input type="text" class="form-control" id="title" name="title" required 
+                         value="{{ page.title }}">
+                </div>
+
+                <div class="form-group">
+                  <label for="subtitle">תת-כותרת</label>
+                  <input type="text" class="form-control" id="subtitle" name="subtitle" 
+                         value="{{ page.subtitle or '' }}">
+                </div>
+
+                <div class="form-group">
+                  <label for="description">תיאור</label>
+                  <textarea class="form-control" id="description" name="description" rows="4">{{ page.description or '' }}</textarea>
+                </div>
+              </div>
+            </div>
+
+            <div class="card mt-3">
+              <div class="card-header">
+                <h5 class="card-title mb-0">קריאה לפעולה (CTA)</h5>
+              </div>
+              <div class="card-body">
+                <div class="form-group">
+                  <label for="cta_text">טקסט כפתור CTA</label>
+                  <input type="text" class="form-control" id="cta_text" name="cta_text" 
+                         value="{{ page.cta_text or 'שלח SMS וקבל מענה מיידי' }}">
+                </div>
+
+                <div class="form-group">
+                  <label for="cta_phone">מספר טלפון CTA</label>
+                  <input type="tel" class="form-control" id="cta_phone" name="cta_phone" 
+                         value="{{ page.cta_phone or '0532062346' }}">
+                </div>
+
+                <div class="form-group">
+                  <label for="cta_message">הודעת SMS ברירת מחדל</label>
+                  <input type="text" class="form-control" id="cta_message" name="cta_message" 
+                         value="{{ page.cta_message or 'מידע' }}">
+                </div>
+              </div>
+            </div>
+
+            <div class="card mt-3">
+              <div class="card-header">
+                <h5 class="card-title mb-0">מדיה</h5>
+              </div>
+              <div class="card-body">
+                <div class="form-group">
+                  <label for="hero_image_url">URL תמונה ראשית</label>
+                  <input type="url" class="form-control" id="hero_image_url" name="hero_image_url" 
+                         value="{{ page.hero_image_url or '' }}">
+                </div>
+
+                <div class="form-group">
+                  <label for="video_url">URL סרטון</label>
+                  <input type="url" class="form-control" id="video_url" name="video_url" 
+                         value="{{ page.video_url or '' }}">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-4">
+            <div class="card">
+              <div class="card-header">
+                <h5 class="card-title mb-0">פרטי המותג</h5>
+              </div>
+              <div class="card-body">
+                <div class="form-group">
+                  <label>מותג נוכחי:</label>
+                  <div class="alert alert-info">
+                    <strong>{{ page.brand.name }}</strong><br>
+                    <small>לא ניתן לשנות מותג אחרי יצירת הדף</small>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card mt-3">
+              <div class="card-header">
+                <h5 class="card-title mb-0">SEO</h5>
+              </div>
+              <div class="card-body">
+                <div class="form-group">
+                  <label for="meta_description">תיאור מטא (SEO)</label>
+                  <textarea class="form-control" id="meta_description" name="meta_description" 
+                            rows="3" maxlength="160">{{ page.meta_description or '' }}</textarea>
+                  <small class="form-text text-muted">מקסימום 160 תווים</small>
+                </div>
+
+                <div class="form-group">
+                  <label for="meta_keywords">מילות מפתח (SEO)</label>
+                  <input type="text" class="form-control" id="meta_keywords" name="meta_keywords" 
+                         value="{{ page.meta_keywords or '' }}">
+                  <small class="form-text text-muted">הפרד במילות מפתח בפסיקים</small>
+                </div>
+              </div>
+            </div>
+
+            <div class="card mt-3">
+              <div class="card-header">
+                <h5 class="card-title mb-0">פעולות</h5>
+              </div>
+              <div class="card-body">
+                {% if page.status.value == 'published' %}
+                  <div class="alert alert-success">
+                    <i class="fas fa-check-circle"></i> הדף פורסם
+                  </div>
+                  <form method="POST" action="{{ url_for('landing_pages_admin.unpublish_landing_page', page_id=page.id) }}" class="mb-2">
+                    <button type="submit" class="btn btn-warning btn-block">
+                      <i class="fas fa-eye-slash"></i> הסר פרסום
+                    </button>
+                  </form>
+                {% else %}
+                  <div class="alert alert-secondary">
+                    <i class="fas fa-edit"></i> הדף בטיוטה
+                  </div>
+                  <form method="POST" action="{{ url_for('landing_pages_admin.publish_landing_page', page_id=page.id) }}" class="mb-2">
+                    <button type="submit" class="btn btn-success btn-block">
+                      <i class="fas fa-globe"></i> פרסם דף
+                    </button>
+                  </form>
+                {% endif %}
+
+                <form method="POST" action="{{ url_for('landing_pages_admin.auto_generate_content', page_id=page.id) }}" class="mb-2">
+                  <button type="submit" class="btn btn-info btn-block">
+                    <i class="fas fa-magic"></i> יצירת תוכן אוטומטי
+                  </button>
+                </form>
+
+                <form method="POST" action="{{ url_for('landing_pages_admin.delete_landing_page', page_id=page.id) }}" 
+                      onsubmit="return confirm('האם אתה בטוח שברצונך למחוק את הדף? פעולה זו לא ניתנת לביטול.')">
+                  <button type="submit" class="btn btn-danger btn-block">
+                    <i class="fas fa-trash"></i> מחק דף
+                  </button>
+                </form>
+              </div>
+            </div>
+
+            <div class="card mt-3">
+              <div class="card-header">
+                <h5 class="card-title mb-0">סטטיסטיקות</h5>
+              </div>
+              <div class="card-body">
+                <div class="row text-center">
+                  <div class="col-6">
+                    <h4 class="text-primary">{{ page.views_count }}</h4>
+                    <small>צפיות</small>
+                  </div>
+                  <div class="col-6">
+                    <h4 class="text-success">{{ page.conversions_count }}</h4>
+                    <small>המרות</small>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row mt-4">
+          <div class="col-12">
+            <div class="text-center">
+              <button type="submit" class="btn btn-primary btn-lg">
+                <i class="fas fa-save"></i> שמור שינויים
+              </button>
+              <a href="{{ url_for('landing_pages_admin.view_landing_page', page_id=page.id) }}" class="btn btn-secondary btn-lg ml-2">
+                <i class="fas fa-times"></i> בטל
+              </a>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+$(document).ready(function() {
+  // Character counter for meta description
+  $('#meta_description').on('input', function() {
+    const current = $(this).val().length;
+    const max = 160;
+    const remaining = max - current;
+    
+    let color = 'text-muted';
+    if (remaining < 20) color = 'text-warning';
+    if (remaining < 0) color = 'text-danger';
+    
+    $(this).next().html(`<span class="${color}">${remaining} תווים נותרו</span>`);
+  });
+
+  // Preview CTA button
+  $('#cta_text, #cta_phone, #cta_message').on('input', function() {
+    const text = $('#cta_text').val() || 'שלח SMS וקבל מענה מיידי';
+    const phone = $('#cta_phone').val() || '0532062346';
+    const message = $('#cta_message').val() || 'מידע';
+    
+    console.log('CTA Preview:', { text, phone, message });
+  });
+
+  // Auto-save functionality (optional)
+  let saveTimeout;
+  $('form input, form textarea').on('input', function() {
+    clearTimeout(saveTimeout);
+    saveTimeout = setTimeout(function() {
+      console.log('Auto-save triggered');
+      // Could implement auto-save here
+    }, 2000);
+  });
+});
+</script>
+{% endblock %}

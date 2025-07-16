@@ -1,0 +1,307 @@
+{% extends "layout.html" %}
+
+{% block title %}{{ page.title }} - דף נחיתה{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+  <div class="row">
+    <div class="col-12">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3">{{ page.title }}</h1>
+        <div class="btn-group">
+          {% if page.status.value == 'published' %}
+            <a href="{{ url_for('landing_pages_admin.public_landing_page', slug=page.slug) }}" 
+               target="_blank" class="btn btn-success">
+              <i class="fas fa-globe"></i> צפה בדף הציבורי
+            </a>
+          {% endif %}
+          <a href="{{ url_for('landing_pages_admin.edit_landing_page', page_id=page.id) }}" class="btn btn-primary">
+            <i class="fas fa-edit"></i> ערוך
+          </a>
+          <a href="{{ url_for('landing_pages_admin.landing_pages_list') }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> חזור לרשימה
+          </a>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-8">
+          <div class="card">
+            <div class="card-header">
+              <h5 class="card-title mb-0">פרטי הדף</h5>
+            </div>
+            <div class="card-body">
+              <div class="row">
+                <div class="col-md-6">
+                  <strong>מותג:</strong> {{ page.brand.name }}<br>
+                  <strong>סלוג:</strong> {{ page.slug }}<br>
+                  <strong>סטטוס:</strong> 
+                  <span class="badge badge-{{ 'success' if page.status.value == 'published' else 'secondary' }}">
+                    {{ 'פורסם' if page.status.value == 'published' else 'טיוטה' }}
+                  </span><br>
+                  <strong>נוצר:</strong> {{ page.created_at.strftime('%d/%m/%Y %H:%M') }}<br>
+                  <strong>עודכן:</strong> {{ page.updated_at.strftime('%d/%m/%Y %H:%M') }}
+                </div>
+                <div class="col-md-6">
+                  <strong>צפיות:</strong> {{ page.views_count }}<br>
+                  <strong>המרות:</strong> {{ page.conversions_count }}<br>
+                  <strong>שיעור המרה:</strong> 
+                  {% if page.views_count > 0 %}
+                    {{ "%.1f" | format((page.conversions_count / page.views_count * 100)) }}%
+                  {% else %}
+                    0%
+                  {% endif %}<br>
+                  {% if page.status.value == 'published' and page.published_at %}
+                    <strong>פורסם:</strong> {{ page.published_at.strftime('%d/%m/%Y %H:%M') }}
+                  {% endif %}
+                </div>
+              </div>
+
+              {% if page.subtitle %}
+                <div class="mt-3">
+                  <strong>תת-כותרת:</strong><br>
+                  {{ page.subtitle }}
+                </div>
+              {% endif %}
+
+              {% if page.description %}
+                <div class="mt-3">
+                  <strong>תיאור:</strong><br>
+                  {{ page.description }}
+                </div>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="card mt-3">
+            <div class="card-header">
+              <h5 class="card-title mb-0">קריאה לפעולה (CTA)</h5>
+            </div>
+            <div class="card-body">
+              <div class="row">
+                <div class="col-md-4">
+                  <strong>טקסט כפתור:</strong><br>
+                  {{ page.cta_text }}
+                </div>
+                <div class="col-md-4">
+                  <strong>מספר טלפון:</strong><br>
+                  {{ page.cta_phone }}
+                </div>
+                <div class="col-md-4">
+                  <strong>הודעה:</strong><br>
+                  {{ page.cta_message }}
+                </div>
+              </div>
+              <div class="mt-3">
+                <strong>תצוגה מקדימה:</strong><br>
+                <a href="sms:{{ page.cta_phone }}?body={{ page.cta_message | urlencode }}" 
+                   class="btn btn-success btn-sm">
+                  📱 {{ page.cta_text }}
+                </a>
+              </div>
+            </div>
+          </div>
+
+          {% if page.features or page.services %}
+            <div class="card mt-3">
+              <div class="card-header">
+                <h5 class="card-title mb-0">תוכן הדף</h5>
+              </div>
+              <div class="card-body">
+                {% if page.features %}
+                  <div class="mb-3">
+                    <strong>מאפיינים:</strong>
+                    <ul>
+                      {% for feature in page.features %}
+                        <li>{{ feature }}</li>
+                      {% endfor %}
+                    </ul>
+                  </div>
+                {% endif %}
+
+                {% if page.services %}
+                  <div class="mb-3">
+                    <strong>שירותים:</strong>
+                    <ul>
+                      {% for service in page.services %}
+                        <li>{{ service }}</li>
+                      {% endfor %}
+                    </ul>
+                  </div>
+                {% endif %}
+              </div>
+            </div>
+          {% endif %}
+
+          {% if page.hero_image_url or page.video_url %}
+            <div class="card mt-3">
+              <div class="card-header">
+                <h5 class="card-title mb-0">מדיה</h5>
+              </div>
+              <div class="card-body">
+                {% if page.hero_image_url %}
+                  <div class="mb-3">
+                    <strong>תמונה ראשית:</strong><br>
+                    <img src="{{ page.hero_image_url }}" alt="תמונה ראשית" 
+                         class="img-fluid mt-2" style="max-height: 200px;">
+                  </div>
+                {% endif %}
+
+                {% if page.video_url %}
+                  <div class="mb-3">
+                    <strong>סרטון:</strong><br>
+                    <a href="{{ page.video_url }}" target="_blank" class="btn btn-outline-primary btn-sm mt-2">
+                      <i class="fas fa-play"></i> צפה בסרטון
+                    </a>
+                  </div>
+                {% endif %}
+              </div>
+            </div>
+          {% endif %}
+
+          {% if page.meta_description or page.meta_keywords %}
+            <div class="card mt-3">
+              <div class="card-header">
+                <h5 class="card-title mb-0">SEO</h5>
+              </div>
+              <div class="card-body">
+                {% if page.meta_description %}
+                  <div class="mb-3">
+                    <strong>תיאור מטא:</strong><br>
+                    {{ page.meta_description }}
+                  </div>
+                {% endif %}
+
+                {% if page.meta_keywords %}
+                  <div class="mb-3">
+                    <strong>מילות מפתח:</strong><br>
+                    {{ page.meta_keywords }}
+                  </div>
+                {% endif %}
+              </div>
+            </div>
+          {% endif %}
+        </div>
+
+        <div class="col-md-4">
+          <div class="card">
+            <div class="card-header">
+              <h5 class="card-title mb-0">סטטיסטיקות</h5>
+            </div>
+            <div class="card-body">
+              <div class="row text-center">
+                <div class="col-6">
+                  <h3 class="text-primary">{{ page.views_count }}</h3>
+                  <small>צפיות</small>
+                </div>
+                <div class="col-6">
+                  <h3 class="text-success">{{ page.conversions_count }}</h3>
+                  <small>המרות</small>
+                </div>
+              </div>
+              <div class="mt-3">
+                <canvas id="analyticsChart" width="400" height="200"></canvas>
+              </div>
+            </div>
+          </div>
+
+          {% if submissions %}
+            <div class="card mt-3">
+              <div class="card-header">
+                <h5 class="card-title mb-0">פניות אחרונות</h5>
+              </div>
+              <div class="card-body">
+                {% for submission in submissions %}
+                  <div class="border-bottom pb-2 mb-2">
+                    <strong>{{ submission.name }}</strong><br>
+                    <small class="text-muted">{{ submission.email }}</small><br>
+                    {% if submission.phone %}
+                      <small class="text-muted">{{ submission.phone }}</small><br>
+                    {% endif %}
+                    {% if submission.message %}
+                      <small>{{ submission.message[:100] }}{% if submission.message|length > 100 %}...{% endif %}</small><br>
+                    {% endif %}
+                    <small class="text-muted">{{ submission.created_at.strftime('%d/%m/%Y %H:%M') }}</small>
+                  </div>
+                {% endfor %}
+              </div>
+            </div>
+          {% endif %}
+
+          <div class="card mt-3">
+            <div class="card-header">
+              <h5 class="card-title mb-0">פעולות מהירות</h5>
+            </div>
+            <div class="card-body">
+              {% if page.status.value == 'published' %}
+                <form method="POST" action="{{ url_for('landing_pages_admin.unpublish_landing_page', page_id=page.id) }}" class="mb-2">
+                  <button type="submit" class="btn btn-warning btn-block">
+                    <i class="fas fa-eye-slash"></i> הסר פרסום
+                  </button>
+                </form>
+              {% else %}
+                <form method="POST" action="{{ url_for('landing_pages_admin.publish_landing_page', page_id=page.id) }}" class="mb-2">
+                  <button type="submit" class="btn btn-success btn-block">
+                    <i class="fas fa-globe"></i> פרסם דף
+                  </button>
+                </form>
+              {% endif %}
+
+              <form method="POST" action="{{ url_for('landing_pages_admin.auto_generate_content', page_id=page.id) }}" class="mb-2">
+                <button type="submit" class="btn btn-info btn-block">
+                  <i class="fas fa-magic"></i> יצירת תוכן אוטומטי
+                </button>
+              </form>
+
+              <a href="{{ url_for('landing_pages_admin.get_landing_page_analytics', page_id=page.id) }}" 
+                 class="btn btn-outline-primary btn-block">
+                <i class="fas fa-chart-line"></i> נתוני אנליטיקה
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+$(document).ready(function() {
+  // Create analytics chart
+  const ctx = document.getElementById('analyticsChart').getContext('2d');
+  const chart = new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: ['המרות', 'צפיות ללא המרה'],
+      datasets: [{
+        data: [{{ page.conversions_count }}, {{ page.views_count - page.conversions_count }}],
+        backgroundColor: ['#28a745', '#6c757d']
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          position: 'bottom'
+        }
+      }
+    }
+  });
+
+  // Load analytics data
+  function loadAnalytics() {
+    $.get('/api/landing-pages/{{ page.id }}/analytics', function(data) {
+      console.log('Analytics data:', data);
+      // Update chart with real data
+    });
+  }
+
+  // Load analytics on page load
+  loadAnalytics();
+});
+</script>
+{% endblock %}

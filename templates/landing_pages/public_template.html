@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{{ page.title }}</title>
+  <meta name="description" content="{{ page.meta_description or page.description }}">
+  <meta name="keywords" content="{{ page.meta_keywords }}">
+  <meta property="og:title" content="{{ page.title }}">
+  <meta property="og:description" content="{{ page.meta_description or page.description }}">
+  <meta property="og:image" content="{{ page.og_image or page.hero_image_url }}">
+  <meta property="og:type" content="website">
+  
+  <style>
+    :root {
+      --primary-color: {{ page.theme_config.primary_color or '#25D366' }};
+      --secondary-color: {{ page.theme_config.secondary_color or '#128C7E' }};
+      --text-color: {{ page.theme_config.text_color or '#ffffff' }};
+      --accent-color: {{ page.theme_config.accent_color or '#ddd' }};
+      --background-gradient: {{ page.theme_config.background_gradient or 'linear-gradient(135deg, #0f2027, #203a43, #2c5364)' }};
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: var(--background-gradient);
+      color: var(--text-color);
+      line-height: 1.6;
+      direction: rtl;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    header {
+      text-align: center;
+      padding: 40px 0;
+    }
+
+    .logo {
+      width: 150px;
+      height: 150px;
+      margin: 0 auto 20px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid var(--primary-color);
+    }
+
+    .logo-placeholder {
+      width: 150px;
+      height: 150px;
+      margin: 0 auto 20px;
+      border-radius: 50%;
+      background: var(--primary-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 24px;
+      font-weight: bold;
+    }
+
+    h1 {
+      font-size: 3rem;
+      margin-bottom: 20px;
+      color: var(--primary-color);
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    }
+
+    .subtitle {
+      font-size: 1.5rem;
+      margin-bottom: 30px;
+      color: var(--secondary-color);
+      font-weight: 300;
+    }
+
+    .description {
+      font-size: 1.2rem;
+      margin-bottom: 40px;
+      color: var(--accent-color);
+      max-width: 800px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .cta-section {
+      text-align: center;
+      margin: 50px 0;
+    }
+
+    .sms-button {
+      display: inline-block;
+      background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+      color: white;
+      text-decoration: none;
+      padding: 18px 40px;
+      border-radius: 50px;
+      font-size: 20px;
+      font-weight: bold;
+      transition: all 0.3s ease;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+      text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+    }
+
+    .sms-button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+    }
+
+    .features-section {
+      margin: 60px 0;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 30px;
+      margin-top: 40px;
+    }
+
+    .feature-card {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 30px;
+      border-radius: 15px;
+      text-align: center;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      transition: transform 0.3s ease;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-5px);
+    }
+
+    .feature-card h3 {
+      color: var(--primary-color);
+      margin-bottom: 15px;
+      font-size: 1.3rem;
+    }
+
+    .services-section {
+      margin: 60px 0;
+    }
+
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 25px;
+      margin-top: 40px;
+    }
+
+    .service-item {
+      background: rgba(255, 255, 255, 0.05);
+      padding: 25px;
+      border-radius: 12px;
+      border-right: 4px solid var(--primary-color);
+      transition: all 0.3s ease;
+    }
+
+    .service-item:hover {
+      background: rgba(255, 255, 255, 0.1);
+      transform: translateX(-5px);
+    }
+
+    .video-section {
+      margin: 60px 0;
+      text-align: center;
+    }
+
+    .video-container {
+      position: relative;
+      padding-bottom: 56.25%;
+      height: 0;
+      margin-top: 30px;
+      border-radius: 15px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    }
+
+    .video-container iframe {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .contact-section {
+      margin: 60px 0;
+      text-align: center;
+    }
+
+    .contact-form {
+      max-width: 600px;
+      margin: 0 auto;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 40px;
+      border-radius: 20px;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .form-group {
+      margin-bottom: 25px;
+      text-align: right;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 500;
+      color: var(--accent-color);
+    }
+
+    .form-group input,
+    .form-group textarea {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      background: rgba(255, 255, 255, 0.9);
+      color: #333;
+      transition: all 0.3s ease;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(37, 211, 102, 0.3);
+      background: rgba(255, 255, 255, 1);
+    }
+
+    .form-group textarea {
+      resize: vertical;
+      min-height: 120px;
+    }
+
+    .submit-btn {
+      background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+      color: white;
+      padding: 15px 40px;
+      font-size: 18px;
+      font-weight: bold;
+      border: none;
+      border-radius: 25px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    }
+
+    .submit-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+
+    footer {
+      text-align: center;
+      padding: 40px 0;
+      margin-top: 60px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--accent-color);
+    }
+
+    .section-title {
+      font-size: 2.5rem;
+      text-align: center;
+      margin-bottom: 20px;
+      color: var(--primary-color);
+    }
+
+    .section-subtitle {
+      font-size: 1.2rem;
+      text-align: center;
+      margin-bottom: 40px;
+      color: var(--accent-color);
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      .container {
+        padding: 15px;
+      }
+      
+      h1 {
+        font-size: 2.5rem;
+      }
+      
+      .subtitle {
+        font-size: 1.3rem;
+      }
+      
+      .description {
+        font-size: 1.1rem;
+      }
+      
+      .sms-button {
+        font-size: 18px;
+        padding: 16px 30px;
+      }
+      
+      .features-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+      
+      .contact-form {
+        padding: 30px 20px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      h1 {
+        font-size: 2rem;
+      }
+      
+      .subtitle {
+        font-size: 1.1rem;
+      }
+      
+      .sms-button {
+        font-size: 16px;
+        padding: 14px 25px;
+      }
+      
+      .section-title {
+        font-size: 2rem;
+      }
+    }
+
+    /* Animation */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .fade-in {
+      animation: fadeInUp 0.8s ease-out;
+    }
+
+    /* Success/Error Messages */
+    .message {
+      padding: 15px;
+      margin: 20px 0;
+      border-radius: 10px;
+      text-align: center;
+      font-weight: 500;
+    }
+
+    .message.success {
+      background: rgba(76, 175, 80, 0.2);
+      color: #4CAF50;
+      border: 1px solid #4CAF50;
+    }
+
+    .message.error {
+      background: rgba(244, 67, 54, 0.2);
+      color: #F44336;
+      border: 1px solid #F44336;
+    }
+
+    /* Custom styles from page settings */
+    {{ page.custom_css | safe }}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="fade-in">
+      {% if page.hero_image_url %}
+        <img src="{{ page.hero_image_url }}" alt="{{ brand.name }}" class="logo" />
+      {% else %}
+        <div class="logo-placeholder">
+          {{ brand.name[:2] }}
+        </div>
+      {% endif %}
+
+      <h1>{{ page.title }}</h1>
+      
+      {% if page.subtitle %}
+        <p class="subtitle">{{ page.subtitle }}</p>
+      {% endif %}
+      
+      <p class="description">{{ page.description }}</p>
+    </header>
+
+    <div class="cta-section fade-in">
+      <a href="sms:{{ page.cta_phone }}?body={{ page.cta_message | urlencode }}" class="sms-button">
+        📱 {{ page.cta_text }}
+      </a>
+    </div>
+
+    {% if page.features %}
+    <section class="features-section fade-in">
+      <h2 class="section-title">המאפיינים שלנו</h2>
+      <div class="features-grid">
+        {% for feature in page.features %}
+        <div class="feature-card">
+          <h3>{{ feature }}</h3>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
+    {% if page.services %}
+    <section class="services-section fade-in">
+      <h2 class="section-title">השירותים שלנו</h2>
+      <div class="services-grid">
+        {% for service in page.services %}
+        <div class="service-item">
+          <h3>{{ service }}</h3>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
+    {% if page.video_url %}
+    <section class="video-section fade-in">
+      <h2 class="section-title">סרטון מוצר</h2>
+      <div class="video-container">
+        <iframe src="{{ page.video_url }}" title="סרטון של {{ brand.name }}" frameborder="0" allowfullscreen></iframe>
+      </div>
+    </section>
+    {% endif %}
+
+    <section class="contact-section fade-in">
+      <h2 class="section-title">צור קשר</h2>
+      <p class="section-subtitle">מלא את הפרטים ונחזור אליך בהקדם</p>
+      
+      <form class="contact-form" id="contactForm">
+        <div id="messages"></div>
+        
+        <div class="form-group">
+          <label for="name">שם מלא *</label>
+          <input type="text" id="name" name="name" required>
+        </div>
+        
+        <div class="form-group">
+          <label for="email">דוא"ל *</label>
+          <input type="email" id="email" name="email" required>
+        </div>
+        
+        <div class="form-group">
+          <label for="phone">מספר טלפון</label>
+          <input type="tel" id="phone" name="phone">
+        </div>
+        
+        <div class="form-group">
+          <label for="message">הודעה *</label>
+          <textarea id="message" name="message" required placeholder="ספר לנו איך נוכל לעזור לך..."></textarea>
+        </div>
+        
+        <button type="submit" class="submit-btn" id="submitBtn">שלח פנייה</button>
+      </form>
+    </section>
+
+    <footer>
+      <p>&copy; {{ "now" | strftime("%Y") }} {{ brand.name }} | כל הזכויות שמורות</p>
+      {% if brand.website_url %}
+        <p><a href="{{ brand.website_url }}" target="_blank" style="color: var(--primary-color);">{{ brand.website_url }}</a></p>
+      {% endif %}
+    </footer>
+  </div>
+
+  <script>
+    // Form submission handling
+    document.getElementById('contactForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      
+      const submitBtn = document.getElementById('submitBtn');
+      const messagesDiv = document.getElementById('messages');
+      const formData = new FormData(this);
+      
+      // Disable submit button
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'שולח...';
+      
+      try {
+        const response = await fetch('/api/landing-pages/{{ page.id }}/submit', {
+          method: 'POST',
+          body: formData
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+          messagesDiv.innerHTML = `<div class="message success">${result.message}</div>`;
+          this.reset();
+        } else {
+          messagesDiv.innerHTML = `<div class="message error">${result.error || 'שגיאה בשליחת הפנייה'}</div>`;
+        }
+      } catch (error) {
+        messagesDiv.innerHTML = '<div class="message error">שגיאה בשליחת הפנייה. אנא נסה שנית.</div>';
+      } finally {
+        // Re-enable submit button
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'שלח פנייה';
+      }
+    });
+
+    // Add fade-in animation on scroll
+    function isElementInViewport(el) {
+      const rect = el.getBoundingClientRect();
+      return (
+        rect.top >= 0 &&
+        rect.left >= 0 &&
+        rect.bottom <= (window.innerHeight || document.documentElement.clientHeight) &&
+        rect.right <= (window.innerWidth || document.documentElement.clientWidth)
+      );
+    }
+
+    function handleScroll() {
+      const elements = document.querySelectorAll('.fade-in');
+      elements.forEach(element => {
+        if (isElementInViewport(element)) {
+          element.style.opacity = '1';
+          element.style.transform = 'translateY(0)';
+        }
+      });
+    }
+
+    // Initialize elements
+    document.addEventListener('DOMContentLoaded', function() {
+      const elements = document.querySelectorAll('.fade-in');
+      elements.forEach(element => {
+        element.style.opacity = '0';
+        element.style.transform = 'translateY(30px)';
+        element.style.transition = 'opacity 0.8s ease-out, transform 0.8s ease-out';
+      });
+      
+      // Trigger initial animation
+      setTimeout(handleScroll, 100);
+    });
+
+    window.addEventListener('scroll', handleScroll);
+
+    // Custom JavaScript from page settings
+    {{ page.custom_js | safe }}
+  </script>
+</body>
+</html>

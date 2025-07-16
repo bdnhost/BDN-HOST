@@ -87,6 +87,7 @@ from sms4free_webhook import register_sms4free_webhook  # Dedicated SMS4FREE web
 with app.app_context():
     # Import models to ensure tables are created
     import models  # noqa: F401
+    import models_landing_pages  # noqa: F401
     from routes import register_routes  # noqa: F401
     from integration_routes_landing import register_landing_routes  # נתיבים לטפסים מדפי נחיתה
     from routes_notifications import register_notification_routes  # נתיבים להתראות
@@ -110,6 +111,10 @@ with app.app_context():
     # Register price quote routes
     from routes_price_quotes import register_price_quote_routes
     register_price_quote_routes(app)
+    
+    # Register landing page routes
+    from routes_landing_pages import register_landing_page_routes
+    register_landing_page_routes(app)
     register_direct_webhook(app)  # רישום נתיב ה-webhook עבור SMS4FREE
     register_sms4free_webhook(app)  # רישום נתיב מיוחד עבור SMS4FREE
     register_landing_routes(app)  # רישום נתיבי API לטפסים מדפי נחיתה

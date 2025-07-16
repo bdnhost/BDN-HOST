@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>BDNHOST | פתרונות AI לעסקים</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+      background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 800px;
+      text-align: center;
+    }
+
+    .logo {
+      width: 140px;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      font-size: 2.5em;
+      margin-bottom: 10px;
+      color: #25D366;
+    }
+
+    p {
+      font-size: 1.2em;
+      line-height: 1.6;
+      color: #ddd;
+      margin-bottom: 30px;
+    }
+
+    .sms-button {
+      display: inline-block;
+      background: linear-gradient(45deg, #25D366, #128C7E);
+      color: white;
+      text-decoration: none;
+      padding: 16px 32px;
+      border-radius: 50px;
+      font-size: 18px;
+      font-weight: bold;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(37, 211, 102, 0.4);
+      margin-bottom: 40px;
+    }
+
+    .sms-button:hover {
+      transform: translateY(-2px);
+    }
+
+    .video-container {
+      position: relative;
+      padding-bottom: 56.25%;
+      height: 0;
+      margin-bottom: 40px;
+    }
+
+    .video-container iframe {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 100%;
+      height: 100%;
+      border-radius: 12px;
+    }
+
+    form {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 20px;
+      border-radius: 12px;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 12px;
+      margin: 10px 0;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      direction: rtl;
+    }
+
+    button {
+      background-color: #25D366;
+      color: white;
+      padding: 12px 24px;
+      font-size: 16px;
+      border: none;
+      border-radius: 25px;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+
+    button:hover {
+      background-color: #128C7E;
+    }
+
+    footer {
+      margin-top: 40px;
+      font-size: 14px;
+      color: #aaa;
+      text-align: center;
+    }
+
+    @media (max-width: 480px) {
+      h1 {
+        font-size: 2em;
+      }
+
+      .sms-button {
+        font-size: 16px;
+        padding: 14px 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <img src="https://via.placeholder.com/140x140?text=BDNHOST" alt="BDNHOST Logo" class="logo" />
+
+    <h1>העתיד העסקי שלך מתחיל כאן</h1>
+    <p>
+      אנו ב־<strong>BDNHOST</strong> מציעים פתרונות AI, אוטומציה, בניית אתרים חכמים, ואינטגרציות מתקדמות לעסקים מכל גודל.
+      <br>
+      שלח לנו הודעת SMS או מלא את הטופס ונחזור אליך!
+    </p>
+
+    <a href="sms:0532062346?body=מידע" class="sms-button">📩 שלח SMS וקבל מענה מיידי</a>
+
+    <div class="video-container">
+      <iframe src="https://www.youtube.com/embed/dQw4w9WgXcQ" title="סרטון תדמית של BDNHOST" frameborder="0" allowfullscreen></iframe>
+    </div>
+
+    <form onsubmit="event.preventDefault(); alert('✅ תודה! נחזור אליך בהקדם'); this.reset();">
+      <input type="text" name="name" placeholder="שם מלא" required />
+      <input type="email" name="email" placeholder="דוא״ל ליצירת קשר" required />
+      <textarea name="message" rows="4" placeholder="כיתוב חופשי / שאלה" required></textarea>
+      <button type="submit">שלח פנייה</button>
+    </form>
+
+    <footer>
+      © 2025 BDNHOST | כל הזכויות שמורות
+    </footer>
+  </div>
+</body>
+</html>
