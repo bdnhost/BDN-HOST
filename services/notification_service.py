@@ -277,3 +277,27 @@ def notify_lead_update(lead_data):
     # Send as both a generic notification and a specific event
     send_notification(notification)
     send_notification(lead_data, 'lead_update')
+
+
+def notify_message_status_change(message, status):
+    """
+    Send a notification for a message status change
+    
+    Args:
+        message (Message): The message object
+        status (str): The new status ('read' or 'unread')
+    """
+    notification = {
+        'type': 'message_status_change',
+        'payload': {
+            'id': message.id,
+            'status': status,
+            'message_content': message.content[:50] + '...' if len(message.content) > 50 else message.content,
+            'timestamp': datetime.utcnow().isoformat()
+        },
+        'timestamp': datetime.utcnow().isoformat()
+    }
+    
+    # Send as both a generic notification and a specific event
+    send_notification(notification)
+    send_notification(notification['payload'], 'message_status_change')

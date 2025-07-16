@@ -118,6 +118,47 @@ def register_routes(app):
         else:
             return jsonify({'success': False, 'error': result.get('error')}), 500
     
+    @app.route('/api/messages/<int:message_id>/status', methods=['POST'])
+    @login_required
+    def update_message_status(message_id):
+        """Update message status (read/unread)"""
+        try:
+            data = request.get_json()
+            if not data or 'status' not in data:
+                return jsonify({'success': False, 'message': 'Missing status field'}), 400
+            
+            status = data['status']
+            if status not in ['read', 'unread']:
+                return jsonify({'success': False, 'message': 'Invalid status value'}), 400
+            
+            # Find the message
+            message = Message.query.get_or_404(message_id)
+            
+            # Update the status
+            message.is_read = (status == 'read')
+            message.updated_at = datetime.utcnow()
+            
+            db.session.commit()
+            
+            # Send notification about status change
+            try:
+                from services.notification_service import notify_message_status_change
+                notify_message_status_change(message, status)
+            except Exception as e:
+                logger.error(f"Error sending notification for message status change: {str(e)}")
+            
+            return jsonify({
+                'success': True,
+                'message': f'Message marked as {status}',
+                'message_id': message_id,
+                'status': status
+            })
+            
+        except Exception as e:
+            db.session.rollback()
+            logger.error(f"Error updating message status: {str(e)}", exc_info=True)
+            return jsonify({'success': False, 'message': f'Error updating message status: {str(e)}'}), 500
+    
     @app.route('/setup-admin', methods=['GET', 'POST'])
     def setup_admin():
         """First-time admin user setup route"""

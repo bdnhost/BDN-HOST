@@ -323,6 +323,9 @@ class NotificationIndicator {
     handleClick() {
         console.log('Notification indicator clicked');
         
+        // Reset counter when clicking on the indicator
+        this.resetCounter();
+        
         if (this.popupOpen) {
             this.closePopup();
         } else {
@@ -408,9 +411,7 @@ class NotificationIndicator {
     
     markAllAsRead() {
         // Reset counter
-        this.messageCounter = 0;
-        localStorage.setItem('messageCounter', '0');
-        this.updateDisplay();
+        this.resetCounter();
         
         // Close popup
         this.closePopup();
