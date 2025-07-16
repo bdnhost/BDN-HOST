@@ -62,7 +62,7 @@
                                                 <i data-feather="info"></i>
                                             </a>
                                             {% if quote.status in ['draft', 'pending'] %}
-                                            <a href="{{ url_for('approve_quote', quote_id=quote.quote_id) }}" class="btn btn-sm btn-outline-success" title="אישור">
+                                            <a href="{{ url_for('accept_quote', quote_id=quote.quote_id) }}" class="btn btn-sm btn-outline-success" title="אישור">
                                                 <i data-feather="check"></i>
                                             </a>
                                             {% endif %}

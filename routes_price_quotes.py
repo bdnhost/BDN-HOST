@@ -228,4 +228,78 @@ def register_price_quote_routes(app):
             logger.error(f"Error rejecting quote {quote_id}: {str(e)}")
             return jsonify({'success': False, 'message': 'שגיאה בעיבוד הבקשה'})
     
+    @app.route('/admin/quotes')
+    def admin_quotes():
+        """
+        דף ניהול הצעות מחיר לאדמין
+        """
+        try:
+            quotes = PriceQuote.query.order_by(PriceQuote.created_at.desc()).all()
+            return render_template('admin_quotes.html', quotes=quotes)
+        except Exception as e:
+            logger.error(f"Error loading quotes: {str(e)}")
+            flash('שגיאה בטעינת הצעות המחיר', 'error')
+            return redirect(url_for('dashboard'))
+
+    @app.route('/admin/quote/<quote_id>')
+    def admin_quote_details(quote_id):
+        """
+        פרטים מלאים על הצעת מחיר לאדמין
+        
+        Args:
+            quote_id: מזהה הצעת המחיר
+        """
+        try:
+            quote = PriceQuote.query.filter_by(quote_id=quote_id).first()
+            if not quote:
+                flash('הצעת המחיר לא נמצאה', 'error')
+                return redirect(url_for('admin_quotes'))
+            
+            # פריטי הצעת המחיר
+            quote_items = []
+            try:
+                for item in quote.sms_quote_items:
+                    quote_items.append({
+                        'name': item.name,
+                        'description': item.description,
+                        'quantity': item.quantity,
+                        'unit_price': item.unit_price,
+                        'total_price': item.total_price
+                    })
+            except Exception as e:
+                logger.error(f"Error loading quote items: {str(e)}")
+                # אם אין פריטים, נוסיף פריט בסיסי
+                quote_items = [{
+                    'name': 'שירותים מקצועיים',
+                    'description': 'שירותים מקצועיים מותאמים אישית',
+                    'quantity': 1,
+                    'unit_price': quote.total_amount,
+                    'total_price': quote.total_amount
+                }]
+            
+            # מידע על הלקוח
+            customer_info = {'name': 'לקוח', 'company': None, 'phone': None}
+            try:
+                if quote.customer:
+                    customer_info = {
+                        'name': quote.customer.name,
+                        'company': quote.customer.company_name,
+                        'phone': quote.phone_number.number if quote.phone_number else None
+                    }
+                elif quote.lead:
+                    customer_info = {
+                        'name': quote.lead.name,
+                        'company': None,
+                        'phone': quote.phone_number.number if quote.phone_number else None
+                    }
+            except Exception as e:
+                logger.error(f"Error loading customer info: {str(e)}")
+            
+            return render_template('admin_quote_details.html', quote=quote, quote_items=quote_items, customer=customer_info)
+            
+        except Exception as e:
+            logger.error(f"Error loading quote details: {str(e)}")
+            flash('שגיאה בטעינת פרטי הצעת המחיר', 'error')
+            return redirect(url_for('admin_quotes'))
+
     logger.info("Price quote routes registered successfully")

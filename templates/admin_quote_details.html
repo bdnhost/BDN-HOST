@@ -1,0 +1,212 @@
+{% extends "layout.html" %}
+
+{% block title %}פרטי הצעת מחיר - {{ quote.quote_id }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h4 class="card-title">פרטי הצעת מחיר: {{ quote.quote_id }}</h4>
+                        <a href="{{ url_for('admin_quotes') }}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-right"></i> חזור לרשימת הצעות
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    
+                    <!-- מידע כללי על הצעת המחיר -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h5>מידע כללי</h5>
+                            <table class="table table-borderless">
+                                <tr>
+                                    <td><strong>מזהה הצעה:</strong></td>
+                                    <td>{{ quote.quote_id }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>סטטוס:</strong></td>
+                                    <td>
+                                        {% if quote.status == 'sent' %}
+                                            <span class="badge badge-warning">נשלח</span>
+                                        {% elif quote.status == 'viewed' %}
+                                            <span class="badge badge-info">נצפה</span>
+                                        {% elif quote.status == 'accepted' %}
+                                            <span class="badge badge-success">אושר</span>
+                                        {% elif quote.status == 'rejected' %}
+                                            <span class="badge badge-danger">נדחה</span>
+                                        {% elif quote.status == 'expired' %}
+                                            <span class="badge badge-secondary">פג תוקף</span>
+                                        {% else %}
+                                            <span class="badge badge-light">{{ quote.status }}</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>סכום כולל:</strong></td>
+                                    <td>{{ "{:,.0f}".format(quote.total_amount) }} ₪</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>תאריך יצירה:</strong></td>
+                                    <td>{{ quote.created_at.strftime('%d/%m/%Y %H:%M') }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>תוקף עד:</strong></td>
+                                    <td>{{ quote.expires_at.strftime('%d/%m/%Y %H:%M') if quote.expires_at else 'לא מוגבל' }}</td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <h5>פרטי הלקוח</h5>
+                            <table class="table table-borderless">
+                                <tr>
+                                    <td><strong>שם:</strong></td>
+                                    <td>{{ customer.name or 'לא צוין' }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>טלפון:</strong></td>
+                                    <td>{{ customer.phone or 'לא צוין' }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>חברה:</strong></td>
+                                    <td>{{ customer.company or 'לא צוין' }}</td>
+                                </tr>
+                                {% if quote.lead %}
+                                <tr>
+                                    <td><strong>מזהה ליד:</strong></td>
+                                    <td>{{ quote.lead.id }}</td>
+                                </tr>
+                                {% endif %}
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- פריטי הצעת המחיר -->
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <h5>פריטי הצעת המחיר</h5>
+                            <div class="table-responsive">
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>שם הפריט</th>
+                                            <th>תיאור</th>
+                                            <th>כמות</th>
+                                            <th>מחיר יחידה</th>
+                                            <th>סה"כ</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for item in quote_items %}
+                                        <tr>
+                                            <td>{{ item.name }}</td>
+                                            <td>{{ item.description }}</td>
+                                            <td>{{ item.quantity }}</td>
+                                            <td>{{ "{:,.0f}".format(item.unit_price) }} ₪</td>
+                                            <td>{{ "{:,.0f}".format(item.total_price) }} ₪</td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                    <tfoot>
+                                        <tr class="table-info">
+                                            <td colspan="4"><strong>סה"כ כולל:</strong></td>
+                                            <td><strong>{{ "{:,.0f}".format(quote.total_amount) }} ₪</strong></td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- תוכן הצעת המחיר -->
+                    {% if quote.content %}
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <h5>תוכן הצעת המחיר</h5>
+                            <div class="card">
+                                <div class="card-body">
+                                    <div class="row">
+                                        {% if quote.content.introduction %}
+                                        <div class="col-md-6">
+                                            <h6>מבוא</h6>
+                                            <p>{{ quote.content.introduction }}</p>
+                                        </div>
+                                        {% endif %}
+                                        {% if quote.content.conclusion %}
+                                        <div class="col-md-6">
+                                            <h6>סיכום</h6>
+                                            <p>{{ quote.content.conclusion }}</p>
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                    {% if quote.content.terms %}
+                                    <div class="row">
+                                        <div class="col-12">
+                                            <h6>תנאים</h6>
+                                            <p>{{ quote.content.terms }}</p>
+                                        </div>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- פעולות -->
+                    <div class="row">
+                        <div class="col-12">
+                            <h5>פעולות</h5>
+                            <div class="btn-group" role="group">
+                                <a href="{{ url_for('view_price_quote', quote_id=quote.quote_id) }}" 
+                                   class="btn btn-primary" target="_blank">
+                                    <i class="fas fa-eye"></i> צפה כלקוח
+                                </a>
+                                {% if quote.status in ['sent', 'viewed'] %}
+                                <button class="btn btn-success" onclick="updateQuoteStatus('{{ quote.quote_id }}', 'accepted')">
+                                    <i class="fas fa-check"></i> אשר הצעה
+                                </button>
+                                <button class="btn btn-danger" onclick="updateQuoteStatus('{{ quote.quote_id }}', 'rejected')">
+                                    <i class="fas fa-times"></i> דחה הצעה
+                                </button>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function updateQuoteStatus(quoteId, status) {
+    if (confirm('האם אתה בטוח שברצונך לעדכן את סטטוס הצעת המחיר?')) {
+        const endpoint = status === 'accepted' ? '/quote/' + quoteId + '/accept' : '/quote/' + quoteId + '/reject';
+        
+        fetch(endpoint, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('הצעת המחיר עודכנה בהצלחה');
+                location.reload();
+            } else {
+                alert('שגיאה: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('שגיאה בעדכון הצעת המחיר');
+        });
+    }
+}
+</script>
+{% endblock %}
