@@ -185,10 +185,10 @@
             <div class="dashboard-card-title">דפי נחיתה</div>
             <div class="dashboard-card-subtitle">{{ total_landing_pages }} דפים פעילים ומותאמים</div>
             <div class="mt-3">
-                <a href="{{ url_for('landing_pages_admin.list_pages') }}" class="btn btn-info d-flex justify-content-center gap-1">
+                <a href="{{ url_for('landing_pages_admin.landing_pages_list') }}" class="btn btn-info d-flex justify-content-center gap-1">
                     <i data-feather="layout"></i> דפי נחיתה
                 </a>
-                <a href="{{ url_for('landing_pages_admin.create_page') }}" class="btn btn-secondary d-flex justify-content-center gap-1 mt-2">
+                <a href="{{ url_for('landing_pages_admin.create_landing_page') }}" class="btn btn-secondary d-flex justify-content-center gap-1 mt-2">
                     <i data-feather="plus"></i> דף חדש
                 </a>
             </div>
