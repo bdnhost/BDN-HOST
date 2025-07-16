@@ -607,3 +607,57 @@ This created cluttered SMS messages and poor user experience.
 - **URL Consistency**: All quote links now use correct base URL
 
 This enhancement provides a much more professional and user-friendly quote approval experience.
+
+## Direct Quote Action Links Implementation (Added 2025-07-16)
+
+### Problem Resolved
+User requested a simpler approach to quote approval instead of buttons on the quote page. Implemented direct action links that work with a single click without requiring additional page interactions.
+
+### Solution Implemented
+1. **Reverted to Direct Links**: Modified both `services/sms_auto_response.py` and `services/price_quote_service.py` to send three separate direct action links:
+   - View quote link: `/quote/{quote_id}`
+   - Direct approval link: `/quote/{quote_id}/accept`
+   - Direct rejection link: `/quote/{quote_id}/reject`
+
+2. **Single-Click Actions**: Each link performs the action immediately without requiring form submissions or button clicks:
+   - Approval link directly updates quote status to "accepted" and sends confirmation SMS
+   - Rejection link directly updates quote status to "rejected" and sends follow-up SMS
+   - View link allows customers to see full quote details
+
+### SMS Message Format
+```
+שלום [Customer Name]!
+
+הכנתי עבורך הצעת מחיר מותאמת אישית 📋
+
+💰 סה"כ: 22,500 ILS
+⏰ תוקף ההצעה: 15/08/2025
+
+👀 לצפיה בהצעה:
+[View Link]
+
+✅ לאישור ההצעה:
+[Direct Approval Link]
+
+❌ לדחיית ההצעה:
+[Direct Rejection Link]
+
+ההצעה כוללת פירוט מלא של כל השירותים והעלויות.
+
+יש לך שאלות? אשמח לעזור! 😊
+```
+
+### Benefits
+1. **Immediate Action**: Single click performs the desired action
+2. **No Page Navigation**: Direct links work without requiring page interactions
+3. **Simple User Experience**: Customers don't need to navigate through forms or buttons
+4. **Reliable Functionality**: Uses existing working route handlers for quote approval/rejection
+5. **Mobile Friendly**: Direct links work perfectly on mobile devices
+
+### Technical Implementation
+- Quote approval routes already support GET requests for direct link access
+- SMS service generates dynamic URLs with proper base URL configuration
+- All three links use the same dynamic URL generation for consistency
+- Routes handle both GET and POST requests for maximum compatibility
+
+This approach provides the simplest possible user experience - customers just click the link that matches their decision.
