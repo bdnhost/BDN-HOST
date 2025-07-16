@@ -134,8 +134,11 @@ def register_routes(app):
             # Find the message
             message = Message.query.get_or_404(message_id)
             
-            # Update the status
-            message.is_read = (status == 'read')
+            # Update the status - map read/unread to proper status values
+            if status == 'read':
+                message.status = 'read'
+            elif status == 'unread':
+                message.status = 'received'
             message.updated_at = datetime.utcnow()
             
             db.session.commit()
@@ -237,7 +240,7 @@ def register_routes(app):
         
         # Messages statistics
         total_messages = Message.query.count()
-        unread_messages = Message.query.filter_by(is_read=False).count()
+        unread_messages = Message.query.filter(Message.status.in_(['received', 'delivered'])).count()
         recent_messages_count = Message.query.filter(
             Message.sent_at >= datetime.now() - timedelta(days=7)
         ).count()
