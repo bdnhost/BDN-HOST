@@ -21,7 +21,7 @@ class LandingPage(db.Model):
     """
     Landing page model for brand-specific landing pages
     """
-    __tablename__ = 'landing_pages'
+    __tablename__ = 'landing_page'
     
     id = db.Column(db.Integer, primary_key=True)
     brand_id = db.Column(db.Integer, db.ForeignKey('brand.id'), nullable=False)
@@ -101,10 +101,10 @@ class LandingPageSubmission(db.Model):
     """
     Form submissions from landing pages
     """
-    __tablename__ = 'landing_page_submissions'
+    __tablename__ = 'landing_page_submission'
     
     id = db.Column(db.Integer, primary_key=True)
-    landing_page_id = db.Column(db.Integer, db.ForeignKey('landing_pages.id'), nullable=False)
+    landing_page_id = db.Column(db.Integer, db.ForeignKey('landing_page.id'), nullable=False)
     
     # Form Data
     name = db.Column(db.String(100), nullable=False)
@@ -169,7 +169,7 @@ class LandingPageAnalytics(db.Model):
     __tablename__ = 'landing_page_analytics'
     
     id = db.Column(db.Integer, primary_key=True)
-    landing_page_id = db.Column(db.Integer, db.ForeignKey('landing_pages.id'), nullable=False)
+    landing_page_id = db.Column(db.Integer, db.ForeignKey('landing_page.id'), nullable=False)
     
     # Analytics Data
     date = db.Column(db.Date, nullable=False)
