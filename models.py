@@ -1042,7 +1042,7 @@ class Order(db.Model):
     """Customer orders for products or services"""
     id = db.Column(db.Integer, primary_key=True)
     customer_id = db.Column(db.Integer, db.ForeignKey('customer.id'), nullable=False)
-    quote_id = db.Column(db.Integer, db.ForeignKey('quote.id'))  # Optional, if order came from a quote
+    quote_id = db.Column(db.Integer)  # Optional, if order came from a quote - can be from quote or price_quote
     order_number = db.Column(db.String(50), unique=True)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
@@ -1061,7 +1061,6 @@ class Order(db.Model):
     custom_fields = db.Column(db.JSON)  # Additional info
     
     # Relationships
-    quote = db.relationship('Quote', backref='orders')
     items = db.relationship('OrderItem', backref='order', cascade='all, delete-orphan')
     
     def __repr__(self):

@@ -3722,11 +3722,14 @@ def register_routes(app):
     def create_order_from_quote_route(quote_id):
         """Create an order from an existing quote"""
         try:
-            # Get the quote
-            quote = Quote.query.get(quote_id)
+            # Get the quote - try PriceQuote first
+            quote = PriceQuote.query.get(quote_id)
             if not quote:
-                flash('הצעת מחיר לא נמצאה', 'error')
-                return redirect(url_for('customers_page'))
+                # Fallback to Quote table
+                quote = Quote.query.get(quote_id)
+                if not quote:
+                    flash('הצעת מחיר לא נמצאה', 'error')
+                    return redirect(url_for('customers_page'))
             
             # Handle GET request
             if request.method == 'GET':

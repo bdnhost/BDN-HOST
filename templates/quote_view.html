@@ -72,6 +72,14 @@
             border-radius: 5px;
             display: inline-block;
         }
+        .quote-date {
+            margin: 5px 0;
+            font-size: 14px;
+            background: rgba(255,255,255,0.1);
+            padding: 3px 8px;
+            border-radius: 3px;
+            display: inline-block;
+        }
         .quote-body {
             padding: 30px;
         }
@@ -280,6 +288,7 @@
                 <div class="quote-details">
                     <h2>הצעת מחיר</h2>
                     <p class="quote-id">{{ quote.quote_id }}</p>
+                    <p class="quote-date">{{ quote.created_at.strftime('%d/%m/%Y') }}</p>
                     <span class="status-badge status-{{ quote.status }}">{{ quote.status_display }}</span>
                 </div>
             </div>
