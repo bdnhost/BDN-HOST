@@ -14,6 +14,7 @@ import logging
 from jinja2 import Template
 from urllib.parse import quote
 import re
+from .landing_page_template import get_modern_template
 
 logger = logging.getLogger(__name__)
 
@@ -162,11 +163,13 @@ class LandingPageService:
             
             # Render template with landing page data
             from jinja2 import Template
+            from flask import request
             template = Template(template_html)
             rendered_html = template.render(
                 page=landing_page,
                 brand=landing_page.brand,
-                sms_link=LandingPageService._generate_sms_link(landing_page.cta_phone, landing_page.cta_message)
+                sms_link=LandingPageService._generate_sms_link(landing_page.cta_phone, landing_page.cta_message),
+                request=request
             )
             
             return rendered_html
@@ -423,257 +426,8 @@ class LandingPageService:
     @staticmethod
     def _get_template_html(landing_page):
         """Get HTML template for rendering"""
-        # Default template similar to the user's example
-        return '''<!DOCTYPE html>
-<html lang="he" dir="rtl">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>{{ page.title }}</title>
-  <meta name="description" content="{{ page.meta_description or page.description }}">
-  <meta name="keywords" content="{{ page.meta_keywords }}">
-  <style>
-    body {
-      margin: 0;
-      font-family: 'Segoe UI', Tahoma, sans-serif;
-      background: {{ page.theme_config.background_gradient }};
-      color: {{ page.theme_config.text_color }};
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      min-height: 100vh;
-      padding: 20px;
-    }
-
-    .container {
-      width: 100%;
-      max-width: 800px;
-      text-align: center;
-    }
-
-    .logo {
-      width: 140px;
-      margin-bottom: 20px;
-    }
-
-    h1 {
-      font-size: 2.5em;
-      margin-bottom: 10px;
-      color: {{ page.theme_config.primary_color }};
-    }
-
-    h2 {
-      font-size: 1.8em;
-      margin-bottom: 15px;
-      color: {{ page.theme_config.secondary_color }};
-    }
-
-    p {
-      font-size: 1.2em;
-      line-height: 1.6;
-      color: {{ page.theme_config.accent_color }};
-      margin-bottom: 30px;
-    }
-
-    .sms-button {
-      display: inline-block;
-      background: linear-gradient(45deg, {{ page.theme_config.primary_color }}, {{ page.theme_config.secondary_color }});
-      color: white;
-      text-decoration: none;
-      padding: 16px 32px;
-      border-radius: 50px;
-      font-size: 18px;
-      font-weight: bold;
-      transition: all 0.3s ease;
-      box-shadow: 0 4px 15px rgba(37, 211, 102, 0.4);
-      margin-bottom: 40px;
-    }
-
-    .sms-button:hover {
-      transform: translateY(-2px);
-    }
-
-    .contact-info {
-      background: rgba(255, 255, 255, 0.1);
-      padding: 20px;
-      border-radius: 12px;
-      margin-bottom: 30px;
-      text-align: right;
-    }
-
-    .contact-info p {
-      margin: 10px 0;
-      font-size: 16px;
-    }
-
-    .contact-info a {
-      color: #fff;
-      text-decoration: underline;
-    }
-
-    .slogan {
-      font-size: 20px;
-      font-style: italic;
-      color: #f0f0f0;
-      margin-bottom: 20px;
-      text-align: center;
-    }
-
-    .features-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-      gap: 20px;
-      margin-bottom: 40px;
-    }
-
-    .feature-card {
-      background: rgba(255, 255, 255, 0.1);
-      padding: 20px;
-      border-radius: 12px;
-      text-align: center;
-    }
-
-    .video-container {
-      position: relative;
-      padding-bottom: 56.25%;
-      height: 0;
-      margin-bottom: 40px;
-    }
-
-    .video-container iframe {
-      position: absolute;
-      top: 0;
-      right: 0;
-      width: 100%;
-      height: 100%;
-      border-radius: 12px;
-    }
-
-    form {
-      background: rgba(255, 255, 255, 0.1);
-      padding: 20px;
-      border-radius: 12px;
-      margin-bottom: 40px;
-    }
-
-    input, textarea {
-      width: 100%;
-      padding: 12px;
-      margin: 10px 0;
-      border: none;
-      border-radius: 8px;
-      font-size: 16px;
-      direction: rtl;
-      box-sizing: border-box;
-    }
-
-    button {
-      background-color: {{ page.theme_config.primary_color }};
-      color: white;
-      padding: 12px 24px;
-      font-size: 16px;
-      border: none;
-      border-radius: 25px;
-      cursor: pointer;
-      transition: background-color 0.3s ease;
-    }
-
-    button:hover {
-      background-color: {{ page.theme_config.secondary_color }};
-    }
-
-    footer {
-      margin-top: 40px;
-      font-size: 14px;
-      color: #aaa;
-      text-align: center;
-    }
-
-    @media (max-width: 480px) {
-      h1 {
-        font-size: 2em;
-      }
-
-      .sms-button {
-        font-size: 16px;
-        padding: 14px 24px;
-      }
-
-      .features-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-  </style>
-</head>
-<body>
-  <div class="container">
-    {% if brand.logo_url %}
-    <img src="{{ brand.logo_url }}" alt="{{ brand.name }} Logo" class="logo" />
-    {% elif page.hero_image_url %}
-    <img src="{{ page.hero_image_url }}" alt="{{ brand.name }} Logo" class="logo" />
-    {% else %}
-    <img src="https://via.placeholder.com/140x140?text={{ brand.name }}" alt="{{ brand.name }} Logo" class="logo" />
-    {% endif %}
-
-    <h1>{{ page.title }}</h1>
-    
-    {% if page.subtitle %}
-    <h2>{{ page.subtitle }}</h2>
-    {% endif %}
-    
-    {% if brand.slogan %}
-    <p class="slogan">{{ brand.slogan }}</p>
-    {% endif %}
-    
-    <p>{{ page.description }}</p>
-
-    {% if brand.contact_phone %}
-    <div class="contact-info">
-      <p><strong>📞 טלפון:</strong> {{ brand.contact_phone }}</p>
-      {% if brand.contact_email %}
-      <p><strong>✉️ אימייל:</strong> {{ brand.contact_email }}</p>
-      {% endif %}
-      {% if brand.website_url %}
-      <p><strong>🌐 אתר:</strong> <a href="{{ brand.website_url }}" target="_blank">{{ brand.website_url }}</a></p>
-      {% endif %}
-      {% if brand.address_line1 %}
-      <p><strong>📍 כתובת:</strong> {{ brand.address_line1 }}{% if brand.city %}, {{ brand.city }}{% endif %}</p>
-      {% endif %}
-    </div>
-    {% endif %}
-
-    <a href="{{ sms_link }}" class="sms-button">📩 {{ page.cta_text }}</a>
-
-    {% if page.features %}
-    <div class="features-grid">
-      {% for feature in page.features %}
-      <div class="feature-card">
-        <h3>{{ feature }}</h3>
-      </div>
-      {% endfor %}
-    </div>
-    {% endif %}
-
-    {% if page.video_url %}
-    <div class="video-container">
-      <iframe src="{{ page.video_url }}" title="סרטון תדמית של {{ brand.name }}" frameborder="0" allowfullscreen></iframe>
-    </div>
-    {% endif %}
-
-    <form action="/api/landing-pages/{{ page.id }}/submit" method="post">
-      <input type="text" name="name" placeholder="שם מלא" required />
-      <input type="email" name="email" placeholder="דוא״ל ליצירת קשר" required />
-      <input type="tel" name="phone" placeholder="מספר טלפון" />
-      <textarea name="message" rows="4" placeholder="כיתוב חופשי / שאלה" required></textarea>
-      <button type="submit">שלח פנייה</button>
-    </form>
-
-    <footer>
-      © 2025 {{ brand.name }} | כל הזכויות שמורות
-    </footer>
-  </div>
-</body>
-</html>'''
+        # Use the modern professional template
+        return get_modern_template()
     
     @staticmethod
     def _generate_sms_link(phone_number, message):
