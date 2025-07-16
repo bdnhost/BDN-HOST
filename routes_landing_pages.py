@@ -402,5 +402,6 @@ def auto_generate_brand_landing_page(brand_id):
 
 def register_landing_page_routes(app):
     """Register landing page routes with the Flask app"""
-    app.register_blueprint(landing_pages_bp)
+    # Register the blueprint with the main name
+    app.register_blueprint(landing_pages_bp, url_prefix='/admin/landing-pages')
     logger.info("Landing page routes registered")
