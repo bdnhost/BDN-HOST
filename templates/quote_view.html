@@ -81,6 +81,87 @@
             background: #c82333;
             transform: translateY(-2px);
         }
+        .btn-print {
+            background: #6c757d;
+            border: none;
+            color: white;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+        .btn-print:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+        }
+        
+        /* Print Styles */
+        @media print {
+            body {
+                font-size: 12pt;
+                line-height: 1.4;
+                color: #000;
+                background: white;
+            }
+            .quote-container {
+                max-width: none;
+                margin: 0;
+                padding: 0;
+                box-shadow: none;
+            }
+            .quote-header {
+                border-bottom: 2px solid #000;
+                margin-bottom: 20px;
+                padding-bottom: 10px;
+            }
+            .quote-header h1 {
+                font-size: 24pt;
+                margin-bottom: 5px;
+            }
+            .customer-info, .quote-items, .quote-total {
+                margin-bottom: 20px;
+                page-break-inside: avoid;
+            }
+            .table {
+                border-collapse: collapse;
+                width: 100%;
+            }
+            .table th, .table td {
+                border: 1px solid #000;
+                padding: 8px;
+                text-align: right;
+            }
+            .table th {
+                background-color: #f8f9fa;
+                font-weight: bold;
+            }
+            .table tfoot td {
+                font-weight: bold;
+                background-color: #f8f9fa;
+            }
+            .action-buttons, .loading, .alert {
+                display: none !important;
+            }
+            .quote-total h2 {
+                font-size: 18pt;
+                color: #000;
+            }
+            .quote-total h3 {
+                font-size: 16pt;
+                margin-bottom: 10px;
+            }
+            .page-break {
+                page-break-before: always;
+            }
+            .text-muted, .status-badge {
+                color: #000 !important;
+            }
+            .status-badge {
+                border: 1px solid #000;
+                padding: 2px 6px;
+                display: inline-block;
+            }
+        }
         .status-badge {
             display: inline-block;
             padding: 5px 15px;
@@ -205,16 +286,19 @@
             {% endif %}
 
             <!-- Action Buttons -->
-            {% if quote.status == 'sent' or quote.status == 'viewed' %}
             <div class="action-buttons" id="actionButtons">
+                {% if quote.status == 'sent' or quote.status == 'viewed' %}
                 <button type="button" class="btn btn-accept" onclick="showAcceptModal()">
                     <i class="fas fa-check"></i> אשר הצעה
                 </button>
                 <button type="button" class="btn btn-reject" onclick="showRejectModal()">
                     <i class="fas fa-times"></i> דחה הצעה
                 </button>
+                {% endif %}
+                <button type="button" class="btn btn-print" onclick="printQuote()">
+                    <i class="fas fa-print"></i> הדפסה
+                </button>
             </div>
-            {% endif %}
 
             <!-- Loading -->
             <div class="loading" id="loading">
@@ -353,6 +437,23 @@
                 document.getElementById('actionButtons').classList.remove('hide');
                 document.getElementById('loading').style.display = 'none';
             });
+        }
+
+        function printQuote() {
+            // Hide action buttons before print
+            const actionButtons = document.getElementById('actionButtons');
+            const loading = document.getElementById('loading');
+            
+            actionButtons.style.display = 'none';
+            loading.style.display = 'none';
+            
+            // Print the page
+            window.print();
+            
+            // Show buttons again after print dialog closes
+            setTimeout(() => {
+                actionButtons.style.display = 'flex';
+            }, 100);
         }
     </script>
 </body>
