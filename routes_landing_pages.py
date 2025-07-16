@@ -52,7 +52,7 @@ def create_landing_page():
         
         if not brand_id or not title:
             flash('נדרש לבחור מותג ולהכניס כותרת', 'error')
-            return redirect(url_for('landing_pages.create_landing_page'))
+            return redirect(url_for('landing_pages_admin.create_landing_page'))
         
         # Create landing page
         landing_page = LandingPageService.create_landing_page(
@@ -64,12 +64,12 @@ def create_landing_page():
         )
         
         flash(f'דף נחיתה "{title}" נוצר בהצלחה', 'success')
-        return redirect(url_for('landing_pages.edit_landing_page', page_id=landing_page.id))
+        return redirect(url_for('landing_pages_admin.edit_landing_page', page_id=landing_page.id))
         
     except Exception as e:
         logger.error(f"Error creating landing page: {str(e)}")
         flash('שגיאה ביצירת דף הנחיתה', 'error')
-        return redirect(url_for('landing_pages.create_landing_page'))
+        return redirect(url_for('landing_pages_admin.create_landing_page'))
 
 
 @landing_pages_bp.route('/landing-pages/<int:page_id>')
@@ -88,7 +88,7 @@ def view_landing_page(page_id):
     except Exception as e:
         logger.error(f"Error viewing landing page {page_id}: {str(e)}")
         flash('שגיאה בצפייה בדף הנחיתה', 'error')
-        return redirect(url_for('landing_pages.landing_pages_list'))
+        return redirect(url_for('landing_pages_admin.landing_pages_list'))
 
 
 @landing_pages_bp.route('/landing-pages/<int:page_id>/edit', methods=['GET', 'POST'])
@@ -118,12 +118,12 @@ def edit_landing_page(page_id):
         db.session.commit()
         
         flash('דף הנחיתה עודכן בהצלחה', 'success')
-        return redirect(url_for('landing_pages.view_landing_page', page_id=page.id))
+        return redirect(url_for('landing_pages_admin.view_landing_page', page_id=page.id))
         
     except Exception as e:
         logger.error(f"Error editing landing page {page_id}: {str(e)}")
         flash('שגיאה בעדכון דף הנחיתה', 'error')
-        return redirect(url_for('landing_pages.landing_pages_list'))
+        return redirect(url_for('landing_pages_admin.landing_pages_list'))
 
 
 @landing_pages_bp.route('/landing-pages/<int:page_id>/publish', methods=['POST'])
@@ -137,12 +137,12 @@ def publish_landing_page(page_id):
         db.session.commit()
         
         flash(f'דף הנחיתה "{page.title}" פורסם בהצלחה', 'success')
-        return redirect(url_for('landing_pages.view_landing_page', page_id=page.id))
+        return redirect(url_for('landing_pages_admin.view_landing_page', page_id=page.id))
         
     except Exception as e:
         logger.error(f"Error publishing landing page {page_id}: {str(e)}")
         flash('שגיאה בפרסום דף הנחיתה', 'error')
-        return redirect(url_for('landing_pages.view_landing_page', page_id=page_id))
+        return redirect(url_for('landing_pages_admin.view_landing_page', page_id=page_id))
 
 
 @landing_pages_bp.route('/landing-pages/<int:page_id>/unpublish', methods=['POST'])
@@ -156,12 +156,12 @@ def unpublish_landing_page(page_id):
         db.session.commit()
         
         flash(f'דף הנחיתה "{page.title}" הוסר מפרסום', 'success')
-        return redirect(url_for('landing_pages.view_landing_page', page_id=page.id))
+        return redirect(url_for('landing_pages_admin.view_landing_page', page_id=page.id))
         
     except Exception as e:
         logger.error(f"Error unpublishing landing page {page_id}: {str(e)}")
         flash('שגיאה בהסרת פרסום דף הנחיתה', 'error')
-        return redirect(url_for('landing_pages.view_landing_page', page_id=page_id))
+        return redirect(url_for('landing_pages_admin.view_landing_page', page_id=page_id))
 
 
 @landing_pages_bp.route('/landing-pages/<int:page_id>/auto-generate', methods=['POST'])
@@ -192,12 +192,12 @@ def auto_generate_content(page_id):
         db.session.commit()
         
         flash('תוכן אוטומטי נוצר בהצלחה', 'success')
-        return redirect(url_for('landing_pages.edit_landing_page', page_id=page.id))
+        return redirect(url_for('landing_pages_admin.edit_landing_page', page_id=page.id))
         
     except Exception as e:
         logger.error(f"Error auto-generating content for landing page {page_id}: {str(e)}")
         flash('שגיאה ביצירת תוכן אוטומטי', 'error')
-        return redirect(url_for('landing_pages.edit_landing_page', page_id=page_id))
+        return redirect(url_for('landing_pages_admin.edit_landing_page', page_id=page_id))
 
 
 @landing_pages_bp.route('/landing-pages/<int:page_id>/delete', methods=['POST'])
@@ -216,12 +216,12 @@ def delete_landing_page(page_id):
         db.session.commit()
         
         flash(f'דף הנחיתה "{title}" נמחק בהצלחה', 'success')
-        return redirect(url_for('landing_pages.landing_pages_list'))
+        return redirect(url_for('landing_pages_admin.landing_pages_list'))
         
     except Exception as e:
         logger.error(f"Error deleting landing page {page_id}: {str(e)}")
         flash('שגיאה במחיקת דף הנחיתה', 'error')
-        return redirect(url_for('landing_pages.landing_pages_list'))
+        return redirect(url_for('landing_pages_admin.landing_pages_list'))
 
 
 # Public routes (no login required)
@@ -403,5 +403,5 @@ def auto_generate_brand_landing_page(brand_id):
 def register_landing_page_routes(app):
     """Register landing page routes with the Flask app"""
     # Register the blueprint with the main name
-    app.register_blueprint(landing_pages_bp, url_prefix='/admin/landing-pages')
+    app.register_blueprint(landing_pages_bp, url_prefix='/admin')
     logger.info("Landing page routes registered")
