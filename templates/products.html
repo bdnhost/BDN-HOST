@@ -25,6 +25,7 @@
                                 <option value="all" selected>כל הקטגוריות</option>
                                 <option value="real_estate">נדל"ן</option>
                                 <option value="web_development">פיתוח אתרים</option>
+                                <option value="ai_development">פיתוח AI</option>
                                 <option value="education">הדרכות</option>
                                 <option value="consultation">ייעוץ</option>
                                 <option value="general">כללי</option>
@@ -65,6 +66,8 @@
                                                 פיתוח אתרים
                                             {% elif product.category == 'education' %}
                                                 הדרכות
+                                            {% elif product.category == 'ai_development' %}
+                                                פיתוח AI
                                             {% elif product.category == 'consultation' %}
                                                 ייעוץ
                                             {% else %}
@@ -74,10 +77,16 @@
                                         <td>
                                             {% if product.business_category == 'real_estate' %}
                                                 נדל"ן
+                                            {% elif product.business_category == 'property' %}
+                                                נכסים
                                             {% elif product.business_category == 'web_development' %}
                                                 פיתוח אתרים
+                                            {% elif product.business_category == 'technology' %}
+                                                טכנולוגיה
                                             {% elif product.business_category == 'education' %}
                                                 הדרכות
+                                            {% elif product.business_category == 'training' %}
+                                                הכשרה
                                             {% else %}
                                                 {{ product.business_category }}
                                             {% endif %}
@@ -185,6 +194,7 @@
                                     <option value="" selected disabled>בחר קטגוריה</option>
                                     <option value="real_estate">נדל"ן</option>
                                     <option value="web_development">פיתוח אתרים</option>
+                                    <option value="ai_development">פיתוח AI</option>
                                     <option value="education">הדרכות</option>
                                     <option value="consultation">ייעוץ</option>
                                     <option value="general">כללי</option>
@@ -196,8 +206,11 @@
                                 <select class="form-select" id="business_category" name="business_category" required>
                                     <option value="" selected disabled>בחר תחום עסקי</option>
                                     <option value="real_estate">נדל"ן</option>
+                                    <option value="property">נכסים</option>
                                     <option value="web_development">פיתוח אתרים</option>
+                                    <option value="technology">טכנולוגיה</option>
                                     <option value="education">הדרכות</option>
+                                    <option value="training">הכשרה</option>
                                     <option value="general">כללי</option>
                                 </select>
                             </div>
