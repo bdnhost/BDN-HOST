@@ -107,7 +107,15 @@ def register_price_quote_routes(app):
                     brand_info = {
                         'name': quote.brand.name,
                         'description': quote.brand.description,
-                        'logo': quote.brand.logo_url if hasattr(quote.brand, 'logo_url') else None
+                        'logo_url': quote.brand.logo_url,
+                        'company_name': quote.brand.company_name,
+                        'slogan': quote.brand.slogan,
+                        'about_text': quote.brand.about_text,
+                        'primary_color': quote.brand.primary_color,
+                        'secondary_color': quote.brand.secondary_color,
+                        'contact_email': quote.brand.contact_email,
+                        'contact_phone': quote.brand.contact_phone,
+                        'website_url': quote.brand.website_url
                     }
             except Exception as e:
                 logger.error(f"Error loading brand info: {str(e)}")

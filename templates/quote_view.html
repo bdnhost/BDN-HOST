@@ -26,6 +26,52 @@
             padding: 30px;
             text-align: center;
         }
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .brand-section {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        .brand-logo {
+            height: 60px;
+            width: auto;
+            border-radius: 8px;
+            background: white;
+            padding: 8px;
+        }
+        .brand-info h1 {
+            margin: 0;
+            font-size: 24px;
+            font-weight: bold;
+        }
+        .slogan {
+            margin: 5px 0 0 0;
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        .quote-details {
+            text-align: right;
+        }
+        .quote-details h2 {
+            margin: 0;
+            font-size: 28px;
+            font-weight: bold;
+        }
+        .quote-id {
+            margin: 5px 0;
+            font-size: 16px;
+            font-family: monospace;
+            background: rgba(255,255,255,0.2);
+            padding: 5px 10px;
+            border-radius: 5px;
+            display: inline-block;
+        }
         .quote-body {
             padding: 30px;
         }
@@ -113,10 +159,34 @@
                 border-bottom: 2px solid #000;
                 margin-bottom: 20px;
                 padding-bottom: 10px;
+                background: white !important;
+                color: #000 !important;
             }
-            .quote-header h1 {
-                font-size: 24pt;
-                margin-bottom: 5px;
+            .header-content {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+            }
+            .brand-logo {
+                height: 40px;
+                background: none;
+                padding: 0;
+            }
+            .brand-info h1 {
+                font-size: 20pt;
+                color: #000;
+                margin: 0;
+            }
+            .quote-details h2 {
+                font-size: 18pt;
+                color: #000;
+                margin: 0;
+            }
+            .quote-id {
+                background: none;
+                border: 1px solid #000;
+                color: #000;
+                padding: 2px 6px;
             }
             .customer-info, .quote-items, .quote-total {
                 margin-bottom: 20px;
@@ -194,30 +264,47 @@
 <body>
     <div class="quote-container">
         <!-- Header -->
-        <div class="quote-header">
-            <h1><i class="fas fa-file-invoice-dollar"></i> הצעת מחיר</h1>
-            <p class="mb-0">מספר הצעה: <strong>{{ quote.quote_id }}</strong></p>
-            {% if brand.name %}
-            <p class="mb-0"><strong>מותג:</strong> {{ brand.name }}</p>
-            {% endif %}
-            <p class="mb-0">
-                <span class="status-badge status-{{ quote.status }}">{{ quote.status_display }}</span>
-            </p>
+        <div class="quote-header" style="{% if brand.primary_color %}background: linear-gradient(135deg, {{ brand.primary_color }}, {{ brand.secondary_color or '#0056b3' }});{% endif %}">
+            <div class="header-content">
+                <div class="brand-section">
+                    {% if brand.logo_url %}
+                    <img src="{{ brand.logo_url }}" alt="לוגו" class="brand-logo">
+                    {% endif %}
+                    <div class="brand-info">
+                        <h1>{{ brand.company_name or brand.name }}</h1>
+                        {% if brand.slogan %}
+                        <p class="slogan">{{ brand.slogan }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="quote-details">
+                    <h2>הצעת מחיר</h2>
+                    <p class="quote-id">{{ quote.quote_id }}</p>
+                    <span class="status-badge status-{{ quote.status }}">{{ quote.status_display }}</span>
+                </div>
+            </div>
         </div>
 
         <!-- Body -->
         <div class="quote-body">
-            <!-- Brand Information -->
-            {% if brand.name %}
+            <!-- Company Information -->
+            {% if brand.contact_email or brand.contact_phone or brand.website_url %}
             <div class="customer-info">
-                <h4><i class="fas fa-building"></i> מידע על המותג</h4>
+                <h4><i class="fas fa-building"></i> פרטי החברה</h4>
                 <div class="row">
-                    <div class="col-md-12">
-                        <strong>שם המותג:</strong> {{ brand.name }}
+                    {% if brand.contact_email %}
+                    <div class="col-md-6">
+                        <strong>אימייל:</strong> {{ brand.contact_email }}
                     </div>
-                    {% if brand.description %}
+                    {% endif %}
+                    {% if brand.contact_phone %}
+                    <div class="col-md-6">
+                        <strong>טלפון:</strong> {{ brand.contact_phone }}
+                    </div>
+                    {% endif %}
+                    {% if brand.website_url %}
                     <div class="col-md-12 mt-2">
-                        <strong>תיאור:</strong> {{ brand.description }}
+                        <strong>אתר אינטרנט:</strong> <a href="{{ brand.website_url }}" target="_blank">{{ brand.website_url }}</a>
                     </div>
                     {% endif %}
                 </div>
