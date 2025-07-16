@@ -204,7 +204,7 @@ This integration significantly enhances the system's automation capabilities and
 
 The system is designed for high availability and scalability, with robust error handling and monitoring capabilities. The architecture supports both manual message management and automated campaign execution, making it suitable for businesses of various sizes.
 
-## Real-time Notification System (Added 2025-07-15)
+## Real-time Notification System (Added 2025-07-15, Updated 2025-07-16)
 
 ### Overview
 A comprehensive real-time notification system that provides visual and audio alerts for incoming SMS messages directly in the dashboard navigation menu.
@@ -242,7 +242,21 @@ A comprehensive real-time notification system that provides visual and audio ale
 6. Audio alert plays to notify user of new message
 7. User clicks indicator → counter resets and navigates to dashboard
 
-This system provides immediate visual feedback for incoming messages and ensures users never miss important communications.
+### Current Status (2025-07-16)
+- **Notification system works correctly** for detecting new messages
+- **API endpoint fixed** - removed authentication requirement from `/api/messages/recent`
+- **Debugging enhanced** with detailed console logs
+- **Redirect functionality** correctly navigates to messages page
+- **Issue identified**: Real SMS messages from external phones stopped arriving after message ID 347
+- **Root cause**: Standalone webhook server on port 5555 keeps crashing/stopping
+- **Current solution**: Emergency webhook endpoint `/sms` on port 5000 works for testing
+
+### Technical Issues
+- **Webhook Server Instability**: Standalone webhook server on port 5555 cannot maintain connection
+- **Real SMS Reception**: External SMS messages from actual phones not being received
+- **Last Real Message**: Message ID 347 was the last authentic incoming message
+
+This system provides immediate visual feedback for incoming messages and ensures users never miss important communications when messages are properly received.
 
 ## Campaign JSON Data Handling Fix (Added 2025-07-15)
 
