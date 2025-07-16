@@ -174,7 +174,7 @@ def register_price_quote_routes(app):
             logger.error(f"Error declining quote {quote_id}: {str(e)}")
             return jsonify({'success': False, 'message': f'שגיאה בדחיית הצעת המחיר: {str(e)}'})
     
-    @app.route('/quote/<quote_id>/accept', methods=['POST'])
+    @app.route('/quote/<quote_id>/accept', methods=['GET', 'POST'])
     def accept_quote(quote_id):
         """
         אישור הצעת מחיר
@@ -194,10 +194,13 @@ def register_price_quote_routes(app):
             
             # בדיקת סטטוס
             if quote.status in ['accepted', 'rejected']:
+                # עבור בקשת GET, הפנה לדף הצעת המחיר עם הודעה
+                if request.method == 'GET':
+                    return redirect(url_for('view_price_quote', quote_id=quote_id))
                 return jsonify({'success': False, 'message': 'הצעת המחיר כבר טופלה'})
             
             # קבלת הערות מהלקוח
-            notes = request.form.get('notes', '').strip()
+            notes = request.form.get('notes', '').strip() if request.method == 'POST' else ''
             
             # עדכון סטטוס להצעה מאושרת
             quote.status = 'accepted'
@@ -233,6 +236,10 @@ def register_price_quote_routes(app):
             )
             
             logger.info(f"הצעת מחיר {quote_id} אושרה על ידי הלקוח")
+            
+            # עבור בקשת GET, הפנה לדף הצעת המחיר עם הודעת הצלחה
+            if request.method == 'GET':
+                return redirect(url_for('view_price_quote', quote_id=quote_id))
             
             return jsonify({
                 'success': True, 
@@ -352,7 +359,7 @@ def register_price_quote_routes(app):
             db.session.rollback()
             return jsonify({'success': False, 'message': 'שגיאה בהמרת הצעת המחיר להזמנה'})
     
-    @app.route('/quote/<quote_id>/reject', methods=['POST'])
+    @app.route('/quote/<quote_id>/reject', methods=['GET', 'POST'])
     def reject_quote(quote_id):
         """
         דחיית הצעת מחיר
@@ -372,10 +379,13 @@ def register_price_quote_routes(app):
             
             # בדיקת סטטוס
             if quote.status in ['accepted', 'rejected']:
+                # עבור בקשת GET, הפנה לדף הצעת המחיר עם הודעה
+                if request.method == 'GET':
+                    return redirect(url_for('view_price_quote', quote_id=quote_id))
                 return jsonify({'success': False, 'message': 'הצעת המחיר כבר טופלה'})
             
             # קבלת הערות מהלקוח
-            notes = request.form.get('notes', '').strip()
+            notes = request.form.get('notes', '').strip() if request.method == 'POST' else ''
             
             # עדכון סטטוס להצעה נדחתה
             quote.status = 'rejected'
@@ -409,6 +419,10 @@ def register_price_quote_routes(app):
             )
             
             logger.info(f"הצעת מחיר {quote_id} נדחתה על ידי הלקוח")
+            
+            # עבור בקשת GET, הפנה לדף הצעת המחיר עם הודעת הצלחה
+            if request.method == 'GET':
+                return redirect(url_for('view_price_quote', quote_id=quote_id))
             
             return jsonify({
                 'success': True, 

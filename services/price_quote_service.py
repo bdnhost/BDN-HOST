@@ -488,6 +488,11 @@ class PriceQuoteService:
             elif quote.lead:
                 customer_name = quote.lead.name
             
+            # יצירת קישורים לאישור ודחיית הצעת המחיר
+            base_url = quote_link.split('/quote/')[0]
+            approve_link = f"{base_url}/quote/{quote.quote_id}/accept"
+            decline_link = f"{base_url}/quote/{quote.quote_id}/reject"
+            
             message_content = f"""
 שלום {customer_name}!
 
@@ -498,6 +503,12 @@ class PriceQuoteService:
 
 👀 לצפיה בהצעה המלאה:
 {quote_link}
+
+✅ לאישור ההצעה:
+{approve_link}
+
+❌ לדחיית ההצעה:
+{decline_link}
 
 ההצעה כוללת פירוט מלא של כל השירותים והעלויות.
 
