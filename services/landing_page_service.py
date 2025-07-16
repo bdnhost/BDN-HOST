@@ -156,6 +156,7 @@ class LandingPageService:
             template_html = LandingPageService._get_template_html(landing_page)
             
             # Render template with landing page data
+            from jinja2 import Template
             template = Template(template_html)
             rendered_html = template.render(
                 page=landing_page,
@@ -167,6 +168,8 @@ class LandingPageService:
             
         except Exception as e:
             logger.error(f"Error rendering landing page {slug}: {str(e)}")
+            import traceback
+            traceback.print_exc()
             return None
     
     @staticmethod
@@ -614,7 +617,7 @@ class LandingPageService:
     </form>
 
     <footer>
-      © {{ "now"|strftime("%Y") }} {{ brand.name }} | כל הזכויות שמורות
+      © 2025 {{ brand.name }} | כל הזכויות שמורות
     </footer>
   </div>
 </body>
