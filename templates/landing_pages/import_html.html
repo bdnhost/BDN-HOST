@@ -1,0 +1,226 @@
+{% extends 'layout.html' %}
+
+{% block title %}ייבוא דף HTML - דפי נחיתה{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3">ייבוא דף HTML</h1>
+                <a href="{{ url_for('landing_pages.landing_pages_list') }}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-right"></i> חזרה לרשימה
+                </a>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-file-import"></i> ייבוא תוכן HTML או Markdown
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <!-- HTML Import Form -->
+                            <div class="card mb-4">
+                                <div class="card-header">
+                                    <h6 class="card-title mb-0">
+                                        <i class="fab fa-html5"></i> ייבוא HTML
+                                    </h6>
+                                </div>
+                                <div class="card-body">
+                                    <form id="htmlImportForm">
+                                        <div class="mb-3">
+                                            <label for="html_brand_id" class="form-label">מותג</label>
+                                            <select class="form-select" id="html_brand_id" name="brand_id" required>
+                                                <option value="">בחר מותג</option>
+                                                {% for brand in brands %}
+                                                <option value="{{ brand.id }}">{{ brand.name }}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </div>
+                                        
+                                        <div class="mb-3">
+                                            <label for="html_title" class="form-label">כותרת הדף (אופציונלי)</label>
+                                            <input type="text" class="form-control" id="html_title" name="title" placeholder="יחולץ מה-HTML אם לא יוזן">
+                                        </div>
+                                        
+                                        <div class="mb-3">
+                                            <label for="html_slug" class="form-label">כתובת URL (אופציונלי)</label>
+                                            <input type="text" class="form-control" id="html_slug" name="slug" placeholder="יווצר אוטומטית מהכותרת">
+                                            <div class="form-text">רק אותיות באנגלית, מספרים ומקפים</div>
+                                        </div>
+                                        
+                                        <div class="mb-3">
+                                            <label for="html_content" class="form-label">תוכן HTML</label>
+                                            <textarea class="form-control" id="html_content" name="html_content" rows="10" required placeholder="הדבק כאן את קוד ה-HTML שלך..."></textarea>
+                                        </div>
+                                        
+                                        <button type="submit" class="btn btn-primary">
+                                            <i class="fas fa-upload"></i> ייבא HTML
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <!-- Markdown Import Form -->
+                            <div class="card mb-4">
+                                <div class="card-header">
+                                    <h6 class="card-title mb-0">
+                                        <i class="fab fa-markdown"></i> ייבוא Markdown
+                                    </h6>
+                                </div>
+                                <div class="card-body">
+                                    <form id="markdownImportForm">
+                                        <div class="mb-3">
+                                            <label for="md_brand_id" class="form-label">מותג</label>
+                                            <select class="form-select" id="md_brand_id" name="brand_id" required>
+                                                <option value="">בחר מותג</option>
+                                                {% for brand in brands %}
+                                                <option value="{{ brand.id }}">{{ brand.name }}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </div>
+                                        
+                                        <div class="mb-3">
+                                            <label for="md_title" class="form-label">כותרת הדף (אופציונלי)</label>
+                                            <input type="text" class="form-control" id="md_title" name="title" placeholder="יחולץ מה-Markdown אם לא יוזן">
+                                        </div>
+                                        
+                                        <div class="mb-3">
+                                            <label for="md_slug" class="form-label">כתובת URL (אופציונלי)</label>
+                                            <input type="text" class="form-control" id="md_slug" name="slug" placeholder="יווצר אוטומטית מהכותרת">
+                                            <div class="form-text">רק אותיות באנגלית, מספרים ומקפים</div>
+                                        </div>
+                                        
+                                        <div class="mb-3">
+                                            <label for="markdown_content" class="form-label">תוכן Markdown</label>
+                                            <textarea class="form-control" id="markdown_content" name="markdown_content" rows="10" required placeholder="הדבק כאן את תוכן ה-Markdown שלך..."></textarea>
+                                        </div>
+                                        
+                                        <button type="submit" class="btn btn-success">
+                                            <i class="fas fa-upload"></i> ייבא Markdown
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Instructions -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h6 class="card-title mb-0">
+                        <i class="fas fa-info-circle"></i> הוראות שימוש
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>ייבוא HTML</h6>
+                            <ul>
+                                <li>ניתן להדביק קוד HTML מלא או חלקי</li>
+                                <li>המערכת תחלץ אוטומטית כותרת, תיאור ומטא נתונים</li>
+                                <li>התוכן יותאם לעיצוב דפי הנחיתה</li>
+                                <li>תתווסף אוטומטית טופס יצירת קשר</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>ייבוא Markdown</h6>
+                            <ul>
+                                <li>השתמש בפורמט Markdown סטנדרטי</li>
+                                <li>הכותרות יוכרו אוטומטית (#, ##, ###)</li>
+                                <li>המערכת תמיר ל-HTML ותתאים לעיצוב</li>
+                                <li>תמיכה בקישורים, הדגשות וכו'</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // HTML Import Form
+    document.getElementById('htmlImportForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const formData = new FormData(this);
+        const submitBtn = this.querySelector('button[type="submit"]');
+        const originalText = submitBtn.innerHTML;
+        
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> מייבא...';
+        submitBtn.disabled = true;
+        
+        fetch('/api/import-html', {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('דף הנחיתה נוצר בהצלחה!');
+                // Redirect to preview
+                window.open(data.preview_url, '_blank');
+                // Reset form
+                this.reset();
+            } else {
+                alert('שגיאה: ' + data.error);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('שגיאה בייבוא התוכן');
+        })
+        .finally(() => {
+            submitBtn.innerHTML = originalText;
+            submitBtn.disabled = false;
+        });
+    });
+    
+    // Markdown Import Form
+    document.getElementById('markdownImportForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const formData = new FormData(this);
+        const submitBtn = this.querySelector('button[type="submit"]');
+        const originalText = submitBtn.innerHTML;
+        
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> מייבא...';
+        submitBtn.disabled = true;
+        
+        fetch('/api/import-markdown', {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('דף הנחיתה נוצר בהצלחה!');
+                // Redirect to preview
+                window.open(data.preview_url, '_blank');
+                // Reset form
+                this.reset();
+            } else {
+                alert('שגיאה: ' + data.error);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('שגיאה בייבוא התוכן');
+        })
+        .finally(() => {
+            submitBtn.innerHTML = originalText;
+            submitBtn.disabled = false;
+        });
+    });
+});
+</script>
+{% endblock %}

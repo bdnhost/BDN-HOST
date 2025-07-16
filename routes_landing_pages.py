@@ -11,6 +11,7 @@ from app import db
 from models import Brand
 from models_landing_pages import LandingPage, LandingPageSubmission, LandingPageTemplate, LandingPageStatus
 from services.landing_page_service import LandingPageService
+from services.html_import_service import HTMLImportService
 from datetime import datetime
 import logging
 
@@ -303,6 +304,82 @@ def get_landing_page_analytics(page_id):
     except Exception as e:
         logger.error(f"Error getting landing page analytics: {str(e)}")
         return jsonify({'error': 'שגיאה בטעינת נתונים'}), 500
+
+
+@landing_pages_bp.route('/import-html')
+@login_required
+def import_html_form():
+    """Show HTML import form"""
+    brands = Brand.query.all()
+    return render_template('landing_pages/import_html.html', brands=brands)
+
+
+@landing_pages_bp.route('/api/import-html', methods=['POST'])
+@login_required
+def import_html_content():
+    """Import HTML content and create landing page"""
+    try:
+        brand_id = request.form.get('brand_id')
+        html_content = request.form.get('html_content')
+        title = request.form.get('title')
+        slug = request.form.get('slug')
+        
+        if not brand_id or not html_content:
+            return jsonify({'error': 'נדרש מותג ותוכן HTML'}), 400
+        
+        # Import HTML content
+        landing_page = HTMLImportService.import_html_content(
+            brand_id=int(brand_id),
+            html_content=html_content,
+            title=title,
+            slug=slug
+        )
+        
+        return jsonify({
+            'success': True,
+            'message': 'דף הנחיתה נוצר בהצלחה מתוכן HTML',
+            'landing_page_id': landing_page.id,
+            'slug': landing_page.slug,
+            'preview_url': f'/lp/{landing_page.slug}'
+        })
+        
+    except Exception as e:
+        logger.error(f"Error importing HTML content: {str(e)}")
+        return jsonify({'error': f'שגיאה בייבוא התוכן: {str(e)}'}), 500
+
+
+@landing_pages_bp.route('/api/import-markdown', methods=['POST'])
+@login_required
+def import_markdown_content():
+    """Import Markdown content and create landing page"""
+    try:
+        brand_id = request.form.get('brand_id')
+        markdown_content = request.form.get('markdown_content')
+        title = request.form.get('title')
+        slug = request.form.get('slug')
+        
+        if not brand_id or not markdown_content:
+            return jsonify({'error': 'נדרש מותג ותוכן Markdown'}), 400
+        
+        # Import Markdown content
+        landing_page = HTMLImportService.import_markdown_content(
+            brand_id=int(brand_id),
+            markdown_content=markdown_content,
+            title=title,
+            slug=slug
+        )
+        
+        return jsonify({
+            'success': True,
+            'message': 'דף הנחיתה נוצר בהצלחה מתוכן Markdown',
+            'landing_page_id': landing_page.id,
+            'slug': landing_page.slug,
+            'preview_url': f'/lp/{landing_page.slug}'
+        })
+        
+    except Exception as e:
+        logger.error(f"Error importing Markdown content: {str(e)}")
+        return jsonify({'error': f'שגיאה בייבוא התוכן: {str(e)}'}), 500
 
 
 @landing_pages_bp.route('/api/brands/<int:brand_id>/auto-generate-landing-page', methods=['POST'])
