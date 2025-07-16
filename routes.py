@@ -4148,7 +4148,6 @@ def register_routes(app):
             }), 500
 
     @app.route('/api/messages/recent', methods=['GET'])
-    @login_required
     def get_recent_messages():
         """Get recent messages for notification polling"""
         try:
