@@ -232,35 +232,54 @@ def register_routes(app):
         if auto_response_setting:
             auto_response_enabled = auto_response_setting.value.lower() in ('true', '1', 't')
         
-        # Get statistics for new modules
-        active_quotes = PriceQuote.query.filter(PriceQuote.status.in_(['pending', 'sent'])).count()
-        pending_orders = Order.query.filter_by(status='pending').count()
-        total_products = Product.query.filter_by(is_active=True).count()
-        
-        # Get upcoming appointments (next 7 days)
+        # Get comprehensive statistics for dashboard
         from datetime import datetime, timedelta
+        
+        # Messages statistics
+        total_messages = Message.query.count()
+        unread_messages = Message.query.filter_by(is_read=False).count()
+        recent_messages_count = Message.query.filter(
+            Message.sent_at >= datetime.now() - timedelta(days=7)
+        ).count()
+        
+        # Leads statistics
+        total_leads = Lead.query.count()
+        new_leads = Lead.query.filter_by(status='new').count()
+        recent_leads_count = Lead.query.filter(
+            Lead.created_at >= datetime.now() - timedelta(days=7)
+        ).count()
+        
+        # Campaigns statistics
+        active_campaigns = Campaign.query.filter_by(status='active').all()
+        total_campaigns = Campaign.query.count()
+        
+        # Quote statistics
+        active_quotes = PriceQuote.query.filter(PriceQuote.status.in_(['pending', 'sent'])).count()
+        total_quotes = PriceQuote.query.count()
+        
+        # Order statistics
+        pending_orders = Order.query.filter_by(status='pending').count()
+        total_orders = Order.query.count()
+        
+        # Product and brand statistics
+        total_products = Product.query.filter_by(is_active=True).count()
+        total_brands = Brand.query.filter_by(is_active=True).count()
+        
+        # Appointments statistics
         next_week = datetime.now() + timedelta(days=7)
         upcoming_appointments = Appointment.query.filter(
             Appointment.start_time >= datetime.now(),
             Appointment.start_time <= next_week,
             Appointment.status.in_(['scheduled', 'confirmed'])
         ).count()
+        total_appointments = Appointment.query.count()
         
-        # Get active campaigns
-        active_campaigns = Campaign.query.filter_by(status='active').limit(3).all()
+        # Template statistics
+        active_templates = Template.query.filter_by(is_active=True).count()
         
-        # Get brand statistics
-        total_brands = Brand.query.filter_by(is_active=True).count()
-        
-        # Get recent message statistics
-        recent_messages_count = Message.query.filter(
-            Message.sent_at >= datetime.now() - timedelta(days=7)
-        ).count()
-        
-        # Get lead conversion stats
-        recent_leads_count = Lead.query.filter(
-            Lead.created_at >= datetime.now() - timedelta(days=7)
-        ).count()
+        # Landing page statistics
+        from models_landing_pages import LandingPage
+        total_landing_pages = LandingPage.query.filter_by(status='PUBLISHED').count()
         
         return render_template(
             'dashboard.html', 
@@ -271,14 +290,34 @@ def register_routes(app):
             total_numbers=total_numbers,
             templates=templates,
             auto_response_enabled=auto_response_enabled,
-            active_quotes=active_quotes,
-            pending_orders=pending_orders,
-            upcoming_appointments=upcoming_appointments,
-            total_products=total_products,
-            active_campaigns=active_campaigns,
-            total_brands=total_brands,
+            
+            # Updated comprehensive statistics
+            total_messages=total_messages,
+            unread_messages=unread_messages,
             recent_messages_count=recent_messages_count,
+            
+            total_leads=total_leads,
+            new_leads=new_leads,
             recent_leads_count=recent_leads_count,
+            
+            active_campaigns=active_campaigns,
+            total_campaigns=total_campaigns,
+            
+            active_quotes=active_quotes,
+            total_quotes=total_quotes,
+            
+            pending_orders=pending_orders,
+            total_orders=total_orders,
+            
+            total_products=total_products,
+            total_brands=total_brands,
+            
+            upcoming_appointments=upcoming_appointments,
+            total_appointments=total_appointments,
+            
+            active_templates=active_templates,
+            total_landing_pages=total_landing_pages,
+            
             today=today
         )
     
