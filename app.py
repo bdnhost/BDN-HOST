@@ -441,7 +441,7 @@ with app.app_context():
         Periodically ping our own application to keep it alive on Replit
         This prevents the app from hibernating and missing webhook calls
         """
-        base_url = os.environ.get("APP_BASE_URL", "https://ai-message-analytics-yaaqovb.replit.app")
+        base_url = os.environ.get("APP_BASE_URL", "https://3a34dfb4-303b-416e-974e-c7b867296333-00-328f3yh68mqi4.spock.replit.dev")
         ping_interval = int(os.environ.get("PING_INTERVAL_SECONDS", 120))  # 2 minutes by default
         
         while True:

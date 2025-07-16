@@ -453,7 +453,8 @@ class PriceQuoteService:
             לינק לצפיה בהצעת המחיר
         """
         # יצירת לינק לצפיה בהצעת המחיר
-        base_url = "https://ai-message-analytics-yaaqovb.replit.app"
+        import os
+        base_url = os.environ.get("APP_BASE_URL", "https://3a34dfb4-303b-416e-974e-c7b867296333-00-328f3yh68mqi4.spock.replit.dev")
         return f"{base_url}/quote/{quote_id}"
     
     def send_quote_notification(self, quote_id: str) -> bool:

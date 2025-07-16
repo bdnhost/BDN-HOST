@@ -127,25 +127,35 @@ def get_auto_response(message_content, analysis=None, ticket_id=None):
                         # Get quote details for personalized response
                         quote = quote_service.get_quote_by_id(quote_id)
                         if quote:
-                            # Create personalized response with quote details
+                            # Generate the base URL
+                            import os
+                            base_url = os.environ.get("APP_BASE_URL", "https://3a34dfb4-303b-416e-974e-c7b867296333-00-328f3yh68mqi4.spock.replit.dev")
+                            
+                            # Create personalized response with ALL quote links
                             personalized_response = f"""הכנתי עבורך הצעת מחיר מותאמת אישית 📋
 
 💰 סה"כ: {quote.total_amount:,} {quote.currency}
 ⏰ תוקף ההצעה: {quote.valid_until.strftime('%d/%m/%Y')}
 
 👀 לצפיה בהצעה המלאה:
-https://3a34dfb4-303b-416e-974e-c7b867296333-00-328f3yh68mqi4.spock.replit.dev/quote/{quote_id}
+{base_url}/quote/{quote_id}
+
+✅ לאישור ההצעה:
+{base_url}/quote/{quote_id}/accept
+
+❌ לדחיית ההצעה:
+{base_url}/quote/{quote_id}/reject
 
 ההצעה כוללת פירוט מלא של כל השירותים והעלויות.
 
 יש לך שאלות? אשמח לעזור! 😊"""
                             
-                            # Send the quote notification
-                            sent_notification = quote_service.send_quote_notification(quote_id)
-                            if sent_notification:
-                                logger.info(f"הודעת הצעת מחיר נשלחה בהצלחה עבור {quote_id}")
-                            else:
-                                logger.error(f"שליחת הודעת הצעת מחיר נכשלה עבור {quote_id}")
+                            # Mark quote as sent
+                            quote.status = 'sent'
+                            quote.sent_at = datetime.now()
+                            db.session.commit()
+                            
+                            logger.info(f"הודעת הצעת מחיר נשלחה בהצלחה עבור {quote_id}")
                             
                             return personalized_response
                         else:
