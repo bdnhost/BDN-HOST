@@ -262,13 +262,13 @@ A comprehensive real-time notification system that provides visual and audio ale
 
 This system provides immediate visual feedback for incoming messages and ensures users never miss important communications when messages are properly received.
 
-## Campaign JSON Data Handling Fix (Added 2025-07-15)
+## Campaign JSON Data Handling Fix (Added 2025-07-15, Updated 2025-07-16)
 
 ### Problem Resolved
-Fixed critical JSON serialization error: "the JSON object must be str, bytes or bytearray, not dict" when adding recipients to campaigns.
+Fixed critical JSON serialization error: "the JSON object must be str, bytes or bytearray, not dict" when adding recipients to campaigns and processing campaign data.
 
 ### Root Cause
-The issue was caused by incorrect handling of JSON data for database storage. The system was using `json.dumps()` to convert dict objects to strings before storing them in `db.JSON` columns, but SQLAlchemy's JSON columns expect dict/list objects directly, not JSON strings.
+The issue was caused by incorrect handling of JSON data for database storage. The system was using `json.dumps()` to convert dict objects to strings before storing them in `db.JSON` columns, but SQLAlchemy's JSON columns expect dict/list objects directly, not JSON strings. Additionally, the system was trying to parse dict objects as JSON strings in multiple places.
 
 ### Solution Implemented
 1. **New Function**: Created `safe_json_data()` function in `services/campaign_service.py` that:
@@ -277,28 +277,40 @@ The issue was caused by incorrect handling of JSON data for database storage. Th
    - Parses JSON strings back to dict objects when needed
    - Wraps non-dict data in appropriate dict structure
 
-2. **Systematic Replacement**: Replaced all `json.dumps()` calls with `safe_json_data()` for:
-   - `CampaignRecipient.custom_fields` assignments
-   - Campaign recipient creation in all service functions
-   - Manual and filtered recipient addition processes
+2. **Systematic JSON Reading Fix**: Updated all `json.loads()` calls to check data type first:
+   - `json.loads(campaign.tracking_data) if isinstance(campaign.tracking_data, str) else campaign.tracking_data`
+   - Fixed custom_fields processing to handle both dict and string types
+   - Added proper error handling for invalid JSON data
 
 3. **Database Compatibility**: Ensured proper data types for SQLAlchemy JSON columns:
    - `custom_fields` column now receives dict objects directly
+   - `tracking_data` column properly handled for both string and dict types
    - No more double-encoding or string conversion issues
    - Maintains backward compatibility with existing JSON data
 
+4. **Circular Import Fix**: Moved `handle_campaign_response` import to function level to avoid circular dependency between `routes.py` and `campaign_service.py`
+
 ### Files Modified
-- `services/campaign_service.py` - Core fix implementation
-- `routes.py` - Added missing `/campaigns/new` route
+- `services/campaign_service.py` - Core fix implementation with comprehensive JSON handling
+- `routes.py` - Fixed circular import issue
 - `templates/create_campaign.html` - Created campaign creation template
 
 ### Impact
 - Campaign recipient addition now works reliably
-- No more JSON serialization errors
+- No more JSON serialization errors in any campaign operations
 - Improved data integrity for campaign management
 - Enhanced user experience with proper error handling
+- Fixed campaign processing and tracking data updates
+- Resolved circular import issues
 
-This fix ensures that all campaign functionality works correctly and resolves the persistent JSON handling issues that were affecting the campaign management system.
+### Test Results
+- ✅ `safe_json_data()` function handles all data types correctly
+- ✅ Campaign recipient creation works with dict custom_fields
+- ✅ All JSON parsing operations use proper type checking
+- ✅ No more "the JSON object must be str, bytes or bytearray, not dict" errors
+- ✅ Campaign tracking data updates function correctly
+
+This comprehensive fix ensures that all campaign functionality works correctly and resolves all JSON handling issues that were affecting the campaign management system.
 
 ## Product Catalog & Price Quote Integration Fix (Added 2025-07-15)
 

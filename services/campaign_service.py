@@ -229,7 +229,7 @@ def add_recipients_by_filter(campaign_id, audience_filter):
             recipients_added += 1
     
     # Update campaign tracking data
-    tracking_data = json.loads(campaign.tracking_data)
+    tracking_data = json.loads(campaign.tracking_data) if isinstance(campaign.tracking_data, str) else campaign.tracking_data if isinstance(campaign.tracking_data, str) else campaign.tracking_data
     tracking_data['total_recipients'] = recipients_added
     campaign.tracking_data = json.dumps(tracking_data)
     
@@ -286,13 +286,13 @@ def add_individual_recipients(campaign_id, phone_numbers, custom_fields=None):
                 customer_id=customer.id if customer else None,
                 status='pending',
                 current_sequence=0,
-                custom_fields=safe_json_data(custom_fields.get(number, {})) if custom_fields and isinstance(custom_fields, dict) else None
+                custom_fields=safe_json_data(custom_fields.get(number, {})) if custom_fields and isinstance(custom_fields, dict) else safe_json_data({})
             )
             db.session.add(recipient)
             recipients_added += 1
     
     # Update campaign tracking data
-    tracking_data = json.loads(campaign.tracking_data)
+    tracking_data = json.loads(campaign.tracking_data) if isinstance(campaign.tracking_data, str) else campaign.tracking_data if isinstance(campaign.tracking_data, str) else campaign.tracking_data
     tracking_data['total_recipients'] += recipients_added
     campaign.tracking_data = json.dumps(tracking_data)
     
@@ -473,9 +473,15 @@ def process_campaigns():
             # Add recipient's custom fields to context
             if recipient.custom_fields:
                 try:
-                    context.update(json.loads(recipient.custom_fields))
-                except:
-                    logger.error(f"Invalid custom fields for recipient {recipient.id}")
+                    # Handle both dict and string custom fields
+                    if isinstance(recipient.custom_fields, dict):
+                        context.update(recipient.custom_fields)
+                    elif isinstance(recipient.custom_fields, str):
+                        context.update(json.loads(recipient.custom_fields))
+                    else:
+                        logger.warning(f"Unexpected custom_fields type for recipient {recipient.id}: {type(recipient.custom_fields)}")
+                except Exception as e:
+                    logger.error(f"Invalid custom fields for recipient {recipient.id}: {str(e)}")
             
             # Add lead or customer data to context
             if recipient.lead_id:
@@ -535,7 +541,7 @@ def process_campaigns():
                     recipient.status = 'completed'
                 
                 # Update campaign tracking data
-                tracking_data = json.loads(campaign.tracking_data)
+                tracking_data = json.loads(campaign.tracking_data) if isinstance(campaign.tracking_data, str) else campaign.tracking_data
                 tracking_data['messages_sent'] += 1
                 campaign.tracking_data = json.dumps(tracking_data)
                 
@@ -562,7 +568,7 @@ def get_campaign_stats(campaign_id):
         return None
     
     # Get tracking data
-    stats = json.loads(campaign.tracking_data) if campaign.tracking_data else {}
+    stats = json.loads(campaign.tracking_data) if isinstance(campaign.tracking_data, str) else campaign.tracking_data if campaign.tracking_data else {}
     
     # Count recipients by status
     recipients = CampaignRecipient.query.filter_by(campaign_id=campaign_id).all()
@@ -706,7 +712,7 @@ def add_filtered_recipients_to_campaign(campaign_id, recipient_type='leads', bus
         added_count += 1
     
     # Update campaign tracking data
-    tracking_data = json.loads(campaign.tracking_data) if campaign.tracking_data else {}
+    tracking_data = json.loads(campaign.tracking_data) if isinstance(campaign.tracking_data, str) else campaign.tracking_data if campaign.tracking_data else {}
     tracking_data['total_recipients'] = tracking_data.get('total_recipients', 0) + added_count
     campaign.tracking_data = json.dumps(tracking_data)
     
@@ -802,7 +808,7 @@ def add_manual_recipients_to_campaign(campaign_id, phone_numbers, custom_fields=
         added_count += 1
     
     # Update campaign tracking data
-    tracking_data = json.loads(campaign.tracking_data) if campaign.tracking_data else {}
+    tracking_data = json.loads(campaign.tracking_data) if isinstance(campaign.tracking_data, str) else campaign.tracking_data if campaign.tracking_data else {}
     tracking_data['total_recipients'] = tracking_data.get('total_recipients', 0) + added_count
     campaign.tracking_data = json.dumps(tracking_data)
     
@@ -861,7 +867,7 @@ def run_campaign_batch(campaign, batch_size=None):
     
     try:
         # Parse the tracking data
-        tracking_data = json.loads(campaign.tracking_data) if isinstance(campaign.tracking_data, str) else campaign.tracking_data
+        tracking_data = json.loads(campaign.tracking_data) if isinstance(campaign.tracking_data, str) else campaign.tracking_data if isinstance(campaign.tracking_data, str) else campaign.tracking_data
     except (json.JSONDecodeError, TypeError):
         tracking_data = {
             "messages_sent": 0,
@@ -1029,7 +1035,7 @@ def handle_campaign_response(message):
             campaign = Campaign.query.get(recipient.campaign_id)
             if campaign:
                 try:
-                    tracking_data = json.loads(campaign.tracking_data) if isinstance(campaign.tracking_data, str) else campaign.tracking_data
+                    tracking_data = json.loads(campaign.tracking_data) if isinstance(campaign.tracking_data, str) else campaign.tracking_data if isinstance(campaign.tracking_data, str) else campaign.tracking_data
                     tracking_data['responses_received'] = tracking_data.get('responses_received', 0) + 1
                     
                     # Calculate response rate
@@ -1194,7 +1200,7 @@ def add_recipient_to_campaign_by_type(campaign_type, lead_id=None, customer_id=N
         db.session.add(recipient)
         
         # Update campaign tracking data
-        tracking_data = json.loads(campaign.tracking_data) if campaign.tracking_data else {}
+        tracking_data = json.loads(campaign.tracking_data) if isinstance(campaign.tracking_data, str) else campaign.tracking_data if campaign.tracking_data else {}
         tracking_data['total_recipients'] = tracking_data.get('total_recipients', 0) + 1
         campaign.tracking_data = json.dumps(tracking_data)
         
