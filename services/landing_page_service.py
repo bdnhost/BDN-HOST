@@ -493,6 +493,32 @@ class LandingPageService:
       transform: translateY(-2px);
     }
 
+    .contact-info {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 20px;
+      border-radius: 12px;
+      margin-bottom: 30px;
+      text-align: right;
+    }
+
+    .contact-info p {
+      margin: 10px 0;
+      font-size: 16px;
+    }
+
+    .contact-info a {
+      color: #fff;
+      text-decoration: underline;
+    }
+
+    .slogan {
+      font-size: 20px;
+      font-style: italic;
+      color: #f0f0f0;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
     .features-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
@@ -581,7 +607,9 @@ class LandingPageService:
 </head>
 <body>
   <div class="container">
-    {% if page.hero_image_url %}
+    {% if brand.logo_url %}
+    <img src="{{ brand.logo_url }}" alt="{{ brand.name }} Logo" class="logo" />
+    {% elif page.hero_image_url %}
     <img src="{{ page.hero_image_url }}" alt="{{ brand.name }} Logo" class="logo" />
     {% else %}
     <img src="https://via.placeholder.com/140x140?text={{ brand.name }}" alt="{{ brand.name }} Logo" class="logo" />
@@ -593,7 +621,26 @@ class LandingPageService:
     <h2>{{ page.subtitle }}</h2>
     {% endif %}
     
+    {% if brand.slogan %}
+    <p class="slogan">{{ brand.slogan }}</p>
+    {% endif %}
+    
     <p>{{ page.description }}</p>
+
+    {% if brand.contact_phone %}
+    <div class="contact-info">
+      <p><strong>📞 טלפון:</strong> {{ brand.contact_phone }}</p>
+      {% if brand.contact_email %}
+      <p><strong>✉️ אימייל:</strong> {{ brand.contact_email }}</p>
+      {% endif %}
+      {% if brand.website_url %}
+      <p><strong>🌐 אתר:</strong> <a href="{{ brand.website_url }}" target="_blank">{{ brand.website_url }}</a></p>
+      {% endif %}
+      {% if brand.address_line1 %}
+      <p><strong>📍 כתובת:</strong> {{ brand.address_line1 }}{% if brand.city %}, {{ brand.city }}{% endif %}</p>
+      {% endif %}
+    </div>
+    {% endif %}
 
     <a href="{{ sms_link }}" class="sms-button">📩 {{ page.cta_text }}</a>
 
