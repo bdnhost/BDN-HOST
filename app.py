@@ -113,8 +113,9 @@ with app.app_context():
     register_price_quote_routes(app)
     
     # Register landing page routes
-    from routes_landing_pages import register_landing_page_routes
-    register_landing_page_routes(app)
+    from routes_landing_pages import landing_pages_bp
+    app.register_blueprint(landing_pages_bp, url_prefix='/admin')
+    logger.info("Landing page routes registered")
     register_direct_webhook(app)  # רישום נתיב ה-webhook עבור SMS4FREE
     register_sms4free_webhook(app)  # רישום נתיב מיוחד עבור SMS4FREE
     register_landing_routes(app)  # רישום נתיבי API לטפסים מדפי נחיתה

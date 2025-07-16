@@ -262,6 +262,44 @@ A comprehensive real-time notification system that provides visual and audio ale
 
 This system provides immediate visual feedback for incoming messages and ensures users never miss important communications when messages are properly received.
 
+## HTML/Markdown Import System Fix (Added 2025-07-16)
+
+### Problem Resolved
+Fixed critical issues with HTML and Markdown import functionality for landing pages. The system had database schema inconsistencies and circular import issues that prevented content import from working.
+
+### Root Cause
+1. **Database Schema Mismatch**: Table names were inconsistent between models (`landing_pages` vs `landing_page`)
+2. **Circular Import Issues**: Import dependencies between `app.py` and `models_landing_pages.py` caused initialization failures
+3. **Missing Data**: Previous landing pages were stored in old table structure
+
+### Solution Implemented
+1. **Fixed Database Schema**: 
+   - Updated `models_landing_pages.py` to use singular table names (`landing_page`, `landing_page_submission`)
+   - Fixed all foreign key references to match corrected table names
+   - Migrated existing data from old `landing_pages` table to new `landing_page` table
+
+2. **Resolved Circular Imports**:
+   - Modified `app.py` to import landing page blueprint directly instead of using function wrapper
+   - Restructured imports to avoid circular dependencies during application initialization
+
+3. **Data Migration**:
+   - Successfully migrated 4 existing landing pages from old table structure
+   - All landing pages remain functional with their original URLs and content
+
+### Test Results
+- **HTML Import**: Successfully tested with simple HTML content - creates landing page with ID 5
+- **Markdown Import**: Successfully tested with marketing content - creates landing page with ID 6
+- **Content Processing**: Both HTML and Markdown content properly converted to landing page format
+- **Database Integrity**: All existing landing pages preserved and accessible
+
+### Impact
+- HTML/Markdown import functionality fully operational
+- All existing landing pages maintained without data loss
+- System can now handle content import from external sources
+- Foundation laid for bulk content migration and automated page generation
+
+This fix ensures that the landing page system can handle external content import while maintaining all existing functionality and data integrity.
+
 ## Campaign Processing System Enhancement (Added 2025-07-16)
 
 ### Problem Resolved
