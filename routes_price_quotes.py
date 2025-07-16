@@ -100,7 +100,19 @@ def register_price_quote_routes(app):
             except Exception as e:
                 logger.error(f"Error loading customer info: {str(e)}")
             
-            return render_template('quote_view.html', quote=quote, quote_items=quote_items, customer=customer_info, is_expired=is_expired)
+            # מידע על המותג
+            brand_info = {'name': 'מותג', 'description': None, 'logo': None}
+            try:
+                if quote.brand:
+                    brand_info = {
+                        'name': quote.brand.name,
+                        'description': quote.brand.description,
+                        'logo': quote.brand.logo_url if hasattr(quote.brand, 'logo_url') else None
+                    }
+            except Exception as e:
+                logger.error(f"Error loading brand info: {str(e)}")
+            
+            return render_template('quote_view.html', quote=quote, quote_items=quote_items, customer=customer_info, brand=brand_info, is_expired=is_expired)
             
         except Exception as e:
             logger.error(f"שגיאה בטעינת הצעת מחיר {quote_id}: {str(e)}")

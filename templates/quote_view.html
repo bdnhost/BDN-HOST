@@ -197,6 +197,9 @@
         <div class="quote-header">
             <h1><i class="fas fa-file-invoice-dollar"></i> הצעת מחיר</h1>
             <p class="mb-0">מספר הצעה: <strong>{{ quote.quote_id }}</strong></p>
+            {% if brand.name %}
+            <p class="mb-0"><strong>מותג:</strong> {{ brand.name }}</p>
+            {% endif %}
             <p class="mb-0">
                 <span class="status-badge status-{{ quote.status }}">{{ quote.status_display }}</span>
             </p>
@@ -204,6 +207,23 @@
 
         <!-- Body -->
         <div class="quote-body">
+            <!-- Brand Information -->
+            {% if brand.name %}
+            <div class="customer-info">
+                <h4><i class="fas fa-building"></i> מידע על המותג</h4>
+                <div class="row">
+                    <div class="col-md-12">
+                        <strong>שם המותג:</strong> {{ brand.name }}
+                    </div>
+                    {% if brand.description %}
+                    <div class="col-md-12 mt-2">
+                        <strong>תיאור:</strong> {{ brand.description }}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+
             <!-- Customer Information -->
             <div class="customer-info">
                 <h4><i class="fas fa-user"></i> פרטי הלקוח</h4>
