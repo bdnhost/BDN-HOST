@@ -6,6 +6,8 @@
 class NotificationIndicator {
     constructor() {
         this.messageCounter = 0;
+        this.notifications = [];
+        this.popupOpen = false;
         this.init();
     }
 
@@ -52,6 +54,18 @@ class NotificationIndicator {
             if (e.key === 'messageCounter') {
                 this.messageCounter = parseInt(e.newValue, 10) || 0;
                 this.updateDisplay();
+            }
+        });
+        
+        // Close popup when clicking outside
+        document.addEventListener('click', (e) => {
+            if (this.popupOpen) {
+                const popup = document.getElementById('notification-popup');
+                const indicator = document.getElementById('new-message-indicator');
+                
+                if (popup && indicator && !popup.contains(e.target) && !indicator.contains(e.target)) {
+                    this.closePopup();
+                }
             }
         });
     }
@@ -307,7 +321,105 @@ class NotificationIndicator {
     }
 
     handleClick() {
-        this.resetCounter();
+        console.log('Notification indicator clicked');
+        
+        if (this.popupOpen) {
+            this.closePopup();
+        } else {
+            this.showPopup();
+        }
+    }
+    
+    showPopup() {
+        console.log('Showing notification popup');
+        
+        // Fetch recent messages for popup
+        this.fetchRecentMessages();
+        
+        const popup = document.getElementById('notification-popup');
+        if (popup) {
+            popup.style.display = 'block';
+            setTimeout(() => {
+                popup.classList.add('show');
+            }, 10);
+            this.popupOpen = true;
+        }
+    }
+    
+    closePopup() {
+        console.log('Closing notification popup');
+        
+        const popup = document.getElementById('notification-popup');
+        if (popup) {
+            popup.classList.remove('show');
+            setTimeout(() => {
+                popup.style.display = 'none';
+            }, 300);
+            this.popupOpen = false;
+        }
+    }
+    
+    fetchRecentMessages() {
+        fetch('/api/messages/recent?limit=10')
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    this.updatePopupContent(data.messages);
+                }
+            })
+            .catch(error => {
+                console.error('Error fetching recent messages:', error);
+            });
+    }
+    
+    updatePopupContent(messages) {
+        const notificationList = document.getElementById('notification-list');
+        if (!notificationList) return;
+        
+        notificationList.innerHTML = '';
+        
+        if (messages.length === 0) {
+            notificationList.innerHTML = '<div class="text-center text-muted py-3">אין הודעות חדשות</div>';
+            return;
+        }
+        
+        messages.forEach(message => {
+            const item = document.createElement('div');
+            item.className = 'notification-item';
+            item.onclick = () => this.goToMessage(message.id);
+            
+            const timeStr = new Date(message.created_at).toLocaleString('he-IL');
+            const content = message.content.substring(0, 60) + (message.content.length > 60 ? '...' : '');
+            
+            item.innerHTML = `
+                <div class="notification-time">${timeStr}</div>
+                <div class="notification-sender">${message.sender}</div>
+                <div class="notification-message">${content}</div>
+            `;
+            
+            notificationList.appendChild(item);
+        });
+    }
+    
+    goToMessage(messageId) {
+        this.closePopup();
+        window.location.href = `/messages?highlight=${messageId}`;
+    }
+    
+    markAllAsRead() {
+        // Reset counter
+        this.messageCounter = 0;
+        localStorage.setItem('messageCounter', '0');
+        this.updateDisplay();
+        
+        // Close popup
+        this.closePopup();
+        
+        console.log('All notifications marked as read');
+    }
+    
+    goToMessages() {
+        this.closePopup();
         window.location.href = '/messages';
     }
 
