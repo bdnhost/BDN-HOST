@@ -444,6 +444,8 @@ def process_campaigns():
         ).all()
         
         for recipient in recipients:
+            logger.info(f"Processing recipient {recipient.id} (phone_id: {recipient.phone_number_id}, status: {recipient.status})")
+            
             # Find the appropriate message in the sequence
             campaign_message = CampaignMessage.query.filter_by(
                 campaign_id=campaign.id,
@@ -487,8 +489,12 @@ def process_campaigns():
             if recipient.lead_id:
                 lead = Lead.query.get(recipient.lead_id)
                 if lead:
-                    context['name'] = lead.name
-                    context['lead_name'] = lead.name
+                    context['name'] = lead.name or 'לקוח יקר'
+                    context['שם'] = lead.name or 'לקוח יקר'
+                    context['lead_name'] = lead.name or 'לקוח יקר'
+                    context['business_name'] = 'BDNHOST'
+                    context['subject'] = 'שירותי פיתוח'
+                    context['ticket_id'] = f'TK{recipient.id}'
                     # Add business category specific variables
                     if lead.business_category == CampaignType.REAL_ESTATE:
                         context['property_type'] = 'apartment'  # Default value, should be replaced with actual data
@@ -500,27 +506,35 @@ def process_campaigns():
             if recipient.customer_id:
                 customer = Customer.query.get(recipient.customer_id)
                 if customer:
-                    context['name'] = customer.name
-                    context['customer_name'] = customer.name
-                    context['company'] = customer.company_name
+                    context['name'] = customer.name or 'לקוח יקר'
+                    context['שם'] = customer.name or 'לקוח יקר'
+                    context['customer_name'] = customer.name or 'לקוח יקר'
+                    context['company'] = customer.company_name or 'החברה'
+                    context['business_name'] = 'BDNHOST'
+                    context['subject'] = 'שירותי פיתוח'
+                    context['ticket_id'] = f'TK{recipient.id}'
             
             # Render the template
             message_content = template.render(context)
             
             # Send the message
-            message = send_sms(
+            message_result = send_sms(
                 phone.number,
                 message_content
             )
             
-            if message:
+            if message_result and message_result.get('success'):
                 # Record the sent message
                 sent_record = SentCampaignMessage(
                     campaign_id=campaign.id,
                     campaign_message_id=campaign_message.id,
                     recipient_id=recipient.id,
-                    message_id=message.id,
-                    status=message.status
+                    message_id=None,  # Don't link to message table
+                    status='sent',
+                    tracking_id=message_result.get('id'),  # Store SMS ID as tracking_id
+                    sent_at=datetime.utcnow(),
+                    delivery_attempts=1,
+                    rendered_content=message_content
                 )
                 db.session.add(sent_record)
                 
