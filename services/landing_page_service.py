@@ -148,6 +148,11 @@ class LandingPageService:
             if not landing_page:
                 return None
             
+            # Debug logging
+            logger.info(f"Landing page found: {landing_page.title}")
+            logger.info(f"Brand: {landing_page.brand.name if landing_page.brand else 'None'}")
+            logger.info(f"Brand phone: {landing_page.brand.contact_phone if landing_page.brand else 'None'}")
+            
             # Increment views count
             landing_page.views_count += 1
             db.session.commit()
