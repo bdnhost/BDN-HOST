@@ -1,9 +1,17 @@
 # SMS4FREE Sender Verification Issue
 
 ## הבעיה
-המספר 0584995151 לא יכול לשלוח הודעות ב-SMS4FREE מכיוון שהוא טרם אושר כשולח.
+המספר 0584995151 לא יכול לקבל הודעות ב-SMS4FREE מכיוון שהוא לא מוכר כמספר נמען חוקי.
 
 ## הודעת השגיאה
+```
+{
+  "status": -3,
+  "message": "Please check that you entered recipients and that the numbers you entered are correct"
+}
+```
+
+## הודעת השגיאה הקודמת (אימות שולח)
 ```
 {
   "status": -6,
