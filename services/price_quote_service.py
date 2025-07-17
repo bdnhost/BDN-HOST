@@ -41,7 +41,8 @@ class PriceQuoteService:
         
     def should_create_quote(self, message: Message) -> bool:
         """
-        בדיקה אם הודעה דורשת יצירת הצעת מחיר
+        בדיקה מדויקת אם הודעה דורשת יצירת הצעת מחיר
+        רק לבקשות מחיר מפורשות - לא לבקשות מידע כללי
         
         Args:
             message: ההודעה לבדיקה
@@ -49,56 +50,63 @@ class PriceQuoteService:
         Returns:
             True אם צריך ליצור הצעת מחיר
         """
-        # מילות מפתח שמעידות על בקשת הצעת מחיר
-        price_keywords = [
-            'מחיר', 'הצעת מחיר', 'עלות', 'כמה עולה', 'מה המחיר',
+        if not message.content:
+            return False
+            
+        content = message.content.lower()
+        
+        # מילות מפתח מפורשות לבקשת מחיר
+        explicit_price_keywords = [
+            'הצעת מחיר', 'הצעה', 'מחיר', 'עלות', 'כמה עולה',
             'תמחור', 'תמחירי', 'מחירים', 'חבילה', 'פקאג',
-            'פקג', 'עלות פיתוח', 'עלות הפרויקט', 'תקציב',
-            'השקעה', 'מבצע', 'מחיר מיוחד', 'הנחה',
-            'הצעה', 'צעה', 'כמה זה', 'מה זה עולה', 'איך המחיר',
+            'תקציב', 'מבצע', 'מחיר מיוחד', 'הנחה',
+            'כמה זה', 'מה זה עולה', 'איך המחיר',
             'אתה לוקח', 'אתם לוקחים', 'איך נשלם', 'מה התמורה',
-            'מה הפרקטיקה', 'מה העלות', 'מה הסכום', 'כמה לשלם',
+            'מה העלות', 'מה הסכום', 'כמה לשלם',
             'בכמה', 'לכמה', 'price', 'cost', 'quote', 'budget',
             'כמה יעלה', 'מה יעלה', 'תמחיר', 'תעריף'
         ]
         
-        # מילות מפתח לשירותים
-        service_keywords = [
-            'אני מעוניין', 'אני צריך', 'אני רוצה', 'אשמח',
-            'בקשה', 'פנייה', 'הדרכה פרטית', 'שיעור פרטי',
-            'קורס', 'סדנה', 'הדרכה', 'שירות'
+        # מילות מפתח שמעידות על בקשת מידע בלבד (לא דורשות הצעת מחיר)
+        info_only_keywords = [
+            'מחפש', 'מחפשת', 'אני מחפש', 'אני צריך',
+            'רוצה לשכור', 'רוצה לקנות', 'מעוניין ב', 'מעוניינת ב',
+            'איפה יש', 'איפה אפשר', 'יש לכם', 'אתם מוכרים',
+            'אתם משכירים', 'מה יש', 'מה זמין', 'מה פנוי',
+            'יש דירה', 'יש דירות', 'מה המצב', 'מה קורה'
         ]
         
-        content = message.content.lower()
+        # בדיקה אם זו בקשת מידע בלבד
+        has_info_only = any(keyword in content for keyword in info_only_keywords)
         
-        # בדיקה אם יש מילת מפתח מחיר
-        has_price_keyword = any(keyword in content for keyword in price_keywords)
+        # בדיקה אם יש מילת מפתח מחיר מפורשת
+        has_explicit_price = any(keyword in content for keyword in explicit_price_keywords)
         
-        # בדיקה אם יש מילת מפתח שירות
-        has_service_keyword = any(keyword in content for keyword in service_keywords)
+        # אם זו בקשת מידע בלבד ללא מחיר מפורש - לא דורשת הצעת מחיר
+        if has_info_only and not has_explicit_price:
+            logger.info(f"זוהתה בקשת מידע בלבד (לא דורשת הצעת מחיר): {content[:50]}...")
+            return False
         
-        # בדיקה לפי קטגוריה עסקית
-        if message.business_category == 'education':
-            # עבור חינוך - גם בקשת שירות מספיקה
-            if has_price_keyword or has_service_keyword:
-                logger.info(f"זוהתה בקשת הצעת מחיר לחינוך: {content[:50]}...")
-                return True
-                
-        elif message.business_category in ['web_development', 'real_estate']:
-            # עבור שאר הקטגוריות
-            if has_price_keyword or has_service_keyword:
-                logger.info(f"זוהתה בקשת הצעת מחיר ל-{message.business_category}")
-                return True
-                
-        # בדיקה באמצעות AI לזיהוי מתוחכם יותר
-        if message.intent in ['price_inquiry', 'quote_request', 'inquiry', 'service_request']:
+        # רק אם יש בקשת מחיר מפורשת - ניצור הצעה
+        if has_explicit_price:
+            logger.info(f"זוהתה בקשת הצעת מחיר מפורשת: {content[:50]}...")
+            return True
+        
+        # בדיקה לפי intent - רק לבקשות מחיר מפורשות
+        if message.intent in ['price_inquiry', 'quote_request']:
             if message.business_category in ['education', 'web_development', 'real_estate']:
                 logger.info(f"זוהתה בקשת הצעת מחיר לפי intent: {message.intent}")
                 return True
         
-        # אם אין קטגוריה אבל יש מילות מפתח חזקות
-        if not message.business_category and has_price_keyword:
-            logger.info("זוהתה בקשת הצעת מחיר ללא קטגוריה")
+        # בדיקה מיוחדת לשירותים עם מחיר
+        service_with_price = [
+            'הדרכה פרטית מחיר', 'שיעור פרטי כמה עולה',
+            'קורס מה זה עולה', 'בניית אתר מחיר',
+            'הערכת שווי מחיר', 'שמאי מחיר'
+        ]
+        
+        if any(keyword in content for keyword in service_with_price):
+            logger.info(f"זוהתה בקשת שירות עם מחיר: {content[:50]}...")
             return True
             
         return False

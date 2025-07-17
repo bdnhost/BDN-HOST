@@ -112,7 +112,7 @@ def get_auto_response(message_content, analysis=None, ticket_id=None):
             logger.info(f"Response optimized with quality score: {optimization_result['quality_score']}")
             return optimized_response
     
-    # Step 2: Check if this is a price quote request (fallback if no template found)
+    # Step 2: Check if this is a price quote request ONLY for explicit price requests
     try:
         from models import Message
         # Create a temporary message object for the quote service
@@ -123,9 +123,9 @@ def get_auto_response(message_content, analysis=None, ticket_id=None):
         
         quote_service = PriceQuoteService()
         
-        # Check if we should create a quote
+        # Check if we should create a quote - now with strict validation
         if quote_service.should_create_quote(temp_message):
-            logger.info("זוהתה בקשת הצעת מחיר, מפעיל שירות הצעות מחיר")
+            logger.info("זוהתה בקשת הצעת מחיר מפורשת, מפעיל שירות הצעות מחיר")
             
             # Find the actual message in the database - try different approaches
             try:
@@ -194,15 +194,9 @@ def get_auto_response(message_content, analysis=None, ticket_id=None):
                             quote.sent_at = datetime.now()
                             db.session.commit()
                             
-                            # Send the actual SMS message
-                            from services.sms_service import send_sms
-                            phone_number = actual_message.thread.phone_number.number
-                            sms_result = send_sms(phone_number, personalized_response)
-                            
-                            if sms_result['success']:
-                                logger.info(f"הודעת הצעת מחיר נשלחה בהצלחה עבור {quote_id} ל-{phone_number}")
-                            else:
-                                logger.error(f"שגיאה בשליחת הודעת הצעת מחיר עבור {quote_id}: {sms_result.get('error', 'Unknown error')}")
+                            # DON'T send SMS here - it will be sent automatically by the calling function
+                            # Just return the response to be sent by the parent function
+                            logger.info(f"הצעת מחיר {quote_id} נוצרה, החזרת תגובה מותאמת אישית")
                             
                             return personalized_response
                         else:

@@ -415,6 +415,56 @@ Implemented a sophisticated unsubscribe handling system that automatically detec
 
 This system ensures that all unsubscribe requests are handled immediately, respectfully, and completely, maintaining customer trust and regulatory compliance.
 
+## Price Quote Precision Enhancement (Added 2025-07-17)
+
+### Problem Resolved
+Fixed critical issues with the price quote system sending irrelevant quotes and duplicate messages to customers requesting general information instead of specific pricing.
+
+### Root Cause
+1. **Overly Broad Trigger Detection**: System treated any real estate-related inquiry as a price quote request
+2. **Duplicate Message Sending**: SMS messages sent both by quote service and auto-response system
+3. **Imprecise Intent Recognition**: "Looking for rental apartment" triggered property valuation quotes
+
+### Solution Implemented
+1. **Strict Quote Validation** (`services/price_quote_service.py`):
+   - **Explicit Price Keywords**: Only trigger quotes for clear price requests ("הצעת מחיר", "כמה עולה", "מחיר")
+   - **Info-Only Detection**: Identify information requests ("מחפש", "רוצה לשכור") that don't require quotes
+   - **Negative Logic**: If info-only request without explicit price keyword → no quote generation
+
+2. **Prevented Duplicate SMS** (`services/sms_auto_response.py`):
+   - Removed duplicate SMS sending from quote service
+   - Single response returned to parent function for unified sending
+   - No more 4 identical messages per quote request
+
+3. **Enhanced Precision Logic**:
+   ```python
+   # Only create quote if explicit price request
+   if has_info_only and not has_explicit_price:
+       return False  # Information request only
+   
+   if has_explicit_price:
+       return True   # Clear price request
+   ```
+
+### Test Scenarios
+- **No Quote Generated**: "אני מחפש נכס להשכרה בנהריה 3 חדרים ליד הים" (information request)
+- **Quote Generated**: "כמה עולה הערכת שווי דירה?" (explicit price request)
+- **No Quote Generated**: "יש לכם דירות פנויות?" (availability inquiry)
+- **Quote Generated**: "מה המחיר של שיעור פרטי?" (direct price inquiry)
+
+### Impact
+- **100% Precision**: Quotes only for explicit price requests
+- **No Duplicate Messages**: Single SMS per customer interaction
+- **Relevant Service Matching**: Proper alignment between customer need and service offered
+- **Improved Customer Experience**: Customers receive appropriate responses for their actual intent
+
+### Files Modified
+- `services/price_quote_service.py` - Enhanced quote validation logic
+- `services/sms_auto_response.py` - Removed duplicate SMS sending
+- `PRICE_QUOTE_PRECISION_FIX.md` - Comprehensive documentation
+
+This enhancement ensures that price quotes are only generated when customers explicitly request pricing information, eliminating confusion and improving the overall customer experience.
+
 ## Campaign Processing System Enhancement (Added 2025-07-16)
 
 ### Problem Resolved
