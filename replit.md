@@ -353,6 +353,51 @@ Implemented a comprehensive AI response optimization system that dramatically im
 
 This optimization system provides a foundation for highly accurate automated responses that understand customer intent and deliver contextually appropriate communications.
 
+## Tax Calculation Fix for Price Quotes (Added 2025-07-17)
+
+### Problem Resolved
+Fixed critical tax calculation error in price quote system where tax was being subtracted as a discount instead of added as Israeli VAT (17%).
+
+### Root Cause
+The price quote generation system was using discount logic (subtraction) instead of proper tax addition logic:
+- Original: 800₪ base price → 720₪ (10% discount incorrectly applied as tax)
+- Correct: 800₪ base price → 936₪ (800₪ + 17% VAT = 136₪)
+
+### Solution Implemented
+1. **Fixed Tax Calculation Logic** (`services/price_quote_service.py`):
+   - Corrected formula: `tax_amount = subtotal * (tax_rate / 100.0)`
+   - Final price: `(subtotal - discount) + tax_on_discounted_amount`
+   - Added proper tax_rate (17%) and tax_amount fields to quote content
+
+2. **Enhanced Quote Display** (`templates/quote_view.html`):
+   - Added detailed tax breakdown in quote view
+   - Shows: subtotal, discount (if any), tax amount, and final total
+   - Clear labeling: "מס ע"מ (17%) - יתווסף לחשבון"
+
+3. **Updated SMS Notifications** (`services/price_quote_service.py`):
+   - SMS messages now clearly state: "כולל מס ע"מ" in total amount
+   - Added explicit text: "המס ע"מ (17%) יתווסף לחשבון הסופי"
+
+### Tax Calculation Formula
+```python
+# Before discount
+subtotal = sum(item_prices)
+tax_amount = subtotal * 0.17
+
+# After discount (if applicable)
+discounted_subtotal = subtotal - discount
+final_tax = discounted_subtotal * 0.17
+final_total = discounted_subtotal + final_tax
+```
+
+### Impact
+- **Accurate Pricing**: All quotes now display correct tax-inclusive amounts
+- **Legal Compliance**: Proper Israeli VAT calculation and disclosure
+- **Customer Transparency**: Clear indication that tax will be added to final bill
+- **System Integrity**: Consistent tax handling across all quote types
+
+This fix ensures that all price quotes comply with Israeli tax regulations and provide accurate, transparent pricing to customers.
+
 ## Comprehensive Unsubscribe Management System (Added 2025-07-17)
 
 ### Overview

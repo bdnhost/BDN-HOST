@@ -387,7 +387,7 @@
                             {% endif %}
                             {% if quote.content.tax_amount %}
                             <tr>
-                                <td colspan="4"><strong>מס ע"מ ({{ quote.content.tax_rate }}%):</strong></td>
+                                <td colspan="4"><strong>מס ע"מ ({{ quote.content.tax_rate }}%) - יתווסף לחשבון:</strong></td>
                                 <td><strong>{{ "{:,.0f}".format(quote.content.tax_amount) }} ₪</strong></td>
                             </tr>
                             {% endif %}
@@ -416,7 +416,7 @@
                     {% endif %}
                     {% if quote.content.tax_amount %}
                     <div class="col-md-6">
-                        <strong>מס ע"מ ({{ quote.content.tax_rate }}%):</strong> {{ "{:,.0f}".format(quote.content.tax_amount) }} ₪
+                        <strong>מס ע"מ ({{ quote.content.tax_rate }}%) - יתווסף לחשבון:</strong> {{ "{:,.0f}".format(quote.content.tax_amount) }} ₪
                     </div>
                     {% endif %}
                 </div>
