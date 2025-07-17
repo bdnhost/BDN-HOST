@@ -471,6 +471,30 @@ Customer using phone number 0584995151 sent message requesting quote but didn't 
 
 This resolution ensures that customers receive their requested quotes even when encountering SMS provider compatibility issues.
 
+## Fixed Sender Number Configuration (Added 2025-07-17)
+
+### User Requirement
+User clarified that SMS messages should only be sent from the fixed number 0532062346, not from 0544995151 or any other number.
+
+### Solution Implemented
+1. **Fixed Sender Configuration**: Modified `services/sms_service.py` to always use "0532062346" as sender
+2. **Removed Dynamic Sender Logic**: Removed custom sender lookup from settings
+3. **Cleaned Database**: Removed any custom_sender settings that might override the fixed number
+4. **Updated Configuration**: Ensured config.py reflects the fixed sender number
+
+### Technical Details
+- All SMS messages now sent from sender: "0532062346"
+- Removed dynamic sender selection logic
+- System no longer checks for custom sender in settings
+- Fixed configuration ensures consistency across all SMS communications
+
+### Test Results
+- SMS API test successful with fixed sender 0532062346
+- System confirmed to send only from the specified number
+- No more unauthorized sender number usage
+
+This ensures all SMS communications are sent from the designated business number 0532062346 as required.
+
 ## Comprehensive Unsubscribe Management System (Added 2025-07-17)
 
 ### Overview
