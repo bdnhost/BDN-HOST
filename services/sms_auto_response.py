@@ -71,8 +71,27 @@ def get_auto_response(message_content, analysis=None, ticket_id=None):
     from services.price_quote_service import PriceQuoteService
     from trigger_mapping_system import get_suggested_response
     from services.enhanced_response_optimizer import optimize_message_response
+    from services.unsubscribe_handler import handle_unsubscribe_message
     
-    # Step 1: Check if we have a suggested response template from trigger analysis
+    # Step 1: Check if this is an unsubscribe request
+    if analysis and analysis.get('business_category') == 'unsubscribe':
+        logger.info("Detected unsubscribe request - processing removal")
+        
+        # Extract phone number from context if available
+        phone_number = None
+        if hasattr(analysis, 'phone_number'):
+            phone_number = analysis.phone_number
+        
+        # Handle unsubscribe request
+        unsubscribe_result = handle_unsubscribe_message(
+            phone_number or "unknown", message_content, analysis
+        )
+        
+        if unsubscribe_result.get('is_unsubscribe'):
+            logger.info(f"Unsubscribe processed successfully: {unsubscribe_result.get('action_taken', {})}")
+            return unsubscribe_result.get('response_message', 'הבקשה התבצעה בהצלחה')
+    
+    # Step 2: Check if we have a suggested response template from trigger analysis
     suggested_template = None
     if analysis and 'trigger_analysis' in analysis:
         suggested_template = get_suggested_response(analysis['trigger_analysis'])
