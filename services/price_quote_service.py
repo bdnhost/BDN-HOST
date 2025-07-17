@@ -537,12 +537,9 @@ class PriceQuoteService:
             
             logger.info(f"נוצרה הצעת מחיר {quote_id} עבור הודעה {message.id}")
             
-            # שליחת הודעה עם הצעת המחיר
-            try:
-                sent = self.send_quote_notification(quote_id)
-                logger.info(f"הודעה נשלחה: {sent}")
-            except Exception as e:
-                logger.warning(f"שגיאה בשליחת הודעה: {str(e)}")
+            # NOTE: לא שולחים הודעה כאן כי היא נשלחת ב-sms_auto_response.py
+            # כדי למנוע שיכפול הודעות
+            logger.info(f"הצעת מחיר {quote_id} נוצרה - תגובת SMS תישלח ב-sms_auto_response.py")
             
             return quote_id
             

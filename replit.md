@@ -398,6 +398,45 @@ final_total = discounted_subtotal + final_tax
 
 This fix ensures that all price quotes comply with Israeli tax regulations and provide accurate, transparent pricing to customers.
 
+## Duplicate Message Sending Fix (Added 2025-07-17)
+
+### Problem Resolved
+Fixed critical duplicate message sending issue where customers received multiple identical SMS messages for single price quote requests. The system was creating 3 message records and sending 2-3 duplicate SMS messages to the same customer.
+
+### Root Cause
+The system was sending SMS messages from multiple services simultaneously:
+1. **Price Quote Service**: `send_quote_notification()` was sending SMS after creating quote
+2. **SMS Auto Response Service**: `get_auto_response()` was returning response text that was then sent via SMS
+3. **Integration Service**: `receive_external_message()` was sending the auto-response via SMS
+
+All three services were independently sending SMS messages for the same customer interaction, causing duplicate deliveries.
+
+### Solution Implemented
+1. **Centralized SMS Sending**: Modified the message flow to send SMS only from `integration_service.py` at line 255
+2. **Removed Duplicate Sending**: 
+   - **Price Quote Service**: Removed `send_quote_notification()` call from `create_quote()` method
+   - **SMS Auto Response**: Confirmed it only returns response text without sending SMS
+   - **Integration Service**: Remains as the single point for SMS delivery
+
+3. **Updated Flow**:
+   - Incoming SMS → `integration_service.py` processes message
+   - Quote creation → `price_quote_service.py` creates quote (no SMS sending)
+   - Auto-response generation → `sms_auto_response.py` returns response text
+   - SMS sending → `integration_service.py` sends single SMS with response
+
+### Code Changes
+- `services/price_quote_service.py`: Removed SMS sending from `create_quote()` method
+- Added logging to track message flow and prevent confusion
+- Maintained all quote creation and content generation functionality
+
+### Impact
+- **Single SMS Delivery**: Customers now receive exactly one SMS message per interaction
+- **Single Database Record**: Only one outbound message record created per response
+- **Consistent Message Flow**: All SMS sending centralized in one location
+- **Preserved Functionality**: All quote generation and auto-response features maintained
+
+This fix ensures that customers receive professional, non-duplicated communications while maintaining all system functionality.
+
 ## Comprehensive Unsubscribe Management System (Added 2025-07-17)
 
 ### Overview

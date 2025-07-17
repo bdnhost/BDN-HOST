@@ -194,8 +194,7 @@ def get_auto_response(message_content, analysis=None, ticket_id=None):
                             quote.sent_at = datetime.now()
                             db.session.commit()
                             
-                            # DON'T send SMS here - it will be sent automatically by the calling function
-                            # Just return the response to be sent by the parent function
+                            # Return the response - it will be sent by the calling function
                             logger.info(f"הצעת מחיר {quote_id} נוצרה, החזרת תגובה מותאמת אישית")
                             
                             return personalized_response
