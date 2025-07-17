@@ -146,11 +146,20 @@ def get_auto_response(message_content, analysis=None, ticket_id=None):
 יש לך שאלות? אשמח לעזור! 😊"""
                             
                             # Mark quote as sent
+                            from datetime import datetime
                             quote.status = 'sent'
                             quote.sent_at = datetime.now()
                             db.session.commit()
                             
-                            logger.info(f"הודעת הצעת מחיר נשלחה בהצלחה עבור {quote_id}")
+                            # Send the actual SMS message
+                            from services.sms_service import send_sms
+                            phone_number = actual_message.thread.phone_number.number
+                            sms_result = send_sms(phone_number, personalized_response)
+                            
+                            if sms_result['success']:
+                                logger.info(f"הודעת הצעת מחיר נשלחה בהצלחה עבור {quote_id} ל-{phone_number}")
+                            else:
+                                logger.error(f"שגיאה בשליחת הודעת הצעת מחיר עבור {quote_id}: {sms_result.get('error', 'Unknown error')}")
                             
                             return personalized_response
                         else:

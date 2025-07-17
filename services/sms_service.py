@@ -9,6 +9,62 @@ from services.log_service import log_sms_event
 
 logger = logging.getLogger(__name__)
 
+def save_outgoing_message(phone_number, message_content, sms_id=None, thread_id=None):
+    """
+    Save outgoing SMS message to database
+    
+    Args:
+        phone_number (str): The recipient phone number
+        message_content (str): The message content
+        sms_id (str): The SMS ID from the API response
+        thread_id (int): Thread ID if available
+    """
+    try:
+        from models import Message, Thread, PhoneNumber, db
+        from app import app
+        
+        with app.app_context():
+            # Find or create phone number record
+            phone_obj = PhoneNumber.query.filter_by(number=phone_number).first()
+            if not phone_obj:
+                phone_obj = PhoneNumber(number=phone_number)
+                db.session.add(phone_obj)
+                db.session.commit()
+            
+            # Find or create thread
+            if not thread_id:
+                thread = Thread.query.filter_by(phone_number_id=phone_obj.id).first()
+                if not thread:
+                    thread = Thread(phone_number_id=phone_obj.id)
+                    db.session.add(thread)
+                    db.session.commit()
+                thread_id = thread.id
+            
+            # Create outgoing message record
+            # For outbound messages, sender_id should be the system/admin user
+            # We'll use a default sender ID or find/create a system user
+            sender_id = 1  # Default system user ID
+            
+            message = Message(
+                thread_id=thread_id,
+                sender_id=sender_id,
+                content=message_content,
+                direction='outbound',
+                status='sent',
+                sent_at=datetime.now(),
+                external_id=sms_id
+            )
+            
+            db.session.add(message)
+            db.session.commit()
+            
+            logger.info(f"Saved outgoing message {message.id} to database")
+            return message.id
+            
+    except Exception as e:
+        logger.error(f"Error saving outgoing message to database: {str(e)}")
+        return None
+
 def send_sms(phone_number, message, sender=None):
     """
     Send an SMS message using sms4free.co.il API
@@ -162,6 +218,14 @@ def send_sms(phone_number, message, sender=None):
                         'response': response_data
                     }, f"Successfully sent SMS to {phone_number} (ID: {message_id})")
                     
+                    # Save outgoing message to database
+                    try:
+                        db_message_id = save_outgoing_message(original_number, message, message_id)
+                        if db_message_id:
+                            logger.info(f"Outgoing SMS saved to database with ID: {db_message_id}")
+                    except Exception as e:
+                        logger.error(f"Failed to save outgoing SMS to database: {str(e)}")
+                    
                     return {
                         'success': True,
                         'id': message_id,
@@ -208,6 +272,14 @@ def send_sms(phone_number, message, sender=None):
                         'recipient': phone_number,
                         'response': response_text
                     }, f"Successfully sent SMS to {phone_number} (ID: {message_id})")
+                    
+                    # Save outgoing message to database
+                    try:
+                        db_message_id = save_outgoing_message(original_number, message, message_id)
+                        if db_message_id:
+                            logger.info(f"Outgoing SMS saved to database with ID: {db_message_id}")
+                    except Exception as e:
+                        logger.error(f"Failed to save outgoing SMS to database: {str(e)}")
                     
                     return {
                         'success': True,
