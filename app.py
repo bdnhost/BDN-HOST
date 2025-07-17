@@ -158,6 +158,10 @@ with app.app_context():
     from spreadsheet_routes import register_spreadsheet_routes
     register_spreadsheet_routes(app)  # רישום נתיבי API לקליטת הודעות מגיליונות
     
+    # Register SMS status routes
+    from routes_sms_status import register_sms_status_routes
+    register_sms_status_routes(app)
+    
     # Register webhook routes directly at the root level for maximum compatibility
     @app.route('/sms4free', methods=['GET', 'POST'])
     @app.route('/webhooks/sms4free/direct', methods=['GET', 'POST'])

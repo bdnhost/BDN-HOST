@@ -134,6 +134,10 @@ class Message(db.Model):
     confidence = db.Column(db.Float, default=0.0)  # 0-100 confidence score
     message_metadata = db.Column(db.JSON)  # additional metadata from N8N or other sources
     
+    # Delivery tracking fields
+    delivery_status = db.Column(db.String(50))  # הגיע ליעד, לא הגיע ליעד, מספר כשר
+    delivery_confirmed_at = db.Column(db.DateTime)  # When delivery status was confirmed
+    
     # Relationships
     responses = db.relationship('Response', backref='original_message', lazy='dynamic')
     
@@ -152,6 +156,9 @@ class Response(db.Model):
     method = db.Column(db.String(20), default='ai')  # ai, template, manual
     template_id = db.Column(db.Integer, db.ForeignKey('template.id'), nullable=True)
     external_id = db.Column(db.String(100))  # ID from external SMS service
+    
+    # Delivery tracking fields
+    delivery_confirmed_at = db.Column(db.DateTime)  # When delivery status was confirmed
     
     @staticmethod
     def safe_create(message_id, content, **kwargs):
