@@ -388,20 +388,30 @@ class PriceQuoteService:
                 'total_price': 1000
             })
         
-        # חישוב סה"כ
-        total_price = sum(item['total_price'] for item in quote_items)
+        # חישוב סה"כ לפני מס
+        subtotal = sum(item['total_price'] for item in quote_items)
         
-        # יצירת הנחה אם רלוונטי
+        # חישוב מס ע"מ (17%)
+        tax_rate = 17.0
+        tax_amount = subtotal * (tax_rate / 100.0)
+        
+        # חישוב סכום כולל מס
+        total_with_tax = subtotal + tax_amount
+        
+        # הנחה ללקוח חוזר (מחושבת על הסכום לפני מס)
         discount = 0
         if customer_info and customer_info.get('is_returning_customer'):
-            discount = total_price * 0.1  # 10% הנחה ללקוח חוזר
+            discount = subtotal * 0.1  # 10% הנחה ללקוח חוזר
         
-        final_price = total_price - discount
+        # חישוב סכום סופי (אחרי הנחה ועם מס)
+        final_price = (subtotal - discount) + ((subtotal - discount) * (tax_rate / 100.0))
         
         return {
             'items': quote_items,
-            'subtotal': total_price,
+            'subtotal': subtotal,
             'discount': discount,
+            'tax_rate': tax_rate,
+            'tax_amount': tax_amount if discount == 0 else ((subtotal - discount) * (tax_rate / 100.0)),
             'total': final_price,
             'currency': 'ILS',
             'valid_until': (datetime.now() + timedelta(days=30)).isoformat(),

@@ -374,6 +374,24 @@
                             {% endfor %}
                         </tbody>
                         <tfoot>
+                            {% if quote.content and quote.content.subtotal %}
+                            <tr>
+                                <td colspan="4"><strong>מחיר לפני מס:</strong></td>
+                                <td><strong>{{ "{:,.0f}".format(quote.content.subtotal) }} ₪</strong></td>
+                            </tr>
+                            {% if quote.content.discount and quote.content.discount > 0 %}
+                            <tr>
+                                <td colspan="4"><strong>הנחה:</strong></td>
+                                <td><strong>-{{ "{:,.0f}".format(quote.content.discount) }} ₪</strong></td>
+                            </tr>
+                            {% endif %}
+                            {% if quote.content.tax_amount %}
+                            <tr>
+                                <td colspan="4"><strong>מס ע"מ ({{ quote.content.tax_rate }}%):</strong></td>
+                                <td><strong>{{ "{:,.0f}".format(quote.content.tax_amount) }} ₪</strong></td>
+                            </tr>
+                            {% endif %}
+                            {% endif %}
                             <tr class="table-active">
                                 <td colspan="4"><strong>סה"כ להצעה:</strong></td>
                                 <td><strong>{{ "{:,.0f}".format(quote.total_amount) }} ₪</strong></td>
@@ -386,6 +404,24 @@
             <!-- Quote Total -->
             <div class="quote-total">
                 <h3><i class="fas fa-calculator"></i> סה"כ להצעה</h3>
+                {% if quote.content and quote.content.subtotal %}
+                <div class="row">
+                    <div class="col-md-6">
+                        <strong>מחיר לפני מס:</strong> {{ "{:,.0f}".format(quote.content.subtotal) }} ₪
+                    </div>
+                    {% if quote.content.discount and quote.content.discount > 0 %}
+                    <div class="col-md-6">
+                        <strong>הנחה:</strong> -{{ "{:,.0f}".format(quote.content.discount) }} ₪
+                    </div>
+                    {% endif %}
+                    {% if quote.content.tax_amount %}
+                    <div class="col-md-6">
+                        <strong>מס ע"מ ({{ quote.content.tax_rate }}%):</strong> {{ "{:,.0f}".format(quote.content.tax_amount) }} ₪
+                    </div>
+                    {% endif %}
+                </div>
+                <hr>
+                {% endif %}
                 <h2 class="text-primary">{{ "{:,.0f}".format(quote.total_amount) }} ILS</h2>
                 <p class="text-muted mb-0">
                     <i class="fas fa-calendar-alt"></i> 
