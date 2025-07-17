@@ -128,10 +128,11 @@ def get_quotes_for_customer(customer_id):
         # Add missing attributes for template compatibility
         pq.quote_number = pq.quote_id
         pq.title = f"הצעת מחיר אוטומטית - {pq.business_category}"
-        pq.valid_until = pq.expiration_date
+        # valid_until already exists in PriceQuote model
         pq.subtotal = pq.total_amount
         pq.tax_amount = 0.0
         pq.tax_rate = 0.0
+        pq.total = pq.total_amount  # Add total attribute for template compatibility
     
     # Combine and sort by creation date
     all_quotes = traditional_quotes + price_quotes
