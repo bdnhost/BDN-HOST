@@ -3,7 +3,7 @@ import sqlalchemy.exc
 from datetime import datetime, timedelta
 import string
 import random
-from models import Quote, QuoteItem, Customer, Product
+from models import Quote, QuoteItem, Customer, Product, PriceQuote
 
 
 def generate_quote_number():
@@ -109,15 +109,35 @@ def create_quote(customer_id, title, items, valid_days=30, notes=None, terms=Non
 
 
 def get_quotes_for_customer(customer_id):
-    """Get all quotes for a customer
+    """Get all quotes for a customer (including PriceQuote)
     
     Args:
         customer_id (int): Customer ID
     
     Returns:
-        list: List of Quote objects
+        list: List of Quote and PriceQuote objects
     """
-    return Quote.query.filter_by(customer_id=customer_id).order_by(Quote.created_at.desc()).all()
+    # Get traditional quotes
+    traditional_quotes = Quote.query.filter_by(customer_id=customer_id).order_by(Quote.created_at.desc()).all()
+    
+    # Get price quotes and convert to compatible format
+    price_quotes = PriceQuote.query.filter_by(customer_id=customer_id).order_by(PriceQuote.created_at.desc()).all()
+    
+    # Convert PriceQuote objects to have compatible attributes for the template
+    for pq in price_quotes:
+        # Add missing attributes for template compatibility
+        pq.quote_number = pq.quote_id
+        pq.title = f"הצעת מחיר אוטומטית - {pq.business_category}"
+        pq.valid_until = pq.expiration_date
+        pq.subtotal = pq.total_amount
+        pq.tax_amount = 0.0
+        pq.tax_rate = 0.0
+    
+    # Combine and sort by creation date
+    all_quotes = traditional_quotes + price_quotes
+    all_quotes.sort(key=lambda x: x.created_at, reverse=True)
+    
+    return all_quotes
 
 
 def get_quote_by_id(quote_id):

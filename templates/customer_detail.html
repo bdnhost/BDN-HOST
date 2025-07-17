@@ -208,21 +208,34 @@
                                             <td>{{ quote.valid_until|localtime('%Y-%m-%d %H:%M:%S') }} (ישראל)</td>
                                             <td>
                                                 <div class="btn-group">
-                                                    <a href="{{ url_for('view_quote', quote_id=quote.id) }}" class="btn btn-sm btn-outline-primary">
-                                                        <i class="fas fa-eye"></i>
-                                                    </a>
-                                                    <a href="{{ url_for('edit_quote', quote_id=quote.id) }}" class="btn btn-sm btn-outline-secondary">
-                                                        <i class="fas fa-edit"></i>
-                                                    </a>
-                                                    {% if quote.status != 'accepted' %}
-                                                        <button type="button" class="btn btn-sm btn-outline-danger delete-quote" data-quote-id="{{ quote.id }}" data-bs-toggle="modal" data-bs-target="#deleteQuoteModal">
-                                                            <i class="fas fa-trash-alt"></i>
-                                                        </button>
-                                                    {% endif %}
-                                                    {% if quote.status != 'accepted' and quote.status != 'rejected' and quote.status != 'expired' %}
-                                                        <a href="{{ url_for('create_order_from_quote_route', quote_id=quote.id) }}" class="btn btn-sm btn-outline-success">
-                                                            <i class="fas fa-check-circle"></i> צור הזמנה
+                                                    {% if quote.quote_id %}
+                                                        <!-- PriceQuote actions -->
+                                                        <a href="{{ url_for('view_price_quote', quote_id=quote.quote_id) }}" class="btn btn-sm btn-outline-primary">
+                                                            <i class="fas fa-eye"></i>
                                                         </a>
+                                                        {% if quote.status not in ['accepted', 'rejected', 'expired'] %}
+                                                            <a href="{{ url_for('convert_quote_to_order', quote_id=quote.quote_id) }}" class="btn btn-sm btn-outline-success">
+                                                                <i class="fas fa-check-circle"></i> צור הזמנה
+                                                            </a>
+                                                        {% endif %}
+                                                    {% else %}
+                                                        <!-- Traditional Quote actions -->
+                                                        <a href="{{ url_for('view_quote', quote_id=quote.id) }}" class="btn btn-sm btn-outline-primary">
+                                                            <i class="fas fa-eye"></i>
+                                                        </a>
+                                                        <a href="{{ url_for('edit_quote', quote_id=quote.id) }}" class="btn btn-sm btn-outline-secondary">
+                                                            <i class="fas fa-edit"></i>
+                                                        </a>
+                                                        {% if quote.status != 'accepted' %}
+                                                            <button type="button" class="btn btn-sm btn-outline-danger delete-quote" data-quote-id="{{ quote.id }}" data-bs-toggle="modal" data-bs-target="#deleteQuoteModal">
+                                                                <i class="fas fa-trash-alt"></i>
+                                                            </button>
+                                                        {% endif %}
+                                                        {% if quote.status != 'accepted' and quote.status != 'rejected' and quote.status != 'expired' %}
+                                                            <a href="{{ url_for('create_order_from_quote_route', quote_id=quote.id) }}" class="btn btn-sm btn-outline-success">
+                                                                <i class="fas fa-check-circle"></i> צור הזמנה
+                                                            </a>
+                                                        {% endif %}
                                                     {% endif %}
                                                 </div>
                                             </td>
