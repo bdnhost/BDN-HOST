@@ -16,9 +16,11 @@ def get_brand_ai_context(analysis=None):
     """
     # Get business category from analysis
     business_category = analysis.get('business_category') if analysis else None
+    logger.info(f"Getting brand context for business category: {business_category}")
     
     # Get brand from database
     brand = Brand.get_brand_by_category(business_category) if business_category else None
+    logger.info(f"Found brand from database: {brand.name if brand else 'None'}")
     
     if not brand:
         # Default brand context
@@ -48,7 +50,8 @@ def get_brand_ai_context(analysis=None):
         'target_audience': brand.target_audience,
         'guidelines': brand.content_guidelines or {},
         'social_strategy': brand.social_media_strategy or {},
-        'templates': brand.content_templates or []
+        'templates': brand.content_templates or [],
+        'website': brand.website_url  # Add website URL to context
     }
     
     return context
@@ -249,7 +252,7 @@ def get_auto_response(message_content, analysis=None, ticket_id=None):
     
     # Select response template based on business category
     if business_category == 'real_estate':
-        response_text = "תודה על פנייתך בנושא נדל\"ן. אנו נחזור אליך בהקדם. לפרטים: 054-499-5151 או באתר nadlanbkfar.top"
+        response_text = "תודה על פנייתך בנושא נדל\"ן. אנו נחזור אליך בהקדם. לפרטים: 054-499-5151 או באתר nadlan-bakfar.top"
     elif business_category == 'web_development':
         response_text = "תודה על פנייתך בנושא פיתוח אתרים. נחזור אליך בהקדם. לפרטים: 054-499-5151 או באתר bdnhost.net"
     elif business_category == 'education':

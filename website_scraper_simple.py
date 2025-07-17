@@ -33,7 +33,7 @@ def scrape_websites():
     # List of websites to scrape
     websites = {
         "bdnhost": "https://bdnhost.net",
-        "nadlan": "https://nadlanbkfar.top",
+        "nadlan": "https://nadlan-bakfar.top",
         "training": "https://yaaqovbaydani.top"
     }
     

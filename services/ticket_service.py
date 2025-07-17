@@ -146,7 +146,7 @@ def create_followup_response(ticket_info):
     else:  # open or in_progress
         # Customize by business category
         if business_category == 'real_estate':
-            return f"שלום, פנייתך מספר {ticket_id} בנושא נדל\"ן נמצאת עדיין בטיפול. מומחה הנדל\"ן שלנו ייצור איתך קשר בהקדם. לשאלות נוספות: 054-4995151 או באתר nadlanbkfar.top"
+            return f"שלום, פנייתך מספר {ticket_id} בנושא נדל\"ן נמצאת עדיין בטיפול. מומחה הנדל\"ן שלנו ייצור איתך קשר בהקדם. לשאלות נוספות: 054-4995151 או באתר nadlan-bakfar.top"
         elif business_category == 'web_development':
             return f"שלום, פנייתך מספר {ticket_id} בנושא פיתוח אתרים רשומה במערכת וממתינה לטיפול. מפתח האתרים שלנו ייצור איתך קשר. לפרטים נוספים: 054-4995151 או באתר bdnhost.net"
         elif business_category == 'education':

@@ -80,7 +80,7 @@ manifests["real_estate"] = {
     ],
     "contact_info": {
         "phone": "054-4995151",
-        "website": "https://nadlanbkfar.top",
+        "website": "https://nadlan-bakfar.top",
         "hours": "ימים א'-ה' 9:00-18:00, יום ו' 9:00-13:00"
     }
 }

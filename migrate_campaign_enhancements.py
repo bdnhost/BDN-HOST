@@ -203,7 +203,7 @@ def create_campaign_templates():
         # Real Estate templates
         {
             "name": "נדל\"ן - הודעת ברוכים הבאים",
-            "content": "שלום {{name}}, תודה שיצרת קשר עם נדל\"ן בכפר! נשמח לסייע לך בכל שאלה בנושא נדל\"ן. ניתן לפנות אלינו בטלפון 054-4995151 או באתר nadlanbkfar.top",
+            "content": "שלום {{name}}, תודה שיצרת קשר עם נדל\"ן בכפר! נשמח לסייע לך בכל שאלה בנושא נדל\"ן. ניתן לפנות אלינו בטלפון 054-4995151 או באתר nadlan-bakfar.top",
             "category": "welcome",
             "business_category": "real_estate",
             "is_campaign_template": True,
