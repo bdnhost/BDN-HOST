@@ -9,6 +9,7 @@ from datetime import datetime
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from business_manifests import manifests
 from config import Config
+from trigger_mapping_system import get_enhanced_analysis, get_suggested_response
 
 logger = logging.getLogger(__name__)
 
@@ -106,6 +107,7 @@ class LLMService:
     def analyze_message(self, message, context=None):
         """
         Analyze an SMS message using DeepSeek LLM API with enhanced capabilities
+        Enhanced with advanced trigger mapping system for better accuracy
         
         Args:
             message (str): The SMS message content to analyze
@@ -115,6 +117,11 @@ class LLMService:
             dict: Analysis results including sentiment, intent, etc.
         """
         try:
+            # Step 1: Enhanced trigger analysis for better accuracy
+            trigger_analysis = get_enhanced_analysis(message, context)
+            logger.info(f"Enhanced trigger analysis: {trigger_analysis}")
+            
+            # Step 2: Use trigger analysis to improve LLM prompt
             # Create enhanced context from previous messages with better formatting
             context_info = ""
             if context and context.get('previous_messages'):
@@ -136,10 +143,26 @@ class LLMService:
                         This conversation history helps understand the current message context and flow.
                         """
             
+            # Add trigger analysis context to the prompt
+            trigger_context = f"""
+            ENHANCED TRIGGER ANALYSIS:
+            - Detected Business Category: {trigger_analysis.get('business_category', 'unknown')}
+            - Intent Level: {trigger_analysis.get('intent_level', 'unknown')}
+            - Urgency: {trigger_analysis.get('urgency', 'unknown')}
+            - Emotional State: {trigger_analysis.get('emotional_state', 'unknown')}
+            - Decision Stage: {trigger_analysis.get('decision_stage', 'unknown')}
+            - Confidence Score: {trigger_analysis.get('confidence_score', 0.0)}
+            - Specific Triggers: {', '.join(trigger_analysis.get('specific_triggers', []))}
+            
+            Use this enhanced analysis to improve your classification accuracy.
+            """
+            
             analysis_prompt = f"""
-            Analyze the following SMS message with its conversation context and provide detailed structured output:
+            Analyze the following SMS message with its conversation context and enhanced trigger analysis:
             
             {context_info}
+            
+            {trigger_context}
             
             CURRENT MESSAGE TO ANALYZE: "{message}"
             
@@ -265,6 +288,15 @@ class LLMService:
                 for field in required_fields:
                     if field not in normalized_analysis:
                         normalized_analysis[field] = default_analysis_result(message)[field]
+                
+                # Enhance with trigger analysis data
+                normalized_analysis['trigger_analysis'] = trigger_analysis
+                normalized_analysis['enhanced_confidence'] = trigger_analysis.get('confidence_score', 0.0)
+                
+                # Override business category if trigger analysis is more confident
+                if trigger_analysis.get('confidence_score', 0.0) > 0.7:
+                    normalized_analysis['business_category'] = trigger_analysis.get('business_category', 'general')
+                    logger.info(f"Overriding business category with trigger analysis: {trigger_analysis.get('business_category')}")
                         
                 return normalized_analysis
                 

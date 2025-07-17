@@ -56,6 +56,7 @@ def get_brand_ai_context(analysis=None):
 def get_auto_response(message_content, analysis=None, ticket_id=None):
     """
     Generate an automatic response to an SMS message based on its business category and analysis
+    Enhanced with trigger mapping system for better accuracy
     
     Args:
         message_content (str): The content of the message to respond to
@@ -65,11 +66,34 @@ def get_auto_response(message_content, analysis=None, ticket_id=None):
     Returns:
         str: The auto-generated response
     """
-    # Import LLM service for AI-generated responses
+    # Import services
     from services.llm_service import LLMService
     from services.price_quote_service import PriceQuoteService
+    from trigger_mapping_system import get_suggested_response
+    from services.enhanced_response_optimizer import optimize_message_response
     
-    # Check if this is a price quote request first
+    # Step 1: Check if we have a suggested response template from trigger analysis
+    suggested_template = None
+    if analysis and 'trigger_analysis' in analysis:
+        suggested_template = get_suggested_response(analysis['trigger_analysis'])
+        if suggested_template:
+            logger.info(f"Using suggested response template from trigger analysis")
+            
+            # Optimize the template
+            optimization_result = optimize_message_response(
+                message_content, analysis, suggested_template
+            )
+            
+            optimized_response = optimization_result['optimized_response']
+            
+            # Customize based on ticket_id if provided
+            if ticket_id:
+                optimized_response += f"\n\n📋 מספר פנייה: {ticket_id}"
+                
+            logger.info(f"Response optimized with quality score: {optimization_result['quality_score']}")
+            return optimized_response
+    
+    # Step 2: Check if this is a price quote request (fallback if no template found)
     try:
         from models import Message
         # Create a temporary message object for the quote service
