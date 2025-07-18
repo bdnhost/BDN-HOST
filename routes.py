@@ -2856,6 +2856,7 @@ def register_routes(app):
     # Enhanced Customer Routes for CRM Features
     
     @app.route('/customer/<int:customer_id>', methods=['GET'])
+    @login_required
     def customer_detail(customer_id):
         """Display customer detail page with quotes, orders and appointments"""
         customer = get_customer_by_id(customer_id)
@@ -2889,6 +2890,7 @@ def register_routes(app):
     
     
     @app.route('/customer/<int:customer_id>/preferences', methods=['POST'])
+    @login_required
     def update_customer_prefs(customer_id):
         """Update customer preferences"""
         try:
@@ -2912,6 +2914,7 @@ def register_routes(app):
     
     
     @app.route('/customer/<int:customer_id>/tags/add', methods=['POST'])
+    @login_required
     def add_customer_tag_api(customer_id):
         """Add a tag to a customer via API"""
         try:
@@ -2935,6 +2938,7 @@ def register_routes(app):
     
     
     @app.route('/customer/<int:customer_id>/tags/remove', methods=['POST'])
+    @login_required
     def remove_customer_tag_api(customer_id):
         """Remove a tag from a customer via API"""
         try:
@@ -2959,6 +2963,7 @@ def register_routes(app):
     
     # Quote Routes
     @app.route('/quote/<int:quote_id>', methods=['GET'])
+    @login_required
     def view_quote(quote_id):
         """View a quote details"""
         from datetime import datetime, timedelta
@@ -2972,6 +2977,7 @@ def register_routes(app):
         return render_template('view_quote.html', quote=quote, customer=customer, timedelta=timedelta)
         
     @app.route('/quote/<int:quote_id>/edit', methods=['GET', 'POST'])
+    @login_required
     def edit_quote(quote_id):
         """Edit a quote"""
         quote = Quote.query.get(quote_id)
@@ -2985,6 +2991,7 @@ def register_routes(app):
         return redirect(url_for('customer_detail', customer_id=customer.id))
         
     @app.route('/customer/<int:customer_id>/quotes/new', methods=['GET', 'POST'])
+    @login_required
     def new_quote(customer_id):
         """Create a new quote for a customer"""
         customer = get_customer_by_id(customer_id)
@@ -3082,10 +3089,87 @@ def register_routes(app):
                 return redirect(url_for('customers_page'))
     
     
-    # Appointment Routes
+    # Appointment Routes - צפייה ציבורית (לא דורשת התחברות)
     @app.route('/appointment/<int:appointment_id>', methods=['GET'])
     def view_appointment(appointment_id):
-        """View appointment details"""
+        """View appointment details - PUBLIC ACCESS"""
+        appointment = get_appointment_by_id(appointment_id)
+        if not appointment:
+            abort(404)
+            
+        # Generate Google Calendar URL
+        google_calendar_url = generate_google_calendar_url(appointment)
+        
+        return render_template('view_appointment_public.html', 
+                             appointment=appointment, 
+                             google_calendar_url=google_calendar_url)
+    
+    @app.route('/appointment/<int:appointment_id>/download-ics', methods=['GET'])
+    def download_appointment_ics(appointment_id):
+        """Download ICS file for appointment - PUBLIC ACCESS"""
+        appointment = get_appointment_by_id(appointment_id)
+        if not appointment:
+            abort(404)
+        
+        # Generate ICS content
+        ics_content = generate_ics_content(appointment)
+        if not ics_content:
+            abort(500)
+        
+        # Create response with ICS file
+        response = make_response(ics_content)
+        response.headers['Content-Type'] = 'text/calendar'
+        response.headers['Content-Disposition'] = f'attachment; filename="appointment_{appointment_id}.ics"'
+        
+        return response
+    
+    # פונקציות אדמין - דורשות התחברות
+    @app.route('/admin/appointment/<int:appointment_id>/send-reminder', methods=['POST'])
+    @login_required
+    def send_appointment_reminder_route(appointment_id):
+        """Send appointment reminder SMS - ADMIN ONLY"""
+        success, error = send_appointment_reminder(appointment_id)
+        
+        if success:
+            flash('תזכורת נשלחה בהצלחה', 'success')
+        else:
+            flash(f'שגיאה בשליחת תזכורת: {error}', 'danger')
+        
+        return redirect(url_for('admin_view_appointment', appointment_id=appointment_id))
+    
+    @app.route('/admin/appointment/<int:appointment_id>/mark-completed', methods=['POST'])
+    @login_required
+    def mark_appointment_completed(appointment_id):
+        """Mark appointment as completed - ADMIN ONLY"""
+        success, error = update_appointment_status(appointment_id, 'completed')
+        
+        if success:
+            flash('פגישה סומנה כהושלמה', 'success')
+        else:
+            flash(f'שגיאה בעדכון סטטוס: {error}', 'danger')
+        
+        return redirect(url_for('admin_view_appointment', appointment_id=appointment_id))
+    
+    @app.route('/admin/appointment/<int:appointment_id>/send-notification', methods=['POST'])
+    @login_required
+    def send_appointment_notification_route(appointment_id):
+        """Send appointment notification SMS - ADMIN ONLY"""
+        notification_type = request.form.get('notification_type', 'confirmation')
+        
+        success, error = send_appointment_notification(appointment_id, notification_type)
+        
+        if success:
+            flash('הודעה נשלחה בהצלחה', 'success')
+        else:
+            flash(f'שגיאה בשליחת הודעה: {error}', 'danger')
+        
+        return redirect(url_for('admin_view_appointment', appointment_id=appointment_id))
+    
+    # גרסה אדמין לצפייה בפגישה
+    @app.route('/admin/appointment/<int:appointment_id>', methods=['GET'])
+    @login_required
+    def admin_view_appointment(appointment_id):
+        """View appointment details - ADMIN ONLY"""
         appointment = get_appointment_by_id(appointment_id)
         if not appointment:
             flash('פגישה לא נמצאה', 'error')
@@ -3097,67 +3181,9 @@ def register_routes(app):
         return render_template('view_appointment.html', 
                              appointment=appointment, 
                              google_calendar_url=google_calendar_url)
-    
-    @app.route('/appointment/<int:appointment_id>/download-ics', methods=['GET'])
-    def download_appointment_ics(appointment_id):
-        """Download ICS file for appointment"""
-        appointment = get_appointment_by_id(appointment_id)
-        if not appointment:
-            flash('פגישה לא נמצאה', 'error')
-            return redirect(url_for('customers_page'))
         
-        # Generate ICS content
-        ics_content = generate_ics_content(appointment)
-        if not ics_content:
-            flash('שגיאה ביצירת קובץ יומן', 'error')
-            return redirect(url_for('view_appointment', appointment_id=appointment_id))
-        
-        # Create response with ICS file
-        response = make_response(ics_content)
-        response.headers['Content-Type'] = 'text/calendar'
-        response.headers['Content-Disposition'] = f'attachment; filename="appointment_{appointment_id}.ics"'
-        
-        return response
-    
-    @app.route('/appointment/<int:appointment_id>/send-reminder', methods=['POST'])
-    def send_appointment_reminder_route(appointment_id):
-        """Send appointment reminder SMS"""
-        success, error = send_appointment_reminder(appointment_id)
-        
-        if success:
-            flash('תזכורת נשלחה בהצלחה', 'success')
-        else:
-            flash(f'שגיאה בשליחת תזכורת: {error}', 'danger')
-        
-        return redirect(url_for('view_appointment', appointment_id=appointment_id))
-    
-    @app.route('/appointment/<int:appointment_id>/mark-completed', methods=['POST'])
-    def mark_appointment_completed(appointment_id):
-        """Mark appointment as completed"""
-        success, error = update_appointment_status(appointment_id, 'completed')
-        
-        if success:
-            flash('פגישה סומנה כהושלמה', 'success')
-        else:
-            flash(f'שגיאה בעדכון סטטוס: {error}', 'danger')
-        
-        return redirect(url_for('view_appointment', appointment_id=appointment_id))
-    
-    @app.route('/appointment/<int:appointment_id>/send-notification', methods=['POST'])
-    def send_appointment_notification_route(appointment_id):
-        """Send appointment notification SMS"""
-        notification_type = request.form.get('notification_type', 'confirmation')
-        
-        success, error = send_appointment_notification(appointment_id, notification_type)
-        
-        if success:
-            flash('הודעה נשלחה בהצלחה', 'success')
-        else:
-            flash(f'שגיאה בשליחת הודעה: {error}', 'danger')
-        
-        return redirect(url_for('view_appointment', appointment_id=appointment_id))
-        
-    @app.route('/appointment/<int:appointment_id>/edit', methods=['GET', 'POST'])
+    @app.route('/admin/appointment/<int:appointment_id>/edit', methods=['GET', 'POST'])
+    @login_required
     def edit_appointment(appointment_id):
         """Edit an appointment"""
         appointment = get_appointment_by_id(appointment_id)
@@ -3719,6 +3745,7 @@ def register_routes(app):
             return redirect(url_for('index'))
     
     @app.route('/appointments/new', methods=['GET', 'POST'])
+    @login_required
     def new_appointment_page():
         """New appointment creation page"""
         if request.method == 'POST':
@@ -3777,6 +3804,7 @@ def register_routes(app):
             return redirect(url_for('appointments_page'))
     
     @app.route('/products/new', methods=['GET', 'POST'])
+    @login_required
     def new_product_page():
         """New product creation page"""
         if request.method == 'POST':
@@ -3820,6 +3848,7 @@ def register_routes(app):
 
     # Order Routes
     @app.route('/order/<int:order_id>', methods=['GET'])
+    @login_required
     def view_order(order_id):
         """View order details"""
         try:
@@ -3830,6 +3859,7 @@ def register_routes(app):
             return redirect(url_for('orders_page'))
     
     @app.route('/orders/<int:order_id>/status', methods=['POST'])
+    @login_required
     def update_order_status(order_id):
         """Update order status via API"""
         try:
@@ -3849,6 +3879,7 @@ def register_routes(app):
             return jsonify({'success': False, 'error': str(e)})
     
     @app.route('/orders/<int:order_id>/payment-status', methods=['POST'])
+    @login_required
     def update_order_payment_status(order_id):
         """Update order payment status via API"""
         try:
@@ -3868,6 +3899,7 @@ def register_routes(app):
             return jsonify({'success': False, 'error': str(e)})
     
     @app.route('/orders/<int:order_id>/edit', methods=['GET', 'POST'])
+    @login_required
     def edit_order(order_id):
         """Edit an existing order"""
         try:
