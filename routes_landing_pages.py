@@ -99,10 +99,13 @@ def edit_landing_page(page_id):
         page = LandingPage.query.get_or_404(page_id)
         
         if request.method == 'GET':
+            logger.info(f"Loading edit page for landing page {page_id}")
             brands = Brand.query.all()
             return render_template('landing_pages/edit.html', page=page, brands=brands)
         
-        # Update page
+        # POST request - update page
+        logger.info(f"Updating landing page {page_id} with form data: {dict(request.form)}")
+        
         page.title = request.form.get('title', page.title)
         page.subtitle = request.form.get('subtitle', page.subtitle)
         page.description = request.form.get('description', page.description)
@@ -116,12 +119,13 @@ def edit_landing_page(page_id):
         page.updated_at = datetime.utcnow()
         
         db.session.commit()
+        logger.info(f"Successfully updated landing page {page_id}")
         
         flash('דף הנחיתה עודכן בהצלחה', 'success')
         return redirect(url_for('landing_pages_admin.view_landing_page', page_id=page.id))
         
     except Exception as e:
-        logger.error(f"Error editing landing page {page_id}: {str(e)}")
+        logger.error(f"Error editing landing page {page_id}: {str(e)}", exc_info=True)
         flash('שגיאה בעדכון דף הנחיתה', 'error')
         return redirect(url_for('landing_pages_admin.landing_pages_list'))
 

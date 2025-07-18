@@ -207,38 +207,56 @@
 
 {% block scripts %}
 <script>
-$(document).ready(function() {
+// Wait for DOM to be ready
+document.addEventListener('DOMContentLoaded', function() {
+  console.log('Landing page edit form loaded');
+  
   // Character counter for meta description
-  $('#meta_description').on('input', function() {
-    const current = $(this).val().length;
-    const max = 160;
-    const remaining = max - current;
-    
-    let color = 'text-muted';
-    if (remaining < 20) color = 'text-warning';
-    if (remaining < 0) color = 'text-danger';
-    
-    $(this).next().html(`<span class="${color}">${remaining} תווים נותרו</span>`);
-  });
+  const metaDescInput = document.getElementById('meta_description');
+  if (metaDescInput) {
+    metaDescInput.addEventListener('input', function() {
+      const current = this.value.length;
+      const max = 160;
+      const remaining = max - current;
+      
+      let color = 'text-muted';
+      if (remaining < 20) color = 'text-warning';
+      if (remaining < 0) color = 'text-danger';
+      
+      const nextElement = this.nextElementSibling;
+      if (nextElement) {
+        nextElement.innerHTML = `<span class="${color}">${remaining} תווים נותרו</span>`;
+      }
+    });
+  }
 
   // Preview CTA button
-  $('#cta_text, #cta_phone, #cta_message').on('input', function() {
-    const text = $('#cta_text').val() || 'שלח SMS וקבל מענה מיידי';
-    const phone = $('#cta_phone').val() || '0532062346';
-    const message = $('#cta_message').val() || 'מידע';
-    
-    console.log('CTA Preview:', { text, phone, message });
+  const ctaInputs = ['cta_text', 'cta_phone', 'cta_message'];
+  ctaInputs.forEach(id => {
+    const input = document.getElementById(id);
+    if (input) {
+      input.addEventListener('input', function() {
+        const text = document.getElementById('cta_text').value || 'שלח SMS וקבל מענה מיידי';
+        const phone = document.getElementById('cta_phone').value || '0532062346';
+        const message = document.getElementById('cta_message').value || 'מידע';
+        
+        console.log('CTA Preview:', { text, phone, message });
+      });
+    }
   });
 
-  // Auto-save functionality (optional)
-  let saveTimeout;
-  $('form input, form textarea').on('input', function() {
-    clearTimeout(saveTimeout);
-    saveTimeout = setTimeout(function() {
-      console.log('Auto-save triggered');
-      // Could implement auto-save here
-    }, 2000);
-  });
+  // Form submission handler
+  const form = document.querySelector('form[action*="edit"]');
+  if (form) {
+    form.addEventListener('submit', function(e) {
+      console.log('Form submitted');
+      const submitBtn = form.querySelector('button[type="submit"]');
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> שומר...';
+      }
+    });
+  }
 });
 </script>
 {% endblock %}
