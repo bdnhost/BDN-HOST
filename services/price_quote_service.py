@@ -175,8 +175,8 @@ class PriceQuoteService:
         try:
             # מיפוי קטגוריות עסקיות למותגים
             category_brand_map = {
-                'web_development': 'BDNHOST פתרונות AI ואוטומציה',
-                'education': 'הדרכות', 
+                'web_development': 'bdnhost',
+                'education': 'הדרכות BDNHOST', 
                 'real_estate': 'נדל"ן בכפר'
             }
             
@@ -186,9 +186,13 @@ class PriceQuoteService:
                 logger.warning(f"לא נמצא מותג עבור קטגוריה {business_category}")
                 return []
                 
+            logger.info(f"מחפש מותג {brand_name} עבור קטגוריה {business_category}")
             brand = Brand.query.filter_by(name=brand_name).first()
             if not brand:
                 logger.warning(f"לא נמצא מותג {brand_name} במסד הנתונים")
+                # נבדוק אילו מותגים כן קיימים
+                available_brands = [b.name for b in Brand.query.all()]
+                logger.info(f"מותגים זמינים: {available_brands}")
                 return []
                 
             # חיפוש מוצרים פעילים של המותג
@@ -300,9 +304,9 @@ class PriceQuoteService:
                 if 'הדרכה' in message_content and 'הדרכה' in product_name:
                     score += 5
                 if 'אתר' in message_content and 'אתר' in product_name:
-                    score += 5
-                if 'בוט' in message_content and 'בוט' in product_name:
-                    score += 5
+                    score += 8
+                if 'בוט' in message_content and ('בוט' in product_name or 'צאטבוט' in product_name or 'צ\'אטבוט' in product_name):
+                    score += 10
                 if 'מכירה' in message_content and 'מכירה' in product_name:
                     score += 5
                 if 'השכרה' in message_content and 'השכרה' in product_name:
