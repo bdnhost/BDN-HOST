@@ -245,39 +245,7 @@ def public_landing_page(slug):
         return render_template('errors/500.html'), 500
 
 
-@landing_pages_bp.route('/api/landing-pages/<int:page_id>/submit', methods=['POST'])
-def submit_landing_page_form(page_id):
-    """Submit landing page form"""
-    try:
-        name = request.form.get('name')
-        email = request.form.get('email')
-        phone = request.form.get('phone')
-        message = request.form.get('message')
-        
-        if not name or not email:
-            return jsonify({'error': 'נדרש שם ודוא"ל'}), 400
-        
-        # Create submission
-        submission = LandingPageService.submit_form(
-            landing_page_id=page_id,
-            name=name,
-            email=email,
-            phone=phone,
-            message=message,
-            ip_address=request.remote_addr,
-            user_agent=request.headers.get('User-Agent'),
-            referrer=request.headers.get('Referer')
-        )
-        
-        return jsonify({
-            'success': True,
-            'message': 'תודה! הפנייה שלך נשלחה בהצלחה',
-            'submission_id': submission.id
-        })
-        
-    except Exception as e:
-        logger.error(f"Error submitting landing page form: {str(e)}")
-        return jsonify({'error': 'שגיאה בשליחת הפנייה'}), 500
+
 
 
 @landing_pages_bp.route('/api/landing-pages/<int:page_id>/analytics')

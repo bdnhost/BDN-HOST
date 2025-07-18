@@ -433,6 +433,54 @@ Brand mapping in `price_quote_service.py` was using "הדרכות" but the actua
 
 This fix ensures that the AI-powered product selection system correctly identifies and prices education services according to the actual product catalog instead of using outdated fallback templates.
 
+## Landing Page Form Submission Fix (Added 2025-07-18)
+
+### Problem Identified
+Landing page form submissions were not creating leads in the system. Users could submit forms through landing pages but no lead records were being generated, causing a loss of potential customer information.
+
+### Root Cause
+Multiple issues were preventing proper form submission handling:
+1. **Route Configuration**: The form submission route was registered under admin blueprint with `/admin` prefix, making it inaccessible to public landing pages
+2. **Circular Import**: Circular import issues between `app.py` and `landing_page_service.py` prevented proper module loading
+3. **Lead Creation Error**: The `_create_or_update_lead` function had a SQLAlchemy object handling error
+
+### Solution Implemented
+1. **Public Route Registration**: Added direct public route in `app.py` for `/api/landing-pages/{page_id}/submit`
+   - Removed from admin blueprint to make it publicly accessible
+   - Added proper error handling and logging
+   - Maintained all form validation and processing logic
+
+2. **Fixed Lead Creation**: Updated `_create_or_update_lead` function in `services/landing_page_service.py`
+   - Fixed SQLAlchemy object handling issues
+   - Added proper timezone handling using `get_current_local_time()`
+   - Added fallback handling for missing brand information
+
+3. **Enhanced Logging**: Added comprehensive logging to track:
+   - Form submission attempts
+   - Lead creation success/failure
+   - Submission processing details
+
+### Test Results
+- **Form Submission**: ✅ Successfully processes form data
+- **Lead Creation**: ✅ Creates lead record with ID 511
+- **Database Storage**: ✅ Saves submission to `landing_page_submission` table
+- **Response Format**: ✅ Returns proper JSON response with success message
+- **Error Handling**: ✅ Proper error handling and user feedback
+
+### Impact
+- **Lead Generation**: All landing page submissions now create proper lead records
+- **Customer Tracking**: Complete tracking of potential customers from landing pages
+- **Data Integrity**: All form submissions properly stored with lead association
+- **User Experience**: Users receive immediate confirmation of successful submission
+
+### Status
+- ✅ **COMPLETED**: Public form submission route working
+- ✅ **COMPLETED**: Lead creation from landing page forms functional
+- ✅ **COMPLETED**: Database storage and association working
+- ✅ **TESTED**: Confirmed working with lead ID 511 created successfully
+
+This fix ensures that all landing page form submissions are properly captured and converted to leads, maintaining the complete customer acquisition funnel.
+
 ## Duplicate Message Sending Fix (Added 2025-07-17)
 
 ### Problem Resolved

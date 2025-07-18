@@ -116,6 +116,46 @@ with app.app_context():
     # Register landing page routes
     from routes_landing_pages import landing_pages_bp
     app.register_blueprint(landing_pages_bp, url_prefix='/admin')
+    
+    # Register public landing page form submission route
+    @app.route('/api/landing-pages/<int:page_id>/submit', methods=['POST'])
+    def submit_landing_page_form(page_id):
+        """Submit landing page form (public endpoint)"""
+        try:
+            from services.landing_page_service import LandingPageService
+            
+            name = request.form.get('name')
+            email = request.form.get('email')
+            phone = request.form.get('phone')
+            message = request.form.get('message')
+            
+            if not name or not email:
+                return jsonify({'error': 'נדרש שם ודוא"ל'}), 400
+            
+            # Create submission
+            submission = LandingPageService.submit_form(
+                landing_page_id=page_id,
+                name=name,
+                email=email,
+                phone=phone,
+                message=message,
+                ip_address=request.remote_addr,
+                user_agent=request.headers.get('User-Agent'),
+                referrer=request.headers.get('Referer')
+            )
+            
+            logger.info(f"Landing page form submitted: {name} - {email} - {phone}")
+            
+            return jsonify({
+                'success': True,
+                'message': 'תודה! הפנייה שלך נשלחה בהצלחה',
+                'submission_id': submission.id
+            })
+            
+        except Exception as e:
+            logger.error(f"Error submitting landing page form: {str(e)}", exc_info=True)
+            return jsonify({'error': 'שגיאה בשליחת הפנייה'}), 500
+    
     logger.info("Landing page routes registered")
     register_direct_webhook(app)  # רישום נתיב ה-webhook עבור SMS4FREE
     register_sms4free_webhook(app)  # רישום נתיב מיוחד עבור SMS4FREE

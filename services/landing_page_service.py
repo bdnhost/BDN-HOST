@@ -456,14 +456,15 @@ class LandingPageService:
                 if submission.phone:
                     lead.phone_number = submission.phone
                 lead.notes = f"Landing page submission: {submission.message}"
-                lead.updated_at = datetime.utcnow()
+                from services.timezone_service import get_current_local_time
+                lead.updated_at = get_current_local_time()
             else:
                 # Create new lead
                 lead = Lead(
                     name=submission.name,
                     email=submission.email,
                     phone_number=submission.phone,
-                    business_category=landing_page.brand.name,
+                    business_category=landing_page.brand.name if landing_page.brand else 'general',
                     notes=f"Landing page submission: {submission.message}",
                     status='new',
                     source='landing_page'
