@@ -1,0 +1,184 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1>עריכת פגישה</h1>
+                <div class="btn-group">
+                    <a href="{{ url_for('view_appointment', appointment_id=appointment.id) }}" class="btn btn-secondary">
+                        <i data-feather="arrow-left" class="me-2"></i> חזרה לפרטי הפגישה
+                    </a>
+                    <a href="{{ url_for('customer_detail', customer_id=appointment.customer_id) }}" class="btn btn-outline-secondary">
+                        <i data-feather="user" class="me-2"></i> חזרה للקוח
+                    </a>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i data-feather="edit" class="me-2"></i>
+                        עריכת פגישה - {{ appointment.title }}
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="title" class="form-label">כותרת הפגישה</label>
+                                    <input type="text" class="form-control" name="title" id="title" 
+                                           value="{{ appointment.title }}" required placeholder="הכנס כותרת הפגישה">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="status" class="form-label">סטטוס</label>
+                                    <select class="form-select" name="status" id="status">
+                                        <option value="scheduled" {% if appointment.status == 'scheduled' %}selected{% endif %}>מתוכנן</option>
+                                        <option value="confirmed" {% if appointment.status == 'confirmed' %}selected{% endif %}>מאושר</option>
+                                        <option value="completed" {% if appointment.status == 'completed' %}selected{% endif %}>הושלם</option>
+                                        <option value="cancelled" {% if appointment.status == 'cancelled' %}selected{% endif %}>בוטל</option>
+                                        <option value="rescheduled" {% if appointment.status == 'rescheduled' %}selected{% endif %}>נדחה</option>
+                                        <option value="no_show" {% if appointment.status == 'no_show' %}selected{% endif %}>לא הגיע</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="start_date" class="form-label">תאריך הפגישה</label>
+                                    <input type="date" class="form-control" name="start_date" id="start_date" 
+                                           value="{{ appointment.start_time.strftime('%Y-%m-%d') }}" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="start_time" class="form-label">שעת הפגישה</label>
+                                    <input type="time" class="form-control" name="start_time" id="start_time" 
+                                           value="{{ appointment.start_time.strftime('%H:%M') }}" required>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="duration" class="form-label">משך הפגישה (דקות)</label>
+                                    <input type="number" class="form-control" name="duration" id="duration" 
+                                           value="{% if appointment.end_time %}{{ ((appointment.end_time - appointment.start_time).total_seconds() / 60)|int }}{% else %}60{% endif %}" 
+                                           min="15" max="480" step="15">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="business_category" class="form-label">קטגוריה עסקית</label>
+                                    <select class="form-select" name="business_category" id="business_category">
+                                        <option value="">בחר קטגוריה</option>
+                                        <option value="real_estate" {% if appointment.business_category == 'real_estate' %}selected{% endif %}>נדל"ן</option>
+                                        <option value="web_development" {% if appointment.business_category == 'web_development' %}selected{% endif %}>פיתוח אתרים</option>
+                                        <option value="education" {% if appointment.business_category == 'education' %}selected{% endif %}>הדרכות</option>
+                                        <option value="general" {% if appointment.business_category == 'general' %}selected{% endif %}>כללי</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="location" class="form-label">מיקום</label>
+                                    <input type="text" class="form-control" name="location" id="location" 
+                                           value="{{ appointment.location or '' }}" placeholder="כתובת פיזית או הערה על מיקום">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="meeting_link" class="form-label">קישור לפגישה</label>
+                                    <input type="url" class="form-control" name="meeting_link" id="meeting_link" 
+                                           value="{{ appointment.meeting_link or '' }}" placeholder="קישור לזום או כלי פגישה אחר">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="description" class="form-label">תיאור הפגישה</label>
+                            <textarea class="form-control" name="description" id="description" rows="3" 
+                                      placeholder="תיאור מפורט של הפגישה">{{ appointment.description or '' }}</textarea>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="notes" class="form-label">הערות פנימיות</label>
+                            <textarea class="form-control" name="notes" id="notes" rows="3" 
+                                      placeholder="הערות פנימיות (לא נשלחות ללקוח)">{{ appointment.notes or '' }}</textarea>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <div class="alert alert-info">
+                                <i data-feather="info" class="me-2"></i>
+                                <strong>פרטי הלקוח:</strong> {{ customer.name }}
+                                {% if customer.phone_number %}
+                                - {{ customer.phone_number.number }}
+                                {% endif %}
+                                {% if customer.email %}
+                                - {{ customer.email }}
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <button type="submit" class="btn btn-primary">
+                                    <i data-feather="save" class="me-2"></i>
+                                    שמור שינויים
+                                </button>
+                                <a href="{{ url_for('view_appointment', appointment_id=appointment.id) }}" class="btn btn-secondary">
+                                    <i data-feather="x" class="me-2"></i>
+                                    בטל
+                                </a>
+                            </div>
+                            <div>
+                                <button type="button" class="btn btn-outline-success" onclick="sendNotification('change')">
+                                    <i data-feather="bell" class="me-2"></i>
+                                    שלח הודעה על שינוי
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function sendNotification(type) {
+    if (confirm('האם לשלוח הודעת SMS ללקוח על השינוי?')) {
+        // Create form to send notification
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = '{{ url_for("send_appointment_notification_route", appointment_id=appointment.id) }}';
+        
+        const typeInput = document.createElement('input');
+        typeInput.type = 'hidden';
+        typeInput.name = 'notification_type';
+        typeInput.value = type;
+        form.appendChild(typeInput);
+        
+        document.body.appendChild(form);
+        form.submit();
+    }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize Feather icons
+    if (typeof feather !== 'undefined') {
+        feather.replace();
+    }
+});
+</script>
+{% endblock %}

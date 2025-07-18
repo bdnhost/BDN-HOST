@@ -1,7 +1,9 @@
 from app import db
 import sqlalchemy.exc
 from datetime import datetime, timedelta
+from urllib.parse import quote
 from models import Appointment, Customer
+import os
 
 
 def create_appointment(customer_id, title, start_time, end_time=None, duration_minutes=60, description=None, location=None, meeting_link=None, business_category=None, notes=None, status="scheduled"):
@@ -149,6 +151,278 @@ def reschedule_appointment(appointment_id, new_start_time, new_duration_minutes=
     except Exception as e:
         db.session.rollback()
         return False, str(e)
+
+
+def send_appointment_notification(appointment_id, notification_type="confirmation"):
+    """Send SMS notification for appointment
+    
+    Args:
+        appointment_id (int): Appointment ID
+        notification_type (str): Type of notification - 'confirmation', 'reminder', 'change', 'cancellation'
+    
+    Returns:
+        tuple: (success, error)
+    """
+    try:
+        appointment = get_appointment_by_id(appointment_id)
+        if not appointment:
+            return False, "פגישה לא נמצאה"
+        
+        customer = appointment.customer
+        if not customer or not customer.phone_number:
+            return False, "לא נמצא מספר טלפון ללקוח"
+        
+        # Import SMS service function
+        from services.sms_service import send_sms
+        
+        # Format date and time for Hebrew
+        date_str = appointment.start_time.strftime('%d/%m/%Y')
+        time_str = appointment.start_time.strftime('%H:%M')
+        
+        # Create base URL for appointment viewing
+        base_url = os.environ.get('APP_BASE_URL', 'https://sms4bizz.top')
+        appointment_url = f"{base_url}/appointment/{appointment_id}"
+        
+        # Create notification message based on type
+        if notification_type == "confirmation":
+            message = f"""שלום {customer.name}! 👋
+
+הפגישה שלך אושרה בהצלחה:
+
+📅 {appointment.title}
+📆 תאריך: {date_str}
+🕐 שעה: {time_str}
+
+{f"📍 מיקום: {appointment.location}" if appointment.location else ""}
+{f"💻 קישור: {appointment.meeting_link}" if appointment.meeting_link else ""}
+
+👀 לצפיה בפרטים מלאים:
+{appointment_url}
+
+📝 להוספה ליומן גוגל:
+{generate_google_calendar_url(appointment)}
+
+נשמח לראותך! 😊"""
+        
+        elif notification_type == "reminder":
+            message = f"""תזכורת: פגישה מחר! ⏰
+
+שלום {customer.name},
+
+תזכורת לפגישה שלך:
+
+📅 {appointment.title}
+📆 תאריך: {date_str}
+🕐 שעה: {time_str}
+
+{f"📍 מיקום: {appointment.location}" if appointment.location else ""}
+{f"💻 קישור: {appointment.meeting_link}" if appointment.meeting_link else ""}
+
+👀 לצפיה בפרטים:
+{appointment_url}
+
+נשמח לראותך! 😊"""
+        
+        elif notification_type == "change":
+            message = f"""עדכון בפגישה! 📝
+
+שלום {customer.name},
+
+הפגישה שלך עודכנה:
+
+📅 {appointment.title}
+📆 תאריך חדש: {date_str}
+🕐 שעה חדשה: {time_str}
+
+{f"📍 מיקום: {appointment.location}" if appointment.location else ""}
+{f"💻 קישור: {appointment.meeting_link}" if appointment.meeting_link else ""}
+
+👀 לצפיה בפרטים:
+{appointment_url}
+
+תודה על הגמישות! 😊"""
+        
+        elif notification_type == "cancellation":
+            message = f"""ביטול פגישה 😔
+
+שלום {customer.name},
+
+הפגישה שלך בוטלה:
+
+📅 {appointment.title}
+📆 תאריך: {date_str}
+🕐 שעה: {time_str}
+
+נשמח לתאם פגישה חדשה בזמן אחר.
+צור קשר אם אתה מעוניין בתיאום מחדש.
+
+תודה על ההבנה! 🙏"""
+        
+        # Send SMS
+        success, error = send_sms(customer.phone_number.number, message)
+        
+        if success and notification_type == "reminder":
+            # Mark reminder as sent
+            appointment.reminder_sent = True
+            appointment.updated_at = datetime.utcnow()
+            db.session.commit()
+        
+        return success, error
+    
+    except Exception as e:
+        db.session.rollback()
+        return False, str(e)
+
+
+def generate_google_calendar_url(appointment):
+    """Generate Google Calendar URL for appointment
+    
+    Args:
+        appointment (Appointment): Appointment object
+    
+    Returns:
+        str: Google Calendar URL
+    """
+    try:
+        # Format dates for Google Calendar (YYYYMMDDTHHMMSSZ)
+        start_time = appointment.start_time.strftime('%Y%m%dT%H%M%SZ')
+        end_time = appointment.end_time.strftime('%Y%m%dT%H%M%SZ')
+        
+        # Create event details
+        title = quote(appointment.title)
+        details = []
+        
+        if appointment.description:
+            details.append(f"תיאור: {appointment.description}")
+        
+        if appointment.location:
+            details.append(f"מיקום: {appointment.location}")
+        
+        if appointment.meeting_link:
+            details.append(f"קישור לפגישה: {appointment.meeting_link}")
+        
+        if appointment.customer:
+            details.append(f"לקוח: {appointment.customer.name}")
+            if appointment.customer.phone_number:
+                details.append(f"טלפון: {appointment.customer.phone_number.number}")
+        
+        details_text = quote('\n'.join(details))
+        location = quote(appointment.location or "")
+        
+        # Build Google Calendar URL
+        url = f"https://calendar.google.com/calendar/render?action=TEMPLATE"
+        url += f"&text={title}"
+        url += f"&dates={start_time}/{end_time}"
+        url += f"&details={details_text}"
+        url += f"&location={location}"
+        url += "&sf=true&output=xml"
+        
+        return url
+    
+    except Exception as e:
+        print(f"Error generating Google Calendar URL: {e}")
+        return "#"
+
+
+def generate_ics_content(appointment):
+    """Generate ICS calendar file content for appointment
+    
+    Args:
+        appointment (Appointment): Appointment object
+    
+    Returns:
+        str: ICS file content
+    """
+    try:
+        # Format dates for ICS (YYYYMMDDTHHMMSSZ)
+        start_time = appointment.start_time.strftime('%Y%m%dT%H%M%SZ')
+        end_time = appointment.end_time.strftime('%Y%m%dT%H%M%SZ')
+        created_time = appointment.created_at.strftime('%Y%m%dT%H%M%SZ')
+        
+        # Create unique ID for the event
+        uid = f"appointment-{appointment.id}@sms4bizz.top"
+        
+        # Build ICS content
+        ics_content = f"""BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//SMS4BIZZ//Appointment System//EN
+BEGIN:VEVENT
+UID:{uid}
+DTSTART:{start_time}
+DTEND:{end_time}
+DTSTAMP:{created_time}
+SUMMARY:{appointment.title}
+DESCRIPTION:{appointment.description or ''}
+LOCATION:{appointment.location or ''}
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:תזכורת לפגישה
+TRIGGER:-PT15M
+END:VALARM
+END:VEVENT
+END:VCALENDAR"""
+        
+        return ics_content
+    
+    except Exception as e:
+        print(f"Error generating ICS content: {e}")
+        return None
+
+
+def send_appointment_reminder(appointment_id, days_before=1):
+    """Send appointment reminder SMS
+    
+    Args:
+        appointment_id (int): Appointment ID
+        days_before (int): Days before appointment to send reminder
+    
+    Returns:
+        tuple: (success, error)
+    """
+    try:
+        appointment = get_appointment_by_id(appointment_id)
+        if not appointment:
+            return False, "פגישה לא נמצאה"
+        
+        # Check if reminder already sent
+        if appointment.reminder_sent:
+            return False, "תזכורת כבר נשלחה"
+        
+        # Check if appointment is in the future
+        if appointment.start_time <= datetime.utcnow():
+            return False, "לא ניתן לשלוח תזכורת לפגישה שכבר התקיימה"
+        
+        # Send reminder notification
+        return send_appointment_notification(appointment_id, "reminder")
+    
+    except Exception as e:
+        return False, str(e)
+
+
+def get_upcoming_appointments(days_ahead=7):
+    """Get upcoming appointments for reminder system
+    
+    Args:
+        days_ahead (int): Number of days to look ahead
+    
+    Returns:
+        list: List of upcoming appointments
+    """
+    try:
+        end_date = datetime.utcnow() + timedelta(days=days_ahead)
+        
+        appointments = Appointment.query.filter(
+            Appointment.start_time.between(datetime.utcnow(), end_date),
+            Appointment.status.in_(['scheduled', 'confirmed']),
+            Appointment.reminder_sent == False
+        ).order_by(Appointment.start_time).all()
+        
+        return appointments
+    
+    except Exception as e:
+        print(f"Error getting upcoming appointments: {e}")
+        return []
 
 
 def delete_appointment(appointment_id):

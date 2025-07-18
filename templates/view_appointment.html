@@ -1,0 +1,308 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1>פרטי פגישה</h1>
+                <div class="btn-group">
+                    <a href="{{ url_for('customer_detail', customer_id=appointment.customer_id) }}" class="btn btn-secondary">
+                        <i data-feather="arrow-left" class="me-2"></i> חזרה ללקוח
+                    </a>
+                    <a href="{{ url_for('appointments_page') }}" class="btn btn-outline-secondary">
+                        <i data-feather="calendar" class="me-2"></i> כל הפגישות
+                    </a>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-8">
+                    <div class="card">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0">
+                                <i data-feather="calendar" class="me-2"></i>
+                                {{ appointment.title }}
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <strong>תאריך ושעת התחלה:</strong>
+                                    <div class="mt-1">
+                                        <i data-feather="clock" class="me-2"></i>
+                                        {{ appointment.start_time.strftime('%d/%m/%Y %H:%M') }}
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <strong>תאריך ושעת סיום:</strong>
+                                    <div class="mt-1">
+                                        <i data-feather="clock" class="me-2"></i>
+                                        {% if appointment.end_time %}
+                                            {{ appointment.end_time.strftime('%d/%m/%Y %H:%M') }}
+                                        {% else %}
+                                            לא הוגדר
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <strong>משך הפגישה:</strong>
+                                    <div class="mt-1">
+                                        <i data-feather="timer" class="me-2"></i>
+                                        {% if appointment.end_time %}
+                                            {% set duration = (appointment.end_time - appointment.start_time).total_seconds() / 60 %}
+                                            {{ duration|int }} דקות
+                                        {% else %}
+                                            לא הוגדר
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <strong>סטטוס:</strong>
+                                    <div class="mt-1">
+                                        {% if appointment.status == 'scheduled' %}
+                                            <span class="badge bg-info">מתוכנן</span>
+                                        {% elif appointment.status == 'confirmed' %}
+                                            <span class="badge bg-success">מאושר</span>
+                                        {% elif appointment.status == 'completed' %}
+                                            <span class="badge bg-success">הושלם</span>
+                                        {% elif appointment.status == 'cancelled' %}
+                                            <span class="badge bg-danger">בוטל</span>
+                                        {% elif appointment.status == 'rescheduled' %}
+                                            <span class="badge bg-warning">נדחה</span>
+                                        {% elif appointment.status == 'no_show' %}
+                                            <span class="badge bg-secondary">לא הגיע</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">{{ appointment.status }}</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <strong>מיקום:</strong>
+                                    <div class="mt-1">
+                                        {% if appointment.location %}
+                                            <i data-feather="map-pin" class="me-2"></i>
+                                            {{ appointment.location }}
+                                        {% else %}
+                                            <span class="text-muted">לא הוגדר</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <strong>קישור לפגישה:</strong>
+                                    <div class="mt-1">
+                                        {% if appointment.meeting_link %}
+                                            <a href="{{ appointment.meeting_link }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                                <i data-feather="video" class="me-2"></i>
+                                                הצטרף לפגישה
+                                            </a>
+                                        {% else %}
+                                            <span class="text-muted">לא הוגדר</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            {% if appointment.description %}
+                            <div class="mb-3">
+                                <strong>תיאור:</strong>
+                                <div class="mt-1 p-3 bg-light rounded">
+                                    {{ appointment.description|nl2br }}
+                                </div>
+                            </div>
+                            {% endif %}
+                            
+                            {% if appointment.notes %}
+                            <div class="mb-3">
+                                <strong>הערות פנימיות:</strong>
+                                <div class="mt-1 p-3 bg-warning bg-opacity-10 rounded">
+                                    {{ appointment.notes|nl2br }}
+                                </div>
+                            </div>
+                            {% endif %}
+                            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <strong>קטגוריה עסקית:</strong>
+                                    <div class="mt-1">
+                                        {% if appointment.business_category == 'real_estate' %}
+                                            <span class="badge bg-primary">נדל"ן</span>
+                                        {% elif appointment.business_category == 'web_development' %}
+                                            <span class="badge bg-info">פיתוח אתרים</span>
+                                        {% elif appointment.business_category == 'education' %}
+                                            <span class="badge bg-success">הדרכות</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">{{ appointment.business_category or 'כללי' }}</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <strong>תזכורת נשלחה:</strong>
+                                    <div class="mt-1">
+                                        {% if appointment.reminder_sent %}
+                                            <span class="badge bg-success">כן</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">לא</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <!-- Customer Info Card -->
+                    <div class="card mb-4">
+                        <div class="card-header bg-secondary text-white">
+                            <h6 class="mb-0">
+                                <i data-feather="user" class="me-2"></i>
+                                פרטי הלקוח
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-2">
+                                <strong>שם:</strong>
+                                <div>{{ appointment.customer.name }}</div>
+                            </div>
+                            {% if appointment.customer.email %}
+                            <div class="mb-2">
+                                <strong>אימייל:</strong>
+                                <div>
+                                    <a href="mailto:{{ appointment.customer.email }}">{{ appointment.customer.email }}</a>
+                                </div>
+                            </div>
+                            {% endif %}
+                            {% if appointment.customer.phone_number %}
+                            <div class="mb-2">
+                                <strong>טלפון:</strong>
+                                <div>
+                                    <a href="tel:{{ appointment.customer.phone_number.number }}">{{ appointment.customer.phone_number.number }}</a>
+                                </div>
+                            </div>
+                            {% endif %}
+                            <div class="mt-3">
+                                <a href="{{ url_for('customer_detail', customer_id=appointment.customer_id) }}" class="btn btn-sm btn-outline-primary">
+                                    <i data-feather="eye" class="me-2"></i>
+                                    צפה בפרטים מלאים
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Google Calendar Integration -->
+                    <div class="card mb-4">
+                        <div class="card-header bg-info text-white">
+                            <h6 class="mb-0">
+                                <i data-feather="calendar" class="me-2"></i>
+                                יומן גוגל
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            <p class="text-muted mb-3">הוסף את הפגישה ליומן גוגל או הורד קובץ .ics</p>
+                            <div class="d-grid gap-2">
+                                <a href="{{ google_calendar_url }}" target="_blank" class="btn btn-primary">
+                                    <i data-feather="calendar" class="me-2"></i>
+                                    הוסף ליומן גוגל
+                                </a>
+                                <a href="{{ url_for('download_appointment_ics', appointment_id=appointment.id) }}" class="btn btn-outline-secondary">
+                                    <i data-feather="download" class="me-2"></i>
+                                    הורד קובץ .ics
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Actions Card -->
+                    <div class="card">
+                        <div class="card-header bg-warning text-dark">
+                            <h6 class="mb-0">
+                                <i data-feather="settings" class="me-2"></i>
+                                פעולות
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="d-grid gap-2">
+                                <a href="{{ url_for('edit_appointment', appointment_id=appointment.id) }}" class="btn btn-outline-primary">
+                                    <i data-feather="edit" class="me-2"></i>
+                                    ערוך פגישה
+                                </a>
+                                {% if not appointment.reminder_sent %}
+                                <form method="POST" action="{{ url_for('send_appointment_reminder_route', appointment_id=appointment.id) }}" class="d-inline">
+                                    <button type="submit" class="btn btn-outline-success w-100">
+                                        <i data-feather="bell" class="me-2"></i>
+                                        שלח תזכורת
+                                    </button>
+                                </form>
+                                {% endif %}
+                                {% if appointment.status in ['scheduled', 'confirmed'] %}
+                                <form method="POST" action="{{ url_for('mark_appointment_completed', appointment_id=appointment.id) }}" class="d-inline">
+                                    <button type="submit" class="btn btn-outline-success w-100">
+                                        <i data-feather="check" class="me-2"></i>
+                                        סמן כהושלם
+                                    </button>
+                                </form>
+                                {% endif %}
+                                {% if appointment.status != 'completed' %}
+                                <button type="button" class="btn btn-outline-danger w-100 delete-appointment" data-appointment-id="{{ appointment.id }}">
+                                    <i data-feather="trash" class="me-2"></i>
+                                    מחק פגישה
+                                </button>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteAppointmentModal" tabindex="-1" aria-labelledby="deleteAppointmentModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deleteAppointmentModalLabel">אישור מחיקה</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                האם אתה בטוח שברצונך למחוק את הפגישה? פעולה זו לא ניתנת לביטול.
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ביטול</button>
+                <form method="POST" action="" id="deleteAppointmentForm" class="d-inline">
+                    <button type="submit" class="btn btn-danger">מחק פגישה</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Delete appointment functionality
+    document.querySelectorAll('.delete-appointment').forEach(button => {
+        button.addEventListener('click', function() {
+            const appointmentId = this.getAttribute('data-appointment-id');
+            const form = document.getElementById('deleteAppointmentForm');
+            form.action = '/appointment/' + appointmentId + '/delete';
+            
+            const modal = new bootstrap.Modal(document.getElementById('deleteAppointmentModal'));
+            modal.show();
+        });
+    });
+    
+    // Initialize Feather icons
+    if (typeof feather !== 'undefined') {
+        feather.replace();
+    }
+});
+</script>
+{% endblock %}

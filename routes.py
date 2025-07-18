@@ -26,7 +26,17 @@ from services.customer_service import (get_customer_by_id, update_customer, upda
                                      add_customer_tag, remove_customer_tag, delete_customer)
 from services.quote_service import get_quotes_for_customer, create_quote, delete_quote
 from services.order_service import get_orders_for_customer, create_order_from_quote, delete_order
-from services.appointment_service import get_appointments_for_customer, create_appointment, delete_appointment
+from services.appointment_service import (
+    get_appointments_for_customer, 
+    create_appointment, 
+    delete_appointment,
+    get_appointment_by_id,
+    send_appointment_notification,
+    send_appointment_reminder,
+    generate_google_calendar_url,
+    generate_ics_content,
+    update_appointment_status
+)
 from services.product_service import product_service
 from config import Config
 
@@ -3076,28 +3086,139 @@ def register_routes(app):
     @app.route('/appointment/<int:appointment_id>', methods=['GET'])
     def view_appointment(appointment_id):
         """View appointment details"""
-        appointment = Appointment.query.get(appointment_id)
+        appointment = get_appointment_by_id(appointment_id)
         if not appointment:
             flash('פגישה לא נמצאה', 'error')
             return redirect(url_for('customers_page'))
             
-        customer = get_customer_by_id(appointment.customer_id)
-        # For now, just show an informational message
-        flash('צפייה בפרטי פגישה תתאפשר בהמשך', 'info')
-        return redirect(url_for('customer_detail', customer_id=customer.id))
+        # Generate Google Calendar URL
+        google_calendar_url = generate_google_calendar_url(appointment)
+        
+        return render_template('view_appointment.html', 
+                             appointment=appointment, 
+                             google_calendar_url=google_calendar_url)
+    
+    @app.route('/appointment/<int:appointment_id>/download-ics', methods=['GET'])
+    def download_appointment_ics(appointment_id):
+        """Download ICS file for appointment"""
+        appointment = get_appointment_by_id(appointment_id)
+        if not appointment:
+            flash('פגישה לא נמצאה', 'error')
+            return redirect(url_for('customers_page'))
+        
+        # Generate ICS content
+        ics_content = generate_ics_content(appointment)
+        if not ics_content:
+            flash('שגיאה ביצירת קובץ יומן', 'error')
+            return redirect(url_for('view_appointment', appointment_id=appointment_id))
+        
+        # Create response with ICS file
+        response = make_response(ics_content)
+        response.headers['Content-Type'] = 'text/calendar'
+        response.headers['Content-Disposition'] = f'attachment; filename="appointment_{appointment_id}.ics"'
+        
+        return response
+    
+    @app.route('/appointment/<int:appointment_id>/send-reminder', methods=['POST'])
+    def send_appointment_reminder_route(appointment_id):
+        """Send appointment reminder SMS"""
+        success, error = send_appointment_reminder(appointment_id)
+        
+        if success:
+            flash('תזכורת נשלחה בהצלחה', 'success')
+        else:
+            flash(f'שגיאה בשליחת תזכורת: {error}', 'danger')
+        
+        return redirect(url_for('view_appointment', appointment_id=appointment_id))
+    
+    @app.route('/appointment/<int:appointment_id>/mark-completed', methods=['POST'])
+    def mark_appointment_completed(appointment_id):
+        """Mark appointment as completed"""
+        success, error = update_appointment_status(appointment_id, 'completed')
+        
+        if success:
+            flash('פגישה סומנה כהושלמה', 'success')
+        else:
+            flash(f'שגיאה בעדכון סטטוס: {error}', 'danger')
+        
+        return redirect(url_for('view_appointment', appointment_id=appointment_id))
+    
+    @app.route('/appointment/<int:appointment_id>/send-notification', methods=['POST'])
+    def send_appointment_notification_route(appointment_id):
+        """Send appointment notification SMS"""
+        notification_type = request.form.get('notification_type', 'confirmation')
+        
+        success, error = send_appointment_notification(appointment_id, notification_type)
+        
+        if success:
+            flash('הודעה נשלחה בהצלחה', 'success')
+        else:
+            flash(f'שגיאה בשליחת הודעה: {error}', 'danger')
+        
+        return redirect(url_for('view_appointment', appointment_id=appointment_id))
         
     @app.route('/appointment/<int:appointment_id>/edit', methods=['GET', 'POST'])
     def edit_appointment(appointment_id):
         """Edit an appointment"""
-        appointment = Appointment.query.get(appointment_id)
+        appointment = get_appointment_by_id(appointment_id)
         if not appointment:
             flash('פגישה לא נמצאה', 'error')
             return redirect(url_for('customers_page'))
             
         customer = get_customer_by_id(appointment.customer_id)
-        # For now, just show an informational message
-        flash('עריכת פגישות תתאפשר בהמשך', 'info')
-        return redirect(url_for('customer_detail', customer_id=customer.id))
+        
+        if request.method == 'POST':
+            try:
+                # Get form data
+                title = request.form.get('title')
+                description = request.form.get('description')
+                start_date = request.form.get('start_date')
+                start_time = request.form.get('start_time')
+                duration = int(request.form.get('duration', 60))
+                location = request.form.get('location')
+                meeting_link = request.form.get('meeting_link')
+                status = request.form.get('status')
+                business_category = request.form.get('business_category')
+                notes = request.form.get('notes')
+                
+                # Parse date and time
+                start_datetime = None
+                if start_date and start_time:
+                    start_str = f"{start_date} {start_time}"
+                    start_datetime = datetime.strptime(start_str, '%Y-%m-%d %H:%M')
+                
+                # Update appointment
+                if title:
+                    appointment.title = title
+                if description:
+                    appointment.description = description
+                if start_datetime:
+                    appointment.start_time = start_datetime
+                    appointment.end_time = start_datetime + timedelta(minutes=duration)
+                if location:
+                    appointment.location = location
+                if meeting_link:
+                    appointment.meeting_link = meeting_link
+                if status:
+                    appointment.status = status
+                if business_category:
+                    appointment.business_category = business_category
+                if notes:
+                    appointment.notes = notes
+                
+                appointment.updated_at = datetime.utcnow()
+                db.session.commit()
+                
+                flash('פגישה עודכנה בהצלחה', 'success')
+                return redirect(url_for('view_appointment', appointment_id=appointment_id))
+            
+            except Exception as e:
+                db.session.rollback()
+                flash(f'שגיאה בעדכון פגישה: {str(e)}', 'danger')
+                return redirect(url_for('view_appointment', appointment_id=appointment_id))
+        
+        # GET method - display form
+        return render_template('edit_appointment.html', appointment=appointment, customer=customer)
     
     @app.route('/customer/<int:customer_id>/appointments/new', methods=['GET', 'POST'])
     def new_appointment(customer_id):
