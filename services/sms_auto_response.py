@@ -192,9 +192,9 @@ def get_auto_response(message_content, analysis=None, ticket_id=None):
 יש לך שאלות? אשמח לעזור! 😊"""
                             
                             # Mark quote as sent
-                            from datetime import datetime
+                            from services.timezone_service import get_current_local_time
                             quote.status = 'sent'
-                            quote.sent_at = datetime.now()
+                            quote.sent_at = get_current_local_time()
                             db.session.commit()
                             
                             # Return the response - it will be sent by the calling function

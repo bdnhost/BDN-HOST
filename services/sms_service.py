@@ -6,6 +6,7 @@ from datetime import datetime
 
 from config import Config
 from services.log_service import log_sms_event
+from services.timezone_service import get_current_local_time
 
 logger = logging.getLogger(__name__)
 
@@ -51,7 +52,7 @@ def save_outgoing_message(phone_number, message_content, sms_id=None, thread_id=
                 content=message_content,
                 direction='outbound',
                 status='sent',
-                sent_at=datetime.now(),
+                sent_at=get_current_local_time(),
                 external_id=sms_id
             )
             
@@ -195,7 +196,7 @@ def send_sms(phone_number, message, sender=None):
                 # SMS4FREE API returns status > 0 for success 
                 # (number of recipients the message was sent to)
                 if 'status' in response_data and response_data['status'] > 0:
-                    message_id = str(int(datetime.now().timestamp()))
+                    message_id = str(int(get_current_local_time().timestamp()))
                     
                     # Log successful SMS
                     log_sms_event('outgoing_success', {
@@ -363,10 +364,10 @@ def parse_incoming_sms(webhook_data):
         # Adjust these based on actual sms4free.co.il webhook format
         # Parse according to SMS4FREE standard parameters: sender, receiver, msg
         parsed_data = {
-            'id': webhook_data.get('message_id', str(datetime.now().timestamp())),
+            'id': webhook_data.get('message_id', str(get_current_local_time().timestamp())),
             'from': webhook_data.get('sender', ''),  # SMS4FREE uses 'sender'
             'message': webhook_data.get('msg', ''),  # SMS4FREE uses 'msg'
-            'timestamp': webhook_data.get('timestamp', datetime.now().isoformat()),
+            'timestamp': webhook_data.get('timestamp', get_current_local_time().isoformat()),
             'to': webhook_data.get('receiver', ''),  # SMS4FREE uses 'receiver'
             'raw': webhook_data  # Store the complete raw data for reference
         }

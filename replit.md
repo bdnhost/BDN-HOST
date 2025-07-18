@@ -398,6 +398,41 @@ final_total = discounted_subtotal + final_tax
 
 This fix ensures that all price quotes comply with Israeli tax regulations and provide accurate, transparent pricing to customers.
 
+## Product Quote Selection Fix (Added 2025-07-18)
+
+### Problem Identified
+The price quote system was failing to select appropriate products for education/training inquiries due to incorrect brand mapping in the product catalog system.
+
+### Root Cause
+Brand mapping in `price_quote_service.py` was using "הדרכות" but the actual brand name in the database is "הדרכות BDNHOST", causing the product selection algorithm to fail and fall back to expensive default templates.
+
+### Solution Implemented
+1. **Fixed Brand Mapping**: Updated `category_brand_map` in `services/price_quote_service.py`:
+   - Changed `'education': 'הדרכות'` to `'education': 'הדרכות BDNHOST'`
+   - Changed `'training': 'הדרכות'` to `'training': 'הדרכות BDNHOST'`
+
+2. **Enhanced Logging**: Added detailed logging to track:
+   - Business category identification
+   - Product selection process
+   - Score calculation for product matching
+
+### Database Verification
+- ✅ **32 Products Available**: Confirmed all products exist in database
+- ✅ **Brand Structure**: "הדרכות BDNHOST" contains 10 education products (₪200-₪5,000)
+- ✅ **Price Range**: Education products range from ₪200 (private lessons) to ₪5,000 (annual package)
+
+### Impact
+- **Accurate Product Selection**: System now correctly identifies and selects appropriate education products
+- **Proper Pricing**: Customers requesting "private Python lessons" will receive ₪200 quotes instead of expensive fallback templates
+- **Better Customer Experience**: Quotes match actual service offerings with real product catalog pricing
+
+### Status
+- ✅ **COMPLETED**: Brand mapping corrected for education/training categories
+- ✅ **COMPLETED**: Enhanced logging added for debugging
+- ⏳ **TESTING**: Awaiting validation with real message processing
+
+This fix ensures that the AI-powered product selection system correctly identifies and prices education services according to the actual product catalog instead of using outdated fallback templates.
+
 ## Duplicate Message Sending Fix (Added 2025-07-17)
 
 ### Problem Resolved

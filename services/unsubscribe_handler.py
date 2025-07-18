@@ -13,6 +13,7 @@ import logging
 from datetime import datetime
 from typing import Dict, List, Optional, Tuple
 from trigger_mapping_system import get_enhanced_analysis
+from services.timezone_service import get_current_local_time
 
 logger = logging.getLogger(__name__)
 
@@ -65,7 +66,7 @@ class UnsubscribeHandler:
                 "action_taken": result,
                 "response_message": response_message,
                 "phone_number": phone_number,
-                "timestamp": datetime.now().isoformat()
+                "timestamp": get_current_local_time().isoformat()
             }
             
         except Exception as e:
@@ -117,14 +118,14 @@ class UnsubscribeHandler:
                 phone_record = PhoneNumber(
                     number=phone_number,
                     is_active=False,
-                    created_at=datetime.now()
+                    created_at=get_current_local_time()
                 )
                 db.session.add(phone_record)
                 actions_taken.append("נוצרה רשומת טלפון חדשה")
             
             # 2. סימון הטלפון כלא פעיל
             phone_record.is_active = False
-            phone_record.updated_at = datetime.now()
+            phone_record.updated_at = get_current_local_time()
             actions_taken.append("הטלפון סומן כלא פעיל")
             
             # 3. עדכון נמענים בקמפיינים
@@ -137,7 +138,7 @@ class UnsubscribeHandler:
                 recipient.unsubscribe_reason = self.unsubscribe_reasons.get(
                     unsubscribe_type, "בקשת הסרה מהרשימה"
                 )
-                recipient.updated_at = datetime.now()
+                recipient.updated_at = get_current_local_time()
             
             actions_taken.append(f"עודכנו {len(campaign_recipients)} נמענים בקמפיינים")
             
@@ -146,7 +147,7 @@ class UnsubscribeHandler:
             for lead in leads:
                 lead.status = 'unsubscribed'
                 lead.notes = f"הוסר מהרשימה: {message_content[:100]}"
-                lead.updated_at = datetime.now()
+                lead.updated_at = get_current_local_time()
             
             actions_taken.append(f"עודכנו {len(leads)} לידים")
             
@@ -154,7 +155,7 @@ class UnsubscribeHandler:
             customers = Customer.query.filter_by(phone_number=phone_number).all()
             for customer in customers:
                 customer.is_active = False
-                customer.updated_at = datetime.now()
+                customer.updated_at = get_current_local_time()
             
             actions_taken.append(f"עודכנו {len(customers)} לקוחות")
             
@@ -168,7 +169,7 @@ class UnsubscribeHandler:
                 "phone_number": phone_number,
                 "actions_taken": actions_taken,
                 "unsubscribe_type": unsubscribe_type,
-                "processed_at": datetime.now().isoformat()
+                "processed_at": get_current_local_time().isoformat()
             }
             
         except Exception as e:
@@ -311,14 +312,14 @@ class UnsubscribeHandler:
                 "unsubscribed_leads": unsubscribed_leads,
                 "unsubscribe_reasons": reason_counts,
                 "total_unsubscribes": inactive_phones + unsubscribed_recipients,
-                "timestamp": datetime.now().isoformat()
+                "timestamp": get_current_local_time().isoformat()
             }
             
         except Exception as e:
             logger.error(f"Error getting unsubscribe stats: {str(e)}")
             return {
                 "error": str(e),
-                "timestamp": datetime.now().isoformat()
+                "timestamp": get_current_local_time().isoformat()
             }
 
 

@@ -3,6 +3,7 @@ import logging
 import threading
 import time
 import requests
+from datetime import datetime
 
 from flask import Flask
 from flask_sqlalchemy import SQLAlchemy
@@ -185,7 +186,8 @@ with app.app_context():
             from flask import request
             path = request.path
             method = request.method
-            timestamp = datetime.now().isoformat()
+            from services.timezone_service import get_current_local_time
+            timestamp = get_current_local_time().isoformat()
             f.write(f"\n\n{'='*50}\n")
             f.write(f"EMERGENCY WEBHOOK RECEIVED - Path: {path}\n")
             f.write(f"Time: {timestamp}\n")
@@ -266,7 +268,8 @@ with app.app_context():
         # More visible logging for the specific SMS path
         if path == '/sms':
             print(f"******************************************")
-            print(f"** SMS WEBHOOK RECEIVED at /sms - {datetime.now()}")
+            from services.timezone_service import get_current_local_time
+            print(f"** SMS WEBHOOK RECEIVED at /sms - {get_current_local_time()}")
             print(f"** Method: {request.method}, IP: {request.remote_addr}")
             print(f"******************************************")
         
@@ -419,7 +422,7 @@ with app.app_context():
                     message_content=message,
                     source="emergency_webhook_direct",
                     metadata={
-                        'webhook_timestamp': datetime.now().isoformat(),
+                        'webhook_timestamp': get_current_local_time().isoformat(),
                         'to_number': receiver,
                         'raw_data': str(parsed_data)
                     }

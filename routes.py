@@ -20,6 +20,7 @@ from services.lead_service import process_incoming_message as process_lead
 from services.ticket_service import extract_ticket_ids, get_ticket_info, create_followup_response
 from services.datetime_service import get_local_time, format_timestamp
 from services.lead_import_service import LeadImportService
+from services.timezone_service import get_current_local_time
 
 # New services for enhanced customer features
 from services.customer_service import (get_customer_by_id, update_customer, update_customer_preferences,
@@ -252,14 +253,14 @@ def register_routes(app):
         total_messages = Message.query.count()
         unread_messages = Message.query.filter(Message.status.in_(['received', 'delivered'])).count()
         recent_messages_count = Message.query.filter(
-            Message.sent_at >= datetime.now() - timedelta(days=7)
+            Message.sent_at >= get_current_local_time() - timedelta(days=7)
         ).count()
         
         # Leads statistics
         total_leads = Lead.query.count()
         new_leads = Lead.query.filter_by(status='new').count()
         recent_leads_count = Lead.query.filter(
-            Lead.created_at >= datetime.now() - timedelta(days=7)
+            Lead.created_at >= get_current_local_time() - timedelta(days=7)
         ).count()
         
         # Campaigns statistics
@@ -279,9 +280,9 @@ def register_routes(app):
         total_brands = Brand.query.filter_by(is_active=True).count()
         
         # Appointments statistics
-        next_week = datetime.now() + timedelta(days=7)
+        next_week = get_current_local_time() + timedelta(days=7)
         upcoming_appointments = Appointment.query.filter(
-            Appointment.start_time >= datetime.now(),
+            Appointment.start_time >= get_current_local_time(),
             Appointment.start_time <= next_week,
             Appointment.status.in_(['scheduled', 'confirmed'])
         ).count()
@@ -1201,7 +1202,7 @@ def register_routes(app):
     @login_required
     def test_sms_page():
         """SMS testing page"""
-        return render_template('test_sms.html', current_time=datetime.now().isoformat())
+        return render_template('test_sms.html', current_time=get_current_local_time().isoformat())
         
     @app.route('/integrations')
     @login_required
@@ -2874,7 +2875,7 @@ def register_routes(app):
         if customer.business_category:
             products = product_service.get_products_by_category(customer.business_category)
         
-        today = datetime.now().date()
+        today = get_current_local_time().date()
         
         return render_template('customer_detail.html', 
                             customer=customer,

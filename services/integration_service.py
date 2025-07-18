@@ -10,6 +10,7 @@ from app import db
 from config import Config
 from services.webhook_service import forward_webhook
 from services.log_service import log_sms_event
+from services.timezone_service import get_current_local_time
 
 logger = logging.getLogger(__name__)
 
@@ -287,7 +288,7 @@ def receive_external_message(phone_number, message_content, source=None, metadat
                     'id': message.id,
                     'sender_number': phone_obj.number,
                     'content': message_content[:100] + '...' if len(message_content) > 100 else message_content,
-                    'timestamp': datetime.now().isoformat(),
+                    'timestamp': get_current_local_time().isoformat(),
                     'type': 'new_message'
                 }
                 notify_new_message(notification_data)
@@ -308,7 +309,7 @@ def receive_external_message(phone_number, message_content, source=None, metadat
             # Continue and still return success to avoid duplicate webhook calls
             return {
                 'success': True,
-                'message_id': str(datetime.now().timestamp()),  # Temporary ID
+                'message_id': str(get_current_local_time().timestamp()),  # Temporary ID
                 'message': "External message logged but database error occurred",
                 'error': str(db_error)
             }

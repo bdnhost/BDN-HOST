@@ -27,6 +27,7 @@ from models import (
 )
 from services.llm_service import LLMService
 from services.sms_service import send_sms
+from services.timezone_service import get_current_local_time
 # מספיק להתייחס לקטגוריות עסקיות מבלי לייבא את הקובץ business_manifests
 
 logger = logging.getLogger(__name__)
@@ -252,6 +253,7 @@ class PriceQuoteService:
             תוכן הצעת המחיר
         """
         business_category = message.business_category or 'general'
+        logger.info(f"יצירת הצעת מחיר עבור קטגוריה: {business_category}")
         # מידע עסקי בסיסי לכל קטגוריה
         manifest = self._get_business_info(business_category)
         
@@ -296,43 +298,69 @@ class PriceQuoteService:
                 product_name = product['name'].lower()
                 product_desc = product['description'].lower()
                 
-                # ציון התאמה למילות מפתח בהודעה
-                if 'פרטי' in message_content and 'פרטי' in product_name:
-                    score += 5
+                # ציון התאמה למילות מפתח בהודעה - נותן עדיפות למילות מפתח ספציפיות
+                
+                # התאמה ספציפית לשפות תכנות ונושאים טכניים
+                if 'python' in message_content.lower() and 'python' in product_name.lower():
+                    score += 15  # ציון גבוה מאוד להתאמה מדויקת
+                if 'javascript' in message_content.lower() and 'javascript' in product_name.lower():
+                    score += 15
+                if 'html' in message_content.lower() and 'html' in product_name.lower():
+                    score += 15
+                if 'css' in message_content.lower() and 'css' in product_name.lower():
+                    score += 15
+                if 'react' in message_content.lower() and 'react' in product_name.lower():
+                    score += 15
+                if 'מתחילים' in message_content and 'מתחילים' in product_name:
+                    score += 12
+                if 'מתקדמים' in message_content and 'מתקדמים' in product_name:
+                    score += 12
+                if 'בסיסי' in message_content and 'בסיסי' in product_name:
+                    score += 10
+                if 'מלא' in message_content and 'מלא' in product_name:
+                    score += 8
+                
+                # התאמה כללית לסוגי שירותים
                 if 'קורס' in message_content and 'קורס' in product_name:
-                    score += 5
+                    score += 8
                 if 'הדרכה' in message_content and 'הדרכה' in product_name:
-                    score += 5
+                    score += 8
+                if 'פרטי' in message_content and 'פרטי' in product_name:
+                    score += 7
                 if 'אתר' in message_content and 'אתר' in product_name:
                     score += 8
                 if 'בוט' in message_content and ('בוט' in product_name or 'צאטבוט' in product_name or 'צ\'אטבוט' in product_name):
                     score += 10
+                
+                # נדל"ן
                 if 'מכירה' in message_content and 'מכירה' in product_name:
-                    score += 5
+                    score += 8
                 if 'השכרה' in message_content and 'השכרה' in product_name:
-                    score += 5
+                    score += 8
                 if 'הערכה' in message_content and 'הערכה' in product_name:
-                    score += 5
+                    score += 8
                 if 'ניהול' in message_content and 'ניהול' in product_name:
-                    score += 5
-                if 'צילום' in message_content and 'צילום' in product_name:
-                    score += 5
-                if 'שיווק' in message_content and 'שיווק' in product_name:
-                    score += 5
+                    score += 8
                 if 'דירה' in message_content and 'דירה' in product_name:
-                    score += 3
+                    score += 6
                 if 'בית' in message_content and 'בית' in product_name:
-                    score += 3
+                    score += 6
+                
+                # שירותים כלליים
+                if 'ייעוץ' in message_content and 'ייעוץ' in product_name:
+                    score += 6
                 if 'יועץ' in message_content and 'יועץ' in product_name:
-                    score += 3
-                if 'מלמד' in message_content and 'מלמד' in product_name:
-                    score += 3
+                    score += 6
                 if 'אוטומציה' in message_content and 'אוטומציה' in product_name:
-                    score += 3
+                    score += 8
                 if 'מחשוב' in message_content and 'מחשוב' in product_name:
-                    score += 3
+                    score += 6
                 if 'בטיחות' in message_content and 'בטיחות' in product_name:
-                    score += 3
+                    score += 6
+                
+                # עונש לחבילות יקרות כשמבקשים משהו בסיסי
+                if any(basic_word in message_content for basic_word in ['מתחילים', 'בסיסי', 'פשוט']) and 'חבילת' in product_name:
+                    score -= 10
                 
                 # דרג גם לפי תחום השירות
                 if service_type:
@@ -344,9 +372,15 @@ class PriceQuoteService:
             # מיון לפי ציון התאמה
             product_scores.sort(key=lambda x: x[1], reverse=True)
             
+            # לוג לבדיקה
+            logger.info(f"בדיקת התאמת מוצרים להודעה: '{message.content}'")
+            for product, score in product_scores[:3]:  # 3 הטובים ביותר
+                logger.info(f"  מוצר: {product['name']} - ציון: {score}")
+            
             # בחירת המוצר הכי מתאים
             if product_scores and product_scores[0][1] > 0:
                 best_product = product_scores[0][0]
+                logger.info(f"נבחר מוצר: {best_product['name']} (ציון: {product_scores[0][1]})")
                 quote_items.append({
                     'name': best_product['name'],
                     'description': best_product['description'],
@@ -358,6 +392,7 @@ class PriceQuoteService:
             else:
                 # אם אין התאמה מיוחדת, קח את הזול ביותר
                 cheapest_product = min(relevant_products, key=lambda x: x['price'])
+                logger.info(f"נבחר מוצר זול ביותר: {cheapest_product['name']} (אין התאמה)")
                 quote_items.append({
                     'name': cheapest_product['name'],
                     'description': cheapest_product['description'],
@@ -418,7 +453,7 @@ class PriceQuoteService:
             'tax_amount': tax_amount if discount == 0 else ((subtotal - discount) * (tax_rate / 100.0)),
             'total': final_price,
             'currency': 'ILS',
-            'valid_until': (datetime.now() + timedelta(days=30)).isoformat(),
+            'valid_until': (get_current_local_time() + timedelta(days=30)).isoformat(),
             'terms': manifest.get('terms', 'תנאי תשלום: 30 יום'),
             'business_info': manifest.get('business_info', {}),
             'special_notes': analysis.get('special_requirements', '')
@@ -518,7 +553,7 @@ class PriceQuoteService:
                 total_amount=float(quote_content['total']),
                 currency=quote_content['currency'],
                 valid_until=self._parse_datetime(quote_content['valid_until']),
-                created_at=datetime.now()
+                created_at=get_current_local_time()
             )
             
             db.session.add(quote)
@@ -634,7 +669,7 @@ class PriceQuoteService:
             if success:
                 # עדכון סטטוס הצעת המחיר
                 quote.status = 'sent'
-                quote.sent_at = datetime.now()
+                quote.sent_at = get_current_local_time()
                 db.session.commit()
                 
                 logger.info(f"נשלחה הודעת הצעת מחיר {quote_id} ל-{phone_number.number}")
@@ -649,7 +684,7 @@ class PriceQuoteService:
     
     def _generate_quote_id(self) -> str:
         """יצירת מזהה ייחודי להצעת מחיר"""
-        timestamp = datetime.now().strftime('%Y%m%d')
+        timestamp = get_current_local_time().strftime('%Y%m%d')
         random_suffix = ''.join(secrets.choice(string.ascii_uppercase + string.digits) for _ in range(6))
         return f"Q{timestamp}-{random_suffix}"
     
@@ -672,10 +707,10 @@ class PriceQuoteService:
                     return datetime.fromisoformat(date_value)
             except (ValueError, TypeError):
                 # אם הפענוח נכשל, החזר תאריך עכשיו + 30 יום
-                return datetime.now() + timedelta(days=30)
+                return get_current_local_time() + timedelta(days=30)
         else:
             # אם זה לא תאריך וגם לא string, החזר ברירת מחדל
-            return datetime.now() + timedelta(days=30)
+            return get_current_local_time() + timedelta(days=30)
     
     def get_quote_by_id(self, quote_id: str) -> Optional[PriceQuote]:
         """איתור הצעת מחיר לפי מזהה"""
@@ -686,7 +721,7 @@ class PriceQuoteService:
         try:
             quote = self.get_quote_by_id(quote_id)
             if quote:
-                quote.viewed_at = datetime.now()
+                quote.viewed_at = get_current_local_time()
                 if quote.status == 'sent':
                     quote.status = 'viewed'
                 db.session.commit()
