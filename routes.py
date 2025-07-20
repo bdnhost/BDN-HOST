@@ -3090,7 +3090,53 @@ def register_routes(app):
                 return redirect(url_for('customers_page'))
     
     
+    # ================================
+    # Order to Invoice Conversion Route  
+    # ================================
+    
+    @app.route('/order/<int:order_id>/convert-to-invoice', methods=['POST'])
+    @login_required
+    def convert_order_to_invoice(order_id):
+        """המרת הזמנה לחשבונית"""
+        try:
+            from services.invoice_service import InvoiceService
+            
+            invoice_service = InvoiceService()
+            invoice, error = invoice_service.create_invoice_from_order(order_id)
+            
+            if error:
+                flash(f'שגיאה ביצירת חשבונית מהזמנה: {error}', 'danger')
+                return redirect(url_for('view_order', order_id=order_id))
+            
+            flash(f'חשבונית {invoice.invoice_number} נוצרה בהצלחה מההזמנה', 'success')
+            
+            # בדיקה אם זה AJAX request
+            if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+                return jsonify({
+                    'status': 'success',
+                    'message': f'חשבונית {invoice.invoice_number} נוצרה בהצלחה',
+                    'invoice_id': invoice.id,
+                    'invoice_number': invoice.invoice_number,
+                    'redirect_url': url_for('view_invoice', invoice_id=invoice.id)
+                })
+                
+            return redirect(url_for('view_invoice', invoice_id=invoice.id))
+            
+        except Exception as e:
+            logger.error(f"שגיאה בהמרת הזמנה {order_id} לחשבונית: {str(e)}")
+            flash(f'שגיאה בהמרת הזמנה לחשבונית: {str(e)}', 'danger')
+            
+            if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+                return jsonify({
+                    'status': 'error',
+                    'message': f'שגיאה בהמרת הזמנה לחשבונית: {str(e)}'
+                }), 500
+                
+            return redirect(url_for('view_order', order_id=order_id))
+
+    # ================================
     # Appointment Routes - צפייה ציבורית (לא דורשת התחברות)
+    # ================================
     @app.route('/appointment/<int:appointment_id>', methods=['GET'])
     def view_appointment(appointment_id):
         """View appointment details - PUBLIC ACCESS"""

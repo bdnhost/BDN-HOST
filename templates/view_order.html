@@ -10,9 +10,18 @@
                     <a href="{{ url_for('orders_page') }}" class="btn btn-secondary me-2">
                         <i data-feather="arrow-left" class="me-1"></i> חזרה להזמנות
                     </a>
-                    <a href="{{ url_for('edit_order', order_id=order.id) }}" class="btn btn-primary">
+                    <a href="{{ url_for('edit_order', order_id=order.id) }}" class="btn btn-primary me-2">
                         <i data-feather="edit" class="me-1"></i> עריכה
                     </a>
+                    {% if not order.invoice_created %}
+                    <form method="POST" action="{{ url_for('convert_order_to_invoice', order_id=order.id) }}" class="d-inline">
+                        <button type="submit" class="btn btn-success" onclick="return confirm('האם אתה בטוח שברצונך ליצור חשבונית מהזמנה זו?');">
+                            <i data-feather="file-text" class="me-1"></i> יצירת חשבונית
+                        </button>
+                    </form>
+                    {% else %}
+                    <span class="badge bg-info">חשבונית נוצרה</span>
+                    {% endif %}
                 </div>
             </div>
             

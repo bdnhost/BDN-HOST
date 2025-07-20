@@ -59,16 +59,27 @@
                                         <td>{{ order.created_at.strftime('%d/%m/%Y') }}</td>
                                         <td>{{ order.completed_at.strftime('%d/%m/%Y') if order.completed_at else 'לא הושלמה' }}</td>
                                         <td>
-                                            <a href="{{ url_for('view_order', order_id=order.id) }}" class="btn btn-sm btn-outline-primary d-flex justify-content-center gap-1">
-                                                <i data-feather="eye"></i>
-                                            </a>
-                                            {% if order.status != 'completed' %}
-                                            <form method="POST" action="{{ url_for('delete_order_route', order_id=order.id) }}" class="d-inline" onsubmit="return confirm('האם אתה בטוח שברצונך למחוק הזמנה זו?');">
-                                                <button type="submit" class="btn btn-sm btn-outline-danger d-flex justify-content-center gap-1">
-                                                    <i data-feather="trash"></i>
-                                                </button>
-                                            </form>
-                                            {% endif %}
+                                            <div class="d-flex gap-1">
+                                                <a href="{{ url_for('view_order', order_id=order.id) }}" class="btn btn-sm btn-outline-primary">
+                                                    <i data-feather="eye"></i>
+                                                </a>
+                                                {% if not order.invoice_created %}
+                                                <form method="POST" action="{{ url_for('convert_order_to_invoice', order_id=order.id) }}" class="d-inline">
+                                                    <button type="submit" class="btn btn-sm btn-outline-success" title="יצירת חשבונית" onclick="return confirm('האם ליצור חשבונית מהזמנה זו?');">
+                                                        <i data-feather="file-text"></i>
+                                                    </button>
+                                                </form>
+                                                {% else %}
+                                                <span class="badge bg-success">נוצרה חשבונית</span>
+                                                {% endif %}
+                                                {% if order.status != 'completed' %}
+                                                <form method="POST" action="{{ url_for('delete_order_route', order_id=order.id) }}" class="d-inline" onsubmit="return confirm('האם אתה בטוח שברצונך למחוק הזמנה זו?');">
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                        <i data-feather="trash"></i>
+                                                    </button>
+                                                </form>
+                                                {% endif %}
+                                            </div>
                                         </td>
                                     </tr>
                                     {% endfor %}

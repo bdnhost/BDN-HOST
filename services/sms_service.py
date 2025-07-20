@@ -79,6 +79,12 @@ def send_sms(phone_number, message, sender=None):
         dict: Result containing success status and message id
     """
     try:
+        # Handle PhoneNumber object conversion
+        if hasattr(phone_number, 'number'):
+            phone_number = phone_number.number
+        elif not isinstance(phone_number, str):
+            phone_number = str(phone_number)
+        
         # Log outgoing SMS attempt
         log_sms_event('outgoing_attempt', {
             'phone_number': phone_number,
