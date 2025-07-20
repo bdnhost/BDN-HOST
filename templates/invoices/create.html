@@ -1,0 +1,364 @@
+{% extends "layout.html" %}
+
+{% block title %}יצירת חשבונית חדשה{% endblock %}
+
+{% block content %}
+<div class="container-fluid" dir="rtl">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-plus-circle"></i> יצירת חשבונית חדשה</h2>
+                <a href="{{ url_for('invoices.invoice_list') }}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-right"></i> חזור לרשימה
+                </a>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-file-invoice"></i> פרטי החשבונית
+                </div>
+                <div class="card-body">
+                    <form id="invoiceForm">
+                        <div class="row">
+                            <!-- בחירת לקוח -->
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">לקוח *</label>
+                                <select id="customer_id" name="customer_id" class="form-select" required>
+                                    <option value="">בחר לקוח</option>
+                                    {% for customer in customers %}
+                                    <option value="{{ customer.id }}" 
+                                            {% if selected_customer and selected_customer.id == customer.id %}selected{% endif %}
+                                            data-phone="{{ customer.phone_number or '' }}"
+                                            data-email="{{ customer.email or '' }}"
+                                            data-business="{{ customer.business_category or '' }}">
+                                        {{ customer.name }}
+                                        {% if customer.phone_number %} - {{ customer.phone_number }}{% endif %}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <!-- כותרת החשבונית -->
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">כותרת החשבונית *</label>
+                                <input type="text" id="title" name="title" class="form-control" required
+                                       placeholder="לדוגמה: שירותי פיתוח אתר">
+                            </div>
+
+                            <!-- תיאור -->
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">תיאור</label>
+                                <textarea id="description" name="description" class="form-control" rows="3"
+                                          placeholder="תיאור מפורט של השירותים/מוצרים"></textarea>
+                            </div>
+
+                            <!-- קטגוריית עסק -->
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label">קטגוריית עסק</label>
+                                <select id="business_category" name="business_category" class="form-select">
+                                    <option value="">בחר קטגוריה</option>
+                                    <option value="web_development">פיתוח אתרים</option>
+                                    <option value="real_estate">נדל"ן</option>
+                                    <option value="education">הדרכות</option>
+                                    <option value="general">כללי</option>
+                                </select>
+                            </div>
+
+                            <!-- ימים לתשלום -->
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label">ימים לתשלום</label>
+                                <input type="number" id="due_days" name="due_days" class="form-control" 
+                                       value="30" min="1" max="365">
+                            </div>
+                        </div>
+
+                        <!-- פריטי החשבונית -->
+                        <div class="mb-4">
+                            <h5><i class="fas fa-list"></i> פריטי החשבונית</h5>
+                            <div class="table-responsive">
+                                <table class="table table-bordered" id="itemsTable">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th width="40%">תיאור *</th>
+                                            <th width="10%">כמות</th>
+                                            <th width="15%">מחיר יחידה</th>
+                                            <th width="10%">הנחה %</th>
+                                            <th width="15%">סה"כ</th>
+                                            <th width="10%">פעולות</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <!-- פריט ראשון -->
+                                        <tr class="item-row">
+                                            <td>
+                                                <input type="text" name="items[0][description]" class="form-control item-description" 
+                                                       placeholder="תיאור השירות או המוצר" required>
+                                                <textarea name="items[0][notes]" class="form-control mt-1" rows="1" 
+                                                          placeholder="הערות נוספות (אופציונלי)"></textarea>
+                                            </td>
+                                            <td>
+                                                <input type="number" name="items[0][quantity]" class="form-control item-quantity" 
+                                                       value="1" min="0.01" step="0.01" required>
+                                            </td>
+                                            <td>
+                                                <input type="number" name="items[0][unit_price]" class="form-control item-price" 
+                                                       value="0" min="0" step="0.01" required>
+                                            </td>
+                                            <td>
+                                                <input type="number" name="items[0][discount_percentage]" class="form-control item-discount" 
+                                                       value="0" min="0" max="100" step="0.01">
+                                            </td>
+                                            <td>
+                                                <input type="number" class="form-control item-total" 
+                                                       value="0" readonly>
+                                            </td>
+                                            <td>
+                                                <button type="button" class="btn btn-sm btn-danger remove-item" 
+                                                        onclick="removeItem(this)" disabled>
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <button type="button" class="btn btn-sm btn-outline-primary" onclick="addItem()">
+                                <i class="fas fa-plus"></i> הוסף פריט
+                            </button>
+                        </div>
+
+                        <!-- סיכום כספי -->
+                        <div class="row">
+                            <div class="col-md-6 offset-md-6">
+                                <div class="card bg-light">
+                                    <div class="card-body">
+                                        <table class="table table-sm mb-0">
+                                            <tr>
+                                                <td><strong>סכום ביניים:</strong></td>
+                                                <td class="text-end"><strong><span id="subtotal">0</span> ₪</strong></td>
+                                            </tr>
+                                            <tr>
+                                                <td>מע"מ (17%):</td>
+                                                <td class="text-end"><span id="tax">0</span> ₪</td>
+                                            </tr>
+                                            <tr class="table-dark">
+                                                <td><strong>סה"כ:</strong></td>
+                                                <td class="text-end"><strong><span id="total">0</span> ₪</strong></td>
+                                            </tr>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- הערות נוספות -->
+                        <div class="row mt-4">
+                            <div class="col-md-6">
+                                <label class="form-label">הערות</label>
+                                <textarea id="notes" name="notes" class="form-control" rows="3"
+                                          placeholder="הערות נוספות לחשבונית"></textarea>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">תנאי תשלום</label>
+                                <textarea id="terms_conditions" name="terms_conditions" class="form-control" rows="3"
+                                          placeholder="תנאי תשלום מיוחדים (אופציונלי)"></textarea>
+                            </div>
+                        </div>
+
+                        <!-- כפתורי פעולה -->
+                        <div class="row mt-4">
+                            <div class="col-12 text-center">
+                                <button type="submit" class="btn btn-success btn-lg">
+                                    <i class="fas fa-save"></i> צור חשבונית
+                                </button>
+                                <a href="{{ url_for('invoices.invoice_list') }}" class="btn btn-secondary btn-lg">
+                                    <i class="fas fa-times"></i> ביטול
+                                </a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let itemCounter = 1;
+
+// חישוב סכומים
+function calculateTotals() {
+    let subtotal = 0;
+    
+    document.querySelectorAll('.item-row').forEach(function(row) {
+        const quantity = parseFloat(row.querySelector('.item-quantity').value) || 0;
+        const price = parseFloat(row.querySelector('.item-price').value) || 0;
+        const discount = parseFloat(row.querySelector('.item-discount').value) || 0;
+        
+        let itemTotal = quantity * price;
+        if (discount > 0) {
+            itemTotal *= (1 - discount / 100);
+        }
+        
+        row.querySelector('.item-total').value = itemTotal.toFixed(2);
+        subtotal += itemTotal;
+    });
+    
+    const tax = subtotal * 0.17;
+    const total = subtotal + tax;
+    
+    document.getElementById('subtotal').textContent = subtotal.toFixed(0);
+    document.getElementById('tax').textContent = tax.toFixed(0);
+    document.getElementById('total').textContent = total.toFixed(0);
+}
+
+// הוספת פריט חדש
+function addItem() {
+    const tbody = document.querySelector('#itemsTable tbody');
+    const newRow = document.createElement('tr');
+    newRow.className = 'item-row';
+    newRow.innerHTML = `
+        <td>
+            <input type="text" name="items[${itemCounter}][description]" class="form-control item-description" 
+                   placeholder="תיאור השירות או המוצר" required>
+            <textarea name="items[${itemCounter}][notes]" class="form-control mt-1" rows="1" 
+                      placeholder="הערות נוספות (אופציונלי)"></textarea>
+        </td>
+        <td>
+            <input type="number" name="items[${itemCounter}][quantity]" class="form-control item-quantity" 
+                   value="1" min="0.01" step="0.01" required>
+        </td>
+        <td>
+            <input type="number" name="items[${itemCounter}][unit_price]" class="form-control item-price" 
+                   value="0" min="0" step="0.01" required>
+        </td>
+        <td>
+            <input type="number" name="items[${itemCounter}][discount_percentage]" class="form-control item-discount" 
+                   value="0" min="0" max="100" step="0.01">
+        </td>
+        <td>
+            <input type="number" class="form-control item-total" value="0" readonly>
+        </td>
+        <td>
+            <button type="button" class="btn btn-sm btn-danger remove-item" onclick="removeItem(this)">
+                <i class="fas fa-trash"></i>
+            </button>
+        </td>
+    `;
+    
+    tbody.appendChild(newRow);
+    itemCounter++;
+    
+    // הוספת מאזינים לחישוב
+    addCalculationListeners(newRow);
+    updateRemoveButtons();
+}
+
+// הסרת פריט
+function removeItem(button) {
+    button.closest('tr').remove();
+    calculateTotals();
+    updateRemoveButtons();
+}
+
+// עדכון כפתורי הסרה
+function updateRemoveButtons() {
+    const rows = document.querySelectorAll('.item-row');
+    rows.forEach(function(row, index) {
+        const removeBtn = row.querySelector('.remove-item');
+        removeBtn.disabled = rows.length === 1;
+    });
+}
+
+// הוספת מאזינים לחישוב
+function addCalculationListeners(row) {
+    row.querySelectorAll('.item-quantity, .item-price, .item-discount').forEach(function(input) {
+        input.addEventListener('input', calculateTotals);
+    });
+}
+
+// עדכון קטגוריית עסק אוטומטית על בסיס הלקוח
+document.getElementById('customer_id').addEventListener('change', function() {
+    const selectedOption = this.options[this.selectedIndex];
+    const businessCategory = selectedOption.getAttribute('data-business');
+    if (businessCategory) {
+        document.getElementById('business_category').value = businessCategory;
+    }
+});
+
+// שליחת הטופס
+document.getElementById('invoiceForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    // איסוף נתוני הטופס
+    const formData = new FormData(this);
+    const items = [];
+    
+    // איסוף פריטים
+    document.querySelectorAll('.item-row').forEach(function(row, index) {
+        const description = row.querySelector(`input[name*="[description]"]`).value;
+        const notes = row.querySelector(`textarea[name*="[notes]"]`).value;
+        const quantity = parseFloat(row.querySelector(`input[name*="[quantity]"]`).value);
+        const unitPrice = parseFloat(row.querySelector(`input[name*="[unit_price]"]`).value);
+        const discountPercentage = parseFloat(row.querySelector(`input[name*="[discount_percentage]"]`).value) || 0;
+        
+        if (description && quantity > 0 && unitPrice >= 0) {
+            items.push({
+                description: description,
+                notes: notes,
+                quantity: quantity,
+                unit_price: unitPrice,
+                discount_percentage: discountPercentage
+            });
+        }
+    });
+    
+    if (items.length === 0) {
+        alert('יש להוסיף לפחות פריט אחד לחשבונית');
+        return;
+    }
+    
+    // יצירת אובייקט הנתונים
+    const invoiceData = {
+        customer_id: formData.get('customer_id'),
+        title: formData.get('title'),
+        description: formData.get('description'),
+        business_category: formData.get('business_category'),
+        due_days: parseInt(formData.get('due_days')) || 30,
+        notes: formData.get('notes'),
+        terms_conditions: formData.get('terms_conditions'),
+        items: items
+    };
+    
+    // שליחה לשרת
+    fetch('/invoices/create', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(invoiceData)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('החשבונית נוצרה בהצלחה!');
+            window.location.href = data.redirect_url;
+        } else {
+            alert('שגיאה ביצירת החשבונית: ' + data.error);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('שגיאה ביצירת החשבונית');
+    });
+});
+
+// אתחול
+document.addEventListener('DOMContentLoaded', function() {
+    // הוספת מאזינים לחישוב לשורה הראשונה
+    addCalculationListeners(document.querySelector('.item-row'));
+    calculateTotals();
+    updateRemoveButtons();
+});
+</script>
+{% endblock %}

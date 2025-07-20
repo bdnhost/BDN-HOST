@@ -1,0 +1,412 @@
+{% extends "layout.html" %}
+
+{% block title %}חשבונית {{ invoice.invoice_number }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid" dir="rtl">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-file-invoice"></i> חשבונית {{ invoice.invoice_number }}</h2>
+                <div>
+                    <a href="{{ url_for('invoices.invoice_list') }}" class="btn btn-secondary">
+                        <i class="fas fa-list"></i> חזור לרשימה
+                    </a>
+                    <a href="{{ url_for('invoices.invoice_view', invoice_id=invoice.id) }}" 
+                       class="btn btn-info" target="_blank">
+                        <i class="fas fa-eye"></i> תצוגת לקוח
+                    </a>
+                </div>
+            </div>
+
+            <!-- סטטוס החשבונית -->
+            <div class="row mb-4">
+                <div class="col-md-8">
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="fas fa-info-circle"></i> פרטי החשבונית
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <p><strong>לקוח:</strong> {{ invoice.customer.name if invoice.customer else 'לא מוגדר' }}</p>
+                                    <p><strong>כותרת:</strong> {{ invoice.title }}</p>
+                                    <p><strong>קטגוריית עסק:</strong> 
+                                        {% if invoice.business_category == 'web_development' %}פיתוח אתרים
+                                        {% elif invoice.business_category == 'real_estate' %}נדל"ן
+                                        {% elif invoice.business_category == 'education' %}הדרכות
+                                        {% else %}{{ invoice.business_category or 'לא מוגדר' }}
+                                        {% endif %}
+                                    </p>
+                                </div>
+                                <div class="col-md-6">
+                                    <p><strong>תאריך יצירה:</strong> {{ invoice.created_at.strftime('%d/%m/%Y %H:%M') if invoice.created_at else '' }}</p>
+                                    <p><strong>תאריך תשלום:</strong> {{ invoice.due_date.strftime('%d/%m/%Y') if invoice.due_date else '' }}</p>
+                                    {% if invoice.is_overdue %}
+                                    <p class="text-danger"><strong>איחור:</strong> {{ invoice.days_overdue }} ימים</p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% if invoice.description %}
+                            <div class="mt-3">
+                                <strong>תיאור:</strong>
+                                <p>{{ invoice.description }}</p>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="fas fa-chart-bar"></i> סטטוס ותשלום
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <strong>סטטוס:</strong>
+                                {% if invoice.status == 'draft' %}
+                                <span class="badge bg-secondary">טיוטה</span>
+                                {% elif invoice.status == 'sent' %}
+                                <span class="badge bg-info">נשלח</span>
+                                {% elif invoice.status == 'viewed' %}
+                                <span class="badge bg-primary">נצפה</span>
+                                {% elif invoice.status == 'paid' %}
+                                <span class="badge bg-success">שולם</span>
+                                {% elif invoice.status == 'partially_paid' %}
+                                <span class="badge bg-warning">שולם חלקית</span>
+                                {% elif invoice.is_overdue %}
+                                <span class="badge bg-danger">באיחור</span>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="mb-3">
+                                <strong>סה"כ חשבונית:</strong>
+                                <h4 class="text-primary">{{ "{:,.0f}".format(invoice.total) }} ₪</h4>
+                            </div>
+                            
+                            {% if invoice.amount_paid > 0 %}
+                            <div class="mb-3">
+                                <strong>שולם:</strong>
+                                <h5 class="text-success">{{ "{:,.0f}".format(invoice.amount_paid) }} ₪</h5>
+                            </div>
+                            {% endif %}
+                            
+                            {% if invoice.amount_outstanding > 0 %}
+                            <div class="mb-3">
+                                <strong>יתרה:</strong>
+                                <h5 class="text-warning">{{ "{:,.0f}".format(invoice.amount_outstanding) }} ₪</h5>
+                            </div>
+                            {% endif %}
+                            
+                            <!-- כפתורי פעולה -->
+                            <div class="d-grid gap-2">
+                                {% if invoice.status == 'draft' %}
+                                <button type="button" class="btn btn-primary" onclick="sendInvoice()">
+                                    <i class="fas fa-paper-plane"></i> שלח חשבונית
+                                </button>
+                                {% endif %}
+                                
+                                {% if invoice.status != 'paid' and invoice.customer and invoice.customer.phone_number %}
+                                <button type="button" class="btn btn-warning" onclick="sendReminder()">
+                                    <i class="fas fa-bell"></i> שלח תזכורת
+                                </button>
+                                {% endif %}
+                                
+                                {% if invoice.amount_outstanding > 0 %}
+                                <button type="button" class="btn btn-success" onclick="recordPayment()">
+                                    <i class="fas fa-credit-card"></i> רשום תשלום
+                                </button>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- פריטי החשבונית -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <i class="fas fa-list"></i> פריטי החשבונית
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>תיאור</th>
+                                    <th class="text-center">כמות</th>
+                                    <th class="text-center">מחיר יחידה</th>
+                                    <th class="text-center">הנחה</th>
+                                    <th class="text-center">סה"כ</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in invoice.items %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ item.description }}</strong>
+                                        {% if item.notes %}
+                                        <br><small class="text-muted">{{ item.notes }}</small>
+                                        {% endif %}
+                                        {% if item.product %}
+                                        <br><small class="text-info">מוצר: {{ item.product.name }}</small>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-center">{{ item.quantity|int if item.quantity == item.quantity|int else item.quantity }}</td>
+                                    <td class="text-center">{{ "{:,.0f}".format(item.unit_price) }} ₪</td>
+                                    <td class="text-center">
+                                        {% if item.discount_percentage > 0 %}
+                                        {{ item.discount_percentage|int }}%
+                                        {% else %}
+                                        -
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-center"><strong>{{ "{:,.0f}".format(item.item_total) }} ₪</strong></td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <!-- סיכום כספי -->
+                    <div class="row">
+                        <div class="col-md-6 offset-md-6">
+                            <table class="table table-sm">
+                                <tr>
+                                    <td><strong>סכום ביניים:</strong></td>
+                                    <td class="text-end"><strong>{{ "{:,.0f}".format(invoice.subtotal) }} ₪</strong></td>
+                                </tr>
+                                {% if invoice.discount_amount > 0 %}
+                                <tr>
+                                    <td>הנחה:</td>
+                                    <td class="text-end text-success">-{{ "{:,.0f}".format(invoice.discount_amount) }} ₪</td>
+                                </tr>
+                                {% endif %}
+                                <tr>
+                                    <td>מע"מ ({{ invoice.tax_rate|int }}%):</td>
+                                    <td class="text-end">{{ "{:,.0f}".format(invoice.tax_amount) }} ₪</td>
+                                </tr>
+                                <tr class="table-dark">
+                                    <td><strong>סה"כ לתשלום:</strong></td>
+                                    <td class="text-end"><strong>{{ "{:,.0f}".format(invoice.total) }} ₪</strong></td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- היסטוריית תשלומים -->
+            {% if payments %}
+            <div class="card mb-4">
+                <div class="card-header">
+                    <i class="fas fa-history"></i> היסטוריית תשלומים
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>מספר תשלום</th>
+                                    <th>סכום</th>
+                                    <th>אמצעי תשלום</th>
+                                    <th>אסמכתא</th>
+                                    <th>תאריך</th>
+                                    <th>סטטוס</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for payment in payments %}
+                                <tr>
+                                    <td>{{ payment.payment_number }}</td>
+                                    <td><strong>{{ "{:,.0f}".format(payment.amount) }} ₪</strong></td>
+                                    <td>
+                                        {% if payment.payment_method == 'bank_transfer' %}העברה בנקאית
+                                        {% elif payment.payment_method == 'credit_card' %}כרטיס אשראי
+                                        {% elif payment.payment_method == 'cash' %}מזומן
+                                        {% elif payment.payment_method == 'check' %}צ'ק
+                                        {% else %}{{ payment.payment_method }}
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ payment.reference_number or '-' }}</td>
+                                    <td>{{ payment.payment_date.strftime('%d/%m/%Y %H:%M') if payment.payment_date else '' }}</td>
+                                    <td>
+                                        {% if payment.status == 'completed' %}
+                                        <span class="badge bg-success">הושלם</span>
+                                        {% elif payment.status == 'pending' %}
+                                        <span class="badge bg-warning">ממתין</span>
+                                        {% elif payment.status == 'failed' %}
+                                        <span class="badge bg-danger">נכשל</span>
+                                        {% else %}
+                                        <span class="badge bg-secondary">{{ payment.status }}</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- הערות -->
+            {% if invoice.notes %}
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-sticky-note"></i> הערות
+                </div>
+                <div class="card-body">
+                    <p>{{ invoice.notes|nl2br|safe }}</p>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Modal לשליחת חשבונית -->
+<div class="modal fade" id="sendInvoiceModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">שליחת חשבונית</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="sendInvoiceForm" method="POST" action="{{ url_for('invoices.send_invoice', invoice_id=invoice.id) }}">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">הודעה מותאמת (אופציונלי)</label>
+                        <textarea name="custom_message" class="form-control" rows="4"
+                                  placeholder="הודעה אישית שתישלח עם החשבונית"></textarea>
+                    </div>
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i>
+                        החשבונית תישלח אל: {{ invoice.customer.phone_number if invoice.customer else 'מספר לא מוגדר' }}
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ביטול</button>
+                    <button type="submit" class="btn btn-primary">שלח חשבונית</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal לרישום תשלום -->
+<div class="modal fade" id="recordPaymentModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">רישום תשלום</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="recordPaymentForm">
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">סכום תשלום *</label>
+                            <input type="number" name="amount" class="form-control" 
+                                   max="{{ invoice.amount_outstanding }}" min="0.01" step="0.01" required>
+                            <small class="text-muted">מקסימום: {{ "{:,.0f}".format(invoice.amount_outstanding) }} ₪</small>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">אמצעי תשלום *</label>
+                            <select name="payment_method" class="form-select" required>
+                                <option value="bank_transfer">העברה בנקאית</option>
+                                <option value="credit_card">כרטיס אשראי</option>
+                                <option value="cash">מזומן</option>
+                                <option value="check">צ'ק</option>
+                                <option value="paypal">PayPal</option>
+                                <option value="other">אחר</option>
+                            </select>
+                        </div>
+                        <div class="col-12 mb-3">
+                            <label class="form-label">מספר אסמכתא</label>
+                            <input type="text" name="reference_number" class="form-control"
+                                   placeholder="מספר העברה, מספר אישור וכו'">
+                        </div>
+                        <div class="col-12 mb-3">
+                            <label class="form-label">הערות</label>
+                            <textarea name="notes" class="form-control" rows="2"
+                                      placeholder="הערות נוספות על התשלום"></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ביטול</button>
+                    <button type="submit" class="btn btn-success">רשום תשלום</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+function sendInvoice() {
+    new bootstrap.Modal(document.getElementById('sendInvoiceModal')).show();
+}
+
+function sendReminder() {
+    if (confirm('האם אתה בטוח שברצונך לשלוח תזכורת תשלום?')) {
+        fetch(`/invoices/{{ invoice.id }}/reminder`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        })
+        .then(response => {
+            if (response.ok) {
+                alert('התזכורת נשלחה בהצלחה');
+                location.reload();
+            } else {
+                alert('שגיאה בשליחת התזכורת');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('שגיאה בשליחת התזכורת');
+        });
+    }
+}
+
+function recordPayment() {
+    new bootstrap.Modal(document.getElementById('recordPaymentModal')).show();
+}
+
+// טיפול ברישום תשלום
+document.getElementById('recordPaymentForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    const paymentData = {
+        amount: parseFloat(formData.get('amount')),
+        payment_method: formData.get('payment_method'),
+        reference_number: formData.get('reference_number'),
+        notes: formData.get('notes')
+    };
+    
+    fetch(`/invoices/{{ invoice.id }}/record_payment`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(paymentData)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('התשלום נרשם בהצלחה!');
+            location.reload();
+        } else {
+            alert('שגיאה ברישום התשלום: ' + data.error);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('שגיאה ברישום התשלום');
+    });
+});
+</script>
+{% endblock %}

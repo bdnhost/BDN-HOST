@@ -521,6 +521,12 @@
                     </a>
                 </li>
                 <li class="nav-item">
+                    <a class="nav-link {% if request.path.startswith('/invoices') %}active{% endif %}" href="{{ url_for('invoices.invoice_list') }}">
+                        <i data-feather="file-invoice"></i>
+                        <span>חשבוניות</span>
+                    </a>
+                </li>
+                <li class="nav-item">
                     <a class="nav-link {% if request.path.startswith('/appointments') %}active{% endif %}" href="{{ url_for('appointments_page') }}">
                         <i data-feather="calendar"></i>
                         <span>תורים</span>
@@ -622,6 +628,8 @@
                         הצעות מחיר
                     {% elif request.path.startswith('/orders') %}
                         הזמנות
+                    {% elif request.path.startswith('/invoices') %}
+                        חשבוניות
                     {% elif request.path.startswith('/appointments') %}
                         תורים
                     {% elif request.path.startswith('/products') %}

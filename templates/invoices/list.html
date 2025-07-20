@@ -1,0 +1,272 @@
+{% extends "layout.html" %}
+
+{% block title %}ניהול חשבוניות{% endblock %}
+
+{% block content %}
+<div class="container-fluid" dir="rtl">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-file-invoice"></i> ניהול חשבוניות</h2>
+                <div>
+                    <a href="{{ url_for('invoices.create_invoice') }}" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> חשבונית חדשה
+                    </a>
+                    <a href="{{ url_for('invoices.overdue_invoices') }}" class="btn btn-warning">
+                        <i class="fas fa-exclamation-triangle"></i> חשבוניות באיחור
+                    </a>
+                </div>
+            </div>
+
+            <!-- סטטיסטיקות -->
+            {% if stats %}
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="card bg-primary text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h6 class="card-title">סה"כ חשבוניות</h6>
+                                    <h3 class="mb-0">{{ stats.total_invoices or 0 }}</h3>
+                                </div>
+                                <div class="align-self-center">
+                                    <i class="fas fa-file-invoice fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-success text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h6 class="card-title">סכום שנגבה</h6>
+                                    <h3 class="mb-0">{{ "{:,.0f}".format(stats.paid_amount or 0) }} ₪</h3>
+                                </div>
+                                <div class="align-self-center">
+                                    <i class="fas fa-shekel-sign fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-warning text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h6 class="card-title">סכום חוב</h6>
+                                    <h3 class="mb-0">{{ "{:,.0f}".format(stats.outstanding_amount or 0) }} ₪</h3>
+                                </div>
+                                <div class="align-self-center">
+                                    <i class="fas fa-clock fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-danger text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h6 class="card-title">באיחור</h6>
+                                    <h3 class="mb-0">{{ stats.overdue_count or 0 }}</h3>
+                                </div>
+                                <div class="align-self-center">
+                                    <i class="fas fa-exclamation-triangle fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- פילטרים -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <i class="fas fa-filter"></i> פילטרים
+                </div>
+                <div class="card-body">
+                    <form method="GET" class="row g-3">
+                        <div class="col-md-2">
+                            <label class="form-label">סטטוס</label>
+                            <select name="status" class="form-select">
+                                <option value="">הכל</option>
+                                <option value="draft" {% if current_filters.status == 'draft' %}selected{% endif %}>טיוטה</option>
+                                <option value="sent" {% if current_filters.status == 'sent' %}selected{% endif %}>נשלח</option>
+                                <option value="viewed" {% if current_filters.status == 'viewed' %}selected{% endif %}>נצפה</option>
+                                <option value="paid" {% if current_filters.status == 'paid' %}selected{% endif %}>שולם</option>
+                                <option value="overdue" {% if current_filters.status == 'overdue' %}selected{% endif %}>באיחור</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">קטגוריית עסק</label>
+                            <select name="business_category" class="form-select">
+                                <option value="">הכל</option>
+                                <option value="web_development" {% if current_filters.business_category == 'web_development' %}selected{% endif %}>פיתוח אתרים</option>
+                                <option value="real_estate" {% if current_filters.business_category == 'real_estate' %}selected{% endif %}>נדל"ן</option>
+                                <option value="education" {% if current_filters.business_category == 'education' %}selected{% endif %}>הדרכות</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">לקוח</label>
+                            <select name="customer_id" class="form-select">
+                                <option value="">הכל</option>
+                                {% for customer in customers %}
+                                <option value="{{ customer.id }}" {% if current_filters.customer_id == customer.id|string %}selected{% endif %}>
+                                    {{ customer.name }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">מתאריך</label>
+                            <input type="date" name="date_from" class="form-control" value="{{ current_filters.date_from or '' }}">
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">עד תאריך</label>
+                            <input type="date" name="date_to" class="form-control" value="{{ current_filters.date_to or '' }}">
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">&nbsp;</label>
+                            <button type="submit" class="btn btn-primary d-block">
+                                <i class="fas fa-search"></i> חפש
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- רשימת חשבוניות -->
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span><i class="fas fa-list"></i> רשימת חשבוניות</span>
+                    {% if invoices %}
+                    <span class="badge bg-secondary">{{ invoices|length }} חשבוניות</span>
+                    {% endif %}
+                </div>
+                <div class="card-body">
+                    {% if invoices %}
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover">
+                            <thead>
+                                <tr>
+                                    <th>מספר חשבונית</th>
+                                    <th>לקוח</th>
+                                    <th>כותרת</th>
+                                    <th>סכום</th>
+                                    <th>סטטוס</th>
+                                    <th>תאריך יצירה</th>
+                                    <th>תאריך תשלום</th>
+                                    <th>פעולות</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for invoice in invoices %}
+                                <tr>
+                                    <td>
+                                        <a href="{{ url_for('invoices.invoice_detail', invoice_id=invoice.id) }}" class="text-decoration-none">
+                                            <strong>{{ invoice.invoice_number }}</strong>
+                                        </a>
+                                    </td>
+                                    <td>{{ invoice.customer.name if invoice.customer else 'לא מוגדר' }}</td>
+                                    <td>{{ invoice.title }}</td>
+                                    <td>
+                                        <strong>{{ "{:,.0f}".format(invoice.total) }} ₪</strong>
+                                        {% if invoice.amount_outstanding > 0 %}
+                                        <br><small class="text-muted">חוב: {{ "{:,.0f}".format(invoice.amount_outstanding) }} ₪</small>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if invoice.status == 'draft' %}
+                                        <span class="badge bg-secondary">טיוטה</span>
+                                        {% elif invoice.status == 'sent' %}
+                                        <span class="badge bg-info">נשלח</span>
+                                        {% elif invoice.status == 'viewed' %}
+                                        <span class="badge bg-primary">נצפה</span>
+                                        {% elif invoice.status == 'paid' %}
+                                        <span class="badge bg-success">שולם</span>
+                                        {% elif invoice.status == 'partially_paid' %}
+                                        <span class="badge bg-warning">שולם חלקית</span>
+                                        {% elif invoice.is_overdue %}
+                                        <span class="badge bg-danger">באיחור</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ invoice.created_at.strftime('%d/%m/%Y') if invoice.created_at else '' }}</td>
+                                    <td>
+                                        {% if invoice.due_date %}
+                                        {{ invoice.due_date.strftime('%d/%m/%Y') }}
+                                        {% if invoice.is_overdue %}
+                                        <br><small class="text-danger">{{ invoice.days_overdue }} ימי איחור</small>
+                                        {% endif %}
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="btn-group" role="group">
+                                            <a href="{{ url_for('invoices.invoice_detail', invoice_id=invoice.id) }}" 
+                                               class="btn btn-sm btn-outline-primary" title="פרטים">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            {% if invoice.status == 'draft' %}
+                                            <a href="{{ url_for('invoices.edit_invoice', invoice_id=invoice.id) }}" 
+                                               class="btn btn-sm btn-outline-secondary" title="עריכה">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            {% endif %}
+                                            {% if invoice.status != 'paid' and invoice.customer and invoice.customer.phone_number %}
+                                            <button type="button" class="btn btn-sm btn-outline-warning" 
+                                                    onclick="sendReminder({{ invoice.id }})" title="שליחת תזכורת">
+                                                <i class="fas fa-bell"></i>
+                                            </button>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-file-invoice fa-3x text-muted mb-3"></i>
+                        <h5 class="text-muted">אין חשבוניות להצגה</h5>
+                        <p class="text-muted">לא נמצאו חשבוניות המתאימות לפילטרים שנבחרו</p>
+                        <a href="{{ url_for('invoices.create_invoice') }}" class="btn btn-primary">
+                            <i class="fas fa-plus"></i> צור חשבונית ראשונה
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function sendReminder(invoiceId) {
+    if (confirm('האם אתה בטוח שברצונך לשלוח תזכורת תשלום?')) {
+        fetch(`/invoices/${invoiceId}/reminder`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        })
+        .then(response => {
+            if (response.ok) {
+                alert('התזכורת נשלחה בהצלחה');
+                location.reload();
+            } else {
+                alert('שגיאה בשליחת התזכורת');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('שגיאה בשליחת התזכורת');
+        });
+    }
+}
+</script>
+{% endblock %}

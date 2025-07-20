@@ -1135,6 +1135,197 @@ class ProductCategory(str, Enum):
     GENERAL = 'general'
 
 
+class InvoiceStatus(str, Enum):
+    """Enumeration for invoice statuses"""
+    DRAFT = 'draft'
+    SENT = 'sent'
+    VIEWED = 'viewed'
+    PAID = 'paid'
+    PARTIALLY_PAID = 'partially_paid'
+    OVERDUE = 'overdue'
+    CANCELLED = 'cancelled'
+    REFUNDED = 'refunded'
+
+
+class PaymentStatus(str, Enum):
+    """Enumeration for payment statuses"""
+    PENDING = 'pending'
+    COMPLETED = 'completed'
+    FAILED = 'failed'
+    CANCELLED = 'cancelled'
+    REFUNDED = 'refunded'
+
+
+class PaymentMethod(str, Enum):
+    """Enumeration for payment methods"""
+    CASH = 'cash'
+    BANK_TRANSFER = 'bank_transfer'
+    CREDIT_CARD = 'credit_card'
+    PAYPAL = 'paypal'
+    CHECK = 'check'
+    OTHER = 'other'
+
+
+class Invoice(db.Model):
+    """Customer invoices - comprehensive billing system"""
+    __tablename__ = 'invoice'
+    
+    id = db.Column(db.Integer, primary_key=True)
+    invoice_number = db.Column(db.String(50), unique=True, nullable=False)
+    customer_id = db.Column(db.Integer, db.ForeignKey('customer.id'), nullable=False)
+    order_id = db.Column(db.Integer, db.ForeignKey('order.id'), nullable=True)
+    quote_id = db.Column(db.Integer, db.ForeignKey('quote.id'), nullable=True)
+    price_quote_id = db.Column(db.Integer, db.ForeignKey('price_quote.id'), nullable=True)
+    
+    # Invoice details
+    title = db.Column(db.String(200), nullable=False)
+    description = db.Column(db.Text)
+    business_category = db.Column(db.String(50))
+    
+    # Dates
+    created_at = db.Column(db.DateTime, default=local_now)
+    updated_at = db.Column(db.DateTime, default=local_now, onupdate=local_now)
+    invoice_date = db.Column(db.Date, default=lambda: local_now().date())
+    due_date = db.Column(db.Date, nullable=False)
+    sent_at = db.Column(db.DateTime)
+    viewed_at = db.Column(db.DateTime)
+    paid_at = db.Column(db.DateTime)
+    
+    # Financial details
+    subtotal = db.Column(db.Float, default=0.0)
+    discount_amount = db.Column(db.Float, default=0.0)
+    discount_percentage = db.Column(db.Float, default=0.0)
+    tax_rate = db.Column(db.Float, default=17.0)  # Israel VAT
+    tax_amount = db.Column(db.Float, default=0.0)
+    total = db.Column(db.Float, default=0.0)
+    currency = db.Column(db.String(3), default='ILS')
+    
+    # Status and payment tracking
+    status = db.Column(db.String(20), default=InvoiceStatus.DRAFT)
+    payment_status = db.Column(db.String(20), default='unpaid')
+    payment_method = db.Column(db.String(50))
+    payment_reference = db.Column(db.String(100))  # Bank reference, transaction ID, etc.
+    
+    # Additional info
+    notes = db.Column(db.Text)
+    terms_conditions = db.Column(db.Text)
+    custom_fields = db.Column(db.JSON)
+    file_path = db.Column(db.String(255))  # Path to generated PDF
+    
+    # SMS and notification tracking
+    sms_sent = db.Column(db.Boolean, default=False)
+    sms_sent_at = db.Column(db.DateTime)
+    reminder_count = db.Column(db.Integer, default=0)
+    last_reminder_sent = db.Column(db.DateTime)
+    
+    # Relationships
+    customer = db.relationship('Customer', backref='invoices')
+    order = db.relationship('Order', backref='invoices')
+    quote = db.relationship('Quote', backref='invoices')
+    price_quote = db.relationship('PriceQuote', backref='invoices')
+    items = db.relationship('InvoiceItem', backref='invoice', cascade='all, delete-orphan')
+    payments = db.relationship('Payment', backref='invoice', cascade='all, delete-orphan')
+    
+    def __repr__(self):
+        return f'<Invoice {self.invoice_number} - {self.total} {self.currency}>'
+    
+    @property
+    def is_overdue(self):
+        """Check if invoice is overdue"""
+        from services.timezone_service import get_current_local_time
+        current_date = get_current_local_time().date()
+        return (self.status in ['sent', 'viewed'] and 
+                self.due_date < current_date and 
+                self.payment_status != 'paid')
+    
+    @property
+    def days_overdue(self):
+        """Calculate days overdue"""
+        if not self.is_overdue:
+            return 0
+        from services.timezone_service import get_current_local_time
+        current_date = get_current_local_time().date()
+        return (current_date - self.due_date).days
+    
+    @property
+    def amount_paid(self):
+        """Calculate total amount paid"""
+        return sum(payment.amount for payment in self.payments 
+                  if payment.status == PaymentStatus.COMPLETED)
+    
+    @property
+    def amount_outstanding(self):
+        """Calculate outstanding amount"""
+        return max(0, self.total - self.amount_paid)
+
+
+class InvoiceItem(db.Model):
+    """Individual line items on an invoice"""
+    __tablename__ = 'invoice_item'
+    
+    id = db.Column(db.Integer, primary_key=True)
+    invoice_id = db.Column(db.Integer, db.ForeignKey('invoice.id'), nullable=False)
+    product_id = db.Column(db.Integer, db.ForeignKey('product.id'), nullable=True)
+    order_item_id = db.Column(db.Integer, db.ForeignKey('order_item.id'), nullable=True)
+    quote_item_id = db.Column(db.Integer, db.ForeignKey('quote_item.id'), nullable=True)
+    
+    # Item details
+    description = db.Column(db.String(500), nullable=False)
+    quantity = db.Column(db.Float, default=1.0)
+    unit_price = db.Column(db.Float, default=0.0)
+    discount_percentage = db.Column(db.Float, default=0.0)
+    item_total = db.Column(db.Float, default=0.0)
+    
+    # Additional details
+    notes = db.Column(db.Text)
+    sort_order = db.Column(db.Integer, default=0)
+    
+    # Relationships
+    product = db.relationship('Product', backref='invoice_items')
+    order_item = db.relationship('OrderItem', backref='invoice_items')
+    quote_item = db.relationship('QuoteItem', backref='invoice_items')
+    
+    def __repr__(self):
+        return f'<InvoiceItem {self.description} - {self.quantity} x {self.unit_price}>'
+
+
+class Payment(db.Model):
+    """Payment records for invoices"""
+    __tablename__ = 'payment'
+    
+    id = db.Column(db.Integer, primary_key=True)
+    invoice_id = db.Column(db.Integer, db.ForeignKey('invoice.id'), nullable=False)
+    customer_id = db.Column(db.Integer, db.ForeignKey('customer.id'), nullable=False)
+    
+    # Payment details
+    payment_number = db.Column(db.String(50), unique=True)
+    amount = db.Column(db.Float, nullable=False)
+    currency = db.Column(db.String(3), default='ILS')
+    payment_method = db.Column(db.String(50), default=PaymentMethod.BANK_TRANSFER)
+    payment_date = db.Column(db.DateTime, default=local_now)
+    
+    # Reference and tracking
+    reference_number = db.Column(db.String(100))  # Bank reference, transaction ID
+    external_transaction_id = db.Column(db.String(100))  # Payment gateway transaction ID
+    status = db.Column(db.String(20), default=PaymentStatus.PENDING)
+    
+    # Additional info
+    notes = db.Column(db.Text)
+    processed_by = db.Column(db.String(100))  # Who processed the payment
+    created_at = db.Column(db.DateTime, default=local_now)
+    updated_at = db.Column(db.DateTime, default=local_now, onupdate=local_now)
+    
+    # SMS notification tracking
+    confirmation_sms_sent = db.Column(db.Boolean, default=False)
+    confirmation_sms_sent_at = db.Column(db.DateTime)
+    
+    # Relationships
+    customer = db.relationship('Customer', backref='payments')
+    
+    def __repr__(self):
+        return f'<Payment {self.payment_number} - {self.amount} {self.currency}>'
+
+
 class Product(db.Model):
     """Products and services offered to customers"""
     id = db.Column(db.Integer, primary_key=True)
