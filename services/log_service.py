@@ -19,6 +19,22 @@ os.makedirs(LOG_DIR, exist_ok=True)
 SMS_LOG_FILE = os.path.join(LOG_DIR, 'sms.log')
 
 
+def serialize_for_json(obj):
+    """
+    Convert objects to JSON-serializable format
+    """
+    if hasattr(obj, '__dict__'):
+        # For model objects, extract basic attributes
+        if hasattr(obj, 'id'):
+            return {'id': obj.id, 'type': obj.__class__.__name__}
+        return str(obj)
+    elif hasattr(obj, '__iter__') and not isinstance(obj, (str, bytes)):
+        # For iterables (except strings), convert each item
+        return [serialize_for_json(item) for item in obj]
+    else:
+        return obj
+
+
 def log_sms_event(event_type, data, description=None):
     """
     Log an SMS event to both file and memory store
@@ -44,8 +60,15 @@ def log_sms_event(event_type, data, description=None):
     # Add to memory store
     sms_log_entries.append(log_entry)
     
-    # Format for file logging
-    log_line = f"[{timestamp}] {event_type}: {description or ''} - {json.dumps(data)}"
+    # Format for file logging with safe JSON serialization
+    try:
+        serialized_data = serialize_for_json(data)
+        data_str = json.dumps(serialized_data, ensure_ascii=False)
+    except Exception as e:
+        data_str = str(data)
+        logger.warning(f"Could not serialize data for logging: {e}")
+    
+    log_line = f"[{timestamp}] {event_type}: {description or ''} - {data_str}"
     
     # Log to console
     if event_type == 'error':
