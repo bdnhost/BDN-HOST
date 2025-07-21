@@ -14,7 +14,7 @@ def generate_quote_number():
     return f"{prefix}{random_chars}"
 
 
-def create_quote(customer_id, title, items, valid_days=30, notes=None, terms=None, business_category=None):
+def create_quote(customer_id, title, items, valid_days=30, notes=None, terms=None, business_category=None, status="draft"):
     """Create a new quote for a customer
     
     Args:
@@ -25,6 +25,7 @@ def create_quote(customer_id, title, items, valid_days=30, notes=None, terms=Non
         notes (str): Additional notes
         terms (str): Terms and conditions
         business_category (str): Business category
+        status (str): Quote status (draft, pending, sent, accepted, rejected, expired)
     
     Returns:
         tuple: (Quote object, error message)
@@ -49,7 +50,7 @@ def create_quote(customer_id, title, items, valid_days=30, notes=None, terms=Non
             notes=notes,
             terms_conditions=terms,
             business_category=business_category or customer.business_category,
-            status="draft",
+            status=status,
             created_at=datetime.utcnow(),
             updated_at=datetime.utcnow()
         )
