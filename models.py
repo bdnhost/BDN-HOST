@@ -948,6 +948,7 @@ class QuoteItem(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     quote_id = db.Column(db.Integer, db.ForeignKey('quote.id'), nullable=False)
     product_id = db.Column(db.Integer, db.ForeignKey('product.id'))
+    name = db.Column(db.String(200), nullable=False)  # Add name field
     description = db.Column(db.String(200), nullable=False)
     quantity = db.Column(db.Float, default=1.0)
     unit_price = db.Column(db.Float, default=0.0)
@@ -958,6 +959,13 @@ class QuoteItem(db.Model):
     
     # Optional relationship to product
     product = db.relationship('Product', backref='quote_items')
+    
+    @property
+    def total_price(self):
+        """Calculate total price for this item"""
+        subtotal = (self.unit_price or 0) * (self.quantity or 1)
+        discount = subtotal * ((self.discount_percentage or 0) / 100)
+        return subtotal - discount
     
     def __repr__(self):
         return f'<QuoteItem {self.description} - {self.quantity} x {self.unit_price}>'

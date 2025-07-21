@@ -293,9 +293,13 @@
             <div class="amount-display">
                 {% set calculated_total = quote.total or 0 %}
                 {% if quote_items %}
-                    {% set items_total = quote_items|sum(attribute='total_price')|default(0) %}
+                    {% set items_total = 0 %}
+                    {% for item in quote_items %}
+                        {% set item_total = (item.unit_price or 0) * (item.quantity or 1) %}
+                        {% set items_total = items_total + item_total %}
+                    {% endfor %}
                     {% if items_total > 0 %}
-                        {% set calculated_total = items_total %}
+                        {% set calculated_total = items_total * 1.17 %}
                     {% endif %}
                 {% endif %}
                 <div class="amount-number">{{ "{:,.0f}".format(calculated_total) }}</div>
@@ -358,11 +362,11 @@
                         {% set items_to_show = quote.items if quote.items else quote_items %}
                         {% for item in items_to_show %}
                         <tr>
-                            <td>{{ item.name or 'שירות' }}</td>
+                            <td>{{ item.name or item.description or 'שירות' }}</td>
                             <td>{{ item.description or 'תיאור שירות' }}</td>
                             <td>{{ item.quantity or 1 }}</td>
                             <td>{{ "{:,.0f}".format(item.unit_price or 0) }} ₪</td>
-                            <td>{{ "{:,.0f}".format(item.total_price or 0) }} ₪</td>
+                            <td>{{ "{:,.0f}".format(item.total_price or (item.unit_price or 0) * (item.quantity or 1)) }} ₪</td>
                         </tr>
                         {% endfor %}
                     </tbody>
@@ -393,7 +397,11 @@
             {% if quote_items %}
             <div class="price-summary-section" style="margin: 30px 0; padding: 20px; background: #f8f9fa; border-radius: 8px; border: 1px solid #dee2e6;">
                 <h4 style="color: #495057; margin-bottom: 20px; text-align: center;">💰 סיכום מחירים</h4>
-                {% set subtotal = quote_items|sum(attribute='total_price')|default(0) %}
+                {% set subtotal = 0 %}
+                {% for item in quote_items %}
+                    {% set item_total = item.total_price if item.total_price is defined else (item.unit_price or 0) * (item.quantity or 1) %}
+                    {% set subtotal = subtotal + item_total %}
+                {% endfor %}
                 {% set discount_percentage = quote.discount_percentage or 0 %}
                 {% set discount_amount = (subtotal * discount_percentage / 100) if discount_percentage > 0 else 0 %}
                 {% set subtotal_after_discount = subtotal - discount_amount %}
