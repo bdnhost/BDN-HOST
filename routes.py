@@ -3637,6 +3637,7 @@ def register_routes(app):
             return redirect(url_for('index'))
     
     @app.route('/quotes/new', methods=['GET', 'POST'])
+    @login_required
     def new_quote_page():
         """New quote creation page"""
         if request.method == 'POST':
