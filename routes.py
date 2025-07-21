@@ -4227,7 +4227,17 @@ def register_routes(app):
             product.name = request.form.get('name')
             product.description = request.form.get('description')
             product.price = float(request.form.get('price', 0.0))
-            product.sku = request.form.get('sku')
+            
+            # Handle SKU update with uniqueness check
+            new_sku = request.form.get('sku', '').strip()
+            if new_sku != product.sku:
+                # Check if new SKU already exists (only if not empty)
+                if new_sku and Product.query.filter(Product.sku == new_sku, Product.id != product.id).first():
+                    flash(f'מק"ט {new_sku} כבר קיים במערכת', 'danger')
+                    return redirect(url_for('products_page'))
+                # Set SKU to None if empty, otherwise use the new value
+                product.sku = new_sku if new_sku else None
+            
             product.category = request.form.get('category')
             product.business_category = request.form.get('business_category')
             product.is_service = 'is_service' in request.form

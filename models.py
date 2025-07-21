@@ -1332,7 +1332,7 @@ class Product(db.Model):
     name = db.Column(db.String(200), nullable=False)
     description = db.Column(db.Text)
     short_description = db.Column(db.String(500))
-    sku = db.Column(db.String(50), unique=True)  # Stock keeping unit
+    sku = db.Column(db.String(50), unique=True, nullable=True)  # Stock keeping unit
     
     # Enhanced pricing
     price = db.Column(db.Float, default=0.0)  # Base price
