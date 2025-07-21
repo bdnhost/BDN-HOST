@@ -2973,9 +2973,35 @@ def register_routes(app):
         if not quote:
             flash('הצעת מחיר לא נמצאה', 'error')
             return redirect(url_for('customers_page'))
+        
+        # Get quote items for calculation and display
+        quote_items = QuoteItem.query.filter_by(quote_id=quote_id).all()
+        
+        # Calculate totals if items exist
+        if quote_items:
+            subtotal = sum((item.unit_price or 0) * (item.quantity or 1) for item in quote_items)
+            
+            # Apply discount if any
+            discount_amount = 0
+            if hasattr(quote, 'discount_percentage') and quote.discount_percentage:
+                discount_amount = subtotal * (quote.discount_percentage / 100)
+            
+            # Calculate tax (17% VAT)
+            subtotal_after_discount = subtotal - discount_amount
+            tax_amount = subtotal_after_discount * 0.17
+            total_with_tax = subtotal_after_discount + tax_amount
+            
+            # Update quote total if different
+            if abs((quote.total or 0) - total_with_tax) > 0.01:
+                quote.total = total_with_tax
+                try:
+                    db.session.commit()
+                except Exception as commit_error:
+                    logger.error(f"Error updating quote total: {commit_error}")
+                    db.session.rollback()
             
         customer = get_customer_by_id(quote.customer_id)
-        return render_template('view_quote.html', quote=quote, customer=customer, timedelta=timedelta)
+        return render_template('view_quote.html', quote=quote, customer=customer, quote_items=quote_items, timedelta=timedelta)
         
     @app.route('/quote/<int:quote_id>/edit', methods=['GET', 'POST'])
     @login_required
