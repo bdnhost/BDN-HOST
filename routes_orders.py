@@ -247,16 +247,4 @@ SMS4BIZZ"""
             'message': f'שגיאה בדחיית ההזמנה: {str(e)}'
         }), 500
 
-@orders_bp.route('/orders/<int:order_id>/view')
-def view_order_public(order_id):
-    """Public view for order (for customer access via SMS link)"""
-    try:
-        order = Order.query.get_or_404(order_id)
-        
-        # Return a clean, customer-friendly view without admin navigation
-        from flask import render_template
-        return render_template('orders/customer_view.html', order=order)
-        
-    except Exception as e:
-        logger.error(f"Error viewing order publicly: {str(e)}", exc_info=True)
-        return f"שגיאה בצפיה בהזמנה: {str(e)}", 500
+# Public order view moved to app.py to avoid login_required decorator

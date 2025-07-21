@@ -173,8 +173,25 @@ with app.app_context():
     
     # נטפל בבעיות שירותי ניהול לקוחות בהמשך
     # בינתיים נרשום נתיב ישירות כאן
-    from flask import jsonify, request
+    
+    # Add public order view route (without login requirement)
+    from flask import jsonify, request, render_template
     from datetime import datetime
+    
+    @app.route('/orders/<int:order_id>/view', methods=['GET'])
+    def public_order_view(order_id):
+        """Public order view for customers (no login required)"""
+        from models import Order
+        try:
+            order = Order.query.get_or_404(order_id)
+            return render_template('orders/customer_view.html', order=order)
+        except Exception as e:
+            logger.error(f"Error viewing order {order_id}: {str(e)}")
+            return jsonify({
+                'status': 'error', 
+                'message': f'Order {order_id} not found',
+                'timestamp': datetime.utcnow().isoformat()
+            }), 404
     from models import Customer
     
     @app.route('/api/customers/<int:customer_id>/toggle_status', methods=['POST'])
