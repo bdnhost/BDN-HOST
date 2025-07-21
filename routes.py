@@ -2974,10 +2974,10 @@ def register_routes(app):
             flash('הצעת מחיר לא נמצאה', 'error')
             return redirect(url_for('customers_page'))
         
-        # Get quote items for calculation and display
+        # Get quote items for display
         quote_items = QuoteItem.query.filter_by(quote_id=quote_id).all()
         
-        # Calculate totals if items exist
+        # If this is an admin quote (Quote table), calculate totals if items exist
         if quote_items:
             subtotal = sum((item.unit_price or 0) * (item.quantity or 1) for item in quote_items)
             
@@ -2999,9 +2999,43 @@ def register_routes(app):
                 except Exception as commit_error:
                     logger.error(f"Error updating quote total: {commit_error}")
                     db.session.rollback()
+        
+        # Check if this is an auto-generated quote (check quote_number format)
+        price_quote = None
+        if quote.quote_number and quote.quote_number.startswith('Q2025'):
+            # Try to find matching PriceQuote
+            price_quote = PriceQuote.query.filter_by(quote_id=quote.quote_number).first()
+            if price_quote:
+                # Use the superior data from PriceQuote
+                import json
+                try:
+                    content = json.loads(price_quote.content) if isinstance(price_quote.content, str) else price_quote.content
+                    # Override quote_items with superior data
+                    if 'items' in content:
+                        quote_items = []
+                        for item_data in content['items']:
+                            # Create a mock QuoteItem with complete data
+                            mock_item = type('MockQuoteItem', (), {
+                                'name': item_data.get('name', ''),
+                                'description': item_data.get('description', ''),
+                                'quantity': item_data.get('quantity', 1),
+                                'unit_price': item_data.get('unit_price', 0),
+                                'total_price': item_data.get('total_price', 0),
+                                'product_id': item_data.get('product_id')
+                            })()
+                            quote_items.append(mock_item)
+                        
+                        # Update quote with correct totals from PriceQuote
+                        quote.total = content.get('total', price_quote.total_amount)
+                        quote.subtotal = content.get('subtotal', 0)
+                        quote.tax_amount = content.get('tax_amount', 0)
+                        quote.discount_amount = content.get('discount', 0)
+                        
+                except Exception as e:
+                    logger.error(f"Error parsing PriceQuote content: {e}")
             
         customer = get_customer_by_id(quote.customer_id)
-        return render_template('view_quote.html', quote=quote, customer=customer, quote_items=quote_items, timedelta=timedelta)
+        return render_template('view_quote.html', quote=quote, customer=customer, quote_items=quote_items, price_quote=price_quote, timedelta=timedelta)
         
     @app.route('/quote/<int:quote_id>/edit', methods=['GET', 'POST'])
     @login_required

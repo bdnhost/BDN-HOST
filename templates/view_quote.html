@@ -291,18 +291,24 @@
             </div>
             
             <div class="amount-display">
-                {% set calculated_total = quote.total or 0 %}
-                {% if quote_items %}
-                    {% set items_total = 0 %}
-                    {% for item in quote_items %}
-                        {% set item_total = (item.unit_price or 0) * (item.quantity or 1) %}
-                        {% set items_total = items_total + item_total %}
-                    {% endfor %}
-                    {% if items_total > 0 %}
-                        {% set calculated_total = items_total * 1.17 %}
+                {% if price_quote %}
+                    {# Use PriceQuote total for auto-generated quotes #}
+                    <div class="amount-number">{{ "{:,.0f}".format(price_quote.total_amount) }}</div>
+                {% else %}
+                    {# Calculate for manual quotes #}
+                    {% set calculated_total = quote.total or 0 %}
+                    {% if quote_items %}
+                        {% set items_total = 0 %}
+                        {% for item in quote_items %}
+                            {% set item_total = item.total_price if item.total_price is defined else (item.unit_price or 0) * (item.quantity or 1) %}
+                            {% set items_total = items_total + item_total %}
+                        {% endfor %}
+                        {% if items_total > 0 %}
+                            {% set calculated_total = items_total * 1.17 %}
+                        {% endif %}
                     {% endif %}
+                    <div class="amount-number">{{ "{:,.0f}".format(calculated_total) }}</div>
                 {% endif %}
-                <div class="amount-number">{{ "{:,.0f}".format(calculated_total) }}</div>
                 <div class="amount-currency">₪</div>
             </div>
             
@@ -366,7 +372,7 @@
                             <td>{{ item.description or 'תיאור שירות' }}</td>
                             <td>{{ item.quantity or 1 }}</td>
                             <td>{{ "{:,.0f}".format(item.unit_price or 0) }} ₪</td>
-                            <td>{{ "{:,.0f}".format((item.unit_price or 0) * (item.quantity or 1)) }} ₪</td>
+                            <td>{{ "{:,.0f}".format(item.total_price or (item.unit_price or 0) * (item.quantity or 1)) }} ₪</td>
                         </tr>
                         {% endfor %}
                     </tbody>
@@ -399,7 +405,7 @@
                 <h4 style="color: #495057; margin-bottom: 20px; text-align: center;">💰 סיכום מחירים</h4>
                 {% set subtotal = 0 %}
                 {% for item in quote_items %}
-                    {% set item_total = (item.unit_price or 0) * (item.quantity or 1) %}
+                    {% set item_total = item.total_price if item.total_price is defined else (item.unit_price or 0) * (item.quantity or 1) %}
                     {% set subtotal = subtotal + item_total %}
                 {% endfor %}
                 {% set discount_percentage = quote.discount_percentage or 0 %}

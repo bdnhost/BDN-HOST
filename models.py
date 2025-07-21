@@ -963,6 +963,8 @@ class QuoteItem(db.Model):
     @property
     def total_price(self):
         """Calculate total price for this item"""
+        if hasattr(self, '_total_price') and self._total_price is not None:
+            return self._total_price
         subtotal = (self.unit_price or 0) * (self.quantity or 1)
         discount = subtotal * ((self.discount_percentage or 0) / 100)
         return subtotal - discount
