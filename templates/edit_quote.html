@@ -20,13 +20,13 @@
                 <div class="card-body">
                     <form method="POST" id="editQuoteForm">
                         <div class="row">
-                            <div class="col-md-6">
+                            <div class="col-md-4">
                                 <div class="mb-3">
                                     <label for="title" class="form-label">כותרת הצעת מחיר</label>
                                     <input type="text" class="form-control" id="title" name="title" value="{{ quote.title or 'הצעת מחיר' }}" required>
                                 </div>
                             </div>
-                            <div class="col-md-3">
+                            <div class="col-md-2">
                                 <div class="mb-3">
                                     <label for="valid_days" class="form-label">תוקף בימים</label>
                                     <input type="number" class="form-control" id="valid_days" name="valid_days" value="30" min="1" max="365">
@@ -39,6 +39,19 @@
                                         <option value="web_development" {{ 'selected' if quote.business_category == 'web_development' }}>פיתוח אתרים</option>
                                         <option value="education" {{ 'selected' if quote.business_category == 'education' }}>הדרכות</option>
                                         <option value="real_estate" {{ 'selected' if quote.business_category == 'real_estate' }}>נדל"ן</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="mb-3">
+                                    <label for="status" class="form-label">סטטוס הצעת מחיר</label>
+                                    <select class="form-select" id="status" name="status" required>
+                                        <option value="draft" {{ 'selected' if quote.status == 'draft' }}>טיוטה</option>
+                                        <option value="pending" {{ 'selected' if quote.status == 'pending' }}>ממתין לאישור</option>
+                                        <option value="sent" {{ 'selected' if quote.status == 'sent' }}>נשלח</option>
+                                        <option value="accepted" {{ 'selected' if quote.status == 'accepted' }}>מאושר</option>
+                                        <option value="rejected" {{ 'selected' if quote.status == 'rejected' }}>נדחה</option>
+                                        <option value="expired" {{ 'selected' if quote.status == 'expired' }}>פג תוקף</option>
                                     </select>
                                 </div>
                             </div>
@@ -90,15 +103,8 @@
                                     {% if not quote.items %}
                                     <div class="row mb-3 quote-item">
                                         <div class="col-md-4">
-                                            <label class="form-label">מוצר/שירות</label>
-                                            <select class="form-select" name="product_id[]" onchange="updatePrice(this)">
-                                                <option value="">בחר מוצר</option>
-                                                {% for product in products %}
-                                                <option value="{{ product.id }}" data-price="{{ product.price or 0 }}">
-                                                    {{ product.name }} - {{ "{:,.0f}".format(product.price or 0) }} ₪
-                                                </option>
-                                                {% endfor %}
-                                            </select>
+                                            <label class="form-label">תיאור מוצר/שירות</label>
+                                            <input type="text" class="form-control" name="description[]" placeholder="הכנס תיאור השירות">
                                         </div>
                                         <div class="col-md-2">
                                             <label class="form-label">כמות</label>
@@ -143,6 +149,37 @@
                                 <div class="mb-3">
                                     <label for="terms" class="form-label">תנאי תשלום</label>
                                     <textarea class="form-control" id="terms" name="terms" rows="4">{{ quote.terms_conditions or '' }}</textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Financial Summary -->
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="card bg-light">
+                                    <div class="card-header">
+                                        <h5 class="mb-0">סיכום כספי</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="row">
+                                            <div class="col-md-3">
+                                                <label class="form-label">סכום ביניים</label>
+                                                <input type="text" class="form-control" id="subtotal" readonly value="{{ "{:,.0f}".format(quote.subtotal or 0) }} ₪">
+                                            </div>
+                                            <div class="col-md-3">
+                                                <label class="form-label">הנחה כללית (%)</label>
+                                                <input type="number" class="form-control" name="discount_percentage" value="0" min="0" max="100" step="0.1" onchange="calculateTotals()">
+                                            </div>
+                                            <div class="col-md-3">
+                                                <label class="form-label">מע"מ (17%)</label>
+                                                <input type="text" class="form-control" id="tax_amount" readonly value="{{ "{:,.0f}".format(quote.tax_amount or 0) }} ₪">
+                                            </div>
+                                            <div class="col-md-3">
+                                                <label class="form-label"><strong>סה"כ לתשלום</strong></label>
+                                                <input type="text" class="form-control fw-bold" id="total_amount" readonly value="{{ "{:,.0f}".format(quote.total or 0) }} ₪">
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>

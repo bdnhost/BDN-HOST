@@ -99,6 +99,12 @@
                                                 <i data-feather="shopping-cart"></i>
                                             </button>
                                             {% endif %}
+                                            
+                                            {% if quote.type == 'manual' and quote.status in ['draft', 'pending', 'sent'] %}
+                                            <button class="btn btn-sm btn-outline-success" onclick="sendQuoteSMS({{ quote.id }})" title="שלח SMS">
+                                                <i data-feather="send"></i>
+                                            </button>
+                                            {% endif %}
                                         </td>
                                     </tr>
                                     {% endfor %}
@@ -217,6 +223,39 @@
                     console.error('Error:', error);
                     alert('שגיאה בהמרת ההצעה להזמנה');
                 });
+            } else {
+                // For manual quotes
+                alert('המרת הצעות ידניות להזמנות תתבצע בגרסה עתידית');
+            }
+        }
+    }
+    
+    function sendQuoteSMS(quoteId) {
+        if (!confirm('האם אתה בטוח שברצונך לשלוח את הצעת המחיר ללקוח ב-SMS?')) {
+            return;
+        }
+        
+        fetch(`/quote/${quoteId}/send-sms`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('הצעת המחיר נשלחה בהצלחה!');
+                // Refresh page to update status
+                location.reload();
+            } else {
+                alert('שגיאה: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('שגיאה בשליחת ההודעה');
+        });
+    }
             } else {
                 // For manual quotes, we would need to implement this functionality
                 alert('המרה להזמנה עבור הצעות מחיר ידניות תתאפשר בהמשך');

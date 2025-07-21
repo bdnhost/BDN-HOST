@@ -453,6 +453,13 @@
                     <i class="fas fa-times"></i> דחה הצעה
                 </button>
                 {% endif %}
+                
+                {% if is_manual and quote.status in ['draft', 'pending', 'sent'] %}
+                <button type="button" class="btn btn-success" onclick="sendQuoteSMS()" style="background-color: #28a745; border-color: #28a745;">
+                    <i class="fas fa-sms"></i> שלח SMS
+                </button>
+                {% endif %}
+                
                 <button type="button" class="btn btn-print" onclick="printQuote()">
                     <i class="fas fa-print"></i> הדפסה
                 </button>
@@ -612,6 +619,57 @@
             setTimeout(() => {
                 actionButtons.style.display = 'flex';
             }, 100);
+        }
+        
+        function sendQuoteSMS() {
+            if (!confirm('האם אתה בטוח שברצונך לשלוח את הצעת המחיר ללקוח ב-SMS?')) {
+                return;
+            }
+            
+            // Show loading
+            document.getElementById('actionButtons').classList.add('hide');
+            document.getElementById('loading').style.display = 'block';
+            
+            // Extract quote ID from URL or quote object
+            const quoteId = '{{ quote.id if quote.id else quote.quote_id }}';
+            const isManualQuote = '{{ is_manual }}' === 'True';
+            
+            // Choose the correct endpoint based on quote type
+            let endpoint;
+            if (isManualQuote) {
+                endpoint = `/quote/${quoteId}/send-sms`;
+            } else {
+                // For SMS quotes, we might need a different endpoint
+                endpoint = `/quote/${quoteId}/send-sms`;
+            }
+            
+            fetch(endpoint, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                // Hide loading
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('actionButtons').classList.remove('hide');
+                
+                if (data.success) {
+                    alert('הצעת המחיר נשלחה בהצלחה!');
+                    // Optionally reload page to update status
+                    location.reload();
+                } else {
+                    alert('שגיאה: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                // Hide loading
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('actionButtons').classList.remove('hide');
+                alert('שגיאה בשליחת ההודעה');
+            });
         }
     </script>
 </body>

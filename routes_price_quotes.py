@@ -141,9 +141,17 @@ def register_price_quote_routes(app):
             quote_id: מזהה הצעת המחיר
         """
         try:
-            # איתור הצעת המחיר
+            # איתור הצעת המחיר - נסה גם ב-Quote וגם ב-PriceQuote
             quote = PriceQuote.query.filter_by(quote_id=quote_id).first()
             if not quote:
+                # נסה לחפש ב-Quote table
+                from models import Quote
+                manual_quote = Quote.query.filter_by(quote_number=quote_id).first()
+                if manual_quote:
+                    # עדכון סטטוס להצעה מאושרת
+                    manual_quote.status = 'accepted'
+                    db.session.commit()
+                    return jsonify({'success': True, 'message': 'הצעת המחיר אושרה בהצלחה!'})
                 return jsonify({'success': False, 'message': 'הצעת המחיר לא נמצאה'})
             
             # בדיקת תוקף
@@ -202,9 +210,17 @@ def register_price_quote_routes(app):
             quote_id: מזהה הצעת המחיר
         """
         try:
-            # איתור הצעת המחיר
+            # איתור הצעת המחיר - נסה גם ב-Quote וגם ב-PriceQuote
             quote = PriceQuote.query.filter_by(quote_id=quote_id).first()
             if not quote:
+                # נסה לחפש ב-Quote table
+                from models import Quote
+                manual_quote = Quote.query.filter_by(quote_number=quote_id).first()
+                if manual_quote:
+                    # עדכון סטטוס להצעה שנדחתה
+                    manual_quote.status = 'rejected'
+                    db.session.commit()
+                    return jsonify({'success': True, 'message': 'הצעת המחיר נדחתה'})
                 return jsonify({'success': False, 'message': 'הצעת המחיר לא נמצאה'})
             
             # עדכון סטטוס להצעה שנדחתה

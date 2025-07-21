@@ -2974,6 +2974,67 @@ def register_routes(app):
             flash('הצעת מחיר לא נמצאה', 'error')
             return redirect(url_for('customers_page'))
         
+        # Get customer information
+        customer = Customer.query.get(quote.customer_id) if quote.customer_id else None
+        
+        # Get quote items for display
+        quote_items = QuoteItem.query.filter_by(quote_id=quote.id).all()
+        
+        # Brand information (simplified for manual quotes)
+        brand_info = {
+            'name': 'SMS4BIZZ',
+            'company_name': 'SMS4BIZZ',
+            'contact_phone': '0532062346',
+            'contact_email': 'info@sms4bizz.com'
+        }
+        
+        # Check if quote is expired
+        is_expired = quote.valid_until and quote.valid_until < datetime.utcnow()
+        
+        return render_template('quote_view.html', 
+                             quote=quote, 
+                             quote_items=quote_items, 
+                             customer=customer, 
+                             brand=brand_info,
+                             is_expired=is_expired,
+                             is_manual=True)
+    
+    @app.route('/admin/quote/<quote_number>', methods=['GET'])
+    @login_required
+    def admin_view_quote(quote_number):
+        """View quote details in admin interface using quote_number"""
+        from datetime import datetime, timedelta
+        
+        quote = Quote.query.filter_by(quote_number=quote_number).first()
+        if not quote:
+            flash('הצעת מחיר לא נמצאה', 'error')
+            return redirect(url_for('quotes_page'))
+        
+        # Get customer information
+        customer = Customer.query.get(quote.customer_id) if quote.customer_id else None
+        
+        # Get quote items for display
+        quote_items = QuoteItem.query.filter_by(quote_id=quote.id).all()
+        
+        # Brand information (simplified for manual quotes)
+        brand_info = {
+            'name': 'SMS4BIZZ',
+            'company_name': 'SMS4BIZZ',
+            'contact_phone': '0532062346',
+            'contact_email': 'info@sms4bizz.com'
+        }
+        
+        # Check if quote is expired
+        is_expired = quote.valid_until and quote.valid_until < datetime.utcnow()
+        
+        return render_template('quote_view.html', 
+                             quote=quote, 
+                             quote_items=quote_items, 
+                             customer=customer, 
+                             brand=brand_info,
+                             is_expired=is_expired,
+                             is_manual=True)
+        
         # Get quote items for display
         quote_items = QuoteItem.query.filter_by(quote_id=quote_id).all()
         
@@ -3246,6 +3307,65 @@ def register_routes(app):
             customers = Customer.query.all()
             products = Product.query.filter_by(is_active=True).all()
             return render_template('edit_quote.html', quote=quote, customers=customers, products=products)
+        except Exception as e:
+            flash(f'שגיאה בטעינת דף עריכה: {str(e)}', 'danger')
+            return redirect(url_for('quotes_page'))
+    
+    @app.route('/quote/<int:quote_id>/send-sms', methods=['POST'])
+    @login_required
+    def send_quote_sms(quote_id):
+        """Send quote via SMS to customer"""
+        try:
+            quote = Quote.query.get(quote_id)
+            if not quote:
+                return jsonify({'success': False, 'message': 'הצעת מחיר לא נמצאה'})
+            
+            customer = Customer.query.get(quote.customer_id) if quote.customer_id else None
+            if not customer or not customer.phone_number_id:
+                return jsonify({'success': False, 'message': 'פרטי לקוח או מספר טלפון לא נמצאו'})
+            
+            # Get phone number
+            from models import PhoneNumber
+            phone_number = PhoneNumber.query.get(customer.phone_number_id)
+            if not phone_number:
+                return jsonify({'success': False, 'message': 'מספר טלפון לא נמצא'})
+            
+            # Create SMS message
+            message = f"""שלום {customer.name}!
+            
+הכנתי עבורך הצעת מחיר מותאמת אישית 📋
+
+💰 סה"כ: {quote.total:,.0f} ₪
+⏰ תוקף ההצעה: {quote.valid_until.strftime('%d/%m/%Y') if quote.valid_until else 'ללא הגבלה'}
+
+👀 לצפיה בהצעה:
+https://sms4bizz.top/admin/quote/{quote.quote_number}
+
+✅ לאישור ההצעה:
+https://sms4bizz.top/quote/{quote.quote_number}/accept
+
+❌ לדחיית ההצעה:
+https://sms4bizz.top/quote/{quote.quote_number}/reject
+
+ההצעה כוללת פירוט מלא של כל השירותים והעלויות.
+
+יש לך שאלות? אשמח לעזור! 😊"""
+            
+            # Send SMS
+            from services.sms_service import send_sms
+            success = send_sms(phone_number.number, message)
+            
+            if success:
+                # Update quote status to sent
+                quote.status = 'sent'
+                db.session.commit()
+                return jsonify({'success': True, 'message': 'הצעת המחיר נשלחה בהצלחה!'})
+            else:
+                return jsonify({'success': False, 'message': 'שגיאה בשליחת ההודעה'})
+                
+        except Exception as e:
+            logger.error(f"Error sending quote SMS: {str(e)}")
+            return jsonify({'success': False, 'message': f'שגיאה: {str(e)}'})
         except Exception as e:
             flash(f'שגיאה בטעינת דף עריכת הצעת מחיר: {str(e)}', 'danger')
             return redirect(url_for('quotes_page'))
