@@ -289,7 +289,13 @@
                     <h2>הצעת מחיר</h2>
                     <p class="quote-id">{{ quote.quote_id }}</p>
                     <p class="quote-date">{{ quote.created_at.strftime('%d/%m/%Y') }}</p>
-                    <span class="status-badge status-{{ quote.status }}">{{ quote.get_status_display() if quote.get_status_display else quote.status }}</span>
+                    <span class="status-badge status-{{ quote.status }}">
+                        {% if quote.get_status_display %}
+                            {{ quote.get_status_display() }}
+                        {% else %}
+                            {{ quote.status }}
+                        {% endif %}
+                    </span>
                 </div>
             </div>
         </div>

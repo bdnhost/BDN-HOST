@@ -3071,18 +3071,24 @@ def register_routes(app):
             
             content['subtotal'] = subtotal
             
-            # Create a mock PriceQuote object for unified display
-            mock_price_quote = type('MockPriceQuote', (), {
-                'quote_id': quote.quote_number,
-                'content': content,
-                'total_amount': quote.total or subtotal * 1.17,
-                'business_category': quote.business_category or 'general',
-                'status': 'viewed',
-                'valid_until': quote.valid_until,
-                'created_at': quote.created_at,
-                'get_status_display': lambda: 'נצפתה',
-                'is_expired': lambda: False
-            })()
+            # Create a proper mock PriceQuote class for unified display
+            class MockPriceQuote:
+                def __init__(self):
+                    self.quote_id = quote.quote_number
+                    self.content = content
+                    self.total_amount = quote.total or subtotal * 1.17
+                    self.business_category = quote.business_category or 'general'
+                    self.status = 'viewed'
+                    self.valid_until = quote.valid_until
+                    self.created_at = quote.created_at
+                    
+                def get_status_display(self):
+                    return 'נצפתה'
+                    
+                def is_expired(self):
+                    return False
+            
+            mock_price_quote = MockPriceQuote()
             
             # Prepare customer info for template
             customer_phone = None
@@ -3122,11 +3128,34 @@ def register_routes(app):
                                  quote_items=content['items'],
                                  is_manual=True)
         
-        # For auto-generated quotes, use existing logic
+        # For auto-generated quotes, prepare similar structure
         if price_quote:
+            # Get customer info from PriceQuote
+            customer_info_auto = {
+                'name': customer.name if customer else 'לקוח',
+                'company': customer.company_name if customer else None,
+                'phone': customer_phone
+            }
+            
+            # Get brand info from PriceQuote
+            brand_info_auto = {
+                'name': 'BDNHOST',
+                'description': 'שירותי עסק מקצועיים',
+                'logo_url': None,
+                'company_name': 'BDNHOST',
+                'slogan': 'פתרונות דיגיטליים מקצועיים',
+                'about_text': 'מתמחים בפתרונות דיגיטליים ובינה מלאכותית',
+                'primary_color': '#007bff',
+                'secondary_color': '#0056b3',
+                'contact_email': 'info@bdnhost.net',
+                'contact_phone': '054-4995151',
+                'website_url': 'https://bdnhost.net'
+            }
+            
             return render_template('quote_view.html', 
                                  quote=price_quote, 
-                                 customer=customer, 
+                                 customer=customer_info_auto,
+                                 brand=brand_info_auto,
                                  quote_items=quote_items,
                                  is_manual=False)
         
