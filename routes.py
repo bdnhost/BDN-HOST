@@ -2984,12 +2984,86 @@ def register_routes(app):
         quote = Quote.query.get(quote_id)
         if not quote:
             flash('הצעת מחיר לא נמצאה', 'error')
-            return redirect(url_for('customers_page'))
+            return redirect(url_for('quotes_page'))
             
-        customer = get_customer_by_id(quote.customer_id)
-        # For now, just show an informational message
-        flash('עריכת הצעות מחיר תתאפשר בהמשך', 'info')
-        return redirect(url_for('customer_detail', customer_id=customer.id))
+        if request.method == 'POST':
+            try:
+                # Update quote fields
+                quote.title = request.form.get('title')
+                quote.notes = request.form.get('notes', '')
+                quote.terms_conditions = request.form.get('terms', '')
+                quote.business_category = request.form.get('business_category', '')
+                
+                # Update valid_until if provided
+                valid_days = request.form.get('valid_days')
+                if valid_days:
+                    from datetime import datetime, timedelta
+                    quote.valid_until = (datetime.now() + timedelta(days=int(valid_days))).date()
+                
+                # Update quote items
+                # Clear existing items
+                for item in quote.items:
+                    db.session.delete(item)
+                
+                # Add new items
+                product_ids = request.form.getlist('product_id[]')
+                quantities = request.form.getlist('quantity[]')
+                unit_prices = request.form.getlist('unit_price[]')
+                discount_percentages = request.form.getlist('discount_percentage[]')
+                
+                subtotal = 0
+                for i in range(len(product_ids)):
+                    if product_ids[i]:  # Only add items with product selected
+                        product = Product.query.get(product_ids[i])
+                        if product:
+                            quantity = float(quantities[i]) if quantities[i] else 1.0
+                            unit_price = float(unit_prices[i]) if unit_prices[i] else product.price
+                            discount_percentage = float(discount_percentages[i]) if discount_percentages[i] else 0.0
+                            
+                            # Calculate line total
+                            line_total = quantity * unit_price
+                            discount_amount = line_total * (discount_percentage / 100)
+                            final_line_total = line_total - discount_amount
+                            
+                            # Create quote item
+                            from models import QuoteItem
+                            quote_item = QuoteItem(
+                                quote_id=quote.id,
+                                product_id=product.id,
+                                description=product.name,
+                                quantity=quantity,
+                                unit_price=unit_price,
+                                discount_percentage=discount_percentage,
+                                total_price=final_line_total
+                            )
+                            db.session.add(quote_item)
+                            subtotal += final_line_total
+                
+                # Update quote totals
+                quote.subtotal = subtotal
+                discount_amount = subtotal * (quote.discount_percentage / 100) if quote.discount_percentage else 0
+                taxable_amount = subtotal - discount_amount
+                tax_amount = taxable_amount * (quote.tax_rate / 100)
+                quote.discount_amount = discount_amount
+                quote.tax_amount = tax_amount
+                quote.total = taxable_amount + tax_amount
+                
+                db.session.commit()
+                flash('הצעת מחיר עודכנה בהצלחה', 'success')
+                return redirect(url_for('view_quote', quote_id=quote.id))
+                
+            except Exception as e:
+                db.session.rollback()
+                flash(f'שגיאה בעדכון הצעת מחיר: {str(e)}', 'danger')
+        
+        # GET method - show edit form
+        try:
+            customers = Customer.query.all()
+            products = Product.query.filter_by(is_active=True).all()
+            return render_template('edit_quote.html', quote=quote, customers=customers, products=products)
+        except Exception as e:
+            flash(f'שגיאה בטעינת דף עריכת הצעת מחיר: {str(e)}', 'danger')
+            return redirect(url_for('quotes_page'))
         
     @app.route('/customer/<int:customer_id>/quotes/new', methods=['GET', 'POST'])
     @login_required
@@ -3629,8 +3703,57 @@ def register_routes(app):
     def quotes_page():
         """View all quotes"""
         try:
-            quotes = PriceQuote.query.order_by(PriceQuote.created_at.desc()).all()
-            return render_template('admin_quotes.html', quotes=quotes)
+            # Get both Quote and PriceQuote records
+            manual_quotes = Quote.query.order_by(Quote.created_at.desc()).all()
+            sms_quotes = PriceQuote.query.order_by(PriceQuote.created_at.desc()).all()
+            
+            # Combine both types for display
+            all_quotes = []
+            
+            # Add manual quotes
+            for quote in manual_quotes:
+                all_quotes.append({
+                    'id': quote.id,
+                    'quote_number': quote.quote_number,
+                    'title': quote.title,
+                    'customer_name': quote.customer.name if quote.customer else 'לקוח לא ידוע',
+                    'total': quote.total,
+                    'currency': quote.currency,
+                    'status': quote.status,
+                    'status_display': quote.get_status_display() if hasattr(quote, 'get_status_display') else quote.status,
+                    'created_at': quote.created_at,
+                    'valid_until': quote.valid_until,
+                    'type': 'manual',  # Manual quote from form
+                    'business_category': quote.business_category
+                })
+            
+            # Add SMS quotes
+            for quote in sms_quotes:
+                customer_name = 'לקוח לא ידוע'
+                if quote.customer:
+                    customer_name = quote.customer.name
+                elif quote.phone_number:
+                    customer_name = quote.phone_number.number
+                    
+                all_quotes.append({
+                    'id': quote.id,
+                    'quote_number': quote.quote_id,
+                    'title': f'הצעת מחיר SMS - {quote.business_category}',
+                    'customer_name': customer_name,
+                    'total': quote.total_amount,
+                    'currency': quote.currency,
+                    'status': quote.status,
+                    'status_display': quote.get_status_display(),
+                    'created_at': quote.created_at,
+                    'valid_until': quote.valid_until,
+                    'type': 'sms',  # SMS-based quote
+                    'business_category': quote.business_category
+                })
+            
+            # Sort all quotes by creation date (newest first)
+            all_quotes.sort(key=lambda x: x['created_at'], reverse=True)
+            
+            return render_template('admin_quotes.html', quotes=all_quotes)
         except Exception as e:
             logger.error(f"Error loading quotes: {str(e)}", exc_info=True)
             flash(f'שגיאה בטעינת הצעות המחיר: {str(e)}', 'danger')

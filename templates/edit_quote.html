@@ -1,0 +1,244 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1>עריכת הצעת מחיר {{ quote.quote_number }}</h1>
+                <div>
+                    <a href="{{ url_for('view_quote', quote_id=quote.id) }}" class="btn btn-outline-secondary me-2">
+                        <i data-feather="eye" class="me-2"></i> צפיה
+                    </a>
+                    <a href="{{ url_for('quotes_page') }}" class="btn btn-outline-primary">
+                        <i data-feather="arrow-right" class="me-2"></i> חזרה לרשימה
+                    </a>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-body">
+                    <form method="POST" id="editQuoteForm">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="title" class="form-label">כותרת הצעת מחיר</label>
+                                    <input type="text" class="form-control" id="title" name="title" value="{{ quote.title }}" required>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="mb-3">
+                                    <label for="valid_days" class="form-label">תוקף בימים</label>
+                                    <input type="number" class="form-control" id="valid_days" name="valid_days" value="30" min="1" max="365">
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="mb-3">
+                                    <label for="business_category" class="form-label">קטגוריה עסקית</label>
+                                    <select class="form-select" id="business_category" name="business_category">
+                                        <option value="web_development" {{ 'selected' if quote.business_category == 'web_development' }}>פיתוח אתרים</option>
+                                        <option value="education" {{ 'selected' if quote.business_category == 'education' }}>הדרכות</option>
+                                        <option value="real_estate" {{ 'selected' if quote.business_category == 'real_estate' }}>נדל"ן</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-12">
+                                <h5 class="mb-3">פריטי הצעת מחיר</h5>
+                                <div id="quoteItems">
+                                    {% for item in quote.items %}
+                                    <div class="row mb-3 quote-item">
+                                        <div class="col-md-4">
+                                            <label class="form-label">מוצר/שירות</label>
+                                            <select class="form-select" name="product_id[]" onchange="updatePrice(this)">
+                                                <option value="">בחר מוצר</option>
+                                                {% for product in products %}
+                                                <option value="{{ product.id }}" data-price="{{ product.price }}" {{ 'selected' if product.id == item.product_id }}>
+                                                    {{ product.name }} - {{ "{:,.0f}".format(product.price) }} ₪
+                                                </option>
+                                                {% endfor %}
+                                            </select>
+                                        </div>
+                                        <div class="col-md-2">
+                                            <label class="form-label">כמות</label>
+                                            <input type="number" class="form-control" name="quantity[]" value="{{ item.quantity }}" min="0" step="0.1" onchange="calculateLineTotal(this)">
+                                        </div>
+                                        <div class="col-md-2">
+                                            <label class="form-label">מחיר יחידה</label>
+                                            <input type="number" class="form-control" name="unit_price[]" value="{{ item.unit_price }}" min="0" step="0.01" onchange="calculateLineTotal(this)">
+                                        </div>
+                                        <div class="col-md-2">
+                                            <label class="form-label">הנחה %</label>
+                                            <input type="number" class="form-control" name="discount_percentage[]" value="{{ item.discount_percentage or 0 }}" min="0" max="100" step="0.1" onchange="calculateLineTotal(this)">
+                                        </div>
+                                        <div class="col-md-1">
+                                            <label class="form-label">סה"כ</label>
+                                            <input type="text" class="form-control line-total" readonly value="{{ "{:,.0f}".format(item.total_price) }}">
+                                        </div>
+                                        <div class="col-md-1">
+                                            <label class="form-label">&nbsp;</label>
+                                            <button type="button" class="btn btn-outline-danger form-control" onclick="removeQuoteItem(this)">
+                                                <i data-feather="trash-2"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                    
+                                    <!-- If no items, add one empty row -->
+                                    {% if not quote.items %}
+                                    <div class="row mb-3 quote-item">
+                                        <div class="col-md-4">
+                                            <label class="form-label">מוצר/שירות</label>
+                                            <select class="form-select" name="product_id[]" onchange="updatePrice(this)">
+                                                <option value="">בחר מוצר</option>
+                                                {% for product in products %}
+                                                <option value="{{ product.id }}" data-price="{{ product.price }}">
+                                                    {{ product.name }} - {{ "{:,.0f}".format(product.price) }} ₪
+                                                </option>
+                                                {% endfor %}
+                                            </select>
+                                        </div>
+                                        <div class="col-md-2">
+                                            <label class="form-label">כמות</label>
+                                            <input type="number" class="form-control" name="quantity[]" value="1" min="0" step="0.1" onchange="calculateLineTotal(this)">
+                                        </div>
+                                        <div class="col-md-2">
+                                            <label class="form-label">מחיר יחידה</label>
+                                            <input type="number" class="form-control" name="unit_price[]" value="0" min="0" step="0.01" onchange="calculateLineTotal(this)">
+                                        </div>
+                                        <div class="col-md-2">
+                                            <label class="form-label">הנחה %</label>
+                                            <input type="number" class="form-control" name="discount_percentage[]" value="0" min="0" max="100" step="0.1" onchange="calculateLineTotal(this)">
+                                        </div>
+                                        <div class="col-md-1">
+                                            <label class="form-label">סה"כ</label>
+                                            <input type="text" class="form-control line-total" readonly value="0">
+                                        </div>
+                                        <div class="col-md-1">
+                                            <label class="form-label">&nbsp;</label>
+                                            <button type="button" class="btn btn-outline-danger form-control" onclick="removeQuoteItem(this)">
+                                                <i data-feather="trash-2"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                                
+                                <button type="button" class="btn btn-outline-primary mb-3" onclick="addQuoteItem()">
+                                    <i data-feather="plus" class="me-2"></i> הוסף פריט
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="notes" class="form-label">הערות</label>
+                                    <textarea class="form-control" id="notes" name="notes" rows="4">{{ quote.notes or '' }}</textarea>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="terms" class="form-label">תנאי תשלום</label>
+                                    <textarea class="form-control" id="terms" name="terms" rows="4">{{ quote.terms_conditions or '' }}</textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="text-end">
+                                    <button type="button" class="btn btn-outline-secondary me-2" onclick="window.history.back()">ביטול</button>
+                                    <button type="submit" class="btn btn-success">
+                                        <i data-feather="save" class="me-2"></i> שמור שינויים
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Quote item management functions
+function addQuoteItem() {
+    const itemsContainer = document.getElementById('quoteItems');
+    const newItem = document.createElement('div');
+    newItem.className = 'row mb-3 quote-item';
+    newItem.innerHTML = `
+        <div class="col-md-4">
+            <label class="form-label">מוצר/שירות</label>
+            <select class="form-select" name="product_id[]" onchange="updatePrice(this)">
+                <option value="">בחר מוצר</option>
+                {% for product in products %}
+                <option value="{{ product.id }}" data-price="{{ product.price }}">
+                    {{ product.name }} - {{ "{:,.0f}".format(product.price) }} ₪
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">כמות</label>
+            <input type="number" class="form-control" name="quantity[]" value="1" min="0" step="0.1" onchange="calculateLineTotal(this)">
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">מחיר יחידה</label>
+            <input type="number" class="form-control" name="unit_price[]" value="0" min="0" step="0.01" onchange="calculateLineTotal(this)">
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">הנחה %</label>
+            <input type="number" class="form-control" name="discount_percentage[]" value="0" min="0" max="100" step="0.1" onchange="calculateLineTotal(this)">
+        </div>
+        <div class="col-md-1">
+            <label class="form-label">סה"כ</label>
+            <input type="text" class="form-control line-total" readonly value="0">
+        </div>
+        <div class="col-md-1">
+            <label class="form-label">&nbsp;</label>
+            <button type="button" class="btn btn-outline-danger form-control" onclick="removeQuoteItem(this)">
+                <i data-feather="trash-2"></i>
+            </button>
+        </div>
+    `;
+    itemsContainer.appendChild(newItem);
+    feather.replace(); // Re-initialize feather icons
+}
+
+function removeQuoteItem(button) {
+    button.closest('.quote-item').remove();
+}
+
+function updatePrice(selectElement) {
+    const selectedOption = selectElement.options[selectElement.selectedIndex];
+    const price = selectedOption.getAttribute('data-price') || 0;
+    const row = selectElement.closest('.quote-item');
+    const priceInput = row.querySelector('input[name="unit_price[]"]');
+    priceInput.value = price;
+    calculateLineTotal(priceInput);
+}
+
+function calculateLineTotal(element) {
+    const row = element.closest('.quote-item');
+    const quantity = parseFloat(row.querySelector('input[name="quantity[]"]').value) || 0;
+    const unitPrice = parseFloat(row.querySelector('input[name="unit_price[]"]').value) || 0;
+    const discountPercentage = parseFloat(row.querySelector('input[name="discount_percentage[]"]').value) || 0;
+    
+    const lineTotal = quantity * unitPrice;
+    const discountAmount = lineTotal * (discountPercentage / 100);
+    const finalTotal = lineTotal - discountAmount;
+    
+    const totalInput = row.querySelector('.line-total');
+    totalInput.value = finalTotal.toLocaleString('he-IL');
+}
+
+// Initialize feather icons when page loads
+document.addEventListener('DOMContentLoaded', function() {
+    feather.replace();
+});
+</script>
+{% endblock %}

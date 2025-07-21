@@ -19,6 +19,8 @@
                                 <thead>
                                     <tr>
                                         <th>מספר הצעה</th>
+                                        <th>כותרת</th>
+                                        <th>לקוח</th>
                                         <th>סכום</th>
                                         <th>מטבע</th>
                                         <th>סטטוס</th>
@@ -30,8 +32,17 @@
                                 <tbody>
                                     {% for quote in quotes %}
                                     <tr>
-                                        <td>{{ quote.quote_id }}</td>
-                                        <td>{{ "{:,.0f}".format(quote.total_amount) }}</td>
+                                        <td>
+                                            {{ quote.quote_number }}
+                                            {% if quote.type == 'manual' %}
+                                                <span class="badge bg-info ms-1">ידני</span>
+                                            {% else %}
+                                                <span class="badge bg-warning ms-1">SMS</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ quote.title }}</td>
+                                        <td>{{ quote.customer_name }}</td>
+                                        <td>{{ "{:,.0f}".format(quote.total) }}</td>
                                         <td>{{ quote.currency }}</td>
                                         <td>
                                             {% if quote.status == 'draft' %}
@@ -55,19 +66,30 @@
                                         <td>{{ quote.created_at.strftime('%d/%m/%Y %H:%M') }}</td>
                                         <td>{{ quote.valid_until.strftime('%d/%m/%Y') if quote.valid_until else 'לא הוגדר' }}</td>
                                         <td>
-                                            <a href="{{ url_for('view_price_quote', quote_id=quote.quote_id) }}" class="btn btn-sm btn-outline-primary" title="צפיה">
-                                                <i data-feather="eye"></i>
-                                            </a>
-                                            <a href="{{ url_for('admin_quote_details', quote_id=quote.quote_id) }}" class="btn btn-sm btn-outline-info" title="פרטים">
-                                                <i data-feather="info"></i>
-                                            </a>
+                                            {% if quote.type == 'manual' %}
+                                                <a href="{{ url_for('view_quote', quote_id=quote.id) }}" class="btn btn-sm btn-outline-primary" title="צפיה">
+                                                    <i data-feather="eye"></i>
+                                                </a>
+                                                <a href="{{ url_for('edit_quote', quote_id=quote.id) }}" class="btn btn-sm btn-outline-warning" title="עריכה">
+                                                    <i data-feather="edit"></i>
+                                                </a>
+                                            {% else %}
+                                                <a href="{{ url_for('view_price_quote', quote_id=quote.quote_number) }}" class="btn btn-sm btn-outline-primary" title="צפיה">
+                                                    <i data-feather="eye"></i>
+                                                </a>
+                                                <a href="{{ url_for('admin_quote_details', quote_id=quote.quote_number) }}" class="btn btn-sm btn-outline-info" title="פרטים">
+                                                    <i data-feather="info"></i>
+                                                </a>
+                                            {% endif %}
+                                            
                                             {% if quote.status in ['draft', 'pending'] %}
-                                            <a href="{{ url_for('accept_quote', quote_id=quote.quote_id) }}" class="btn btn-sm btn-outline-success" title="אישור">
+                                            <a href="{{ url_for('accept_quote' if quote.type == 'sms' else 'approve_quote', quote_id=quote.quote_number if quote.type == 'sms' else quote.id) }}" class="btn btn-sm btn-outline-success" title="אישור">
                                                 <i data-feather="check"></i>
                                             </a>
                                             {% endif %}
+                                            
                                             {% if quote.status == 'accepted' %}
-                                            <button class="btn btn-sm btn-outline-primary" onclick="convertQuoteToOrder('{{ quote.quote_id }}')" title="המרה להזמנה">
+                                            <button class="btn btn-sm btn-outline-primary" onclick="convertQuoteToOrder('{{ quote.quote_number if quote.type == 'sms' else quote.id }}')" title="המרה להזמנה">
                                                 <i data-feather="shopping-cart"></i>
                                             </button>
                                             {% endif %}
