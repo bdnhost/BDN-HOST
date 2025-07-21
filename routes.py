@@ -2968,6 +2968,7 @@ def register_routes(app):
     def view_quote(quote_id):
         """View a quote details"""
         from datetime import datetime, timedelta
+        import datetime as dt
         
         quote = Quote.query.get(quote_id)
         if not quote:
@@ -2988,8 +2989,15 @@ def register_routes(app):
             'contact_email': 'info@sms4bizz.com'
         }
         
-        # Check if quote is expired
-        is_expired = quote.valid_until and quote.valid_until < datetime.utcnow()
+        # Check if quote is expired - fix date comparison
+        is_expired = False
+        if quote.valid_until:
+            if isinstance(quote.valid_until, dt.date) and not isinstance(quote.valid_until, dt.datetime):
+                # Convert date to datetime for comparison
+                quote_datetime = dt.datetime.combine(quote.valid_until, dt.time.max)
+                is_expired = quote_datetime < dt.datetime.utcnow()
+            else:
+                is_expired = quote.valid_until < dt.datetime.utcnow()
         
         return render_template('quote_view.html', 
                              quote=quote, 
@@ -3004,6 +3012,7 @@ def register_routes(app):
     def admin_view_quote(quote_number):
         """View quote details in admin interface using quote_number"""
         from datetime import datetime, timedelta
+        import datetime as dt
         
         quote = Quote.query.filter_by(quote_number=quote_number).first()
         if not quote:
@@ -3024,8 +3033,15 @@ def register_routes(app):
             'contact_email': 'info@sms4bizz.com'
         }
         
-        # Check if quote is expired
-        is_expired = quote.valid_until and quote.valid_until < datetime.utcnow()
+        # Check if quote is expired - fix date comparison
+        is_expired = False
+        if quote.valid_until:
+            if isinstance(quote.valid_until, dt.date) and not isinstance(quote.valid_until, dt.datetime):
+                # Convert date to datetime for comparison
+                quote_datetime = dt.datetime.combine(quote.valid_until, dt.time.max)
+                is_expired = quote_datetime < dt.datetime.utcnow()
+            else:
+                is_expired = quote.valid_until < dt.datetime.utcnow()
         
         return render_template('quote_view.html', 
                              quote=quote, 
