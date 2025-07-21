@@ -3085,10 +3085,18 @@ def register_routes(app):
             })()
             
             # Prepare customer info for template
+            customer_phone = None
+            if customer and customer.phone_number_id:
+                try:
+                    phone_record = PhoneNumber.query.get(customer.phone_number_id)
+                    customer_phone = phone_record.number if phone_record else None
+                except Exception as e:
+                    logger.warning(f"Error getting customer phone: {e}")
+            
             customer_info = {
                 'name': customer.name if customer else 'לקוח',
                 'company': customer.company_name if customer else None,
-                'phone': customer.phone if customer else None
+                'phone': customer_phone
             }
             
             # Prepare brand info based on business category

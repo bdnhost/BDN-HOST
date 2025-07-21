@@ -289,7 +289,7 @@
                     <h2>הצעת מחיר</h2>
                     <p class="quote-id">{{ quote.quote_id }}</p>
                     <p class="quote-date">{{ quote.created_at.strftime('%d/%m/%Y') }}</p>
-                    <span class="status-badge status-{{ quote.status }}">{{ quote.status_display }}</span>
+                    <span class="status-badge status-{{ quote.status }}">{{ quote.get_status_display() if quote.get_status_display else quote.status }}</span>
                 </div>
             </div>
         </div>
@@ -425,7 +425,7 @@
                 <h2 class="text-primary">{{ "{:,.0f}".format(quote.total_amount) }} ILS</h2>
                 <p class="text-muted mb-0">
                     <i class="fas fa-calendar-alt"></i> 
-                    תוקף עד: {{ quote.expires_at.strftime('%d/%m/%Y') if quote.expires_at else 'לא מוגבל' }}
+                    תוקף עד: {{ quote.valid_until.strftime('%d/%m/%Y') if quote.valid_until else 'לא מוגבל' }}
                 </p>
             </div>
 
@@ -484,7 +484,7 @@
                 </div>
                 <div class="modal-body">
                     <p>האם אתה בטוח שברצונך לאשר הצעת מחיר זו?</p>
-                    <p><strong>סכום:</strong> {{ "{:,.0f}".format(quote.total_amount) }} {{ quote.currency }}</p>
+                    <p><strong>סכום:</strong> {{ "{:,.0f}".format(quote.total_amount) }} ILS</p>
                     
                     <div class="notes-section">
                         <label for="acceptNotes" class="form-label">הערות נוספות (אופציונלי):</label>
