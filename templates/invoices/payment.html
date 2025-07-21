@@ -1,31 +1,143 @@
-{% extends "layout.html" %}
-
-{% block additional_head %}
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>תשלום חשבונית {{ invoice.invoice_number }}</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link href="{{ url_for('static', filename='css/print-standard.css') }}" rel="stylesheet">
 <style>
-.payment-option {
-    border: 2px solid #dee2e6;
-    border-radius: 10px;
+body {
+    font-family: 'Heebo', sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    margin: 0;
     padding: 20px;
-    margin-bottom: 20px;
+}
+
+.payment-container {
+    max-width: 900px;
+    margin: 0 auto;
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+    overflow: hidden;
+}
+
+.payment-header {
+    background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+    color: white;
+    text-align: center;
+    padding: 40px 20px;
+    border-radius: 20px 20px 0 0;
+}
+
+.payment-option {
+    border: 3px solid #e9ecef;
+    border-radius: 15px;
+    padding: 30px;
+    margin-bottom: 25px;
     transition: all 0.3s ease;
     cursor: pointer;
+    position: relative;
+    background: #ffffff;
+}
+
+.payment-option::before {
+    content: '';
+    position: absolute;
+    top: -3px;
+    left: -3px;
+    right: -3px;
+    bottom: -3px;
+    background: linear-gradient(45deg, #ff6b6b, #4ecdc4, #45b7d1, #96ceb4, #feca57);
+    border-radius: 15px;
+    z-index: -1;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.payment-option:hover::before {
+    opacity: 1;
 }
 
 .payment-option:hover {
-    border-color: #007bff;
-    box-shadow: 0 4px 8px rgba(0,123,255,0.2);
+    transform: translateY(-5px);
+    box-shadow: 0 15px 30px rgba(0,0,0,0.15);
 }
 
 .payment-option.selected {
-    border-color: #007bff;
-    background-color: #f8f9fa;
-    box-shadow: 0 4px 12px rgba(0,123,255,0.3);
+    border-color: #28a745;
+    background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+    box-shadow: 0 10px 25px rgba(40,167,69,0.3);
+}
+
+.payment-option.selected::before {
+    opacity: 0;
 }
 
 .payment-icon {
-    font-size: 2.5rem;
-    margin-bottom: 10px;
+    font-size: 4rem;
+    margin-bottom: 20px;
+    filter: drop-shadow(2px 2px 4px rgba(0,0,0,0.2));
+}
+
+.payment-title {
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 15px;
+}
+
+.payment-description {
+    font-size: 1.1rem;
+    color: #6c757d;
+    margin-bottom: 20px;
+}
+
+.payment-features {
+    text-align: right;
+}
+
+.payment-features li {
+    font-size: 1rem;
+    margin-bottom: 8px;
+    padding: 5px 0;
+}
+
+.header-amount {
+    font-size: 3rem;
+    font-weight: 700;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+}
+
+.click-hint {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    background: #28a745;
+    color: white;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.payment-option:hover .click-hint {
+    opacity: 1;
+}
+
+.payment-option.selected .click-hint {
+    background: #dc3545;
+}
+
+.payment-option.selected .click-hint::after {
+    content: ' ✓';
 }
 
 .bank-details {
@@ -67,91 +179,69 @@
     }
 }
 </style>
-{% endblock %}
+</head>
+<body>
+    <div class="payment-container">
+        <!-- כותרת -->
+        <div class="payment-header">
+            <h1><i class="fas fa-credit-card me-3"></i>תשלום חשבונית</h1>
+            <p class="fs-5 mb-3">חשבונית מספר: <strong>{{ invoice.invoice_number }}</strong></p>
+            <div class="header-amount">{{ "{:,.0f}".format(invoice.amount_outstanding) }} ₪</div>
+            <small class="opacity-75">סכום לתשלום</small>
+        </div>
 
-{% block content %}
-<div class="container-fluid">
-    <div class="row justify-content-center">
-        <div class="col-lg-8">
-            <!-- כותרת -->
-            <div class="document-header print-document-header mb-4">
-                <div class="row align-items-center">
-                    <div class="col-md-8">
-                        <h1><i class="fas fa-credit-card"></i> תשלום חשבונית</h1>
-                        <p class="lead">חשבונית מספר: <strong>{{ invoice.invoice_number }}</strong></p>
-                    </div>
-                    <div class="col-md-4 text-end">
-                        <div class="amount-highlight">
-                            {{ "{:,.0f}".format(invoice.amount_outstanding) }} ₪
-                        </div>
-                        <small class="text-muted">סכום לתשלום</small>
-                    </div>
-                </div>
-            </div>
-
-            <!-- סיכום החשבונית -->
-            <div class="invoice-summary mb-4">
-                <h5><i class="fas fa-file-invoice"></i> פרטי החשבונית</h5>
-                <div class="row">
-                    <div class="col-md-6">
-                        <p><strong>תאריך הפקה:</strong> {{ invoice.invoice_date.strftime('%d/%m/%Y') if invoice.invoice_date else 'לא מוגדר' }}</p>
-                        <p><strong>תאריך פירעון:</strong> {{ invoice.due_date.strftime('%d/%m/%Y') if invoice.due_date else 'לא מוגדר' }}</p>
-                        <p><strong>לקוח:</strong> {{ invoice.customer.name if invoice.customer else 'לא מוגדר' }}</p>
-                    </div>
-                    <div class="col-md-6">
-                        <p><strong>תיאור:</strong> {{ invoice.title or 'שירותים עסקיים' }}</p>
-                        <p><strong>סה"כ חשבונית:</strong> {{ "{:,.0f}".format(invoice.total) }} ₪</p>
-                        {% if invoice.amount_paid > 0 %}
-                        <p><strong>כבר שולם:</strong> {{ "{:,.0f}".format(invoice.amount_paid) }} ₪</p>
-                        {% endif %}
-                    </div>
-                </div>
+        <!-- תוכן הדף -->
+        <div class="p-4">
+            <!-- הודעת הדרכה -->
+            <div class="alert alert-info mb-4 text-center">
+                <i class="fas fa-hand-pointer fa-2x mb-3"></i>
+                <h5><strong>בחר את אמצעי התשלום המועדף עליך</strong></h5>
+                <p class="mb-0">לחץ על אחת מהאפשרויות למטה כדי להמשיך לתשלום</p>
             </div>
 
             <!-- אפשרויות תשלום -->
-            <div class="card">
-                <div class="card-header">
-                    <h5 class="mb-0"><i class="fas fa-payment"></i> בחר אופן תשלום</h5>
-                </div>
-                <div class="card-body">
-                    <form id="paymentForm">
-                        <div class="row">
-                            <!-- PayPal -->
-                            <div class="col-lg-6">
-                                <div class="payment-option" data-payment="paypal" onclick="selectPaymentMethod('paypal')">
-                                    <div class="text-center">
-                                        <div class="payment-icon text-primary">
-                                            <i class="fab fa-paypal"></i>
-                                        </div>
-                                        <h4>PayPal</h4>
-                                        <p class="text-muted">תשלום מאובטח באמצעות PayPal</p>
-                                        <ul class="list-unstyled">
-                                            <li><i class="fas fa-check text-success"></i> תשלום מיידי</li>
-                                            <li><i class="fas fa-check text-success"></i> אבטחה מלאה</li>
-                                            <li><i class="fas fa-check text-success"></i> קבלה אוטומטית</li>
-                                        </ul>
-                                    </div>
+            <form id="paymentForm">
+                <div class="row">
+                    <!-- PayPal -->
+                    <div class="col-lg-6">
+                        <div class="payment-option" data-payment="paypal" onclick="selectPaymentMethod('paypal')">
+                            <span class="click-hint">לחץ לבחירה</span>
+                            <div class="text-center">
+                                <div class="payment-icon text-primary">
+                                    <i class="fab fa-paypal"></i>
                                 </div>
-                            </div>
-
-                            <!-- העברה בנקאית -->
-                            <div class="col-lg-6">
-                                <div class="payment-option" data-payment="bank" onclick="selectPaymentMethod('bank')">
-                                    <div class="text-center">
-                                        <div class="payment-icon text-success">
-                                            <i class="fas fa-university"></i>
-                                        </div>
-                                        <h4>העברה בנקאית</h4>
-                                        <p class="text-muted">העברה ישירה לחשבון הבנק</p>
-                                        <ul class="list-unstyled">
-                                            <li><i class="fas fa-check text-success"></i> ללא עמלות</li>
-                                            <li><i class="fas fa-check text-success"></i> העברה מאובטחת</li>
-                                            <li><i class="fas fa-check text-success"></i> אישור תוך 1-2 ימים</li>
-                                        </ul>
-                                    </div>
-                                </div>
+                                <h3 class="payment-title text-primary">PayPal</h3>
+                                <p class="payment-description">תשלום מאובטח באמצעות PayPal</p>
+                                <ul class="list-unstyled payment-features">
+                                    <li><i class="fas fa-bolt text-warning me-2"></i> תשלום מיידי</li>
+                                    <li><i class="fas fa-shield-alt text-success me-2"></i> אבטחה מלאה</li>
+                                    <li><i class="fas fa-receipt text-info me-2"></i> קבלה אוטומטית</li>
+                                    <li><i class="fas fa-credit-card text-primary me-2"></i> כרטיס אשראי / חיוב</li>
+                                </ul>
                             </div>
                         </div>
+                    </div>
+
+                    <!-- העברה בנקאית -->
+                    <div class="col-lg-6">
+                        <div class="payment-option" data-payment="bank" onclick="selectPaymentMethod('bank')">
+                            <span class="click-hint">לחץ לבחירה</span>
+                            <div class="text-center">
+                                <div class="payment-icon text-success">
+                                    <i class="fas fa-university"></i>
+                                </div>
+                                <h3 class="payment-title text-success">העברה בנקאית</h3>
+                                <p class="payment-description">העברה ישירה לחשבון הבנק</p>
+                                <ul class="list-unstyled payment-features">
+                                    <li><i class="fas fa-hand-holding-usd text-success me-2"></i> ללא עמלות</li>
+                                    <li><i class="fas fa-lock text-success me-2"></i> העברה מאובטחת</li>
+                                    <li><i class="fas fa-clock text-warning me-2"></i> אישור תוך 1-2 ימים</li>
+                                    <li><i class="fas fa-mobile-alt text-info me-2"></i> דרך האפליקציה</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
 
                         <!-- פרטי תשלום PayPal -->
                         <div id="paypal-details" class="payment-instructions d-none">
@@ -201,20 +291,17 @@
                                     <i class="fas fa-check"></i> ביצעתי את ההעברה
                                 </button>
                             </div>
-                        </div>
-                    </form>
-                </div>
-            </div>
+                            </div>
 
-            <!-- חזרה -->
-            <div class="text-center mt-4">
-                <a href="{{ url_for('invoices.invoice_detail', invoice_id=invoice.id) }}" class="btn btn-outline-secondary">
-                    <i class="fas fa-arrow-right"></i> חזרה לחשבונית
-                </a>
-            </div>
+                <!-- חזרה -->
+                <div class="text-center mt-5">
+                    <a href="{{ url_for('invoices.invoice_detail', invoice_id=invoice.id) }}" class="btn btn-outline-secondary btn-lg">
+                        <i class="fas fa-arrow-right me-2"></i> חזרה לחשבונית
+                    </a>
+                </div>
+            </form>
         </div>
     </div>
-</div>
 
 <!-- PayPal SDK -->
 <script src="https://www.paypal.com/sdk/js?client-id={{ paypal_client_id }}&currency=ILS"></script>
@@ -371,4 +458,7 @@ document.addEventListener('DOMContentLoaded', function() {
     font-size: 1.2rem;
 }
 </style>
-{% endblock %}
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
