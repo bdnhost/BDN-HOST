@@ -435,6 +435,72 @@
                 </p>
             </div>
 
+            <!-- Quote Notes and Comments -->
+            {% if quote.notes or quote.description %}
+            <div class="quote-notes mt-4">
+                <h4><i class="fas fa-sticky-note"></i> הערות והבהרות</h4>
+                <div class="alert alert-info">
+                    {% if quote.description %}
+                    <div class="mb-2">
+                        <strong>תיאור ההצעה:</strong>
+                        <p class="mb-1">{{ quote.description | nl2br | safe }}</p>
+                    </div>
+                    {% endif %}
+                    {% if quote.notes %}
+                    <div>
+                        <strong>הערות נוספות:</strong>
+                        <p class="mb-0">{{ quote.notes | nl2br | safe }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Terms and Conditions -->
+            <div class="terms-conditions mt-4">
+                <h4><i class="fas fa-file-contract"></i> תנאים והתחייבויות</h4>
+                <div class="alert alert-light border">
+                    {% if brand and brand.payment_terms %}
+                    <div class="mb-3">
+                        <strong>תנאי תשלום:</strong>
+                        <p class="mb-1">{{ brand.payment_terms | nl2br | safe }}</p>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="mb-3">
+                        <strong>תוקף ההצעה:</strong>
+                        <p class="mb-1">
+                            {% if quote.valid_until %}
+                            הצעה זו תקפה עד תאריך {{ quote.valid_until.strftime('%d/%m/%Y') }}
+                            {% else %}
+                            הצעה זו תקפה למשך {{ brand.quote_validity_days if brand and brand.quote_validity_days else '30' }} ימים ממועד הוצאתה
+                            {% endif %}
+                        </p>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <strong>תנאי ביצוע:</strong>
+                        <ul class="mb-1">
+                            <li>ביצוע העבודה יתחיל לאחר חתימה על ההסכם ותשלום מקדמה</li>
+                            <li>זמני הביצוע כפופים לאישור הלקוח על חומרים ותכנים</li>
+                            <li>שינויים נוספים יחויבו בנפרד לפי מחירון עדכני</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="mb-2">
+                        <strong>מס ערך מוסף:</strong>
+                        <p class="mb-1">המחירים כוללים מס ערך מוסף בשיעור 17% אלא אם צוין אחרת</p>
+                    </div>
+                    
+                    <div class="text-muted small">
+                        <p class="mb-0">
+                            <i class="fas fa-info-circle"></i>
+                            הצעה זו מהווה בסיס לעריכת הסכם מפורט • לשאלות ובירורים ניתן לפנות אלינו בטלפון או בדואר אלקטרוני
+                        </p>
+                    </div>
+                </div>
+            </div>
+
             <!-- Quote Content -->
             {% if quote.content and quote.content.terms %}
             <div class="mt-4">

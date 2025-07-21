@@ -2981,12 +2981,27 @@ def register_routes(app):
         # Get quote items for display
         quote_items = QuoteItem.query.filter_by(quote_id=quote.id).all()
         
-        # Brand information (simplified for manual quotes)
+        # Get brand information dynamically for manual quotes
+        brand = None
+        # Check if quote has business_category and map to brand
+        if hasattr(quote, 'business_category') and quote.business_category:
+            brand = Brand.query.filter_by(business_category=quote.business_category, is_active=True).first()
+        
+        # If no brand found, get default brand (first active brand)
+        if not brand:
+            brand = Brand.query.filter_by(is_active=True).first()
+        
+        # Create brand info dict for template compatibility
         brand_info = {
-            'name': 'SMS4BIZZ',
-            'company_name': 'SMS4BIZZ',
-            'contact_phone': '0532062346',
-            'contact_email': 'info@sms4bizz.com'
+            'name': brand.name if brand else 'SMS4BIZZ',
+            'company_name': brand.company_name if brand else 'SMS4BIZZ',
+            'contact_phone': brand.contact_phone if brand else '0532062346',
+            'contact_email': brand.contact_email if brand else 'info@sms4bizz.com',
+            'logo_url': brand.logo_url if brand else None,
+            'website_url': brand.website_url if brand else None,
+            'address_line1': brand.address_line1 if brand else None,
+            'city': brand.city if brand else None,
+            'description': brand.description if brand else None
         }
         
         # Check if quote is expired - fix date comparison
@@ -3025,12 +3040,27 @@ def register_routes(app):
         # Get quote items for display
         quote_items = QuoteItem.query.filter_by(quote_id=quote.id).all()
         
-        # Brand information (simplified for manual quotes)
+        # Get brand information dynamically for admin quotes
+        brand = None
+        # Check if quote has business_category and map to brand
+        if hasattr(quote, 'business_category') and quote.business_category:
+            brand = Brand.query.filter_by(business_category=quote.business_category, is_active=True).first()
+        
+        # If no brand found, get default brand (first active brand)
+        if not brand:
+            brand = Brand.query.filter_by(is_active=True).first()
+        
+        # Create brand info dict for template compatibility
         brand_info = {
-            'name': 'SMS4BIZZ',
-            'company_name': 'SMS4BIZZ',
-            'contact_phone': '0532062346',
-            'contact_email': 'info@sms4bizz.com'
+            'name': brand.name if brand else 'SMS4BIZZ',
+            'company_name': brand.company_name if brand else 'SMS4BIZZ',
+            'contact_phone': brand.contact_phone if brand else '0532062346',
+            'contact_email': brand.contact_email if brand else 'info@sms4bizz.com',
+            'logo_url': brand.logo_url if brand else None,
+            'website_url': brand.website_url if brand else None,
+            'address_line1': brand.address_line1 if brand else None,
+            'city': brand.city if brand else None,
+            'description': brand.description if brand else None
         }
         
         # Check if quote is expired - fix date comparison
@@ -3346,7 +3376,20 @@ def register_routes(app):
             if not phone_number:
                 return jsonify({'success': False, 'message': 'מספר טלפון לא נמצא'})
             
-            # Create SMS message
+            # Get brand information dynamically for SMS
+            brand = None
+            # Check if quote has business_category and map to brand
+            if hasattr(quote, 'business_category') and quote.business_category:
+                brand = Brand.query.filter_by(business_category=quote.business_category, is_active=True).first()
+            
+            # If no brand found, get default brand (first active brand)
+            if not brand:
+                brand = Brand.query.filter_by(is_active=True).first()
+            
+            brand_name = brand.company_name if brand else 'SMS4BIZZ'
+            brand_phone = brand.contact_phone if brand else '0532062346'
+            
+            # Create SMS message with brand information
             message = f"""שלום {customer.name}!
             
 הכנתי עבורך הצעת מחיר מותאמת אישית 📋
@@ -3365,7 +3408,10 @@ https://sms4bizz.top/quote/{quote.quote_number}/reject
 
 ההצעה כוללת פירוט מלא של כל השירותים והעלויות.
 
-יש לך שאלות? אשמח לעזור! 😊"""
+יש לך שאלות? אשמח לעזור! 😊
+
+{brand_name}
+{brand_phone}"""
             
             # Send SMS
             from services.sms_service import send_sms
