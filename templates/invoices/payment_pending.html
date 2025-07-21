@@ -1,0 +1,52 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="text-center">
+                <div class="mb-4">
+                    <i class="fas fa-clock text-warning" style="font-size: 5rem;"></i>
+                </div>
+                
+                <h1 class="text-warning mb-3">תשלום בבדיקה</h1>
+                
+                <div class="card">
+                    <div class="card-body">
+                        <h5>פרטי התשלום</h5>
+                        <p><strong>חשבונית:</strong> {{ invoice.invoice_number }}</p>
+                        <p><strong>סכום:</strong> {{ "{:,.0f}".format(invoice.amount_outstanding) }} ₪</p>
+                        <p><strong>אופן תשלום:</strong> העברה בנקאית</p>
+                        <p><strong>סטטוס:</strong> <span class="badge bg-warning">ממתין לאישור</span></p>
+                    </div>
+                </div>
+                
+                <div class="alert alert-info mt-4">
+                    <h6><i class="fas fa-info-circle"></i> מה קורה עכשיו?</h6>
+                    <ul class="list-unstyled mb-0 text-start">
+                        <li><i class="fas fa-check text-success"></i> קיבלנו את הדיווח על ההעברה</li>
+                        <li><i class="fas fa-clock text-warning"></i> אנו בודקים את קבלת התשלום בבנק</li>
+                        <li><i class="fas fa-envelope text-info"></i> נשלח אישור כאשר התשלום יתקבל</li>
+                    </ul>
+                </div>
+                
+                <div class="mt-4">
+                    <p class="text-muted">
+                        זמן אישור ממוצע: 1-2 ימי עסקים<br>
+                        לשאלות: 0532-062-346
+                    </p>
+                </div>
+                
+                <div class="mt-4">
+                    <a href="{{ url_for('invoices.invoice_detail', invoice_id=invoice.id) }}" class="btn btn-primary me-2">
+                        <i class="fas fa-file-invoice"></i> צפה בחשבונית
+                    </a>
+                    <a href="/" class="btn btn-outline-secondary">
+                        <i class="fas fa-home"></i> חזרה לדף הבית
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

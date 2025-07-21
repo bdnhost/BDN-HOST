@@ -1,0 +1,374 @@
+{% extends "layout.html" %}
+
+{% block additional_head %}
+<link href="{{ url_for('static', filename='css/print-standard.css') }}" rel="stylesheet">
+<style>
+.payment-option {
+    border: 2px solid #dee2e6;
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 20px;
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.payment-option:hover {
+    border-color: #007bff;
+    box-shadow: 0 4px 8px rgba(0,123,255,0.2);
+}
+
+.payment-option.selected {
+    border-color: #007bff;
+    background-color: #f8f9fa;
+    box-shadow: 0 4px 12px rgba(0,123,255,0.3);
+}
+
+.payment-icon {
+    font-size: 2.5rem;
+    margin-bottom: 10px;
+}
+
+.bank-details {
+    background-color: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    padding: 15px;
+    margin-top: 15px;
+}
+
+.invoice-summary {
+    background-color: #fff;
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    padding: 20px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.amount-highlight {
+    font-size: 1.8rem;
+    font-weight: bold;
+    color: #28a745;
+}
+
+.payment-instructions {
+    background-color: #e7f3ff;
+    border: 1px solid #b3d9ff;
+    border-radius: 8px;
+    padding: 15px;
+    margin-top: 20px;
+}
+
+@media print {
+    .payment-option, .btn, .form-control {
+        display: none !important;
+    }
+    .invoice-summary {
+        page-break-inside: avoid;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- כותרת -->
+            <div class="document-header print-document-header mb-4">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <h1><i class="fas fa-credit-card"></i> תשלום חשבונית</h1>
+                        <p class="lead">חשבונית מספר: <strong>{{ invoice.invoice_number }}</strong></p>
+                    </div>
+                    <div class="col-md-4 text-end">
+                        <div class="amount-highlight">
+                            {{ "{:,.0f}".format(invoice.amount_outstanding) }} ₪
+                        </div>
+                        <small class="text-muted">סכום לתשלום</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- סיכום החשבונית -->
+            <div class="invoice-summary mb-4">
+                <h5><i class="fas fa-file-invoice"></i> פרטי החשבונית</h5>
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>תאריך הפקה:</strong> {{ invoice.invoice_date.strftime('%d/%m/%Y') if invoice.invoice_date else 'לא מוגדר' }}</p>
+                        <p><strong>תאריך פירעון:</strong> {{ invoice.due_date.strftime('%d/%m/%Y') if invoice.due_date else 'לא מוגדר' }}</p>
+                        <p><strong>לקוח:</strong> {{ invoice.customer.name if invoice.customer else 'לא מוגדר' }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>תיאור:</strong> {{ invoice.title or 'שירותים עסקיים' }}</p>
+                        <p><strong>סה"כ חשבונית:</strong> {{ "{:,.0f}".format(invoice.total) }} ₪</p>
+                        {% if invoice.amount_paid > 0 %}
+                        <p><strong>כבר שולם:</strong> {{ "{:,.0f}".format(invoice.amount_paid) }} ₪</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- אפשרויות תשלום -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-payment"></i> בחר אופן תשלום</h5>
+                </div>
+                <div class="card-body">
+                    <form id="paymentForm">
+                        <div class="row">
+                            <!-- PayPal -->
+                            <div class="col-lg-6">
+                                <div class="payment-option" data-payment="paypal" onclick="selectPaymentMethod('paypal')">
+                                    <div class="text-center">
+                                        <div class="payment-icon text-primary">
+                                            <i class="fab fa-paypal"></i>
+                                        </div>
+                                        <h4>PayPal</h4>
+                                        <p class="text-muted">תשלום מאובטח באמצעות PayPal</p>
+                                        <ul class="list-unstyled">
+                                            <li><i class="fas fa-check text-success"></i> תשלום מיידי</li>
+                                            <li><i class="fas fa-check text-success"></i> אבטחה מלאה</li>
+                                            <li><i class="fas fa-check text-success"></i> קבלה אוטומטית</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- העברה בנקאית -->
+                            <div class="col-lg-6">
+                                <div class="payment-option" data-payment="bank" onclick="selectPaymentMethod('bank')">
+                                    <div class="text-center">
+                                        <div class="payment-icon text-success">
+                                            <i class="fas fa-university"></i>
+                                        </div>
+                                        <h4>העברה בנקאית</h4>
+                                        <p class="text-muted">העברה ישירה לחשבון הבנק</p>
+                                        <ul class="list-unstyled">
+                                            <li><i class="fas fa-check text-success"></i> ללא עמלות</li>
+                                            <li><i class="fas fa-check text-success"></i> העברה מאובטחת</li>
+                                            <li><i class="fas fa-check text-success"></i> אישור תוך 1-2 ימים</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- פרטי תשלום PayPal -->
+                        <div id="paypal-details" class="payment-instructions d-none">
+                            <h5><i class="fab fa-paypal"></i> תשלום PayPal</h5>
+                            <p>לחץ על הכפתור למטה כדי להמשיך לתשלום מאובטח דרך PayPal:</p>
+                            <div class="text-center">
+                                <div id="paypal-button-container" class="mt-3"></div>
+                            </div>
+                            <small class="text-muted">
+                                <i class="fas fa-info-circle"></i>
+                                תועבר לאתר PayPal המאובטח להשלמת התשלום. לאחר התשלום תקבל אישור אוטומטי.
+                            </small>
+                        </div>
+
+                        <!-- פרטי העברה בנקאית -->
+                        <div id="bank-details" class="payment-instructions d-none">
+                            <h5><i class="fas fa-university"></i> פרטי העברה בנקאית</h5>
+                            <div class="bank-details">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <p><strong>שם המוטב:</strong> יעקב בידני</p>
+                                        <p><strong>מספר חשבון:</strong> <span class="text-primary fw-bold">766674806</span></p>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <p><strong>בנק:</strong> 09</p>
+                                        <p><strong>סניף:</strong> 001</p>
+                                    </div>
+                                </div>
+                                <div class="mt-3">
+                                    <p><strong>סכום להעברה:</strong> <span class="amount-highlight">{{ "{:,.0f}".format(invoice.amount_outstanding) }} ₪</span></p>
+                                    <p><strong>ציון בהעברה:</strong> <span class="text-info">חשבונית {{ invoice.invoice_number }}</span></p>
+                                </div>
+                            </div>
+                            
+                            <div class="mt-3">
+                                <h6>הוראות תשלום:</h6>
+                                <ol>
+                                    <li>בצע העברה בנקאית עם הפרטים לעיל</li>
+                                    <li>ציין בהעברה את מספר החשבונית: <strong>{{ invoice.invoice_number }}</strong></li>
+                                    <li>שלח אישור העברה לטלפון: <strong>0532-062-346</strong></li>
+                                    <li>תקבל אישור עדכון סטטוס החשבונית תוך 1-2 ימי עסקים</li>
+                                </ol>
+                            </div>
+
+                            <div class="mt-3">
+                                <button type="button" class="btn btn-success btn-lg" onclick="confirmBankTransfer()">
+                                    <i class="fas fa-check"></i> ביצעתי את ההעברה
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- חזרה -->
+            <div class="text-center mt-4">
+                <a href="{{ url_for('invoices.invoice_detail', invoice_id=invoice.id) }}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-right"></i> חזרה לחשבונית
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- PayPal SDK -->
+<script src="https://www.paypal.com/sdk/js?client-id={{ paypal_client_id }}&currency=ILS"></script>
+
+<script>
+let selectedPaymentMethod = null;
+
+function selectPaymentMethod(method) {
+    // הסרת סלקציה מכל האפשרויות
+    document.querySelectorAll('.payment-option').forEach(option => {
+        option.classList.remove('selected');
+    });
+    
+    // הסתרת כל פרטי התשלום
+    document.querySelectorAll('.payment-instructions').forEach(details => {
+        details.classList.add('d-none');
+    });
+    
+    // סלקציה של האפשרות הנוכחית
+    document.querySelector(`[data-payment="${method}"]`).classList.add('selected');
+    document.getElementById(`${method}-details`).classList.remove('d-none');
+    
+    selectedPaymentMethod = method;
+    
+    // אתחול PayPal אם נבחר
+    if (method === 'paypal') {
+        initPayPal();
+    }
+}
+
+function initPayPal() {
+    // ניקוי הקונטיינר
+    document.getElementById('paypal-button-container').innerHTML = '';
+    
+    paypal.Buttons({
+        createOrder: function(data, actions) {
+            return actions.order.create({
+                purchase_units: [{
+                    amount: {
+                        value: '{{ "%.2f"|format(invoice.amount_outstanding) }}',
+                        currency_code: 'ILS'
+                    },
+                    description: 'תשלום חשבונית {{ invoice.invoice_number }}'
+                }]
+            });
+        },
+        onApprove: function(data, actions) {
+            return actions.order.capture().then(function(details) {
+                // שליחת נתונים לשרת לעדכון החשבונית
+                processPayPalPayment(details);
+            });
+        },
+        onError: function(err) {
+            console.error('PayPal Error:', err);
+            alert('אירעה שגיאה בתשלום. אנא נסה שוב.');
+        }
+    }).render('#paypal-button-container');
+}
+
+function processPayPalPayment(details) {
+    fetch('/invoices/{{ invoice.id }}/process-payment', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            payment_method: 'paypal',
+            transaction_id: details.id,
+            amount: {{ invoice.amount_outstanding }},
+            status: 'completed',
+            details: details
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('התשלום בוצע בהצלחה!');
+            window.location.href = '/invoices/{{ invoice.id }}/payment-success';
+        } else {
+            alert('אירעה שגיאה בעיבוד התשלום: ' + data.message);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('אירעה שגיאה בתקשורת עם השרת');
+    });
+}
+
+function confirmBankTransfer() {
+    if (confirm('האם ביצעת את ההעברה הבנקאית?')) {
+        fetch('/invoices/{{ invoice.id }}/process-payment', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                payment_method: 'bank_transfer',
+                amount: {{ invoice.amount_outstanding }},
+                status: 'pending_verification',
+                notes: 'העברה בנקאית - ממתין לאישור'
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('תודה! רשמנו את הדיווח על ההעברה. נעדכן את סטטוס החשבונית לאחר קבלת האישור מהבנק.');
+                window.location.href = '/invoices/{{ invoice.id }}/payment-pending';
+            } else {
+                alert('אירעה שגיאה: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('אירעה שגיאה בתקשורת עם השרת');
+        });
+    }
+}
+
+// אתחול הדף
+document.addEventListener('DOMContentLoaded', function() {
+    // הוספת אירועי לחיצה
+    document.querySelectorAll('.payment-option').forEach(option => {
+        option.addEventListener('click', function() {
+            const method = this.getAttribute('data-payment');
+            selectPaymentMethod(method);
+        });
+    });
+});
+</script>
+
+<style>
+.payment-option:hover {
+    transform: translateY(-2px);
+}
+
+.amount-highlight {
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+}
+
+.bank-details {
+    position: relative;
+}
+
+.bank-details::before {
+    content: '\f3d1';
+    font-family: 'Font Awesome 5 Free';
+    font-weight: 900;
+    position: absolute;
+    top: -10px;
+    right: 15px;
+    background: #f8f9fa;
+    padding: 5px;
+    color: #28a745;
+    font-size: 1.2rem;
+}
+</style>
+{% endblock %}

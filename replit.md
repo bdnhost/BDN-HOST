@@ -588,6 +588,73 @@ Created a unified printing standard system that ensures consistent, professional
 
 This comprehensive system ensures that all printed documents maintain professional standards and consistent branding while supporting Hebrew RTL layout requirements.
 
+## Comprehensive Payment Processing System (Added 2025-07-21)
+
+### Overview
+Implemented a complete payment processing system for invoices with multiple payment options including PayPal integration and bank transfer capabilities.
+
+### Key Features Implemented
+1. **Payment Options Page** (`templates/invoices/payment.html`):
+   - Professional payment selection interface with two options
+   - PayPal integration with real-time payment processing
+   - Bank transfer option with detailed banking information
+   - Responsive design with Hebrew RTL support
+
+2. **PayPal Integration**:
+   - Real PayPal SDK integration with environment-based client ID
+   - Secure payment processing in ILS currency
+   - Automatic order creation and capture
+   - Transaction tracking and confirmation
+
+3. **Bank Transfer Option**:
+   - Complete banking details: Account 766674806, Bank 09, Branch 001, Name: יעקב בידני
+   - Clear transfer instructions with invoice reference
+   - Manual confirmation process with pending verification status
+   - SMS notification integration for confirmation
+
+4. **Payment Processing Routes** (`routes_invoices.py`):
+   - `/invoices/{id}/pay` - Payment selection page
+   - `/invoices/{id}/process-payment` - Payment processing endpoint
+   - `/invoices/{id}/payment-success` - Success confirmation page
+   - `/invoices/{id}/payment-pending` - Bank transfer pending page
+   - `/invoices/{id}/already-paid` - Already paid status page
+
+5. **Payment Status Management**:
+   - Automatic invoice status updates upon payment completion
+   - Payment record creation with transaction tracking
+   - Real-time status changes (paid/pending_verification)
+   - Complete audit trail for all payment activities
+
+### Technical Implementation
+- **PayPal SDK**: Integrated with environment variables for security
+- **Payment Model**: Enhanced Payment model with PayPal transaction support
+- **Status Tracking**: Complete payment lifecycle management
+- **Error Handling**: Comprehensive error handling and user feedback
+- **Database Integration**: Proper foreign key relationships and data integrity
+
+### User Experience Features
+- **Visual Payment Selection**: Click-to-select payment options with hover effects
+- **Real-time Feedback**: Immediate confirmation and status updates
+- **Mobile Responsive**: Optimized for mobile payment processing
+- **Security**: Secure PayPal integration with proper token handling
+- **Clear Instructions**: Step-by-step guidance for bank transfers
+
+### Bank Transfer Details
+- **Account Number**: 766674806
+- **Bank Code**: 09
+- **Branch**: 001
+- **Account Holder**: יעקב בידני
+- **Reference Format**: Invoice number for transaction identification
+
+### Status Flow
+1. **Invoice Created** → Payment button available
+2. **Payment Method Selected** → PayPal or Bank Transfer
+3. **PayPal Payment** → Immediate confirmation → Invoice marked paid
+4. **Bank Transfer** → Pending verification → Manual confirmation required
+5. **Payment Confirmed** → Invoice fully paid → Customer notification
+
+This system provides a complete payment solution supporting both automated PayPal processing and traditional bank transfers with proper tracking and customer communication.
+
 ## Duplicate Message Sending Fix (Added 2025-07-17)
 
 ### Problem Resolved

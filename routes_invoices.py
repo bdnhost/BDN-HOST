@@ -3,6 +3,7 @@
 """
 
 import logging
+import os
 from datetime import datetime, timedelta
 from flask import Blueprint, render_template, request, jsonify, flash, redirect, url_for
 from flask_login import login_required, current_user
@@ -241,11 +242,101 @@ def invoice_payment(invoice_id):
         if invoice.payment_status == 'paid':
             return render_template('invoices/already_paid.html', invoice=invoice)
         
-        return render_template('invoices/payment.html', invoice=invoice)
+        # העברת מפתח PayPal לתבנית
+        paypal_client_id = os.environ.get('PAYPAL_CLIENT_ID')
+        
+        return render_template('invoices/payment.html', 
+                             invoice=invoice, 
+                             paypal_client_id=paypal_client_id)
         
     except Exception as e:
         logger.error(f"שגיאה בטעינת דף תשלום לחשבונית {invoice_id}: {str(e)}")
         return render_template('error.html', error="חשבונית לא נמצאה"), 404
+
+
+@invoices_bp.route('/<int:invoice_id>/process-payment', methods=['POST'])
+def process_payment(invoice_id):
+    """עיבוד תשלום חשבונית"""
+    try:
+        invoice = Invoice.query.get_or_404(invoice_id)
+        payment_data = request.get_json()
+        
+        if not payment_data:
+            return jsonify({'success': False, 'message': 'נתונים חסרים'}), 400
+        
+        payment_method = payment_data.get('payment_method')
+        amount = float(payment_data.get('amount', 0))
+        status = payment_data.get('status', 'pending')
+        
+        if amount <= 0:
+            return jsonify({'success': False, 'message': 'סכום לא תקין'}), 400
+        
+        # יצירת רישום תשלום
+        payment = Payment(
+            invoice_id=invoice.id,
+            customer_id=invoice.customer_id,
+            amount=amount,
+            payment_method=payment_method,
+            payment_date=get_current_local_time(),
+            status=status,
+            external_transaction_id=payment_data.get('transaction_id'),
+            notes=payment_data.get('notes', ''),
+            reference_number=payment_data.get('reference_number', '')
+        )
+        
+        db.session.add(payment)
+        
+        # עדכון סטטוס החשבונית
+        if payment_method == 'paypal' and status == 'completed':
+            invoice.payment_status = 'paid'
+            invoice.amount_paid = invoice.amount_paid + amount
+            invoice.payment_date = get_current_local_time()
+        elif payment_method == 'bank_transfer':
+            invoice.payment_status = 'pending_verification'
+            invoice.notes = (invoice.notes or '') + f"\nהעברה בנקאית דווחה ב-{get_current_local_time().strftime('%d/%m/%Y %H:%M')}"
+        
+        db.session.commit()
+        
+        logger.info(f"תשלום נרשם לחשבונית {invoice_id}: {payment_method}, סכום: {amount}")
+        
+        return jsonify({
+            'success': True, 
+            'message': 'התשלום נרשם בהצלחה',
+            'payment_id': payment.id
+        })
+        
+    except Exception as e:
+        db.session.rollback()
+        logger.error(f"שגיאה בעיבוד תשלום לחשבונית {invoice_id}: {str(e)}")
+        return jsonify({'success': False, 'message': 'שגיאה בעיבוד התשלום'}), 500
+
+
+@invoices_bp.route('/<int:invoice_id>/payment-success')
+def payment_success(invoice_id):
+    """דף אישור תשלום"""
+    try:
+        invoice = Invoice.query.get_or_404(invoice_id)
+        return render_template('invoices/payment_success.html', invoice=invoice)
+    except Exception as e:
+        logger.error(f"שגיאה בטעינת דף אישור תשלום לחשבונית {invoice_id}: {str(e)}")
+        return render_template('error.html', error="חשבונית לא נמצאה"), 404
+
+
+@invoices_bp.route('/<int:invoice_id>/payment-pending')
+def payment_pending(invoice_id):
+    """דף המתנה לאישור תשלום"""
+    try:
+        invoice = Invoice.query.get_or_404(invoice_id)
+        return render_template('invoices/payment_pending.html', invoice=invoice)
+    except Exception as e:
+        logger.error(f"שגיאה בטעינת דף המתנה לתשלום לחשבונית {invoice_id}: {str(e)}")
+        return render_template('error.html', error="חשבונית לא נמצאה"), 404
+
+
+# רישום Blueprint בבסיס הנתונים
+def register_invoice_routes(app):
+    """רישום נתיבי חשבוניות באפליקציה"""
+    app.register_blueprint(invoices_bp)
 
 
 @invoices_bp.route('/<int:invoice_id>/record_payment', methods=['POST'])

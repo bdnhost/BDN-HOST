@@ -1,0 +1,41 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="text-center">
+                <div class="mb-4">
+                    <i class="fas fa-check-circle text-success" style="font-size: 5rem;"></i>
+                </div>
+                
+                <h1 class="text-success mb-3">חשבונית שולמה</h1>
+                
+                <div class="card">
+                    <div class="card-body">
+                        <h5>פרטי החשבונית</h5>
+                        <p><strong>מספר חשבונית:</strong> {{ invoice.invoice_number }}</p>
+                        <p><strong>סכום:</strong> {{ "{:,.0f}".format(invoice.total) }} ₪</p>
+                        <p><strong>תאריך תשלום:</strong> {{ invoice.payment_date.strftime('%d/%m/%Y') if invoice.payment_date else 'לא מוגדר' }}</p>
+                        <p><strong>סטטוס:</strong> <span class="badge bg-success">שולם במלואו</span></p>
+                    </div>
+                </div>
+                
+                <div class="alert alert-success mt-4">
+                    <i class="fas fa-info-circle"></i>
+                    חשבונית זו כבר שולמה במלואה. תודה לך על התשלום!
+                </div>
+                
+                <div class="mt-4">
+                    <a href="{{ url_for('invoices.invoice_detail', invoice_id=invoice.id) }}" class="btn btn-primary me-2">
+                        <i class="fas fa-file-invoice"></i> צפה בחשבונית
+                    </a>
+                    <a href="/" class="btn btn-outline-secondary">
+                        <i class="fas fa-home"></i> חזרה לדף הבית
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
