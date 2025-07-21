@@ -3314,7 +3314,8 @@ def register_routes(app):
                     valid_days=valid_days,
                     notes=notes,
                     terms=terms,
-                    business_category=business_category
+                    business_category=business_category,
+                    status=status
                 )
                 
                 if not quote:
@@ -3984,6 +3985,7 @@ def register_routes(app):
                 terms = request.form.get('terms', '')
                 business_category = request.form.get('business_category', '')
                 valid_days = int(request.form.get('valid_days', 30))
+                status = request.form.get('status', 'draft')
                 
                 # Get items data
                 product_ids = request.form.getlist('product_id[]')
@@ -4012,7 +4014,8 @@ def register_routes(app):
                     valid_days=valid_days,
                     notes=notes,
                     terms=terms,
-                    business_category=business_category
+                    business_category=business_category,
+                    status=status
                 )
                 
                 if not quote:
