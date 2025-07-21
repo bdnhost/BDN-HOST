@@ -1077,9 +1077,19 @@ class Order(db.Model):
     shipping_address = db.Column(db.Text)
     custom_fields = db.Column(db.JSON)  # Additional info
     
+    # SMS and approval functionality fields
+    last_sms_sent = db.Column(db.DateTime)  # When last SMS was sent to customer
+    approved_at = db.Column(db.DateTime)    # When order was approved
+    rejected_at = db.Column(db.DateTime)    # When order was rejected
+    
     # Relationships
     items = db.relationship('OrderItem', backref='order', cascade='all, delete-orphan')
     
+    @property
+    def total_amount(self):
+        """Compatibility property for templates expecting total_amount"""
+        return self.total
+        
     def __repr__(self):
         return f'<Order {self.order_number} - {self.status}>'
 
@@ -1099,6 +1109,16 @@ class OrderItem(db.Model):
     
     # Optional relationship to product
     product = db.relationship('Product', backref='order_items')
+    
+    @property
+    def product_name(self):
+        """Compatibility property for templates expecting product_name"""
+        return self.description
+        
+    @property
+    def total_price(self):
+        """Calculate total price for this item"""
+        return self.item_total
     
     def __repr__(self):
         return f'<OrderItem {self.description} - {self.quantity} x {self.unit_price}>'

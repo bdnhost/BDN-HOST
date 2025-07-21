@@ -121,6 +121,10 @@ with app.app_context():
     from routes_invoices import invoices_bp
     app.register_blueprint(invoices_bp)
     
+    # רישום נתיבי הזמנות
+    from routes_orders import orders_bp
+    app.register_blueprint(orders_bp)
+    
     # Register public landing page form submission route
     @app.route('/api/landing-pages/<int:page_id>/submit', methods=['POST'])
     def submit_landing_page_form(page_id):

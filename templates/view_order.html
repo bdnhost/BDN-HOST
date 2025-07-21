@@ -169,6 +169,17 @@
                                 </button>
                                 {% endif %}
                                 
+                                <button type="button" class="btn btn-info" onclick="sendOrderSMS('{{ order.id }}')">
+                                    <i data-feather="send" class="me-1"></i> שלח הזמנה ללקוח
+                                </button>
+                                {% if order.status in ['pending', 'draft'] %}
+                                <button type="button" class="btn btn-success" onclick="approveOrder('{{ order.id }}')">
+                                    <i data-feather="check-circle" class="me-1"></i> אשר הזמנה
+                                </button>
+                                <button type="button" class="btn btn-warning" onclick="rejectOrder('{{ order.id }}')">
+                                    <i data-feather="x-circle" class="me-1"></i> דחה הזמנה
+                                </button>
+                                {% endif %}
                                 <button class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteOrderModal">
                                     <i data-feather="trash" class="me-1"></i> מחק הזמנה
                                 </button>
@@ -257,6 +268,85 @@ function updatePaymentStatus(orderId, paymentStatus) {
             }
         });
     }
+}
+
+function sendOrderSMS(orderId) {
+    if (!confirm('האם אתה בטוח שברצונך לשלוח את ההזמנה ללקוח באמצעות SMS?')) {
+        return;
+    }
+    
+    fetch(`/orders/${orderId}/send-sms`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('ההזמנה נשלחה בהצלחה ללקוח!');
+        } else {
+            alert('שגיאה בשליחת ההזמנה: ' + (data.message || 'שגיאה לא ידועה'));
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('שגיאה בשליחת ההזמנה');
+    });
+}
+
+function approveOrder(orderId) {
+    if (!confirm('האם אתה בטוח שברצונך לאשר את ההזמנה?')) {
+        return;
+    }
+    
+    fetch(`/orders/${orderId}/approve`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('ההזמנה אושרה בהצלחה!');
+            location.reload();
+        } else {
+            alert('שגיאה באישור ההזמנה: ' + (data.message || 'שגיאה לא ידועה'));
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('שגיאה באישור ההזמנה');
+    });
+}
+
+function rejectOrder(orderId) {
+    const reason = prompt('אנא הזן סיבה לדחיית ההזמנה (אופציונלי):');
+    if (reason === null) return; // User canceled
+    
+    fetch(`/orders/${orderId}/reject`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            reason: reason || ''
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('ההזמנה נדחתה בהצלחה!');
+            location.reload();
+        } else {
+            alert('שגיאה בדחיית ההזמנה: ' + (data.message || 'שגיאה לא ידועה'));
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('שגיאה בדחיית ההזמנה');
+    });
 }
 </script>
 {% endblock %}
