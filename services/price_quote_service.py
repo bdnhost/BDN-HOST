@@ -95,7 +95,7 @@ class PriceQuoteService:
         
         # בדיקה לפי intent - רק לבקשות מחיר מפורשות
         if message.intent in ['price_inquiry', 'quote_request']:
-            if message.business_category in ['education', 'web_development', 'real_estate']:
+            if message.business_category in ['education', 'web_development', 'real_estate', 'digital_marketing']:
                 logger.info(f"זוהתה בקשת הצעת מחיר לפי intent: {message.intent}")
                 return True
         
@@ -178,7 +178,8 @@ class PriceQuoteService:
             category_brand_map = {
                 'web_development': 'bdnhost',
                 'education': 'הדרכות BDNHOST', 
-                'real_estate': 'נדל"ן בכפר'
+                'real_estate': 'נדל"ן בכפר',
+                'digital_marketing': 'שיווק דיגיטלי BDNHOST'
             }
             
             # חיפוש מוצרים לפי מותג

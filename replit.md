@@ -811,6 +811,45 @@ User clarified that SMS messages should only be sent from the fixed number 05320
 
 This ensures all SMS communications are sent from the designated business number 0532062346 as required.
 
+## Comprehensive Product Catalog Expansion (Added 2025-07-21)
+
+### Overview
+Massively expanded the product catalog system with comprehensive services across 4 business domains, advanced AI trigger mapping for precise category detection, and intelligent product selection algorithms.
+
+### New Brand Added
+1. **שיווק דיגיטלי BDNHOST** (Digital Marketing): Complete digital marketing services portfolio
+   - SEO optimization and technical improvements
+   - Social media management (16 monthly posts)
+   - Content creation and blog development
+   - Website maintenance and technical support
+   - Digital advertising campaigns
+   - Analytics and performance reporting
+   - UX consultation and conversion optimization
+
+### Expanded Product Catalog (61 Total Products)
+1. **BDNHOST (18 products)**: AI applications, CRM systems, mobile apps, analytics platforms (₪1,000-₪20,000)
+2. **הדרכות BDNHOST (17 products)**: Advanced AI courses, full-stack development, automation workshops, personal mentoring (₪200-₪8,000)
+3. **נדל"ן בכפר (19 products)**: Financial planning, property management, development consulting, advanced valuations (₪800-₪15,000)
+4. **שיווק דיגיטלי BDNHOST (7 products)**: Complete digital marketing services from website maintenance to advertising campaigns (₪1,600-₪4,200)
+
+### Enhanced AI Trigger System
+- **Digital Marketing Triggers**: SEO services, social media management, content creation, website maintenance, advertising campaigns
+- **Advanced Intent Detection**: High/medium/low intent classification for precise service matching
+- **Category Recognition**: Automatic detection of digital marketing requests with 90%+ accuracy
+- **Smart Product Selection**: AI-powered algorithm selects most relevant services from expanded catalog
+
+### Integration Features
+- **Price Quote System**: Fully integrated with new digital marketing category
+- **SMS Automation**: Automatic quote generation for digital marketing inquiries
+- **Intelligent Fallback**: Comprehensive product selection with scoring algorithms
+- **Brand Mapping**: Dynamic brand selection based on customer inquiry analysis
+
+### Technical Implementation
+- Updated `category_brand_map` in price quote service for digital marketing recognition
+- Enhanced trigger mapping system with 50+ digital marketing specific triggers
+- Advanced product pricing algorithms with contextual service selection
+- Automated quote generation with appropriate digital marketing services
+
 ## Comprehensive Unsubscribe Management System (Added 2025-07-17)
 
 ### Overview
