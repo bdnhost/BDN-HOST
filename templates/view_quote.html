@@ -271,8 +271,8 @@
                         {% endif %}
                     </div>
                     <div class="col-md-6">
-                        <p><strong>תאריך יצירה:</strong> {{ quote.created_at.strftime('%d/%m/%Y %H:%M') }}</p>
-                        <p><strong>תוקף עד:</strong> {{ quote.valid_until.strftime('%d/%m/%Y') }}</p>
+                        <p><strong>תאריך יצירה:</strong> {{ quote.created_at.strftime('%d/%m/%Y %H:%M') if quote.created_at else 'לא זמין' }}</p>
+                        <p><strong>תוקף עד:</strong> {{ quote.valid_until.strftime('%d/%m/%Y') if quote.valid_until else 'לא זמין' }}</p>
                         <p><strong>קטגוריה:</strong> 
                             {% if quote.business_category == 'education' %}הדרכות וחינוך
                             {% elif quote.business_category == 'real_estate' %}נדל"ן
@@ -284,8 +284,8 @@
             </div>
             
             <div class="amount-display">
-                <div class="amount-number">{{ "{:,.1f}".format(quote.total) }}</div>
-                <div class="amount-currency">{{ quote.currency }}</div>
+                <div class="amount-number">{{ "{:,.1f}".format(quote.total or 0) }}</div>
+                <div class="amount-currency">₪</div>
             </div>
             
             <div class="quote-details">
@@ -295,11 +295,11 @@
                 </div>
                 <div class="detail-row">
                     <span class="detail-label">תאריך יצירה:</span>
-                    <span class="detail-value">{{ quote.created_at.strftime('%d/%m/%Y %H:%M') }}</span>
+                    <span class="detail-value">{{ quote.created_at.strftime('%d/%m/%Y %H:%M') if quote.created_at else 'לא זמין' }}</span>
                 </div>
                 <div class="detail-row">
                     <span class="detail-label">תוקף עד:</span>
-                    <span class="detail-value">{{ quote.valid_until.strftime('%d/%m/%Y') }}</span>
+                    <span class="detail-value">{{ quote.valid_until.strftime('%d/%m/%Y') if quote.valid_until else 'לא זמין' }}</span>
                 </div>
                 <div class="detail-row">
                     <span class="detail-label">סטטוס:</span>
@@ -356,7 +356,7 @@
             
             {% if quote.status == 'pending' %}
             <div class="validity-warning">
-                <strong>⏰ הצעה זו תוקפת עד {{ quote.valid_until.strftime('%d/%m/%Y') }}</strong>
+                <strong>⏰ הצעה זו תוקפת עד {{ quote.valid_until.strftime('%d/%m/%Y') if quote.valid_until else 'לא זמין' }}</strong>
             </div>
             
             <div class="action-buttons">
