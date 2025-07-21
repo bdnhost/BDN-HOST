@@ -3064,6 +3064,30 @@ def register_routes(app):
         except Exception as e:
             flash(f'שגיאה בטעינת דף עריכת הצעת מחיר: {str(e)}', 'danger')
             return redirect(url_for('quotes_page'))
+    
+    @app.route('/api/quote/<int:quote_id>/status', methods=['POST'])
+    @login_required
+    def update_quote_status(quote_id):
+        """Update quote status via AJAX"""
+        try:
+            quote = Quote.query.get(quote_id)
+            if not quote:
+                return jsonify({'success': False, 'error': 'הצעת מחיר לא נמצאה'}), 404
+            
+            new_status = request.json.get('status')
+            if new_status not in ['draft', 'sent', 'pending', 'accepted', 'rejected', 'expired']:
+                return jsonify({'success': False, 'error': 'סטטוס לא תקין'}), 400
+            
+            quote.status = new_status
+            if new_status == 'sent':
+                quote.sent_at = datetime.utcnow()
+            
+            db.session.commit()
+            return jsonify({'success': True, 'message': 'סטטוס הצעת מחיר עודכן בהצלחה'})
+            
+        except Exception as e:
+            db.session.rollback()
+            return jsonify({'success': False, 'error': str(e)}), 500
         
     @app.route('/customer/<int:customer_id>/quotes/new', methods=['GET', 'POST'])
     @login_required
