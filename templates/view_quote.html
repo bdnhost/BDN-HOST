@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>הצעת מחיר - {{ quote.quote_id }}</title>
+    <title>הצעת מחיר - {{ quote.quote_number or quote.id }}</title>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
     <style>
         :root {
@@ -284,14 +284,14 @@
             </div>
             
             <div class="amount-display">
-                <div class="amount-number">{{ "{:,.1f}".format(quote.total_amount) }}</div>
+                <div class="amount-number">{{ "{:,.1f}".format(quote.total) }}</div>
                 <div class="amount-currency">{{ quote.currency }}</div>
             </div>
             
             <div class="quote-details">
                 <div class="detail-row">
                     <span class="detail-label">מספר הצעה:</span>
-                    <span class="detail-value">{{ quote.quote_id }}</span>
+                    <span class="detail-value">{{ quote.quote_number or quote.id }}</span>
                 </div>
                 <div class="detail-row">
                     <span class="detail-label">תאריך יצירה:</span>
@@ -405,7 +405,7 @@
     <script>
         function acceptQuote() {
             if (confirm('האם אתה בטוח שברצונך לאשר הצעה זו?')) {
-                fetch('/quote/{{ quote.quote_id }}/accept', {
+                fetch('/quote/{{ quote.quote_number or quote.id }}/accept', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -429,7 +429,7 @@
 
         function convertToOrder() {
             if (confirm('האם אתה בטוח שברצונך להמיר הצעה זו להזמנה?')) {
-                fetch('/quote/{{ quote.quote_id }}/convert_to_order', {
+                fetch('/quote/{{ quote.quote_number or quote.id }}/convert_to_order', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -453,7 +453,7 @@
 
         function declineQuote() {
             if (confirm('האם אתה בטוח שברצונך לדחות הצעה זו?')) {
-                fetch('/quote/{{ quote.quote_id }}/decline', {
+                fetch('/quote/{{ quote.quote_number or quote.id }}/decline', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
