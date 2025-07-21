@@ -333,9 +333,10 @@
                 </div>
             </div>
             
-            {% if quote_items %}
+            <!-- פירוט שירותים ומוצרים -->
+            {% if quote.items or quote_items %}
             <div class="quote-details">
-                <h5>פרטי ההצעה:</h5>
+                <h5>פירוט שירותים ומוצרים:</h5>
                 <table class="table table-striped">
                     <thead>
                         <tr>
@@ -347,17 +348,37 @@
                         </tr>
                     </thead>
                     <tbody>
-                        {% for item in quote_items %}
+                        {% set items_to_show = quote.items if quote.items else quote_items %}
+                        {% for item in items_to_show %}
                         <tr>
-                            <td>{{ item.name }}</td>
-                            <td>{{ item.description }}</td>
-                            <td>{{ item.quantity }}</td>
-                            <td>{{ "{:,.0f}".format(item.unit_price) }} ₪</td>
-                            <td>{{ "{:,.0f}".format(item.total_price) }} ₪</td>
+                            <td>{{ item.name or 'שירות' }}</td>
+                            <td>{{ item.description or 'תיאור שירות' }}</td>
+                            <td>{{ item.quantity or 1 }}</td>
+                            <td>{{ "{:,.0f}".format(item.unit_price or 0) }} ₪</td>
+                            <td>{{ "{:,.0f}".format(item.total_price or 0) }} ₪</td>
                         </tr>
                         {% endfor %}
                     </tbody>
                 </table>
+            </div>
+            {% endif %}
+            
+            <!-- הערות ותנאי תשלום -->
+            {% if quote.notes or quote.terms_conditions %}
+            <div class="notes-section" style="margin: 20px 0; padding: 20px; background: #f8f9fa; border-radius: 8px;">
+                {% if quote.notes %}
+                <div class="notes-box" style="margin-bottom: 15px;">
+                    <h4 style="color: #495057; margin-bottom: 10px;">📝 הערות נוספות</h4>
+                    <p style="margin: 0; line-height: 1.6;">{{ quote.notes }}</p>
+                </div>
+                {% endif %}
+                
+                {% if quote.terms_conditions %}
+                <div class="terms-box">
+                    <h4 style="color: #495057; margin-bottom: 10px;">💳 תנאי תשלום</h4>
+                    <p style="margin: 0; line-height: 1.6;">{{ quote.terms_conditions }}</p>
+                </div>
+                {% endif %}
             </div>
             {% endif %}
             
@@ -373,6 +394,9 @@
                 <button class="btn-custom btn-decline" onclick="declineQuote()">
                     ❌ דחיית הצעה
                 </button>
+                <button class="btn-custom btn-print" onclick="window.print()" style="background: #28a745; margin-left: 10px;">
+                    🖨️ הדפסת הצעה
+                </button>
             </div>
             {% elif quote.status == 'accepted' %}
             <div style="background: #d4edda; padding: 20px; border-radius: 10px; text-align: center; color: #155724; margin-bottom: 20px;">
@@ -384,26 +408,53 @@
                 <button class="btn-custom btn-convert" onclick="convertToOrder()">
                     🛒 המרה להזמנה
                 </button>
+                <button class="btn-custom btn-print" onclick="window.print()" style="background: #28a745; margin-left: 10px;">
+                    🖨️ הדפסת הצעה
+                </button>
             </div>
             {% elif quote.status == 'approved' %}
-            <div style="background: #d4edda; padding: 20px; border-radius: 10px; text-align: center; color: #155724;">
+            <div style="background: #d4edda; padding: 20px; border-radius: 10px; text-align: center; color: #155724; margin-bottom: 20px;">
                 <strong>✅ הצעה זו אושרה בהצלחה!</strong><br>
                 נציג יצור איתך קשר בקרוב לתיאום הפרטים.
             </div>
+            
+            <div class="action-buttons">
+                <button class="btn-custom btn-print" onclick="window.print()" style="background: #28a745;">
+                    🖨️ הדפסת הצעה
+                </button>
+            </div>
             {% elif quote.status == 'declined' %}
-            <div style="background: #f8d7da; padding: 20px; border-radius: 10px; text-align: center; color: #721c24;">
+            <div style="background: #f8d7da; padding: 20px; border-radius: 10px; text-align: center; color: #721c24; margin-bottom: 20px;">
                 <strong>❌ הצעה זו נדחתה</strong><br>
                 תודה על הזדמנות. נשמח לשמוע ממך בעתיד.
             </div>
+            
+            <div class="action-buttons">
+                <button class="btn-custom btn-print" onclick="window.print()" style="background: #28a745;">
+                    🖨️ הדפסת הצעה
+                </button>
+            </div>
             {% elif quote.status == 'expired' %}
-            <div style="background: #f8d7da; padding: 20px; border-radius: 10px; text-align: center; color: #721c24;">
+            <div style="background: #f8d7da; padding: 20px; border-radius: 10px; text-align: center; color: #721c24; margin-bottom: 20px;">
                 <strong>⏰ הצעה זו פגה תוקף</strong><br>
                 יש לפנות לקבלת הצעה חדשה.
             </div>
+            
+            <div class="action-buttons">
+                <button class="btn-custom btn-print" onclick="window.print()" style="background: #28a745;">
+                    🖨️ הדפסת הצעה
+                </button>
+            </div>
             {% elif quote.status == 'converted_to_order' %}
-            <div style="background: #cce5ff; padding: 20px; border-radius: 10px; text-align: center; color: #004085;">
+            <div style="background: #cce5ff; padding: 20px; border-radius: 10px; text-align: center; color: #004085; margin-bottom: 20px;">
                 <strong>🛒 הצעה זו הומרה להזמנה בהצלחה!</strong><br>
                 ההזמנה בהכנה ונעדכן אותך על התקדמות.
+            </div>
+            
+            <div class="action-buttons">
+                <button class="btn-custom btn-print" onclick="window.print()" style="background: #28a745;">
+                    🖨️ הדפסת הצעה
+                </button>
             </div>
             {% endif %}
         </div>
