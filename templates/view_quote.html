@@ -217,7 +217,14 @@
 <body>
     <div class="quote-container">
         <div class="quote-header">
-
+            <div class="header-actions" style="position: absolute; top: 10px; left: 10px; z-index: 10;">
+                <a href="{{ url_for('edit_quote', quote_id=quote.id) }}" class="btn btn-warning btn-sm me-2">
+                    <i data-feather="edit" width="16" height="16"></i> עריכה
+                </a>
+                <a href="{{ url_for('quotes_page') }}" class="btn btn-outline-secondary btn-sm">
+                    <i data-feather="arrow-right" width="16" height="16"></i> חזרה
+                </a>
+            </div>
             
             <div class="brand-info">
                 <div class="company-name">SMS AI Dashboard</div>
@@ -402,7 +409,11 @@
         </div>
     </div>
 
+    <script src="https://unpkg.com/feather-icons"></script>
     <script>
+        // Initialize feather icons
+        feather.replace();
+        
         function acceptQuote() {
             if (confirm('האם אתה בטוח שברצונך לאשר הצעה זו?')) {
                 fetch('/quote/{{ quote.quote_number or quote.id }}/accept', {
