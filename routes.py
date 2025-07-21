@@ -2977,6 +2977,11 @@ def register_routes(app):
         
         # Get customer information
         customer = Customer.query.get(quote.customer_id) if quote.customer_id else None
+        # Get customer phone number from PhoneNumber table
+        customer_phone = None
+        if customer and customer.phone_number_id:
+            phone_number = PhoneNumber.query.get(customer.phone_number_id)
+            customer_phone = phone_number.number if phone_number else None
         
         # Get quote items for display
         quote_items = QuoteItem.query.filter_by(quote_id=quote.id).all()
@@ -3026,7 +3031,8 @@ def register_routes(app):
         return render_template('quote_view.html', 
                              quote=quote, 
                              quote_items=quote_items, 
-                             customer=customer, 
+                             customer=customer,
+                             customer_phone=customer_phone,
                              brand=brand_info,
                              is_expired=is_expired,
                              is_manual=True)
@@ -3045,6 +3051,11 @@ def register_routes(app):
         
         # Get customer information
         customer = Customer.query.get(quote.customer_id) if quote.customer_id else None
+        # Get customer phone number from PhoneNumber table
+        customer_phone = None
+        if customer and customer.phone_number_id:
+            phone_number = PhoneNumber.query.get(customer.phone_number_id)
+            customer_phone = phone_number.number if phone_number else None
         
         # Get quote items for display
         quote_items = QuoteItem.query.filter_by(quote_id=quote.id).all()
@@ -3094,72 +3105,74 @@ def register_routes(app):
         return render_template('quote_view.html', 
                              quote=quote, 
                              quote_items=quote_items, 
-                             customer=customer, 
+                             customer=customer,
+                             customer_phone=customer_phone, 
                              brand=brand_info,
                              is_expired=is_expired,
                              is_manual=True)
-        
-        # Get quote items for display
-        quote_items = QuoteItem.query.filter_by(quote_id=quote_id).all()
-        
-        # If this is an admin quote (Quote table), calculate totals if items exist
-        if quote_items:
-            subtotal = sum((item.unit_price or 0) * (item.quantity or 1) for item in quote_items)
+    
+    # Quotes List Page
+    @app.route('/quotes', methods=['GET'])
+    @login_required  
+    def quotes_page():
+        """View all quotes"""
+        try:
+            # Get both Quote and PriceQuote records
+            manual_quotes = Quote.query.order_by(Quote.created_at.desc()).all()
+            sms_quotes = PriceQuote.query.order_by(PriceQuote.created_at.desc()).all()
             
-            # Apply discount if any
-            discount_amount = 0
-            if hasattr(quote, 'discount_percentage') and quote.discount_percentage:
-                discount_amount = subtotal * (quote.discount_percentage / 100)
+            # Combine both types for display
+            all_quotes = []
             
-            # Calculate tax (17% VAT)
-            subtotal_after_discount = subtotal - discount_amount
-            tax_amount = subtotal_after_discount * 0.17
-            total_with_tax = subtotal_after_discount + tax_amount
+            # Add manual quotes
+            for quote in manual_quotes:
+                all_quotes.append({
+                    'id': quote.id,
+                    'quote_number': quote.quote_number,
+                    'title': quote.title,
+                    'customer_name': quote.customer.name if quote.customer else 'לקוח לא ידוע',
+                    'total': quote.total,
+                    'currency': quote.currency,
+                    'status': quote.status,
+                    'status_display': quote.get_status_display() if hasattr(quote, 'get_status_display') else quote.status,
+                    'created_at': quote.created_at,
+                    'valid_until': quote.valid_until,
+                    'type': 'manual',  # Manual quote from form
+                    'business_category': quote.business_category
+                })
             
-            # Update quote total if different
-            if abs((quote.total or 0) - total_with_tax) > 0.01:
-                quote.total = total_with_tax
-                try:
-                    db.session.commit()
-                except Exception as commit_error:
-                    logger.error(f"Error updating quote total: {commit_error}")
-                    db.session.rollback()
-        
-        # Check if this is an auto-generated quote (check quote_number format)
-        price_quote = None
-        if quote.quote_number and quote.quote_number.startswith('Q2025'):
-            # Try to find matching PriceQuote
-            price_quote = PriceQuote.query.filter_by(quote_id=quote.quote_number).first()
-            if price_quote:
-                # Use the superior data from PriceQuote
-                import json
-                try:
-                    content = json.loads(price_quote.content) if isinstance(price_quote.content, str) else price_quote.content
-                    # Override quote_items with superior data
-                    if 'items' in content:
-                        quote_items = []
-                        for item_data in content['items']:
-                            # Create a mock QuoteItem with complete data
-                            mock_item = type('MockQuoteItem', (), {
-                                'name': item_data.get('name', ''),
-                                'description': item_data.get('description', ''),
-                                'quantity': item_data.get('quantity', 1),
-                                'unit_price': item_data.get('unit_price', 0),
-                                'total_price': item_data.get('total_price', 0),
-                                'product_id': item_data.get('product_id')
-                            })()
-                            quote_items.append(mock_item)
-                        
-                        # Update quote with correct totals from PriceQuote
-                        quote.total = content.get('total', price_quote.total_amount)
-                        quote.subtotal = content.get('subtotal', 0)
-                        quote.tax_amount = content.get('tax_amount', 0)
-                        quote.discount_amount = content.get('discount', 0)
-                        
-                except Exception as e:
-                    logger.error(f"Error parsing PriceQuote content: {e}")
+            # Add SMS quotes
+            for quote in sms_quotes:
+                customer_name = 'לקוח לא ידוע'
+                if quote.customer:
+                    customer_name = quote.customer.name
+                elif quote.phone_number:
+                    customer_name = quote.phone_number.number
+                    
+                all_quotes.append({
+                    'id': quote.quote_id,
+                    'quote_number': quote.quote_id,
+                    'title': f'הצעת מחיר SMS - {quote.business_category}',
+                    'customer_name': customer_name,
+                    'total': quote.total_amount,
+                    'currency': 'ILS',
+                    'status': quote.status,
+                    'status_display': quote.status,
+                    'created_at': quote.created_at,
+                    'valid_until': quote.valid_until,
+                    'type': 'sms',  # SMS-generated quote
+                    'business_category': quote.business_category
+                })
             
-        customer = get_customer_by_id(quote.customer_id)
+            # Sort all quotes by creation date
+            all_quotes.sort(key=lambda x: x['created_at'], reverse=True)
+            
+            return render_template('admin_quotes.html', quotes=all_quotes)
+            
+        except Exception as e:
+            logger.error(f"Error loading quotes page: {str(e)}")
+            flash(f'שגיאה בטעינת הצעות המחיר: {str(e)}', 'error')
+            return render_template('admin_quotes.html', quotes=[])
         
         # Convert manual quote to PriceQuote format for unified display
         if not price_quote and quote_items:
@@ -4116,67 +4129,7 @@ https://sms4bizz.top/quote/{quote.quote_number}/reject
             logger.error(f"Error exporting brand: {str(e)}")
             return jsonify({'success': False, 'error': str(e)}), 500
 
-    # Quotes List Page
-    @app.route('/quotes', methods=['GET'])
-    @login_required
-    def quotes_page():
-        """View all quotes"""
-        try:
-            # Get both Quote and PriceQuote records
-            manual_quotes = Quote.query.order_by(Quote.created_at.desc()).all()
-            sms_quotes = PriceQuote.query.order_by(PriceQuote.created_at.desc()).all()
-            
-            # Combine both types for display
-            all_quotes = []
-            
-            # Add manual quotes
-            for quote in manual_quotes:
-                all_quotes.append({
-                    'id': quote.id,
-                    'quote_number': quote.quote_number,
-                    'title': quote.title,
-                    'customer_name': quote.customer.name if quote.customer else 'לקוח לא ידוע',
-                    'total': quote.total,
-                    'currency': quote.currency,
-                    'status': quote.status,
-                    'status_display': quote.get_status_display() if hasattr(quote, 'get_status_display') else quote.status,
-                    'created_at': quote.created_at,
-                    'valid_until': quote.valid_until,
-                    'type': 'manual',  # Manual quote from form
-                    'business_category': quote.business_category
-                })
-            
-            # Add SMS quotes
-            for quote in sms_quotes:
-                customer_name = 'לקוח לא ידוע'
-                if quote.customer:
-                    customer_name = quote.customer.name
-                elif quote.phone_number:
-                    customer_name = quote.phone_number.number
-                    
-                all_quotes.append({
-                    'id': quote.id,
-                    'quote_number': quote.quote_id,
-                    'title': f'הצעת מחיר SMS - {quote.business_category}',
-                    'customer_name': customer_name,
-                    'total': quote.total_amount,
-                    'currency': quote.currency,
-                    'status': quote.status,
-                    'status_display': quote.get_status_display(),
-                    'created_at': quote.created_at,
-                    'valid_until': quote.valid_until,
-                    'type': 'sms',  # SMS-based quote
-                    'business_category': quote.business_category
-                })
-            
-            # Sort all quotes by creation date (newest first)
-            all_quotes.sort(key=lambda x: x['created_at'], reverse=True)
-            
-            return render_template('admin_quotes.html', quotes=all_quotes)
-        except Exception as e:
-            logger.error(f"Error loading quotes: {str(e)}", exc_info=True)
-            flash(f'שגיאה בטעינת הצעות המחיר: {str(e)}', 'danger')
-            return redirect(url_for('index'))
+
     
     @app.route('/quotes/new', methods=['GET', 'POST'])
     @login_required

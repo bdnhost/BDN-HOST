@@ -334,11 +334,21 @@
                         <strong>שם:</strong> {{ customer.name or 'לא צוין' }}
                     </div>
                     <div class="col-md-6">
-                        <strong>טלפון:</strong> {{ customer.phone or 'לא צוין' }}
+                        <strong>טלפון:</strong> {{ customer_phone or 'לא צוין' }}
                     </div>
-                    {% if customer.company %}
+                    {% if customer.company_name %}
+                    <div class="col-md-6 mt-2">
+                        <strong>חברה:</strong> {{ customer.company_name }}
+                    </div>
+                    {% endif %}
+                    {% if customer.email %}
+                    <div class="col-md-6 mt-2">
+                        <strong>אימייל:</strong> {{ customer.email }}
+                    </div>
+                    {% endif %}
+                    {% if quote.title %}
                     <div class="col-md-12 mt-2">
-                        <strong>חברה:</strong> {{ customer.company }}
+                        <strong>שירות:</strong> {{ quote.title }}
                     </div>
                     {% endif %}
                 </div>
