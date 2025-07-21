@@ -537,6 +537,39 @@ brand_code_map = {
 
 This enhancement transforms the system from single-brand (SMS4BIZZ) to a true multi-brand platform where each business category displays appropriate professional branding throughout the customer journey.
 
+## Quote Print Enhancement (Added 2025-07-21)
+
+### Problem Resolved
+Enhanced the print functionality for quote viewing to include all fields including terms, conditions, and notes for complete quote printouts.
+
+### Solution Implemented
+1. **Enhanced Print CSS Styles**: Updated print media queries in `templates/quote_view.html` to:
+   - Display all alert sections (notes, terms, conditions) in print mode
+   - Apply proper styling to alert boxes with borders and backgrounds for print
+   - Include quote-notes and terms-conditions sections with page-break avoidance
+   - Style headers, paragraphs, and lists with appropriate print fonts and sizes
+
+2. **Complete Content Display**: Ensured all quote components are visible in print:
+   - Quote notes and descriptions from `quote.notes` and `quote.description` fields
+   - Brand-specific payment terms from `brand.payment_terms`
+   - General terms and conditions with execution terms
+   - Custom quote terms from `quote.content.terms` and `quote.terms` fields
+   - Tax information and validity periods
+
+3. **Print Layout Optimization**:
+   - Hidden action buttons, modals, and loading elements from print
+   - Applied proper page-break-inside: avoid for content sections
+   - Set appropriate font sizes (10pt-18pt) for print readability
+   - Ensured RTL (right-to-left) layout support for Hebrew text
+
+### Impact
+- **Complete Quote Documentation**: All quote information now prints including terms and notes
+- **Professional Print Layout**: Clean, well-formatted printouts with proper Hebrew typography
+- **Comprehensive Information**: No missing details in printed quotes for customer records
+- **Brand Consistency**: Print layout maintains brand styling and company information
+
+This enhancement ensures that printed quotes contain all necessary information for customer records and legal documentation requirements.
+
 ## Duplicate Message Sending Fix (Added 2025-07-17)
 
 ### Problem Resolved
