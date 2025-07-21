@@ -23,7 +23,7 @@
                             <div class="col-md-6">
                                 <div class="mb-3">
                                     <label for="title" class="form-label">כותרת הצעת מחיר</label>
-                                    <input type="text" class="form-control" id="title" name="title" value="{{ quote.title }}" required>
+                                    <input type="text" class="form-control" id="title" name="title" value="{{ quote.title or 'הצעת מחיר' }}" required>
                                 </div>
                             </div>
                             <div class="col-md-3">
@@ -55,19 +55,19 @@
                                             <select class="form-select" name="product_id[]" onchange="updatePrice(this)">
                                                 <option value="">בחר מוצר</option>
                                                 {% for product in products %}
-                                                <option value="{{ product.id }}" data-price="{{ product.price }}" {{ 'selected' if product.id == item.product_id }}>
-                                                    {{ product.name }} - {{ "{:,.0f}".format(product.price) }} ₪
+                                                <option value="{{ product.id }}" data-price="{{ product.price or 0 }}" {{ 'selected' if product.id == item.product_id }}>
+                                                    {{ product.name }} - {{ "{:,.0f}".format(product.price or 0) }} ₪
                                                 </option>
                                                 {% endfor %}
                                             </select>
                                         </div>
                                         <div class="col-md-2">
                                             <label class="form-label">כמות</label>
-                                            <input type="number" class="form-control" name="quantity[]" value="{{ item.quantity }}" min="0" step="0.1" onchange="calculateLineTotal(this)">
+                                            <input type="number" class="form-control" name="quantity[]" value="{{ item.quantity or 1 }}" min="0" step="0.1" onchange="calculateLineTotal(this)">
                                         </div>
                                         <div class="col-md-2">
                                             <label class="form-label">מחיר יחידה</label>
-                                            <input type="number" class="form-control" name="unit_price[]" value="{{ item.unit_price }}" min="0" step="0.01" onchange="calculateLineTotal(this)">
+                                            <input type="number" class="form-control" name="unit_price[]" value="{{ item.unit_price or 0 }}" min="0" step="0.01" onchange="calculateLineTotal(this)">
                                         </div>
                                         <div class="col-md-2">
                                             <label class="form-label">הנחה %</label>
@@ -75,7 +75,7 @@
                                         </div>
                                         <div class="col-md-1">
                                             <label class="form-label">סה"כ</label>
-                                            <input type="text" class="form-control line-total" readonly value="{{ "{:,.0f}".format(item.total_price) }}">
+                                            <input type="text" class="form-control line-total" readonly value="{{ "{:,.0f}".format(item.total_price or 0) }}">
                                         </div>
                                         <div class="col-md-1">
                                             <label class="form-label">&nbsp;</label>
@@ -94,8 +94,8 @@
                                             <select class="form-select" name="product_id[]" onchange="updatePrice(this)">
                                                 <option value="">בחר מוצר</option>
                                                 {% for product in products %}
-                                                <option value="{{ product.id }}" data-price="{{ product.price }}">
-                                                    {{ product.name }} - {{ "{:,.0f}".format(product.price) }} ₪
+                                                <option value="{{ product.id }}" data-price="{{ product.price or 0 }}">
+                                                    {{ product.name }} - {{ "{:,.0f}".format(product.price or 0) }} ₪
                                                 </option>
                                                 {% endfor %}
                                             </select>
