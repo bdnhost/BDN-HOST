@@ -1,12 +1,21 @@
 {% extends "layout.html" %}
 
+{% block additional_head %}
+<link href="{{ url_for('static', filename='css/print-standard.css') }}" rel="stylesheet">
+{% endblock %}
+
 {% block content %}
 <div class="container-fluid">
     <div class="row">
         <div class="col-12">
             <div class="d-flex justify-content-between align-items-center mb-4">
-                <h1>פרטי הזמנה #{{ order.order_number }}</h1>
-                <div>
+                <div class="document-header print-document-header">
+                    <h1>פרטי הזמנה #{{ order.order_number }}</h1>
+                    <div class="document-details">
+                        {{ order.created_at.strftime('%d/%m/%Y') }}
+                    </div>
+                </div>
+                <div class="action-buttons print-hide">
                     <a href="{{ url_for('orders_page') }}" class="btn btn-secondary me-2">
                         <i data-feather="arrow-left" class="me-1"></i> חזרה להזמנות
                     </a>
@@ -27,64 +36,66 @@
             
             <div class="row">
                 <div class="col-md-8">
-                    <div class="card mb-4">
-                        <div class="card-header">
-                            <h5 class="card-title mb-0">פרטי הזמנה</h5>
-                        </div>
-                        <div class="card-body">
-                            <div class="row">
-                                <div class="col-md-6">
-                                    <p><strong>מספר הזמנה:</strong> {{ order.order_number }}</p>
-                                    <p><strong>לקוח:</strong> <a href="{{ url_for('view_customer', customer_id=order.customer_id) }}">{{ order.customer.name }}</a></p>
-                                    <p><strong>סטטוס:</strong> 
-                                        <span class="badge bg-{% if order.status == 'completed' %}success{% elif order.status == 'cancelled' %}danger{% elif order.status == 'processing' %}warning{% else %}secondary{% endif %}">
-                                            {% if order.status == 'pending' %}ממתין{% elif order.status == 'processing' %}מעובד{% elif order.status == 'completed' %}הושלם{% elif order.status == 'cancelled' %}בוטל{% else %}{{ order.status }}{% endif %}
-                                        </span>
-                                    </p>
-                                    <p><strong>סטטוס תשלום:</strong> 
-                                        <span class="badge bg-{% if order.payment_status == 'paid' %}success{% elif order.payment_status == 'refunded' %}info{% elif order.payment_status == 'failed' %}danger{% else %}warning{% endif %}">
-                                            {% if order.payment_status == 'unpaid' %}לא שולם{% elif order.payment_status == 'paid' %}שולם{% elif order.payment_status == 'refunded' %}הוחזר{% elif order.payment_status == 'failed' %}נכשל{% else %}{{ order.payment_status }}{% endif %}
-                                        </span>
-                                    </p>
-                                </div>
-                                <div class="col-md-6">
-                                    <p><strong>תאריך הזמנה:</strong> {{ order.created_at.strftime('%d/%m/%Y %H:%M') }}</p>
-                                    <p><strong>עודכן:</strong> {{ order.updated_at.strftime('%d/%m/%Y %H:%M') }}</p>
-                                    {% if order.payment_method %}
-                                    <p><strong>אמצעי תשלום:</strong> {{ order.payment_method }}</p>
-                                    {% endif %}
-                                    {% if order.quote_id %}
-                                    <p><strong>מבוסס על הצעת מחיר:</strong> <a href="{{ url_for('view_quote', quote_id=order.quote_id) }}">#{{ order.quote.quote_number }}</a></p>
-                                    {% endif %}
-                                </div>
+                    <div class="company-customer-section print-company-customer document-section">
+                        <div class="card mb-4">
+                            <div class="card-header">
+                                <h5 class="card-title mb-0 section-title">פרטי הזמנה</h5>
                             </div>
-                            
-                            {% if order.shipping_address %}
-                            <div class="mt-3">
-                                <h6>כתובת משלוח</h6>
-                                <p>{{ order.shipping_address }}</p>
+                            <div class="card-body content-box">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <p class="info-item"><strong>מספר הזמנה:</strong> {{ order.order_number }}</p>
+                                        <p class="info-item"><strong>לקוח:</strong> <a href="{{ url_for('view_customer', customer_id=order.customer_id) }}">{{ order.customer.name }}</a></p>
+                                        <p class="info-item"><strong>סטטוס:</strong> 
+                                            <span class="badge bg-{% if order.status == 'completed' %}success{% elif order.status == 'cancelled' %}danger{% elif order.status == 'processing' %}warning{% else %}secondary{% endif %} document-status">
+                                                {% if order.status == 'pending' %}ממתין{% elif order.status == 'processing' %}מעובד{% elif order.status == 'completed' %}הושלם{% elif order.status == 'cancelled' %}בוטל{% else %}{{ order.status }}{% endif %}
+                                            </span>
+                                        </p>
+                                        <p class="info-item"><strong>סטטוס תשלום:</strong> 
+                                            <span class="badge bg-{% if order.payment_status == 'paid' %}success{% elif order.payment_status == 'refunded' %}info{% elif order.payment_status == 'failed' %}danger{% else %}warning{% endif %} document-status">
+                                                {% if order.payment_status == 'unpaid' %}לא שולם{% elif order.payment_status == 'paid' %}שולם{% elif order.payment_status == 'refunded' %}הוחזר{% elif order.payment_status == 'failed' %}נכשל{% else %}{{ order.payment_status }}{% endif %}
+                                            </span>
+                                        </p>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <p class="info-item date-section"><strong>תאריך הזמנה:</strong> {{ order.created_at.strftime('%d/%m/%Y %H:%M') }}</p>
+                                        <p class="info-item date-section"><strong>עודכן:</strong> {{ order.updated_at.strftime('%d/%m/%Y %H:%M') }}</p>
+                                        {% if order.payment_method %}
+                                        <p class="info-item"><strong>אמצעי תשלום:</strong> {{ order.payment_method }}</p>
+                                        {% endif %}
+                                        {% if order.quote_id %}
+                                        <p class="info-item"><strong>מבוסס על הצעת מחיר:</strong> <a href="{{ url_for('view_quote', quote_id=order.quote_id) }}">#{{ order.quote.quote_number }}</a></p>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                
+                                {% if order.shipping_address %}
+                                <div class="mt-3 document-subsection">
+                                    <h6 class="section-title">כתובת משלוח</h6>
+                                    <p class="document-text">{{ order.shipping_address }}</p>
+                                </div>
+                                {% endif %}
                             </div>
-                            {% endif %}
                         </div>
-                    </div>
                     
-                    <div class="card">
-                        <div class="card-header">
-                            <h5 class="card-title mb-0">פריטים בהזמנה</h5>
-                        </div>
-                        <div class="card-body">
-                            <div class="table-responsive">
-                                <table class="table table-striped">
-                                    <thead>
-                                        <tr>
-                                            <th scope="col">#</th>
-                                            <th scope="col">תיאור</th>
-                                            <th scope="col" class="text-center">כמות</th>
-                                            <th scope="col" class="text-end">מחיר יחידה</th>
-                                            <th scope="col" class="text-end">סה"כ</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
+                    <div class="print-items-table document-section">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="card-title mb-0 section-title">פריטים בהזמנה</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-striped document-table">
+                                        <thead>
+                                            <tr>
+                                                <th scope="col">#</th>
+                                                <th scope="col">תיאור</th>
+                                                <th scope="col" class="text-center">כמות</th>
+                                                <th scope="col" class="text-end">מחיר יחידה</th>
+                                                <th scope="col" class="text-end">סה"כ</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
                                         {% for item in order.items %}
                                         <tr>
                                             <td>{{ loop.index }}</td>
@@ -95,38 +106,41 @@
                                         </tr>
                                         {% endfor %}
                                     </tbody>
-                                    <tfoot>
-                                        <tr>
-                                            <td colspan="4" class="text-end"><strong>סה"כ:</strong></td>
-                                            <td class="text-end"><strong>₪{{ '%.2f'|format(order.subtotal) }}</strong></td>
-                                        </tr>
-                                        <tr>
-                                            <td colspan="4" class="text-end"><strong>מע"מ ({{ '%.0f'|format(order.tax_amount / order.subtotal * 100) }}%):</strong></td>
-                                            <td class="text-end"><strong>₪{{ '%.2f'|format(order.tax_amount) }}</strong></td>
-                                        </tr>
-                                        <tr>
-                                            <td colspan="4" class="text-end"><strong>סה"כ לתשלום:</strong></td>
-                                            <td class="text-end"><strong>₪{{ '%.2f'|format(order.total) }}</strong></td>
-                                        </tr>
-                                    </tfoot>
-                                </table>
+                                        <tfoot>
+                                            <tr>
+                                                <td colspan="4" class="text-end document-text"><strong>סה"כ:</strong></td>
+                                                <td class="text-end document-text"><strong>₪{{ '%.2f'|format(order.subtotal) }}</strong></td>
+                                            </tr>
+                                            <tr>
+                                                <td colspan="4" class="text-end document-text"><strong>מע"מ ({{ '%.0f'|format(order.tax_amount / order.subtotal * 100) }}%):</strong></td>
+                                                <td class="text-end document-text"><strong>₪{{ '%.2f'|format(order.tax_amount) }}</strong></td>
+                                            </tr>
+                                            <tr>
+                                                <td colspan="4" class="text-end print-important"><strong>סה"כ לתשלום:</strong></td>
+                                                <td class="text-end print-important"><strong>₪{{ '%.2f'|format(order.total) }}</strong></td>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
+                                </div>
                             </div>
                         </div>
                     </div>
                     
                     {% if order.notes %}
-                    <div class="card mt-4">
-                        <div class="card-header">
-                            <h5 class="card-title mb-0">הערות</h5>
-                        </div>
-                        <div class="card-body">
-                            <p>{{ order.notes|nl2br|safe }}</p>
+                    <div class="document-notes print-notes-section document-section">
+                        <div class="card mt-4">
+                            <div class="card-header">
+                                <h5 class="card-title mb-0 section-title">הערות</h5>
+                            </div>
+                            <div class="card-body content-box">
+                                <p class="document-text">{{ order.notes|nl2br|safe }}</p>
+                            </div>
                         </div>
                     </div>
                     {% endif %}
                 </div>
                 
-                <div class="col-md-4">
+                <div class="col-md-4 print-hide">
                     <div class="card">
                         <div class="card-header">
                             <h5 class="card-title mb-0">פעולות</h5>
@@ -162,7 +176,7 @@
                         </div>
                     </div>
                     
-                    <div class="card mt-4">
+                    <div class="card mt-4 print-hide">
                         <div class="card-header">
                             <h5 class="card-title mb-0">פרטי לקוח</h5>
                         </div>
@@ -172,7 +186,7 @@
                             {% if order.customer.email %}
                             <p><strong>אימייל:</strong> {{ order.customer.email }}</p>
                             {% endif %}
-                            <a href="{{ url_for('view_customer', customer_id=order.customer_id) }}" class="btn btn-outline-primary btn-sm">
+                            <a href="{{ url_for('view_customer', customer_id=order.customer_id) }}" class="btn btn-outline-primary btn-sm print-hide">
                                 <i data-feather="user" class="me-1"></i> צפה בלקוח
                             </a>
                         </div>

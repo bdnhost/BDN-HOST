@@ -1,0 +1,334 @@
+/* Print Standard CSS - תקן אחיד להדפסה */
+/* עבור הצעות מחיר, הזמנות וחשבוניות */
+
+@media print {
+    /* הגדרות כלליות */
+    * {
+        -webkit-print-color-adjust: exact !important;
+        color-adjust: exact !important;
+    }
+    
+    @page {
+        margin: 20mm;
+        size: A4;
+    }
+    
+    body {
+        font-family: "Arial", "Hebrew", sans-serif !important;
+        font-size: 12pt !important;
+        line-height: 1.4 !important;
+        color: #000 !important;
+        background: white !important;
+        direction: rtl !important;
+    }
+    
+    /* הסתרת אלמנטים לא רצויים */
+    .action-buttons, 
+    .loading, 
+    .modal, 
+    .btn, 
+    button,
+    .navbar,
+    .sidebar,
+    .print-hide {
+        display: none !important;
+    }
+    
+    /* כותרת ראשית */
+    .document-header {
+        text-align: center;
+        margin-bottom: 25px;
+        border-bottom: 2px solid #000;
+        padding-bottom: 15px;
+        page-break-inside: avoid;
+    }
+    
+    .document-header h1 {
+        font-size: 24pt !important;
+        font-weight: bold !important;
+        margin: 0 0 10px 0 !important;
+        color: #000 !important;
+    }
+    
+    .document-header .document-details {
+        font-size: 14pt !important;
+        color: #000 !important;
+    }
+    
+    /* פרטי חברה ולקוח - יישור צד לצד */
+    .company-customer-section {
+        margin-bottom: 20px !important;
+        page-break-inside: avoid;
+    }
+    
+    .company-customer-section .row {
+        display: flex !important;
+        width: 100% !important;
+    }
+    
+    .company-customer-section .col-md-6 {
+        width: 48% !important;
+        float: right !important;
+        margin: 0 1% !important;
+        vertical-align: top !important;
+    }
+    
+    .company-customer-section h4 {
+        font-size: 14pt !important;
+        font-weight: bold !important;
+        margin-bottom: 10px !important;
+        color: #000 !important;
+        border-bottom: 1px solid #ccc;
+        padding-bottom: 5px;
+    }
+    
+    .company-customer-section .info-item {
+        margin-bottom: 8px !important;
+        font-size: 11pt !important;
+        line-height: 1.3 !important;
+    }
+    
+    .company-customer-section strong {
+        font-weight: bold !important;
+        color: #000 !important;
+    }
+    
+    /* טבלאות */
+    .document-table {
+        width: 100% !important;
+        border-collapse: collapse !important;
+        margin: 15px 0 !important;
+        page-break-inside: avoid;
+    }
+    
+    .document-table th {
+        background-color: #f8f9fa !important;
+        color: #000 !important;
+        font-weight: bold !important;
+        padding: 10px 8px !important;
+        border: 1px solid #000 !important;
+        font-size: 11pt !important;
+        text-align: center !important;
+    }
+    
+    .document-table td {
+        padding: 8px !important;
+        border: 1px solid #000 !important;
+        font-size: 10pt !important;
+        color: #000 !important;
+        text-align: center !important;
+    }
+    
+    .document-table tfoot td {
+        font-weight: bold !important;
+        background-color: #f8f9fa !important;
+        color: #000 !important;
+        font-size: 11pt !important;
+    }
+    
+    /* סיכום סכומים */
+    .document-total {
+        margin: 15px 0 !important;
+        page-break-inside: avoid;
+        border: 2px solid #000 !important;
+        padding: 15px !important;
+        background-color: #f8f9fa !important;
+    }
+    
+    .document-total h3 {
+        font-size: 16pt !important;
+        font-weight: bold !important;
+        margin-bottom: 10px !important;
+        color: #000 !important;
+        text-align: center !important;
+    }
+    
+    .document-total .total-amount {
+        font-size: 20pt !important;
+        font-weight: bold !important;
+        color: #000 !important;
+        text-align: center !important;
+        margin: 10px 0 !important;
+    }
+    
+    .document-total .total-details {
+        font-size: 11pt !important;
+        color: #000 !important;
+    }
+    
+    /* הערות ותנאים */
+    .document-notes,
+    .document-terms {
+        margin: 15px 0 !important;
+        page-break-inside: avoid;
+    }
+    
+    .document-notes h4,
+    .document-terms h4 {
+        font-size: 14pt !important;
+        font-weight: bold !important;
+        margin-bottom: 10px !important;
+        color: #000 !important;
+        border-bottom: 1px solid #000;
+        padding-bottom: 5px;
+    }
+    
+    .document-notes .content-box,
+    .document-terms .content-box {
+        border: 1px solid #000 !important;
+        background-color: #f8f9fa !important;
+        padding: 12px !important;
+        margin-bottom: 10px !important;
+    }
+    
+    .document-notes p,
+    .document-terms p,
+    .document-notes ul,
+    .document-terms ul {
+        font-size: 10pt !important;
+        line-height: 1.4 !important;
+        color: #000 !important;
+        margin: 5px 0 !important;
+    }
+    
+    .document-notes li,
+    .document-terms li {
+        margin: 3px 0 !important;
+        font-size: 10pt !important;
+        color: #000 !important;
+    }
+    
+    .document-notes strong,
+    .document-terms strong {
+        font-weight: bold !important;
+        color: #000 !important;
+    }
+    
+    /* כותרות משנה */
+    .section-title {
+        font-size: 14pt !important;
+        font-weight: bold !important;
+        margin: 20px 0 10px 0 !important;
+        color: #000 !important;
+        border-bottom: 1px solid #000;
+        padding-bottom: 5px;
+        page-break-after: avoid;
+    }
+    
+    /* מרווחים אחידים */
+    .document-section {
+        margin-bottom: 20px !important;
+        page-break-inside: avoid;
+    }
+    
+    .document-subsection {
+        margin-bottom: 15px !important;
+    }
+    
+    /* טקסט כללי */
+    .document-text {
+        font-size: 11pt !important;
+        line-height: 1.4 !important;
+        color: #000 !important;
+    }
+    
+    .document-text-small {
+        font-size: 9pt !important;
+        line-height: 1.3 !important;
+        color: #333 !important;
+    }
+    
+    /* חתימות ואישורים */
+    .signature-section {
+        margin-top: 30px !important;
+        page-break-inside: avoid;
+        border-top: 1px solid #000;
+        padding-top: 20px;
+    }
+    
+    .signature-box {
+        width: 45% !important;
+        float: right !important;
+        margin: 0 2.5% !important;
+        text-align: center !important;
+        border: 1px solid #000 !important;
+        padding: 15px !important;
+        min-height: 60px !important;
+    }
+    
+    .signature-title {
+        font-size: 12pt !important;
+        font-weight: bold !important;
+        margin-bottom: 20px !important;
+        color: #000 !important;
+    }
+    
+    /* תאריכים וזמנים */
+    .date-section {
+        font-size: 11pt !important;
+        color: #000 !important;
+        text-align: left !important;
+        margin: 10px 0 !important;
+    }
+    
+    /* סטטוס מסמך */
+    .document-status {
+        font-size: 12pt !important;
+        font-weight: bold !important;
+        padding: 5px 10px !important;
+        border: 2px solid #000 !important;
+        background-color: white !important;
+        color: #000 !important;
+        text-align: center !important;
+        margin: 10px 0 !important;
+    }
+    
+    /* רווח בין דפים */
+    .page-break {
+        page-break-before: always !important;
+    }
+    
+    .page-break-avoid {
+        page-break-inside: avoid !important;
+    }
+    
+    /* אייקונים - הסרה בהדפסה */
+    .fas, .fa, .icon {
+        display: none !important;
+    }
+    
+    /* לינקים */
+    a {
+        color: #000 !important;
+        text-decoration: underline !important;
+    }
+    
+    /* תיקוני RTL */
+    .rtl-fix {
+        direction: rtl !important;
+        text-align: right !important;
+    }
+    
+    /* הדגשות מיוחדות */
+    .print-highlight {
+        background-color: #ffffcc !important;
+        border: 1px solid #000 !important;
+        padding: 5px !important;
+        font-weight: bold !important;
+    }
+    
+    .print-important {
+        font-weight: bold !important;
+        font-size: 12pt !important;
+        color: #000 !important;
+    }
+}
+
+/* עזרה לזיהוי מחלקות בתבניות */
+.print-document-header { /* השתמש עבור כותרת המסמך */ }
+.print-company-customer { /* השתמש עבור פרטי חברה ולקוח */ }
+.print-items-table { /* השתמש עבור טבלת פריטים */ }
+.print-total-section { /* השתמש עבור סיכום סכומים */ }
+.print-notes-section { /* השתמש עבור הערות */ }
+.print-terms-section { /* השתמש עבור תנאים */ }
+.print-signature-section { /* השתמש עבור חתימות */ }

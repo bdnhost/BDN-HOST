@@ -6,6 +6,7 @@
     <title>חשבונית {{ invoice.invoice_number }}</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/print-standard.css') }}" rel="stylesheet">
     <style>
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -72,7 +73,7 @@
     <div class="container-fluid">
         <div class="invoice-container">
             <!-- סטטוס תשלום -->
-            <div class="payment-status no-print">
+            <div class="payment-status no-print print-hide">
                 {% if invoice.payment_status == 'paid' %}
                 <span class="badge bg-success fs-6">
                     <i class="fas fa-check-circle"></i> שולם
@@ -93,16 +94,16 @@
             </div>
 
             <!-- כותרת החשבונית -->
-            <div class="invoice-header">
+            <div class="invoice-header document-header print-document-header">
                 <div class="row">
                     <div class="col-md-6">
                         <h2><i class="fas fa-file-invoice"></i> חשבונית</h2>
-                        <p class="mb-0 fs-4"><strong>{{ invoice.invoice_number }}</strong></p>
+                        <p class="mb-0 fs-4 document-details"><strong>{{ invoice.invoice_number }}</strong></p>
                     </div>
                     <div class="col-md-6 text-end">
                         <h4>{{ invoice.title }}</h4>
-                        <p class="mb-0">תאריך: {{ invoice.invoice_date.strftime('%d/%m/%Y') if invoice.invoice_date else '' }}</p>
-                        <p class="mb-0">תאריך תשלום: {{ invoice.due_date.strftime('%d/%m/%Y') if invoice.due_date else '' }}</p>
+                        <p class="mb-0 date-section">תאריך: {{ invoice.invoice_date.strftime('%d/%m/%Y') if invoice.invoice_date else '' }}</p>
+                        <p class="mb-0 date-section">תאריך תשלום: {{ invoice.due_date.strftime('%d/%m/%Y') if invoice.due_date else '' }}</p>
                     </div>
                 </div>
             </div>
@@ -117,41 +118,43 @@
                 {% endif %}
 
                 <!-- פרטי לקוח -->
-                <div class="row mb-4">
-                    <div class="col-md-6">
-                        <h5><i class="fas fa-user"></i> פרטי לקוח</h5>
-                        <div class="card">
-                            <div class="card-body">
-                                <h6>{{ invoice.customer.name if invoice.customer else 'לא מוגדר' }}</h6>
-                                {% if invoice.customer %}
-                                {% if invoice.customer.email %}
-                                <p class="mb-1"><i class="fas fa-envelope"></i> {{ invoice.customer.email }}</p>
-                                {% endif %}
-                                {% if invoice.customer.phone_number %}
-                                <p class="mb-1"><i class="fas fa-phone"></i> {{ invoice.customer.phone_number }}</p>
-                                {% endif %}
-                                {% if invoice.customer.address %}
-                                <p class="mb-0"><i class="fas fa-map-marker-alt"></i> {{ invoice.customer.address }}</p>
-                                {% endif %}
-                                {% endif %}
+                <div class="company-customer-section print-company-customer document-section">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5 class="section-title"><i class="fas fa-building"></i> פרטי עסק</h5>
+                            <div class="card content-box">
+                                <div class="card-body">
+                                    {% if invoice.business_category == 'web_development' %}
+                                    <h6 class="info-item">BDNHOST - פיתוח אתרים ובינה מלאכותית</h6>
+                                    {% elif invoice.business_category == 'real_estate' %}
+                                    <h6 class="info-item">נדל"ן בכפר - שירותי נדל"ן</h6>
+                                    {% elif invoice.business_category == 'education' %}
+                                    <h6 class="info-item">הדרכות BDNHOST - הדרכות והכשרות</h6>
+                                    {% else %}
+                                    <h6 class="info-item">SMS4BIZZ - שירותים עסקיים</h6>
+                                    {% endif %}
+                                    <p class="mb-1 info-item"><i class="fas fa-phone"></i> 0532-062-346</p>
+                                    <p class="mb-0 info-item"><i class="fas fa-envelope"></i> info@sms4bizz.top</p>
+                                </div>
                             </div>
                         </div>
-                    </div>
-                    <div class="col-md-6">
-                        <h5><i class="fas fa-building"></i> פרטי עסק</h5>
-                        <div class="card">
-                            <div class="card-body">
-                                {% if invoice.business_category == 'web_development' %}
-                                <h6>BDNHOST - פיתוח אתרים ובינה מלאכותית</h6>
-                                {% elif invoice.business_category == 'real_estate' %}
-                                <h6>נדל"ן בכפר - שירותי נדל"ן</h6>
-                                {% elif invoice.business_category == 'education' %}
-                                <h6>הדרכות BDNHOST - הדרכות והכשרות</h6>
-                                {% else %}
-                                <h6>SMS4BIZZ - שירותים עסקיים</h6>
-                                {% endif %}
-                                <p class="mb-1"><i class="fas fa-phone"></i> 0532-062-346</p>
-                                <p class="mb-0"><i class="fas fa-envelope"></i> info@sms4bizz.top</p>
+                        <div class="col-md-6">
+                            <h5 class="section-title"><i class="fas fa-user"></i> פרטי לקוח</h5>
+                            <div class="card content-box">
+                                <div class="card-body">
+                                    <h6 class="info-item">{{ invoice.customer.name if invoice.customer else 'לא מוגדר' }}</h6>
+                                    {% if invoice.customer %}
+                                    {% if invoice.customer.email %}
+                                    <p class="mb-1 info-item"><i class="fas fa-envelope"></i> {{ invoice.customer.email }}</p>
+                                    {% endif %}
+                                    {% if invoice.customer.phone_number %}
+                                    <p class="mb-1 info-item"><i class="fas fa-phone"></i> {{ invoice.customer.phone_number }}</p>
+                                    {% endif %}
+                                    {% if invoice.customer.address %}
+                                    <p class="mb-0 info-item"><i class="fas fa-map-marker-alt"></i> {{ invoice.customer.address }}</p>
+                                    {% endif %}
+                                    {% endif %}
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -159,26 +162,29 @@
 
                 <!-- תיאור -->
                 {% if invoice.description %}
-                <div class="mb-4">
-                    <h5><i class="fas fa-info-circle"></i> תיאור</h5>
-                    <p>{{ invoice.description }}</p>
+                <div class="document-notes print-notes-section document-section">
+                    <h5 class="section-title"><i class="fas fa-info-circle"></i> תיאור</h5>
+                    <div class="content-box">
+                        <p class="document-text">{{ invoice.description }}</p>
+                    </div>
                 </div>
                 {% endif %}
 
                 <!-- פריטי החשבונית -->
-                <h5><i class="fas fa-list"></i> פרטי החשבונית</h5>
-                <div class="table-responsive">
-                    <table class="table table-invoice table-striped">
-                        <thead>
-                            <tr>
-                                <th>תיאור</th>
-                                <th class="text-center">כמות</th>
-                                <th class="text-center">מחיר יחידה</th>
-                                <th class="text-center">הנחה</th>
-                                <th class="text-center">סה"כ</th>
-                            </tr>
-                        </thead>
-                        <tbody>
+                <div class="print-items-table document-section">
+                    <h5 class="section-title"><i class="fas fa-list"></i> פריטי החשבונית</h5>
+                    <div class="table-responsive">
+                        <table class="table table-invoice table-striped document-table">
+                            <thead>
+                                <tr>
+                                    <th>תיאור</th>
+                                    <th class="text-center">כמות</th>
+                                    <th class="text-center">מחיר יחידה</th>
+                                    <th class="text-center">הנחה</th>
+                                    <th class="text-center">סה"כ</th>
+                                </tr>
+                            </thead>
+                            <tbody>
                             {% for item in invoice.items %}
                             <tr>
                                 <td>
@@ -199,46 +205,50 @@
                                 <td class="text-center"><strong>{{ "{:,.0f}".format(item.item_total) }} ₪</strong></td>
                             </tr>
                             {% endfor %}
-                        </tbody>
-                    </table>
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
 
                 <!-- סיכום כספי -->
-                <div class="row">
-                    <div class="col-md-6 offset-md-6">
-                        <div class="total-section">
-                            <table class="table table-sm mb-0">
-                                <tr>
-                                    <td><strong>סכום ביניים:</strong></td>
-                                    <td class="text-end"><strong>{{ "{:,.0f}".format(invoice.subtotal) }} ₪</strong></td>
-                                </tr>
-                                {% if invoice.discount_amount > 0 %}
-                                <tr>
-                                    <td>הנחה:</td>
-                                    <td class="text-end text-success">-{{ "{:,.0f}".format(invoice.discount_amount) }} ₪</td>
-                                </tr>
-                                {% endif %}
-                                <tr>
-                                    <td>מע"מ ({{ invoice.tax_rate|int }}%):</td>
-                                    <td class="text-end">{{ "{:,.0f}".format(invoice.tax_amount) }} ₪</td>
-                                </tr>
-                                <tr class="table-dark">
-                                    <td><strong>סה"כ לתשלום:</strong></td>
-                                    <td class="text-end"><strong>{{ "{:,.0f}".format(invoice.total) }} ₪</strong></td>
-                                </tr>
-                                {% if invoice.amount_paid > 0 %}
-                                <tr class="table-success">
-                                    <td>שולם:</td>
-                                    <td class="text-end">{{ "{:,.0f}".format(invoice.amount_paid) }} ₪</td>
-                                </tr>
-                                {% endif %}
-                                {% if invoice.amount_outstanding > 0 %}
-                                <tr class="table-warning">
-                                    <td><strong>יתרה לתשלום:</strong></td>
-                                    <td class="text-end"><strong>{{ "{:,.0f}".format(invoice.amount_outstanding) }} ₪</strong></td>
-                                </tr>
-                                {% endif %}
-                            </table>
+                <div class="document-total print-total-section document-section">
+                    <h5 class="section-title"><i class="fas fa-calculator"></i> סיכום כספי</h5>
+                    <div class="row">
+                        <div class="col-md-6 offset-md-6">
+                            <div class="content-box">
+                                <table class="table table-sm mb-0">
+                                    <tr>
+                                        <td class="document-text"><strong>סכום ביניים:</strong></td>
+                                        <td class="text-end document-text"><strong>{{ "{:,.0f}".format(invoice.subtotal) }} ₪</strong></td>
+                                    </tr>
+                                    {% if invoice.discount_amount > 0 %}
+                                    <tr>
+                                        <td class="document-text">הנחה:</td>
+                                        <td class="text-end text-success document-text">-{{ "{:,.0f}".format(invoice.discount_amount) }} ₪</td>
+                                    </tr>
+                                    {% endif %}
+                                    <tr>
+                                        <td class="document-text">מע"מ ({{ invoice.tax_rate|int }}%):</td>
+                                        <td class="text-end document-text">{{ "{:,.0f}".format(invoice.tax_amount) }} ₪</td>
+                                    </tr>
+                                    <tr class="table-dark">
+                                        <td class="print-important"><strong>סה"כ לתשלום:</strong></td>
+                                        <td class="text-end print-important"><strong>{{ "{:,.0f}".format(invoice.total) }} ₪</strong></td>
+                                    </tr>
+                                    {% if invoice.amount_paid > 0 %}
+                                    <tr class="table-success">
+                                        <td class="document-text">שולם:</td>
+                                        <td class="text-end document-text">{{ "{:,.0f}".format(invoice.amount_paid) }} ₪</td>
+                                    </tr>
+                                    {% endif %}
+                                    {% if invoice.amount_outstanding > 0 %}
+                                    <tr class="table-warning">
+                                        <td class="print-important"><strong>יתרה לתשלום:</strong></td>
+                                        <td class="text-end print-important"><strong>{{ "{:,.0f}".format(invoice.amount_outstanding) }} ₪</strong></td>
+                                    </tr>
+                                    {% endif %}
+                                </table>
+                            </div>
                         </div>
                     </div>
                 </div>

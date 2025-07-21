@@ -537,38 +537,56 @@ brand_code_map = {
 
 This enhancement transforms the system from single-brand (SMS4BIZZ) to a true multi-brand platform where each business category displays appropriate professional branding throughout the customer journey.
 
-## Quote Print Enhancement (Added 2025-07-21)
+## Comprehensive Print Standards System (Added 2025-07-21)
 
 ### Problem Resolved
-Enhanced the print functionality for quote viewing to include all fields including terms, conditions, and notes for complete quote printouts.
+Created a unified printing standard system that ensures consistent, professional formatting across all printable documents (quotes, orders, invoices) with proper Hebrew RTL layout and standardized styling.
 
 ### Solution Implemented
-1. **Enhanced Print CSS Styles**: Updated print media queries in `templates/quote_view.html` to:
-   - Display all alert sections (notes, terms, conditions) in print mode
-   - Apply proper styling to alert boxes with borders and backgrounds for print
-   - Include quote-notes and terms-conditions sections with page-break avoidance
-   - Style headers, paragraphs, and lists with appropriate print fonts and sizes
+1. **Unified Print CSS Framework**: Created `static/css/print-standard.css` with:
+   - Document header styling with consistent branding
+   - Company/customer section layouts with side-by-side alignment
+   - Standardized table formatting for all document types
+   - Professional total sections with proper highlighting
+   - Notes and terms sections with consistent styling
+   - Signature sections for formal documentation
+   - Complete Hebrew RTL support
 
-2. **Complete Content Display**: Ensured all quote components are visible in print:
-   - Quote notes and descriptions from `quote.notes` and `quote.description` fields
-   - Brand-specific payment terms from `brand.payment_terms`
-   - General terms and conditions with execution terms
-   - Custom quote terms from `quote.content.terms` and `quote.terms` fields
-   - Tax information and validity periods
+2. **Standardized CSS Classes**:
+   - `.document-header` / `.print-document-header` - Document headers
+   - `.company-customer-section` / `.print-company-customer` - Company/customer info
+   - `.print-items-table` / `.document-table` - Item tables
+   - `.document-total` / `.print-total-section` - Financial summaries
+   - `.document-notes` / `.print-notes-section` - Notes sections
+   - `.document-terms` / `.print-terms-section` - Terms sections
+   - `.print-hide` - Elements hidden in print mode
 
-3. **Print Layout Optimization**:
-   - Hidden action buttons, modals, and loading elements from print
-   - Applied proper page-break-inside: avoid for content sections
-   - Set appropriate font sizes (10pt-18pt) for print readability
-   - Ensured RTL (right-to-left) layout support for Hebrew text
+3. **Updated Templates**:
+   - **Quote Template** (`templates/quote_view.html`): Fully integrated with print standards
+   - **Invoice Template** (`templates/invoices/view.html`): Enhanced with standardized classes
+   - **Order Template** (`templates/view_order.html`): Updated for consistent print layout
+
+4. **Documentation**: Created `templates/print_standards_usage.md` with:
+   - Complete usage examples for all CSS classes
+   - Implementation guidelines
+   - Helper classes reference
+   - Design principles and RTL considerations
+
+### Technical Features
+- **Consistent Typography**: Standardized font sizes (9pt-24pt) for different elements
+- **Professional Layout**: Proper spacing, borders, and alignment for business documents
+- **Print Optimization**: Page break controls and element hiding for clean printouts
+- **RTL Support**: Complete right-to-left layout support for Hebrew content
+- **Responsive Design**: Works across different print page sizes
 
 ### Impact
-- **Complete Quote Documentation**: All quote information now prints including terms and notes
-- **Professional Print Layout**: Clean, well-formatted printouts with proper Hebrew typography
-- **Comprehensive Information**: No missing details in printed quotes for customer records
-- **Brand Consistency**: Print layout maintains brand styling and company information
+- **Unified Standards**: All document types now follow the same professional print format
+- **Brand Consistency**: Consistent appearance across quotes, orders, and invoices
+- **Professional Quality**: Business-grade printouts suitable for customer documentation
+- **Maintenance Efficiency**: Single CSS file manages all print styling
+- **Developer Experience**: Clear documentation and reusable classes for future templates
 
-This enhancement ensures that printed quotes contain all necessary information for customer records and legal documentation requirements.
+This comprehensive system ensures that all printed documents maintain professional standards and consistent branding while supporting Hebrew RTL layout requirements.
 
 ## Duplicate Message Sending Fix (Added 2025-07-17)
 
