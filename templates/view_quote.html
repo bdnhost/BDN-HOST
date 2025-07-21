@@ -217,65 +217,37 @@
 <body>
     <div class="quote-container">
         <div class="quote-header">
-            {% if quote.brand and quote.brand.logo_url %}
-            <img src="{{ quote.brand.logo_url }}" alt="לוגו {{ quote.brand.name }}" class="brand-logo">
-            {% endif %}
+
             
             <div class="brand-info">
-                <div class="company-name">{{ quote.brand.company_name or quote.brand.name or 'SMS AI Dashboard' }}</div>
-                {% if quote.brand and quote.brand.slogan %}
-                <div class="company-slogan">{{ quote.brand.slogan }}</div>
-                {% endif %}
+                <div class="company-name">SMS AI Dashboard</div>
+
             </div>
             
-            <div class="quote-id">מספר הצעה: {{ quote.quote_id }}</div>
-            <div class="quote-status">סטטוס: {{ quote.get_status_display() }}</div>
+            <div class="quote-id">מספר הצעה: {{ quote.quote_number or quote.id }}</div>
+            <div class="quote-status">סטטוס: {{ quote.status }}</div>
         </div>
         
         <div class="quote-content">
             <!-- פרטי החברה -->
-            {% if quote.brand %}
             <div class="company-details">
                 <h3>פרטי החברה</h3>
                 <div class="row">
                     <div class="col-md-6">
-                        <p><strong>שם החברה:</strong> {{ quote.brand.company_name or quote.brand.name }}</p>
-                        {% if quote.brand.company_registration_number %}
-                        <p><strong>מספר רישום:</strong> {{ quote.brand.company_registration_number }}</p>
-                        {% endif %}
-                        {% if quote.brand.tax_id %}
-                        <p><strong>מספר עוסק:</strong> {{ quote.brand.tax_id }}</p>
-                        {% endif %}
-                        {% if quote.brand.get_full_address() %}
-                        <p><strong>כתובת:</strong> {{ quote.brand.get_full_address() }}</p>
-                        {% endif %}
+                        <p><strong>שם החברה:</strong> SMS AI Dashboard</p>
+                        <p><strong>כתובת:</strong> ישראל</p>
                     </div>
                     <div class="col-md-6">
                         <div class="contact-info">
                             <h4>יצירת קשר</h4>
-                            {% if quote.brand.contact_phone %}
                             <div class="contact-item">
                                 <span class="contact-icon">📞</span>
-                                <span>{{ quote.brand.contact_phone }}</span>
+                                <span>053-206-2346</span>
                             </div>
-                            {% endif %}
-                            {% if quote.brand.contact_email %}
-                            <div class="contact-item">
-                                <span class="contact-icon">✉️</span>
-                                <span>{{ quote.brand.contact_email }}</span>
-                            </div>
-                            {% endif %}
-                            {% if quote.brand.website_url %}
-                            <div class="contact-item">
-                                <span class="contact-icon">🌐</span>
-                                <span><a href="{{ quote.brand.website_url }}" target="_blank">{{ quote.brand.website_url }}</a></span>
-                            </div>
-                            {% endif %}
                         </div>
                     </div>
                 </div>
             </div>
-            {% endif %}
             
             <!-- פרטי הלקוח -->
             <div class="client-details">
