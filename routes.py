@@ -2983,9 +2983,18 @@ def register_routes(app):
         
         # Get brand information dynamically for manual quotes
         brand = None
-        # Check if quote has business_category and map to brand
+        # Check if quote has business_category and map to brand code
         if hasattr(quote, 'business_category') and quote.business_category:
-            brand = Brand.query.filter_by(business_category=quote.business_category, is_active=True).first()
+            # Map business category to brand code
+            brand_code_map = {
+                'web_development': 'bdnhost',
+                'education': 'education', 
+                'training': 'education',
+                'real_estate': 'real_estate'
+            }
+            brand_code = brand_code_map.get(quote.business_category)
+            if brand_code:
+                brand = Brand.query.filter_by(code=brand_code, is_active=True).first()
         
         # If no brand found, get default brand (first active brand)
         if not brand:
@@ -3042,9 +3051,18 @@ def register_routes(app):
         
         # Get brand information dynamically for admin quotes
         brand = None
-        # Check if quote has business_category and map to brand
+        # Check if quote has business_category and map to brand code
         if hasattr(quote, 'business_category') and quote.business_category:
-            brand = Brand.query.filter_by(business_category=quote.business_category, is_active=True).first()
+            # Map business category to brand code
+            brand_code_map = {
+                'web_development': 'bdnhost',
+                'education': 'education', 
+                'training': 'education',
+                'real_estate': 'real_estate'
+            }
+            brand_code = brand_code_map.get(quote.business_category)
+            if brand_code:
+                brand = Brand.query.filter_by(code=brand_code, is_active=True).first()
         
         # If no brand found, get default brand (first active brand)
         if not brand:
@@ -3378,9 +3396,18 @@ def register_routes(app):
             
             # Get brand information dynamically for SMS
             brand = None
-            # Check if quote has business_category and map to brand
+            # Check if quote has business_category and map to brand code
             if hasattr(quote, 'business_category') and quote.business_category:
-                brand = Brand.query.filter_by(business_category=quote.business_category, is_active=True).first()
+                # Map business category to brand code
+                brand_code_map = {
+                    'web_development': 'bdnhost',
+                    'education': 'education', 
+                    'training': 'education',
+                    'real_estate': 'real_estate'
+                }
+                brand_code = brand_code_map.get(quote.business_category)
+                if brand_code:
+                    brand = Brand.query.filter_by(code=brand_code, is_active=True).first()
             
             # If no brand found, get default brand (first active brand)
             if not brand:
