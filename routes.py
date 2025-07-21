@@ -3035,6 +3035,94 @@ def register_routes(app):
                     logger.error(f"Error parsing PriceQuote content: {e}")
             
         customer = get_customer_by_id(quote.customer_id)
+        
+        # Convert manual quote to PriceQuote format for unified display
+        if not price_quote and quote_items:
+            # Create a unified format that matches PriceQuote structure
+            content = {
+                'items': [],
+                'subtotal': 0,
+                'discount': quote.discount_amount or 0,
+                'tax_rate': 17.0,
+                'tax_amount': quote.tax_amount or 0,
+                'total': quote.total or 0,
+                'currency': 'ILS',
+                'valid_until': quote.valid_until.isoformat() if quote.valid_until else None,
+                'terms': quote.terms_conditions or '',
+                'business_info': {
+                    'phone': '054-4995151',
+                    'description': 'שירותי עסק מקצועיים'
+                },
+                'special_notes': quote.notes or ''
+            }
+            
+            # Add items to content
+            subtotal = 0
+            for item in quote_items:
+                item_data = {
+                    'name': item.name or item.description,
+                    'description': item.description,
+                    'quantity': item.quantity or 1,
+                    'unit_price': item.unit_price or 0,
+                    'total_price': (item.unit_price or 0) * (item.quantity or 1)
+                }
+                content['items'].append(item_data)
+                subtotal += item_data['total_price']
+            
+            content['subtotal'] = subtotal
+            
+            # Create a mock PriceQuote object for unified display
+            mock_price_quote = type('MockPriceQuote', (), {
+                'quote_id': quote.quote_number,
+                'content': content,
+                'total_amount': quote.total or subtotal * 1.17,
+                'business_category': quote.business_category or 'general',
+                'status': 'viewed',
+                'valid_until': quote.valid_until,
+                'created_at': quote.created_at,
+                'get_status_display': lambda: 'נצפתה',
+                'is_expired': lambda: False
+            })()
+            
+            # Prepare customer info for template
+            customer_info = {
+                'name': customer.name if customer else 'לקוח',
+                'company': customer.company_name if customer else None,
+                'phone': customer.phone if customer else None
+            }
+            
+            # Prepare brand info based on business category
+            brand_info = {
+                'name': 'BDNHOST',
+                'description': 'שירותי עסק מקצועיים',
+                'logo_url': None,
+                'company_name': 'BDNHOST',
+                'slogan': 'פתרונות דיגיטליים מקצועיים',
+                'about_text': 'מתמחים בפתרונות דיגיטליים ובינה מלאכותית',
+                'primary_color': '#007bff',
+                'secondary_color': '#0056b3',
+                'contact_email': 'info@bdnhost.net',
+                'contact_phone': '054-4995151',
+                'website_url': 'https://bdnhost.net'
+            }
+            
+            # Use the unified quote_view.html template
+            return render_template('quote_view.html', 
+                                 quote=mock_price_quote, 
+                                 customer=customer_info, 
+                                 brand=brand_info,
+                                 quote_items=content['items'],
+                                 is_manual=True)
+        
+        # For auto-generated quotes, use existing logic
+        if price_quote:
+            return render_template('quote_view.html', 
+                                 quote=price_quote, 
+                                 customer=customer, 
+                                 quote_items=quote_items,
+                                 is_manual=False)
+        
+        # Fallback to old template for legacy cases
         return render_template('view_quote.html', quote=quote, customer=customer, quote_items=quote_items, price_quote=price_quote, timedelta=timedelta)
         
     @app.route('/quote/<int:quote_id>/edit', methods=['GET', 'POST'])
