@@ -948,8 +948,8 @@ class QuoteItem(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     quote_id = db.Column(db.Integer, db.ForeignKey('quote.id'), nullable=False)
     product_id = db.Column(db.Integer, db.ForeignKey('product.id'))
-    name = db.Column(db.String(200), nullable=False)  # Add name field
-    description = db.Column(db.String(200), nullable=False)
+    name = db.Column(db.String(200), nullable=True)  # Add name field - nullable for backwards compatibility
+    description = db.Column(db.String(200), nullable=True)  # Make nullable for backwards compatibility
     quantity = db.Column(db.Float, default=1.0)
     unit_price = db.Column(db.Float, default=0.0)
     discount_percentage = db.Column(db.Float, default=0.0)

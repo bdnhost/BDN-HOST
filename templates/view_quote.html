@@ -366,7 +366,7 @@
                             <td>{{ item.description or 'תיאור שירות' }}</td>
                             <td>{{ item.quantity or 1 }}</td>
                             <td>{{ "{:,.0f}".format(item.unit_price or 0) }} ₪</td>
-                            <td>{{ "{:,.0f}".format(item.total_price or (item.unit_price or 0) * (item.quantity or 1)) }} ₪</td>
+                            <td>{{ "{:,.0f}".format((item.unit_price or 0) * (item.quantity or 1)) }} ₪</td>
                         </tr>
                         {% endfor %}
                     </tbody>
@@ -399,7 +399,7 @@
                 <h4 style="color: #495057; margin-bottom: 20px; text-align: center;">💰 סיכום מחירים</h4>
                 {% set subtotal = 0 %}
                 {% for item in quote_items %}
-                    {% set item_total = item.total_price if item.total_price is defined else (item.unit_price or 0) * (item.quantity or 1) %}
+                    {% set item_total = (item.unit_price or 0) * (item.quantity or 1) %}
                     {% set subtotal = subtotal + item_total %}
                 {% endfor %}
                 {% set discount_percentage = quote.discount_percentage or 0 %}
