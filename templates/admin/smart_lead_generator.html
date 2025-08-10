@@ -385,11 +385,45 @@
 </div>
 
 <script>
+// Wait for jQuery to load
+document.addEventListener('DOMContentLoaded', function() {
+    // Check if jQuery is loaded, if not use vanilla JS
+    if (typeof $ === 'undefined') {
+        console.log('jQuery not loaded, using vanilla JS');
+        initVanillaJS();
+    } else {
+        console.log('jQuery loaded, using jQuery');
+        initJQuery();
+    }
+});
+
 let selectedMethod = 'httpx';
 let discoveredLeads = [];
 
-// Method selection
-$(document).on('click', '.method-card', function() {
+function initVanillaJS() {
+    // Method selection with vanilla JS
+    document.querySelectorAll('.method-card').forEach(card => {
+        card.addEventListener('click', function() {
+            document.querySelectorAll('.method-card').forEach(c => c.classList.remove('active'));
+            this.classList.add('active');
+            selectedMethod = this.dataset.method;
+            console.log('Selected method:', selectedMethod);
+        });
+    });
+    
+    // Start button with vanilla JS
+    const startButton = document.getElementById('startIntelligentScraping');
+    if (startButton) {
+        startButton.addEventListener('click', function() {
+            console.log('Start button clicked');
+            startIntelligentScraping();
+        });
+    }
+}
+
+function initJQuery() {
+    // Method selection with jQuery
+    $(document).on('click', '.method-card', function() {
     $('.method-card').removeClass('active');
     $(this).addClass('active');
     selectedMethod = $(this).data('method');
@@ -406,16 +440,25 @@ function addSuggestion(element) {
     $(element).css('opacity', '0.6').find('small').text('נוסף לשאילתות');
 }
 
-// Start intelligent scraping
-$(document).on('click', '#startIntelligentScraping', function() {
-    console.log('Start button clicked');
+    // Start intelligent scraping with jQuery
+    $(document).on('click', '#startIntelligentScraping', function() {
+        console.log('Start button clicked');
+        startIntelligentScraping();
+    });
+}
+
+function startIntelligentScraping() {
+    console.log('Starting intelligent scraping with method:', selectedMethod);
+    
     const selectedCategories = [];
-    $('.target-categories input:checked').each(function() {
-        selectedCategories.push($(this).val());
+    // Get selected categories (works with both jQuery and vanilla JS)
+    const categoryInputs = document.querySelectorAll('.target-categories input:checked');
+    categoryInputs.forEach(input => {
+        selectedCategories.push(input.value);
     });
     
-    const additionalQueries = $('#additionalQueries').val().trim();
-    const maxResults = parseInt($('#maxResults').val()) || 25;
+    const additionalQueries = document.getElementById('additionalQueries').value.trim();
+    const maxResults = parseInt(document.getElementById('maxResults').value) || 25;
     
     if (selectedCategories.length === 0 && !additionalQueries) {
         alert('אנא בחר לפחות קטגוריה אחת או הזן שאילתות חיפוש');
@@ -449,11 +492,16 @@ $(document).on('click', '#startIntelligentScraping', function() {
     }
     
     startSmartGeneration(searchQueries, maxResults);
-});
+}
 
 function startSmartGeneration(queries, maxResults) {
+    console.log('Starting smart generation with queries:', queries);
+    
     // Show progress tracker
-    $('#progressTracker').show();
+    const progressTracker = document.getElementById('progressTracker');
+    if (progressTracker) {
+        progressTracker.style.display = 'block';
+    }
     
     // Stage 1: Building queries
     updateStage('stage1', 'active');
@@ -466,17 +514,20 @@ function startSmartGeneration(queries, maxResults) {
             updateStage('stage2', 'completed');
             updateStage('stage3', 'active');
             
-            // Start actual scraping
-            $.ajax({
-                url: '/admin/advanced-scraper/smart-ai-generator',
+            // Start actual scraping with fetch API
+            fetch('/admin/advanced-scraper/smart-ai-generator', {
                 method: 'POST',
-                contentType: 'application/json',
-                data: JSON.stringify({
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
                     search_queries: queries,
                     max_results_per_query: Math.floor(maxResults / queries.length),
                     scraping_method: selectedMethod
-                }),
-                success: function(response) {
+                })
+            })
+            .then(response => response.json())
+            .then(response => {
                     updateStage('stage3', 'completed');
                     updateStage('stage4', 'active');
                     
@@ -488,7 +539,8 @@ function startSmartGeneration(queries, maxResults) {
                         if (response.success) {
                             discoveredLeads = response.leads || [];
                             displayIntelligentResults(response);
-                            $('#generateCampaigns').show();
+                            const generateBtn = document.getElementById('generateCampaigns');
+                            if (generateBtn) generateBtn.style.display = 'block';
                             
                             setTimeout(() => {
                                 updateStage('stage5', 'completed');
@@ -496,25 +548,35 @@ function startSmartGeneration(queries, maxResults) {
                             }, 1000);
                         } else {
                             alert(`שגיאה: ${response.error || response.message}`);
+                            resetProgress();
                         }
                     }, 1500);
-                },
-                error: function(xhr, status, error) {
-                    alert(`שגיאה ביוצר הלידים החכם: ${error}`);
-                    resetProgress();
-                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert(`שגיאה ביוצר הלידים החכם: ${error.message}`);
+                resetProgress();
             });
         }, 1000);
     }, 800);
 }
 
 function updateStage(stageId, status) {
-    $(`#${stageId}`).removeClass('active completed').addClass(status);
+    const stage = document.getElementById(stageId);
+    if (stage) {
+        stage.className = stage.className.replace(/\b(active|completed)\b/g, '');
+        stage.classList.add(status);
+    }
 }
 
 function resetProgress() {
-    $('.stage').removeClass('active completed');
-    $('#progressTracker').hide();
+    document.querySelectorAll('.stage').forEach(stage => {
+        stage.classList.remove('active', 'completed');
+    });
+    const progressTracker = document.getElementById('progressTracker');
+    if (progressTracker) {
+        progressTracker.style.display = 'none';
+    }
 }
 
 function displayIntelligentResults(response) {
