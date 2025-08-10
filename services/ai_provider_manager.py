@@ -154,72 +154,188 @@ class AIProviderManager:
         logger.info(f"OpenRouter provider initialized (enabled: {bool(openrouter_key)})")
     
     def _get_openrouter_models(self) -> List[ModelConfig]:
-        """רשימת מודלים זמינים ב-OpenRouter"""
+        """רשימת מודלים מקיפה זמינים ב-OpenRouter"""
         return [
-            # Claude Models
+            # Claude Models - הטובים ביותר לעברית וניתוח
             ModelConfig(
                 provider=ProviderType.OPENROUTER,
                 model_id="anthropic/claude-3.5-sonnet",
-                display_name="Claude 3.5 Sonnet",
+                display_name="Claude 3.5 Sonnet (מומלץ)",
                 max_tokens=8192,
                 temperature=0.3,
                 cost_per_1k_tokens=0.003,
-                strengths=["Reasoning", "Analysis", "Hebrew", "Multilingual"],
+                strengths=["Reasoning", "Analysis", "Hebrew", "Professional", "Best Quality"],
+                best_for_tasks=[TaskType.MESSAGE_ANALYSIS, TaskType.RESPONSE_GENERATION]
+            ),
+            ModelConfig(
+                provider=ProviderType.OPENROUTER,
+                model_id="anthropic/claude-3-opus",
+                display_name="Claude 3 Opus (פרמיום)",
+                max_tokens=8192,
+                temperature=0.3,
+                cost_per_1k_tokens=0.015,
+                strengths=["Premium Quality", "Complex Reasoning", "Hebrew", "Advanced"],
                 best_for_tasks=[TaskType.MESSAGE_ANALYSIS, TaskType.RESPONSE_GENERATION]
             ),
             ModelConfig(
                 provider=ProviderType.OPENROUTER,
                 model_id="anthropic/claude-3-haiku",
-                display_name="Claude 3 Haiku",
+                display_name="Claude 3 Haiku (מהיר)",
                 max_tokens=4096,
                 temperature=0.3,
                 cost_per_1k_tokens=0.00025,
-                strengths=["Speed", "Efficiency", "Cost-effective"],
+                strengths=["Speed", "Cost-effective", "Hebrew", "Quick Response"],
                 best_for_tasks=[TaskType.SENTIMENT_ANALYSIS, TaskType.INTENT_DETECTION]
             ),
             
-            # GPT Models
+            # OpenAI GPT Models
             ModelConfig(
                 provider=ProviderType.OPENROUTER,
                 model_id="openai/gpt-4o",
-                display_name="GPT-4o",
+                display_name="GPT-4o (אחרון)",
                 max_tokens=4096,
                 temperature=0.3,
                 cost_per_1k_tokens=0.005,
-                strengths=["Advanced Reasoning", "Multimodal", "Hebrew"],
+                strengths=["Latest", "Multimodal", "Hebrew", "Advanced Reasoning"],
                 best_for_tasks=[TaskType.MESSAGE_ANALYSIS, TaskType.BUSINESS_CLASSIFICATION]
             ),
             ModelConfig(
                 provider=ProviderType.OPENROUTER,
+                model_id="openai/gpt-4-turbo",
+                display_name="GPT-4 Turbo",
+                max_tokens=4096,
+                temperature=0.3,
+                cost_per_1k_tokens=0.01,
+                strengths=["Reasoning", "Code", "Creative", "Hebrew"],
+                best_for_tasks=[TaskType.MESSAGE_ANALYSIS, TaskType.RESPONSE_GENERATION]
+            ),
+            ModelConfig(
+                provider=ProviderType.OPENROUTER,
                 model_id="openai/gpt-4o-mini",
-                display_name="GPT-4o Mini",
+                display_name="GPT-4o Mini (מהיר)",
                 max_tokens=4096,
                 temperature=0.3,
                 cost_per_1k_tokens=0.00015,
-                strengths=["Speed", "Cost-effective", "Hebrew"],
+                strengths=["Speed", "Cost-effective", "Hebrew", "Balanced"],
                 best_for_tasks=[TaskType.SENTIMENT_ANALYSIS, TaskType.INTENT_DETECTION]
             ),
-            
-            # Specialized Models
             ModelConfig(
                 provider=ProviderType.OPENROUTER,
-                model_id="meta-llama/llama-3.1-8b-instruct",
-                display_name="Llama 3.1 8B",
-                max_tokens=2048,
+                model_id="openai/gpt-3.5-turbo",
+                display_name="GPT-3.5 Turbo (חסכוני)",
+                max_tokens=4096,
                 temperature=0.3,
-                cost_per_1k_tokens=0.0001,
-                strengths=["Speed", "Open Source", "Cost-effective"],
-                best_for_tasks=[TaskType.SENTIMENT_ANALYSIS]
+                cost_per_1k_tokens=0.0015,
+                strengths=["Cost-effective", "Speed", "General Purpose", "Reliable"],
+                best_for_tasks=[TaskType.SENTIMENT_ANALYSIS, TaskType.BUSINESS_CLASSIFICATION]
             ),
+            
+            # Google Gemini Models
             ModelConfig(
                 provider=ProviderType.OPENROUTER,
                 model_id="google/gemini-pro-1.5",
                 display_name="Gemini Pro 1.5",
                 max_tokens=8192,
                 temperature=0.3,
-                cost_per_1k_tokens=0.002,
-                strengths=["Multilingual", "Large Context", "Analysis"],
+                cost_per_1k_tokens=0.00125,
+                strengths=["Large Context", "Multilingual", "Analysis", "Cost-effective"],
+                best_for_tasks=[TaskType.MESSAGE_ANALYSIS, TaskType.BUSINESS_CLASSIFICATION]
+            ),
+            ModelConfig(
+                provider=ProviderType.OPENROUTER,
+                model_id="google/gemini-flash-1.5",
+                display_name="Gemini Flash 1.5 (אולטרא מהיר)",
+                max_tokens=8192,
+                temperature=0.3,
+                cost_per_1k_tokens=0.000075,
+                strengths=["Ultra Speed", "Very Cost-effective", "Multilingual", "Real-time"],
+                best_for_tasks=[TaskType.SENTIMENT_ANALYSIS, TaskType.INTENT_DETECTION]
+            ),
+            
+            # Meta Llama Models
+            ModelConfig(
+                provider=ProviderType.OPENROUTER,
+                model_id="meta-llama/llama-3.1-405b-instruct",
+                display_name="Llama 3.1 405B (הגדול ביותר)",
+                max_tokens=4096,
+                temperature=0.3,
+                cost_per_1k_tokens=0.005,
+                strengths=["Largest Model", "Open Source", "Complex Reasoning", "Advanced"],
                 best_for_tasks=[TaskType.MESSAGE_ANALYSIS, TaskType.RESPONSE_GENERATION]
+            ),
+            ModelConfig(
+                provider=ProviderType.OPENROUTER,
+                model_id="meta-llama/llama-3.1-70b-instruct",
+                display_name="Llama 3.1 70B (מאוזן)",
+                max_tokens=4096,
+                temperature=0.3,
+                cost_per_1k_tokens=0.0009,
+                strengths=["Open Source", "Balanced", "Cost-effective", "Good Performance"],
+                best_for_tasks=[TaskType.MESSAGE_ANALYSIS, TaskType.BUSINESS_CLASSIFICATION]
+            ),
+            ModelConfig(
+                provider=ProviderType.OPENROUTER,
+                model_id="meta-llama/llama-3.1-8b-instruct",
+                display_name="Llama 3.1 8B (קל ומהיר)",
+                max_tokens=4096,
+                temperature=0.3,
+                cost_per_1k_tokens=0.00007,
+                strengths=["Very Fast", "Very Cost-effective", "Open Source", "Lightweight"],
+                best_for_tasks=[TaskType.SENTIMENT_ANALYSIS, TaskType.INTENT_DETECTION]
+            ),
+            
+            # Mistral Models (אירופיים)
+            ModelConfig(
+                provider=ProviderType.OPENROUTER,
+                model_id="mistralai/mistral-large-2407",
+                display_name="Mistral Large 2407",
+                max_tokens=4096,
+                temperature=0.3,
+                cost_per_1k_tokens=0.004,
+                strengths=["European", "Professional", "Code", "Reasoning"],
+                best_for_tasks=[TaskType.MESSAGE_ANALYSIS, TaskType.RESPONSE_GENERATION]
+            ),
+            ModelConfig(
+                provider=ProviderType.OPENROUTER,
+                model_id="mistralai/mistral-nemo",
+                display_name="Mistral Nemo 12B (חסכוני)",
+                max_tokens=4096,
+                temperature=0.3,
+                cost_per_1k_tokens=0.0003,
+                strengths=["Cost-effective", "European", "Fast", "Code"],
+                best_for_tasks=[TaskType.BUSINESS_CLASSIFICATION, TaskType.SENTIMENT_ANALYSIS]
+            ),
+            
+            # מודלים מיוחדים
+            ModelConfig(
+                provider=ProviderType.OPENROUTER,
+                model_id="perplexity/llama-3.1-sonar-huge-128k-online",
+                display_name="Perplexity Sonar (מחובר לאינטרנט)",
+                max_tokens=4096,
+                temperature=0.3,
+                cost_per_1k_tokens=0.005,
+                strengths=["Real-time Info", "Search", "Current Events", "Large Context"],
+                best_for_tasks=[TaskType.MESSAGE_ANALYSIS, TaskType.BUSINESS_CLASSIFICATION]
+            ),
+            ModelConfig(
+                provider=ProviderType.OPENROUTER,
+                model_id="qwen/qwen-2.5-72b-instruct",
+                display_name="Qwen 2.5 72B (רב-לשוני)",
+                max_tokens=4096,
+                temperature=0.3,
+                cost_per_1k_tokens=0.0009,
+                strengths=["Multilingual", "Asian Languages", "Recent", "Cost-effective"],
+                best_for_tasks=[TaskType.MESSAGE_ANALYSIS, TaskType.SENTIMENT_ANALYSIS]
+            ),
+            ModelConfig(
+                provider=ProviderType.OPENROUTER,
+                model_id="deepseek/deepseek-chat",
+                display_name="DeepSeek Chat (דרך OpenRouter)",
+                max_tokens=4096,
+                temperature=0.3,
+                cost_per_1k_tokens=0.00014,
+                strengths=["Very Cost-effective", "Hebrew", "Fast", "Alternative Access"],
+                best_for_tasks=[TaskType.SENTIMENT_ANALYSIS, TaskType.BUSINESS_CLASSIFICATION]
             )
         ]
     

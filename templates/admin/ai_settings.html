@@ -734,18 +734,6 @@ function configureApiKey(providerName) {
     
     // Show modal
     $('#apiKeyModal').modal('show');
-    
-    // Set modal title based on provider
-    const modalTitle = document.querySelector('#apiKeyModal .modal-title');
-    if (modalTitle) {
-        modalTitle.textContent = `הגדרת מפתח API עבור ${providerName === 'openrouter' ? 'OpenRouter' : 'DeepSeek'}`;
-    }
-    
-    // Set provider name in hidden field
-    document.getElementById('provider-name').value = providerName;
-    
-    // Show modal
-    $('#apiKeyModal').modal('show');
 }
 
 function saveApiKey() {
