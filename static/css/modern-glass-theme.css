@@ -21,9 +21,9 @@ Modern Glass Morphism Theme - SMS AI Dashboard
     
     /* Glass Colors */
     --glass-white: rgba(255, 255, 255, 0.95);
-    --glass-light: rgba(255, 255, 255, 0.8);
-    --glass-medium: rgba(255, 255, 255, 0.6);
-    --glass-dark: rgba(255, 255, 255, 0.4);
+    --glass-light: rgba(255, 255, 255, 0.85);
+    --glass-medium: rgba(255, 255, 255, 0.7);
+    --glass-dark: rgba(255, 255, 255, 0.5);
     
     /* Text Colors */
     --text-primary: #1f2937;
@@ -46,11 +46,44 @@ Modern Glass Morphism Theme - SMS AI Dashboard
 /* Body and Base Layout */
 body {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
-    background: var(--primary-gradient) !important;
+    background: 
+        radial-gradient(ellipse at top left, rgba(102, 126, 234, 0.15) 0%, transparent 50%),
+        radial-gradient(ellipse at bottom right, rgba(245, 87, 108, 0.15) 0%, transparent 50%),
+        radial-gradient(ellipse at center, rgba(79, 172, 254, 0.1) 0%, transparent 50%),
+        linear-gradient(135deg, #f6f8ff 0%, #e8f4f8 50%, #f0f8ff 100%) !important;
     min-height: 100vh;
     direction: rtl;
     overflow-x: hidden;
     line-height: 1.6;
+    position: relative;
+}
+
+/* Add animated background elements */
+body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: 
+        radial-gradient(circle at 20% 50%, rgba(102, 126, 234, 0.08) 0%, transparent 25%),
+        radial-gradient(circle at 80% 20%, rgba(245, 87, 108, 0.08) 0%, transparent 25%),
+        radial-gradient(circle at 40% 80%, rgba(79, 172, 254, 0.08) 0%, transparent 25%);
+    animation: float-background 20s ease-in-out infinite;
+    pointer-events: none;
+    z-index: -1;
+}
+
+@keyframes float-background {
+    0%, 100% {
+        transform: scale(1) rotate(0deg);
+        opacity: 0.8;
+    }
+    50% {
+        transform: scale(1.1) rotate(180deg);
+        opacity: 0.6;
+    }
 }
 
 /* Hebrew Font Optimization */
