@@ -29,18 +29,39 @@ body, html, .container, .container-fluid {
     background: transparent !important;
 }
 
-/* All text elements should be properly colored */
-h1, h2, h3, h4, h5, h6, p, span, div, label {
-    color: var(--text-primary) !important;
+/* Enhanced Text Contrast for Better Readability */
+h1, h2, h3, h4, h5, h6 {
+    color: #1a202c !important;
+    font-weight: 600 !important;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.1) !important;
 }
 
-/* Links and interactive elements */
+p, span, div, label {
+    color: #2d3748 !important;
+    font-weight: 500 !important;
+}
+
+/* High Contrast Links */
 a {
-    color: #667eea !important;
+    color: #4c51bf !important;
+    font-weight: 600 !important;
+    text-decoration: none !important;
 }
 
 a:hover {
-    color: #764ba2 !important;
+    color: #2d3748 !important;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1) !important;
+}
+
+/* Metric Values - Extra High Contrast */
+.metric-value {
+    color: #1a202c !important;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1) !important;
+}
+
+.metric-label {
+    color: #4a5568 !important;
+    font-weight: 600 !important;
 }
 
 /* Form elements glass styling */
@@ -58,11 +79,14 @@ input:focus, textarea:focus, select:focus {
     background: var(--glass-white) !important;
 }
 
-/* Button glass styling */
+/* Button glass styling with High Contrast */
 .btn {
     backdrop-filter: blur(15px) !important;
     border: 2px solid rgba(255, 255, 255, 0.3) !important;
     transition: all 0.3s ease !important;
+    font-weight: 600 !important;
+    color: #1a202c !important;
+    text-shadow: 0 1px 2px rgba(255, 255, 255, 0.8) !important;
 }
 
 .btn:hover {
@@ -74,24 +98,52 @@ input:focus, textarea:focus, select:focus {
     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
     color: white !important;
     border-color: rgba(102, 126, 234, 0.5) !important;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3) !important;
+}
+
+.btn-primary:hover {
+    box-shadow: 
+        var(--shadow-glass),
+        0 0 25px rgba(102, 126, 234, 0.5) !important;
 }
 
 .btn-success {
     background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%) !important;
     color: white !important;
     border-color: rgba(67, 233, 123, 0.5) !important;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3) !important;
+}
+
+.btn-success:hover {
+    box-shadow: 
+        var(--shadow-glass),
+        0 0 25px rgba(67, 233, 123, 0.5) !important;
 }
 
 .btn-warning {
     background: linear-gradient(135deg, #fa709a 0%, #fee140 100%) !important;
     color: white !important;
     border-color: rgba(250, 112, 154, 0.5) !important;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3) !important;
+}
+
+.btn-warning:hover {
+    box-shadow: 
+        var(--shadow-glass),
+        0 0 25px rgba(250, 112, 154, 0.5) !important;
 }
 
 .btn-glass {
     background: var(--glass-medium) !important;
-    color: var(--text-primary) !important;
+    color: #1a202c !important;
     border-color: rgba(255, 255, 255, 0.4) !important;
+    font-weight: 600 !important;
+    text-shadow: 0 1px 2px rgba(255, 255, 255, 0.8) !important;
+}
+
+.btn-glass:hover {
+    color: #2d3748 !important;
+    background: var(--glass-white) !important;
 }
 
 /* Modal glass styling */
@@ -124,7 +176,7 @@ input:focus, textarea:focus, select:focus {
     border-bottom: 2px solid rgba(255, 255, 255, 0.3) !important;
 }
 
-/* Specific dashboard elements */
+/* Specific dashboard elements with High Contrast */
 .metric-card {
     background: var(--glass-light) !important;
     backdrop-filter: blur(20px) !important;
@@ -145,14 +197,31 @@ input:focus, textarea:focus, select:focus {
 .metric-value {
     font-size: 2.5rem !important;
     font-weight: 700 !important;
-    color: var(--text-primary) !important;
+    color: #1a202c !important;
     margin-bottom: 0.5rem !important;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1) !important;
 }
 
 .metric-label {
-    color: var(--text-secondary) !important;
+    color: #4a5568 !important;
     font-size: 0.9rem !important;
-    font-weight: 500 !important;
+    font-weight: 600 !important;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1) !important;
+}
+
+/* Dashboard Icons with Glow Effects */
+.glass-card i, .metric-card i, .dashboard-card-compact i {
+    color: #667eea !important;
+    filter: drop-shadow(0 0 8px rgba(102, 126, 234, 0.4)) !important;
+    text-shadow: 0 0 10px rgba(102, 126, 234, 0.6) !important;
+}
+
+.glass-card:hover i, .metric-card:hover i, .dashboard-card-compact:hover i {
+    color: #4c51bf !important;
+    filter: drop-shadow(0 0 12px rgba(102, 126, 234, 0.6)) !important;
+    text-shadow: 0 0 15px rgba(102, 126, 234, 0.8) !important;
+    transform: scale(1.1) !important;
+    transition: all 0.3s ease !important;
 }
 
 /* Card grid layout */
