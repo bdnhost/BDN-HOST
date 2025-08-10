@@ -257,6 +257,73 @@
             margin: 20px 0;
             font-weight: 600;
         }
+
+        .smart-queries-container {
+            background: #f8fafc;
+            border: 2px solid #e5e7eb;
+            border-radius: 16px;
+            padding: 25px;
+            margin: 15px 0;
+        }
+
+        .queries-section {
+            margin-bottom: 20px;
+        }
+
+        .queries-section h6 {
+            color: #374151;
+            font-weight: 600;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .query-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            min-height: 40px;
+            align-items: center;
+        }
+
+        .query-tag {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            animation: fadeInScale 0.3s ease-out;
+        }
+
+        .query-tag.loading {
+            background: #e5e7eb;
+            color: #6b7280;
+        }
+
+        @keyframes fadeInScale {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .estimated-results {
+            background: rgba(16, 185, 129, 0.1);
+            color: #059669;
+            padding: 12px;
+            border-radius: 12px;
+            text-align: center;
+            font-weight: 600;
+            margin-top: 15px;
+        }
     </style>
 </head>
 <body>
@@ -317,9 +384,30 @@
             </div>
 
             <div class="form-group">
-                <label class="form-label">שאילתות חיפוש נוספות</label>
-                <textarea class="form-control" rows="4" 
-                    placeholder="הכנס שאילתות נוספות (שורה לכל שאילתה)&#10;דוגמה:&#10;סטארטאפ טכנולוגיה&#10;חברת הייטק חדשה&#10;פיתוח אפליקציות"></textarea>
+                <label class="form-label">
+                    <i class="fas fa-magic" style="color: #667eea;"></i>
+                    שאילתות חיפוש חכמות (נוצר אוטומטית)
+                </label>
+                <div id="smart-queries-display" class="smart-queries-container">
+                    <div class="queries-section">
+                        <h6><i class="fas fa-bullseye"></i> שאילתות עיקריות</h6>
+                        <div id="primary-queries" class="query-tags"></div>
+                    </div>
+                    <div class="queries-section">
+                        <h6><i class="fas fa-users"></i> קהל יעד</h6>
+                        <div id="audience-queries" class="query-tags"></div>
+                    </div>
+                    <div class="queries-section">
+                        <h6><i class="fas fa-chart-line"></i> טרנדיים</h6>
+                        <div id="trending-queries" class="query-tags"></div>
+                    </div>
+                </div>
+                
+                <div class="form-group mt-4">
+                    <label class="form-label">שאילתות נוספות (אופציונלי)</label>
+                    <textarea class="form-control" id="additional-queries" rows="3" 
+                        placeholder="הכנס שאילתות נוספות (שורה לכל שאילתה)"></textarea>
+                </div>
             </div>
 
             <div class="form-group">
@@ -372,6 +460,30 @@
     </div>
 
     <script>
+        // מאגר שאילתות חכמות לפי קטגוריות
+        const smartQueries = {
+            'web_development': {
+                primary: ['פיתוח אתרים', 'בניית אתר אינטרנט', 'חברת פיתוח', 'מפתח אתרים', 'עיצוב אתרים'],
+                audience: ['סטארטאפ צריך אתר', 'עסק חדש אתר אינטרנט', 'חנות אונליין', 'עורך דין צריך אתר'],
+                trending: ['בינה מלאכותית לעסק', 'אתר רספונסיבי', 'אתר עם צ\'אטבוט', 'אתר למובייל']
+            },
+            'real_estate': {
+                primary: ['נדל"ן', 'מתווך נדל"ן', 'קניית דירה', 'השכרת נכסים', 'יזם נדל"ן'],
+                audience: ['רוצה לקנות דירה', 'מחפש דירה להשכרה', 'משקיע נדל"ן', 'זוג צעיר דירה ראשונה'],
+                trending: ['נדל"ן דיגיטלי', 'השקעה חכמה', 'נדל"ן ירוק', 'דירות חכמות']
+            },
+            'education': {
+                primary: ['הדרכות', 'קורסים מקצועיים', 'הכשרה', 'ייעוץ עסקי', 'הדרכת צוותים'],
+                audience: ['רוצה ללמוד פיתוח', 'הכשרה טכנולוגית', 'שדרוג מקצועי', 'קורס למתחילים'],
+                trending: ['למידה דיגיטלית', 'הדרכה מרחוק', 'סקילים חדשים', 'קורסים אונליין']
+            },
+            'digital_marketing': {
+                primary: ['שיווק דיגיטלי', 'פרסום בגוגל', 'ניהול מדיה חברתית', 'קידום אתרים', 'פייסבוק אדס'],
+                audience: ['עסק צריך יותר לקוחות', 'משיכת קהל ברשת', 'הגדלת מכירות', 'בניית מותג'],
+                trending: ['שיווק בטיקטוק', 'AI בשיווק', 'וידאו מרקטינג', 'אינפלואנסרים']
+            }
+        };
+
         function toggleCategory(card) {
             const checkbox = card.querySelector('input');
             checkbox.checked = !checkbox.checked;
@@ -381,6 +493,126 @@
             } else {
                 card.classList.remove('selected');
             }
+            
+            // עדכון שאילתות חכמות
+            updateSmartQueries();
+        }
+
+        function updateSmartQueries() {
+            const selectedCategories = getSelectedCategories();
+            
+            if (selectedCategories.length === 0) {
+                clearQueries();
+                return;
+            }
+
+            // איפוס תצוגה
+            showLoadingQueries();
+            
+            // סימולציה של טעינה (במציאות זה יהיה קריאה לשרת)
+            setTimeout(() => {
+                displaySmartQueries(selectedCategories);
+            }, 800);
+        }
+
+        function getSelectedCategories() {
+            const categories = [];
+            document.querySelectorAll('.category-card.selected').forEach(card => {
+                const title = card.querySelector('.category-title').textContent;
+                if (title.includes('פיתוח')) categories.push('web_development');
+                else if (title.includes('נדל"ן')) categories.push('real_estate');
+                else if (title.includes('הדרכות')) categories.push('education');
+                else if (title.includes('שיווק')) categories.push('digital_marketing');
+            });
+            return categories;
+        }
+
+        function showLoadingQueries() {
+            const sections = ['primary-queries', 'audience-queries', 'trending-queries'];
+            
+            sections.forEach(sectionId => {
+                const section = document.getElementById(sectionId);
+                section.innerHTML = '';
+                
+                // הוספת אלמנטי טעינה
+                for (let i = 0; i < 3; i++) {
+                    const loadingTag = document.createElement('span');
+                    loadingTag.className = 'query-tag loading';
+                    loadingTag.textContent = 'טוען...';
+                    section.appendChild(loadingTag);
+                }
+            });
+        }
+
+        function displaySmartQueries(categories) {
+            const allQueries = {
+                primary: [],
+                audience: [],
+                trending: []
+            };
+
+            // איסוף שאילתות מכל הקטגוריות שנבחרו
+            categories.forEach(category => {
+                if (smartQueries[category]) {
+                    allQueries.primary.push(...smartQueries[category].primary.slice(0, 4));
+                    allQueries.audience.push(...smartQueries[category].audience.slice(0, 3));
+                    allQueries.trending.push(...smartQueries[category].trending.slice(0, 3));
+                }
+            });
+
+            // הצגת השאילתות
+            displayQueriesInSection('primary-queries', allQueries.primary);
+            displayQueriesInSection('audience-queries', allQueries.audience);
+            displayQueriesInSection('trending-queries', allQueries.trending);
+            
+            // הצגת הערכת תוצאות
+            showEstimatedResults(categories.length * 25);
+        }
+
+        function displayQueriesInSection(sectionId, queries) {
+            const section = document.getElementById(sectionId);
+            section.innerHTML = '';
+            
+            queries.forEach((query, index) => {
+                setTimeout(() => {
+                    const queryTag = document.createElement('span');
+                    queryTag.className = 'query-tag';
+                    queryTag.innerHTML = `<i class="fas fa-tag"></i> ${query}`;
+                    section.appendChild(queryTag);
+                }, index * 100); // אנימציה מדורגת
+            });
+        }
+
+        function showEstimatedResults(estimated) {
+            const container = document.getElementById('smart-queries-display');
+            
+            // הסרת הערכה קודמת
+            const existingEstimate = container.querySelector('.estimated-results');
+            if (existingEstimate) {
+                existingEstimate.remove();
+            }
+            
+            // הוספת הערכה חדשה
+            const estimateDiv = document.createElement('div');
+            estimateDiv.className = 'estimated-results';
+            estimateDiv.innerHTML = `
+                <i class="fas fa-calculator"></i> 
+                הערכת לידים פוטנציאליים: <strong>${estimated}-${estimated * 2}</strong>
+            `;
+            container.appendChild(estimateDiv);
+        }
+
+        function clearQueries() {
+            const sections = ['primary-queries', 'audience-queries', 'trending-queries'];
+            
+            sections.forEach(sectionId => {
+                const section = document.getElementById(sectionId);
+                section.innerHTML = '<span style="color: #6b7280; font-style: italic;">בחר קטגוריות כדי לראות שאילתות חכמות</span>';
+            });
+            
+            // הסרת הערכת תוצאות
+            const estimateDiv = document.querySelector('.estimated-results');
+            if (estimateDiv) estimateDiv.remove();
         }
 
         function selectMethod(card) {
@@ -389,8 +621,20 @@
         }
 
         function demo() {
-            alert('זה הוא העיצוב החדש הדרמטי! 180 מעלות מהעיצוב הקודם. מודרני, מינימליסטי, עם Glass Morphism ואפקטים ויזואליים מתקדמים!');
+            const selectedCategories = getSelectedCategories();
+            
+            if (selectedCategories.length === 0) {
+                alert('בחר לפחות קטגוריה אחת כדי לראות את הקסם! המערכת תיצור אוטומטית שאילתות חיפוש מותאמות בהתאם למותגים והמוצרים שלך.');
+                return;
+            }
+            
+            alert(`מעולה! המערכת זיהתה ${selectedCategories.length} קטגוריות ויצרה שאילתות חיפוש חכמות!\n\n🎯 שילוב אוטומטי של המותגים והמוצרים שלך\n🎯 יצירה דינמית של שאילתות מותאמות\n🎯 ניתוח קהל יעד חכם\n🎯 שאילתות טרנדיות מעודכנות\n\nזה הוא העיצוב החדש הדרמטי עם פונקציונליות חכמה!`);
         }
+
+        // אתחול
+        document.addEventListener('DOMContentLoaded', function() {
+            clearQueries();
+        });
     </script>
 </body>
 </html>

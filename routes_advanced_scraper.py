@@ -352,6 +352,38 @@ def smart_lead_generator_demo():
     """דמו של יוצר הלידים החכם בלי אימות"""
     return render_template('admin/test_lead_generator.html')
 
+# API for smart search suggestions
+@advanced_scraper_bp.route('/api/smart-search-suggestions', methods=['POST'])
+def get_smart_search_suggestions():
+    """API לקבלת הצעות חיפוש חכמות"""
+    try:
+        from services.intelligent_search_generator import IntelligentSearchGenerator
+        
+        data = request.get_json()
+        selected_categories = data.get('categories', [])
+        
+        if not selected_categories:
+            return jsonify({
+                'success': False,
+                'error': 'לא נבחרו קטגוריות'
+            }), 400
+        
+        # יצירת מחולל חיפושים חכם
+        generator = IntelligentSearchGenerator()
+        suggestions = generator.generate_smart_search_suggestions(selected_categories)
+        
+        return jsonify({
+            'success': True,
+            'suggestions': suggestions
+        })
+        
+    except Exception as e:
+        logger.error(f"Error generating smart search suggestions: {str(e)}")
+        return jsonify({
+            'success': False,
+            'error': f'שגיאה ביצירת הצעות חיפוש: {str(e)}'
+        }), 500
+
 @advanced_scraper_bp.route('/admin/advanced-scraper/smart-generator', methods=['POST'])
 @login_required
 def intelligent_lead_generation():
