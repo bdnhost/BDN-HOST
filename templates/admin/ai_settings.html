@@ -400,7 +400,7 @@
                     <div class="col-md-6">
                         <div class="form-group">
                             <label for="test-model">בחר מודל:</label>
-                            <select class="form-control" id="test-model" name="model_id" onchange="toggleCustomModelInput()">
+                            <select class="form-control" id="test-model" name="model_id">
                                 <option value="">בחירה אוטומטית (Claude 3.5 Sonnet)</option>
                                 <optgroup label="OpenRouter Models">
                                     {% for model in models %}
@@ -410,10 +410,6 @@
                                             </option>
                                         {% endif %}
                                     {% endfor %}
-                                    <!-- Always show custom option -->
-                                    <option value="custom" style="color: #007bff; font-weight: bold; background-color: #f8f9fa;">
-                                        ➕ מודל מותאם אישית - הכנס מודל חדש
-                                    </option>
                                 </optgroup>
                                 <optgroup label="DeepSeek Models">
                                     {% for model in models %}
@@ -425,15 +421,34 @@
                                     {% endfor %}
                                 </optgroup>
                             </select>
-                            <div id="custom-model-input" style="display: none; margin-top: 10px;">
-                                <label for="custom-model-id" class="form-label">מזהה מודל מותאם:</label>
-                                <input type="text" class="form-control" id="custom-model-id" placeholder="לדוגמה: anthropic/claude-3-opus-20240229, openai/gpt-4-turbo-preview">
-                                <small class="form-text text-muted">
-                                    הכנס את מזהה המודל המלא כפי שמופיע ב-OpenRouter.ai<br>
-                                    דוגמאות: anthropic/claude-3-opus-20240229, openai/gpt-4o, google/gemini-pro-1.5
+                            <small class="form-text text-muted">בחר מודל ספציפי או השאר ריק לבחירה אוטומטית</small>
+                            
+                            <!-- כפתור למודל מותאם אישית -->
+                            <div class="mt-2">
+                                <button type="button" class="btn btn-outline-primary btn-sm" onclick="toggleCustomModelInput()" id="custom-model-btn">
+                                    <i class="fas fa-plus"></i> מודל מותאם אישית
+                                </button>
+                            </div>
+                            
+                            <!-- שדה הכנסת מודל מותאם -->
+                            <div id="custom-model-input" style="display: none; margin-top: 15px; padding: 15px; background-color: #f8f9fa; border-radius: 5px;">
+                                <label for="custom-model-id" class="form-label"><strong>מזהה מודל מותאם אישית:</strong></label>
+                                <input type="text" class="form-control mb-2" id="custom-model-id" placeholder="לדוגמה: anthropic/claude-3-opus-20240229">
+                                <div class="d-flex gap-2">
+                                    <button type="button" class="btn btn-success btn-sm" onclick="useCustomModel()">
+                                        <i class="fas fa-check"></i> השתמש במודל הזה
+                                    </button>
+                                    <button type="button" class="btn btn-secondary btn-sm" onclick="cancelCustomModel()">
+                                        <i class="fas fa-times"></i> ביטול
+                                    </button>
+                                </div>
+                                <small class="form-text text-muted mt-2">
+                                    <strong>דוגמאות פופולריות:</strong><br>
+                                    • anthropic/claude-3-opus-20240229<br>
+                                    • openai/gpt-4-turbo-2024-04-09<br>
+                                    • google/gemini-pro-1.5-latest
                                 </small>
                             </div>
-                            <small class="form-text text-muted">בחר מודל ספציפי, השאר ריק לבחירה אוטומטית, או בחר מודל מותאם</small>
                         </div>
                     </div>
                     <div class="col-md-6">
@@ -665,35 +680,94 @@ function testProvider(providerName) {
     });
 }
 
+let isUsingCustomModel = false;
+let customModelId = '';
+
 function toggleCustomModelInput() {
-    const selectedModel = document.getElementById('test-model').value;
     const customInput = document.getElementById('custom-model-input');
+    const btn = document.getElementById('custom-model-btn');
     
-    if (selectedModel === 'custom') {
+    if (customInput.style.display === 'none' || customInput.style.display === '') {
         customInput.style.display = 'block';
+        btn.innerHTML = '<i class="fas fa-minus"></i> סגור מודל מותאם';
+        btn.className = 'btn btn-outline-secondary btn-sm';
         document.getElementById('custom-model-id').focus();
     } else {
-        customInput.style.display = 'none';
-        document.getElementById('custom-model-id').value = '';
+        cancelCustomModel();
     }
 }
 
-function testSelectedModel() {
-    let selectedModel = document.getElementById('test-model').value;
+function useCustomModel() {
+    const modelInput = document.getElementById('custom-model-id');
+    const modelId = modelInput.value.trim();
     
-    // בדיקה אם זה מודל מותאם אישית
-    if (selectedModel === 'custom') {
-        const customModelId = document.getElementById('custom-model-id').value.trim();
-        if (!customModelId) {
-            showErrorToast('יש להזין מזהה מודל מותאם אישית');
-            document.getElementById('custom-model-id').focus();
-            return;
-        }
+    if (!modelId) {
+        showErrorToast('יש להזין מזהה מודל');
+        modelInput.focus();
+        return;
+    }
+    
+    // עדכון המצב
+    isUsingCustomModel = true;
+    customModelId = modelId;
+    
+    // עדכון הממשק
+    const select = document.getElementById('test-model');
+    select.style.backgroundColor = '#e3f2fd';
+    select.style.border = '2px solid #2196f3';
+    
+    // הוספת הודעה
+    const customInput = document.getElementById('custom-model-input');
+    const successMsg = document.createElement('div');
+    successMsg.className = 'alert alert-success mt-2 mb-0';
+    successMsg.innerHTML = `<i class="fas fa-check-circle"></i> נבחר מודל מותאם: <strong>${modelId}</strong>`;
+    
+    // הסרת הודעות קודמות
+    const existingMsg = customInput.querySelector('.alert-success');
+    if (existingMsg) existingMsg.remove();
+    
+    customInput.appendChild(successMsg);
+    
+    showSuccessToast(`מודל מותאם נבחר: ${modelId}`);
+}
+
+function cancelCustomModel() {
+    const customInput = document.getElementById('custom-model-input');
+    const btn = document.getElementById('custom-model-btn');
+    const select = document.getElementById('test-model');
+    
+    // איפוס המצב
+    isUsingCustomModel = false;
+    customModelId = '';
+    
+    // איפוס הממשק
+    customInput.style.display = 'none';
+    btn.innerHTML = '<i class="fas fa-plus"></i> מודל מותאם אישית';
+    btn.className = 'btn btn-outline-primary btn-sm';
+    document.getElementById('custom-model-id').value = '';
+    
+    // איפוס סגנון הרשימה
+    select.style.backgroundColor = '';
+    select.style.border = '';
+    
+    // הסרת הודעות
+    const successMsg = customInput.querySelector('.alert-success');
+    if (successMsg) successMsg.remove();
+}
+
+function testSelectedModel() {
+    let selectedModel = '';
+    let isCustom = false;
+    
+    if (isUsingCustomModel && customModelId) {
         selectedModel = customModelId;
+        isCustom = true;
+    } else {
+        selectedModel = document.getElementById('test-model').value;
     }
     
     if (!selectedModel) {
-        showErrorToast('יש לבחור מודל לבדיקה');
+        showErrorToast('יש לבחור מודל לבדיקה או להגדיר מודל מותאם');
         return;
     }
     
@@ -709,13 +783,14 @@ function testSelectedModel() {
         body: JSON.stringify({
             model_id: selectedModel,
             message: testMessage,
-            is_custom: document.getElementById('test-model').value === 'custom'
+            is_custom: isCustom
         })
     })
     .then(response => response.json())
     .then(data => {
         if (data.success) {
-            showSuccessToast(`✅ מודל ${selectedModel} עובד תקין!`);
+            const modelType = isCustom ? '(מותאם אישית)' : '(מהקטלוג)';
+            showSuccessToast(`✅ מודל ${selectedModel} ${modelType} עובד תקין!`);
             displayTestResults(data);
         } else {
             showErrorToast(`❌ שגיאה במודל ${selectedModel}: ${data.error}`);
