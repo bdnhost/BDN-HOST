@@ -6,6 +6,7 @@ The SMS AI Dashboard is a comprehensive system designed to manage SMS messaging,
 ## User Preferences
 Preferred communication style: Simple, everyday language.
 Design preference: Modern Glass Morphism design system-wide. User requested full application redesign with Glass Morphism theme, responsive design, and modern interactions similar to the Smart Lead Generator interface. System-wide implementation completed January 2025.
+Documentation preference: Comprehensive and detailed documentation with full module descriptions, capabilities, and Hebrew interface elements as requested January 2025.
 
 ## System Architecture
 
@@ -44,7 +45,7 @@ The system is built on a multi-tenant architecture supporting various business c
 - **Orders Module**: Full lifecycle management for orders, including SMS notifications and approval workflows.
 - **Payment Processing**: System for invoices, supporting PayPal and bank transfers.
 - **Advanced Lead Scraping System (2025)**: Revolutionary AI-powered lead generation system using Crawlee, HTTPX, anti-detection techniques, and modern web scraping technologies with intelligent targeting based on existing system data (brands, products, landing pages) and AI-powered lead scoring with automated campaign suggestions.
-- **Telegram Bot Integration (January 2025)**: Complete remote control system via Telegram bot (@SMSKOBIBOT), allowing system monitoring, lead management, scraping control, and AI analysis from anywhere. Features Hebrew interface, inline keyboards, real-time system status updates, and seamless integration with the main Flask application. **Status: FULLY OPERATIONAL** - Stable bot running (stable_telegram_bot.py PID 1986) with comprehensive Hebrew menu system and admin settings panel at /admin/telegram-settings.
+- **Telegram Bot Integration (January 2025)**: Complete remote control system via Telegram bot (@SMSKOBIBOT), allowing system monitoring, lead management, scraping control, and AI analysis from anywhere. Features Hebrew interface, inline keyboards, real-time system status updates, and seamless integration with the main Flask application. **Status: FULLY OPERATIONAL** - Simple working bot (simple_working_bot.py) with comprehensive Hebrew menu system, enhanced callback handling, and admin settings panel at /admin/telegram-settings. Bot supports both interactive buttons (mobile) and text commands (desktop) for maximum compatibility.
 
 ### Data Flow
 - **Incoming Messages**: Received via webhooks, stored, AI-analyzed, generating leads and auto-responses, and triggering notifications.
