@@ -272,6 +272,14 @@ with app.app_context():
             logger.error(f"שגיאה בשינוי סטטוס לקוח: {str(e)}", exc_info=True)
             return jsonify({'status': 'error', 'message': str(e)}), 500
     
+    # Register telegram settings routes
+    try:
+        from routes_telegram_settings import telegram_settings_bp
+        app.register_blueprint(telegram_settings_bp)
+        logger.info("Telegram settings routes registered")
+    except Exception as e:
+        logger.warning(f"Could not register telegram settings routes: {e}")
+    
     # Register spreadsheet integration routes
     from spreadsheet_routes import register_spreadsheet_routes
     register_spreadsheet_routes(app)  # רישום נתיבי API לקליטת הודעות מגיליונות

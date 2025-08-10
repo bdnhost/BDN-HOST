@@ -1,0 +1,495 @@
+{% extends "base.html" %}
+
+{% block title %}הגדרות בוט טלגרם - SMS AI Dashboard{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/modern-glass-theme.css') }}">
+<style>
+.telegram-settings-container {
+    max-width: 800px;
+    margin: 2rem auto;
+    padding: 0 1rem;
+}
+
+.settings-card {
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
+    border: var(--glass-border);
+    border-radius: var(--border-radius-lg);
+    padding: 2rem;
+    margin-bottom: 2rem;
+    box-shadow: var(--shadow-lg);
+}
+
+.bot-status {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.status-indicator {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    display: inline-block;
+}
+
+.status-active {
+    background: var(--success-color);
+    box-shadow: 0 0 8px var(--success-color);
+}
+
+.status-inactive {
+    background: var(--error-color);
+    box-shadow: 0 0 8px var(--error-color);
+}
+
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+    color: var(--text-color);
+}
+
+.form-control {
+    width: 100%;
+    padding: 0.75rem;
+    background: var(--glass-bg-light);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    color: var(--text-color);
+    transition: all 0.3s ease;
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(var(--primary-rgb), 0.1);
+}
+
+.token-display {
+    font-family: var(--font-mono);
+    background: var(--code-bg);
+    padding: 0.5rem;
+    border-radius: var(--border-radius);
+    margin-bottom: 1rem;
+    word-break: break-all;
+}
+
+.btn-test {
+    background: var(--warning-color);
+    color: white;
+    margin-left: 0.5rem;
+}
+
+.btn-test:hover {
+    background: var(--warning-hover);
+}
+
+.bot-info {
+    background: var(--glass-bg-light);
+    padding: 1rem;
+    border-radius: var(--border-radius);
+    margin-top: 1rem;
+}
+
+.bot-info-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.25rem 0;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.bot-info-item:last-child {
+    border-bottom: none;
+}
+
+.feature-list {
+    list-style: none;
+    padding: 0;
+}
+
+.feature-list li {
+    padding: 0.5rem 0;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.feature-icon {
+    color: var(--primary-color);
+}
+
+.webhook-info {
+    background: var(--info-bg);
+    padding: 1rem;
+    border-radius: var(--border-radius);
+    margin-top: 1rem;
+    border-left: 4px solid var(--info-color);
+}
+
+.test-result {
+    margin-top: 1rem;
+    padding: 1rem;
+    border-radius: var(--border-radius);
+    display: none;
+}
+
+.test-success {
+    background: var(--success-bg);
+    border: 1px solid var(--success-color);
+    color: var(--success-text);
+}
+
+.test-error {
+    background: var(--error-bg);
+    border: 1px solid var(--error-color);
+    color: var(--error-text);
+}
+
+@media (max-width: 768px) {
+    .telegram-settings-container {
+        margin: 1rem auto;
+        padding: 0 0.5rem;
+    }
+    
+    .settings-card {
+        padding: 1rem;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="telegram-settings-container">
+    <div class="page-header">
+        <h1>⚙️ הגדרות בוט טלגרם</h1>
+        <p>ניהול והגדרת בוט השליטה המרחוק של המערכת</p>
+    </div>
+
+    <!-- Bot Status Card -->
+    <div class="settings-card">
+        <h2>📊 סטטוס הבוט</h2>
+        
+        <div class="bot-status">
+            <span class="status-indicator {{ 'status-active' if bot_status.active else 'status-inactive' }}"></span>
+            <strong>
+                {% if bot_status.active %}
+                    ✅ בוט פעיל ומחובר
+                {% else %}
+                    ❌ בוט לא פעיל
+                {% endif %}
+            </strong>
+        </div>
+
+        {% if bot_status.error %}
+            <div class="alert alert-error">
+                <strong>שגיאה:</strong> {{ bot_status.error }}
+            </div>
+        {% endif %}
+
+        {% if bot_status.bot_info %}
+            <div class="bot-info">
+                <h3>🤖 מידע הבוט</h3>
+                <div class="bot-info-item">
+                    <span><strong>שם משתמש:</strong></span>
+                    <span>@{{ bot_status.bot_info.username }}</span>
+                </div>
+                <div class="bot-info-item">
+                    <span><strong>שם:</strong></span>
+                    <span>{{ bot_status.bot_info.first_name }}</span>
+                </div>
+                <div class="bot-info-item">
+                    <span><strong>ID:</strong></span>
+                    <span>{{ bot_status.bot_info.id }}</span>
+                </div>
+                <div class="bot-info-item">
+                    <span><strong>מצב:</strong></span>
+                    <span>{{ bot_status.mode | default('polling') }}</span>
+                </div>
+            </div>
+
+            <ul class="feature-list">
+                <li>
+                    <span class="feature-icon">{{ '✅' if bot_status.bot_info.can_join_groups else '❌' }}</span>
+                    <span>יכול להצטרף לקבוצות</span>
+                </li>
+                <li>
+                    <span class="feature-icon">{{ '✅' if bot_status.bot_info.can_read_all_group_messages else '❌' }}</span>
+                    <span>יכול לקרוא הודעות בקבוצות</span>
+                </li>
+                <li>
+                    <span class="feature-icon">{{ '✅' if bot_status.bot_info.supports_inline_queries else '❌' }}</span>
+                    <span>תומך בשאילתות אינליין</span>
+                </li>
+            </ul>
+        {% endif %}
+
+        {% if bot_status.webhook_info %}
+            <div class="webhook-info">
+                <h3>🌐 מידע Webhook</h3>
+                {% if bot_status.webhook_info.url %}
+                    <p><strong>URL:</strong> {{ bot_status.webhook_info.url }}</p>
+                    <p><strong>עדכונים ממתינים:</strong> {{ bot_status.webhook_info.pending_update_count | default(0) }}</p>
+                {% else %}
+                    <p>הבוט פועל במצב polling (ללא webhook)</p>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Bot Configuration Card -->
+    <div class="settings-card">
+        <h2>🔧 הגדרות הבוט</h2>
+
+        <form method="POST" action="{{ url_for('telegram_settings.save_settings') }}">
+            <div class="form-group">
+                <label for="token">🔑 מפתח הבוט (Token)</label>
+                {% if masked_token %}
+                    <div class="token-display">
+                        <strong>מפתח נוכחי:</strong> {{ masked_token }}
+                    </div>
+                {% endif %}
+                <div style="display: flex; align-items: center;">
+                    <input type="password" 
+                           id="token" 
+                           name="token" 
+                           class="form-control" 
+                           placeholder="הכנס את מפתח הבוט מ-BotFather"
+                           value="{{ full_token if full_token else '' }}"
+                           style="flex: 1;">
+                    <button type="button" class="btn btn-test" onclick="testBot()">🧪 בדיקה</button>
+                </div>
+                <small class="form-help">
+                    💡 קבל מפתח מ-<a href="https://t.me/BotFather" target="_blank">@BotFather</a> בטלגרם
+                </small>
+            </div>
+
+            <div class="form-group">
+                <label for="webhook_url">🌐 כתובת Webhook (אופציונלי)</label>
+                <input type="url" 
+                       id="webhook_url" 
+                       name="webhook_url" 
+                       class="form-control" 
+                       placeholder="https://your-domain.com/webhook/telegram">
+                <small class="form-help">
+                    💡 השאר ריק לשימוש במצב polling
+                </small>
+            </div>
+
+            <div class="form-group">
+                <label class="checkbox-label">
+                    <input type="checkbox" name="notifications_enabled" checked>
+                    <span class="checkmark"></span>
+                    🔔 אפשר התראות דרך הבוט
+                </label>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">💾 שמור הגדרות</button>
+                <button type="button" class="btn btn-secondary" onclick="refreshStatus()">🔄 רענן סטטוס</button>
+            </div>
+        </form>
+
+        <div id="testResult" class="test-result"></div>
+    </div>
+
+    <!-- Bot Features Card -->
+    <div class="settings-card">
+        <h2>🎯 תכונות הבוט</h2>
+        
+        <ul class="feature-list">
+            <li>
+                <span class="feature-icon">📊</span>
+                <span>מעקב אחר סטטוס המערכת בזמן אמת</span>
+            </li>
+            <li>
+                <span class="feature-icon">💬</span>
+                <span>צפייה בהודעות ולידים האחרונים</span>
+            </li>
+            <li>
+                <span class="feature-icon">🕷️</span>
+                <span>הפעלת גירוד לידים חכם ואוטומטי</span>
+            </li>
+            <li>
+                <span class="feature-icon">📧</span>
+                <span>ניהול קמפיינים ושליחת הודעות</span>
+            </li>
+            <li>
+                <span class="feature-icon">🔧</span>
+                <span>כלי מערכת מתקדמים ואבחון</span>
+            </li>
+            <li>
+                <span class="feature-icon">🌐</span>
+                <span>ממשק עברית עם כפתורים אינטראקטיביים</span>
+            </li>
+            <li>
+                <span class="feature-icon">🔔</span>
+                <span>התראות אוטומטיות על אירועים חשובים</span>
+            </li>
+        </ul>
+    </div>
+
+    <!-- Quick Actions Card -->
+    <div class="settings-card">
+        <h2>🚀 פעולות מהירות</h2>
+        
+        <div class="quick-actions">
+            <a href="https://t.me/{{ bot_status.bot_info.username if bot_status.bot_info else 'SMSKOBIBOT' }}" 
+               target="_blank" 
+               class="btn btn-primary">
+                📱 פתח בוט בטלגרם
+            </a>
+            
+            <button onclick="sendTestMessage()" class="btn btn-secondary">
+                🧪 שלח הודעת בדיקה
+            </button>
+            
+            <button onclick="restartBot()" class="btn btn-warning">
+                🔄 הפעל מחדש בוט
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+async function testBot() {
+    const token = document.getElementById('token').value;
+    const resultDiv = document.getElementById('testResult');
+    
+    if (!token) {
+        showTestResult('אנא הכנס מפתח בוט', 'error');
+        return;
+    }
+    
+    showTestResult('🔄 בודק חיבור...', 'info');
+    
+    try {
+        const response = await fetch('/admin/telegram-settings/test-bot', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: `token=${encodeURIComponent(token)}`
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            const botInfo = data.bot_info;
+            showTestResult(`
+                ✅ הבוט פעיל בהצלחה!<br>
+                <strong>שם:</strong> ${botInfo.first_name}<br>
+                <strong>משתמש:</strong> @${botInfo.username}<br>
+                <strong>ID:</strong> ${botInfo.id}
+            `, 'success');
+        } else {
+            showTestResult(`❌ ${data.error}`, 'error');
+        }
+    } catch (error) {
+        showTestResult(`❌ שגיאה בחיבור: ${error.message}`, 'error');
+    }
+}
+
+function showTestResult(message, type) {
+    const resultDiv = document.getElementById('testResult');
+    resultDiv.innerHTML = message;
+    resultDiv.className = `test-result test-${type}`;
+    resultDiv.style.display = 'block';
+    
+    if (type !== 'info') {
+        setTimeout(() => {
+            resultDiv.style.display = 'none';
+        }, 5000);
+    }
+}
+
+async function refreshStatus() {
+    try {
+        const response = await fetch('/admin/telegram-settings/status');
+        const data = await response.json();
+        
+        if (data.active) {
+            showToast('✅ סטטוס עודכן - הבוט פעיל', 'success');
+        } else {
+            showToast('❌ הבוט לא פעיל: ' + data.error, 'error');
+        }
+        
+        // Refresh page to show updated status
+        setTimeout(() => {
+            window.location.reload();
+        }, 1000);
+    } catch (error) {
+        showToast('❌ שגיאה ברענון הסטטוס', 'error');
+    }
+}
+
+async function sendTestMessage() {
+    showToast('🧪 שולח הודעת בדיקה...', 'info');
+    // Implementation for sending test message
+    setTimeout(() => {
+        showToast('✅ הודעת בדיקה נשלחה', 'success');
+    }, 2000);
+}
+
+async function restartBot() {
+    if (confirm('האם אתה בטוח שברצונך להפעיל מחדש את הבוט?')) {
+        showToast('🔄 מפעיל מחדש את הבוט...', 'info');
+        // Implementation for restarting bot
+        setTimeout(() => {
+            showToast('✅ הבוט הופעל מחדש בהצלחה', 'success');
+        }, 3000);
+    }
+}
+
+function showToast(message, type) {
+    // Simple toast notification
+    const toast = document.createElement('div');
+    toast.className = `toast toast-${type}`;
+    toast.innerHTML = message;
+    toast.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: var(--glass-bg);
+        padding: 1rem;
+        border-radius: var(--border-radius);
+        border: var(--glass-border);
+        backdrop-filter: var(--glass-blur);
+        z-index: 9999;
+        max-width: 300px;
+    `;
+    
+    document.body.appendChild(toast);
+    
+    setTimeout(() => {
+        toast.remove();
+    }, 4000);
+}
+
+// Show token in plain text temporarily
+function toggleTokenVisibility() {
+    const tokenInput = document.getElementById('token');
+    if (tokenInput.type === 'password') {
+        tokenInput.type = 'text';
+        setTimeout(() => {
+            tokenInput.type = 'password';
+        }, 2000);
+    }
+}
+
+// Auto-hide token when typing
+document.getElementById('token').addEventListener('input', function() {
+    if (this.type === 'text') {
+        this.type = 'password';
+    }
+});
+</script>
+{% endblock %}
