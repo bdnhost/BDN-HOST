@@ -25,6 +25,7 @@ def register_price_quote_routes(app):
     quote_service = PriceQuoteService()
     
     @app.route('/quote/<quote_id>')
+    @app.route('/quotes/quote/<quote_id>')
     def view_price_quote(quote_id):
         """
         צפיה בהצעת מחיר
@@ -33,9 +34,80 @@ def register_price_quote_routes(app):
             quote_id: מזהה הצעת המחיר
         """
         try:
-            # איתור הצעת המחיר
+            # איתור הצעת המחיר - נסה גם ב-Quote וגם ב-PriceQuote
             quote = PriceQuote.query.filter_by(quote_id=quote_id).first()
             if not quote:
+                # נסה לחפש ב-Quote table
+                from models import Quote
+                manual_quote = Quote.query.filter_by(quote_number=quote_id).first()
+                if manual_quote:
+                    # הכנת נתונים לצפיה בהצעה - CRM experience
+                    customer_info = None
+                    if manual_quote.customer:
+                        customer_info = {
+                            'name': manual_quote.customer.name,
+                            'email': manual_quote.customer.email or '',
+                            'phone': getattr(manual_quote.customer, 'phone_number', '') or '',
+                            'business_category': manual_quote.customer.business_category or ''
+                        }
+                    
+                    # טעינת פרטי מותג
+                    brand_info = None
+                    if manual_quote.customer and manual_quote.customer.business_category:
+                        from models import Brand
+                        # מיפוי קטגוריות לקודי מותג
+                        category_to_brand = {
+                            'web_development': 'bdnhost',
+                            'real_estate': 'real_estate',
+                            'education': 'education',
+                            'digital_marketing': 'digital_marketing'
+                        }
+                        brand_code = category_to_brand.get(manual_quote.customer.business_category, 'bdnhost')
+                        brand = Brand.query.filter_by(code=brand_code).first()
+                        if brand:
+                            brand_info = {
+                                'logo_url': brand.logo_url,
+                                'company_name': brand.company_name,
+                                'slogan': brand.slogan,
+                                'about_text': brand.about_text,
+                                'primary_color': brand.primary_color,
+                                'secondary_color': brand.secondary_color,
+                                'contact_email': brand.contact_email,
+                                'contact_phone': brand.contact_phone,
+                                'website_url': brand.website_url
+                            }
+                    
+                    # איתור פריטי הצעה
+                    quote_items = []
+                    if hasattr(manual_quote, 'quote_items'):
+                        for item in manual_quote.quote_items:
+                            quote_items.append({
+                                'product_name': item.product.name if item.product else item.description,
+                                'description': item.description,
+                                'quantity': item.quantity,
+                                'unit_price': item.unit_price,
+                                'total': item.total
+                            })
+                    
+                    # בדיקת תוקף
+                    is_expired = False
+                    if hasattr(manual_quote, 'valid_until') and manual_quote.valid_until:
+                        from datetime import date
+                        current_date = datetime.now().date()
+                        valid_until = manual_quote.valid_until
+                        if isinstance(valid_until, date):
+                            is_expired = current_date > valid_until
+                        else:
+                            is_expired = datetime.now() > valid_until
+                    
+                    return render_template('quote_view.html', 
+                                         quote=manual_quote, 
+                                         quote_items=quote_items, 
+                                         customer=customer_info, 
+                                         brand=brand_info, 
+                                         is_expired=is_expired)
+                
+                # אם לא נמצא שום דבר
                 logger.error(f"Quote not found: {quote_id}")
                 return jsonify({
                     'status': 'not_found',
@@ -161,11 +233,19 @@ def register_price_quote_routes(app):
                     brand_info = None
                     if manual_quote.customer and manual_quote.customer.business_category:
                         from models import Brand
-                        brand = Brand.query.filter_by(category=manual_quote.customer.business_category).first()
+                        # מיפוי קטגוריות לקודי מותג
+                        category_to_brand = {
+                            'web_development': 'bdnhost',
+                            'real_estate': 'real_estate',
+                            'education': 'education',
+                            'digital_marketing': 'digital_marketing'
+                        }
+                        brand_code = category_to_brand.get(manual_quote.customer.business_category, 'bdnhost')
+                        brand = Brand.query.filter_by(code=brand_code).first()
                         if brand:
                             brand_info = {
                                 'name': brand.name,
-                                'tagline': brand.tagline,
+                                'tagline': brand.slogan,
                                 'primary_color': brand.primary_color,
                                 'secondary_color': brand.secondary_color,
                                 'contact_email': brand.contact_email,
@@ -294,11 +374,19 @@ def register_price_quote_routes(app):
                     brand_info = None
                     if manual_quote.customer and manual_quote.customer.business_category:
                         from models import Brand
-                        brand = Brand.query.filter_by(category=manual_quote.customer.business_category).first()
+                        # מיפוי קטגוריות לקודי מותג
+                        category_to_brand = {
+                            'web_development': 'bdnhost',
+                            'real_estate': 'real_estate',
+                            'education': 'education',
+                            'digital_marketing': 'digital_marketing'
+                        }
+                        brand_code = category_to_brand.get(manual_quote.customer.business_category, 'bdnhost')
+                        brand = Brand.query.filter_by(code=brand_code).first()
                         if brand:
                             brand_info = {
                                 'name': brand.name,
-                                'tagline': brand.tagline,
+                                'tagline': brand.slogan,
                                 'primary_color': brand.primary_color,
                                 'secondary_color': brand.secondary_color,
                                 'contact_email': brand.contact_email,
