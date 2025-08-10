@@ -164,11 +164,11 @@
             <div class="col-md-4 text-center">
                 <div class="d-flex justify-content-around">
                     <div>
-                        <div class="text-primary h4">{{ auto_response_enabled|length if auto_response_enabled else 'מופסק' }}</div>
+                        <div class="text-primary h4">{% if auto_response_enabled %}פעיל{% else %}מופסק{% endif %}</div>
                         <div class="small text-muted">מענה אוטומטי</div>
                     </div>
                     <div>
-                        <div class="text-success h4">{{ active_campaigns|length if active_campaigns else 0 }}</div>
+                        <div class="text-success h4">{{ active_campaigns|length if active_campaigns is iterable else 0 }}</div>
                         <div class="small text-muted">קמפיינים פעילים</div>
                     </div>
                 </div>
