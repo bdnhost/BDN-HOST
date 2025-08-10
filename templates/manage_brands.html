@@ -269,11 +269,36 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
+                <div class="alert alert-info d-flex align-items-center mb-3">
+                    <i class="fas fa-info-circle me-2"></i>
+                    <div class="flex-grow-1">
+                        <strong>זקוק לתבנית לדוגמה?</strong><br>
+                        הורד תבנית JSON לדוגמה עם כל השדות הנדרשים למותג חדש
+                    </div>
+                    <button type="button" class="btn btn-outline-primary btn-sm" onclick="downloadTemplate()">
+                        <i class="fas fa-download"></i> הורד תבנית
+                    </button>
+                </div>
+                
                 <form id="importJsonForm">
                     <div class="mb-3">
                         <label for="jsonData" class="form-label">נתוני JSON</label>
-                        <textarea class="form-control" id="jsonData" name="json_data" rows="15" placeholder="הדבק כאן את נתוני ה-JSON של המותג..."></textarea>
-                        <div class="form-text">הדבק נתוני JSON מלאים של המותג כולל שדות מתקדמים</div>
+                        <div class="input-group">
+                            <textarea class="form-control" id="jsonData" name="json_data" rows="15" placeholder="הדבק כאן את נתוני ה-JSON של המותג..."></textarea>
+                            <div class="input-group-text d-flex flex-column gap-1">
+                                <button type="button" class="btn btn-sm btn-outline-secondary" onclick="validateJson()" title="בדוק תקינות JSON">
+                                    <i class="fas fa-check"></i>
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary" onclick="formatJson()" title="עצב JSON">
+                                    <i class="fas fa-magic"></i>
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary" onclick="loadTemplate()" title="טען תבנית">
+                                    <i class="fas fa-file-import"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="form-text">הדבק נתוני JSON מלאים של המותג כולל שדות מתקדמים. השתמש בכפתור "הורד תבנית" לקבלת דוגמה מלאה.</div>
+                        <div id="jsonValidationResult" class="mt-2"></div>
                     </div>
                     
                     <div class="mb-3">
@@ -526,6 +551,86 @@ function exportBrandJson(brandId) {
             alert('שגיאה ביצוא המותג');
         });
 }
+
+// פונקציות עזר למודל יבוא JSON
+function downloadTemplate() {
+    // יצירת קישור להורדה של התבנית
+    const link = document.createElement('a');
+    link.href = '/static/templates/brand_template.json';
+    link.download = 'brand_template.json';
+    link.click();
+}
+
+function loadTemplate() {
+    // טעינת התבנית לתוך הטקסטאזור
+    fetch('/static/templates/brand_template.json')
+        .then(response => response.text())
+        .then(data => {
+            document.getElementById('jsonData').value = data;
+            validateJson(); // בדיקת תקינות אוטומטית
+        })
+        .catch(error => {
+            console.error('Error loading template:', error);
+            alert('שגיאה בטעינת התבנית');
+        });
+}
+
+function validateJson() {
+    const jsonData = document.getElementById('jsonData').value.trim();
+    const resultDiv = document.getElementById('jsonValidationResult');
+    
+    if (!jsonData) {
+        resultDiv.innerHTML = '';
+        return;
+    }
+    
+    try {
+        const parsed = JSON.parse(jsonData);
+        resultDiv.innerHTML = '<div class="alert alert-success alert-sm"><i class="fas fa-check"></i> JSON תקין</div>';
+        
+        // בדיקת שדות חובה
+        const requiredFields = ['name', 'code'];
+        const missingFields = requiredFields.filter(field => !parsed[field]);
+        
+        if (missingFields.length > 0) {
+            resultDiv.innerHTML += `<div class="alert alert-warning alert-sm"><i class="fas fa-exclamation-triangle"></i> שדות חובה חסרים: ${missingFields.join(', ')}</div>`;
+        }
+        
+    } catch (e) {
+        resultDiv.innerHTML = `<div class="alert alert-danger alert-sm"><i class="fas fa-times"></i> JSON לא תקין: ${e.message}</div>`;
+    }
+}
+
+function formatJson() {
+    const jsonData = document.getElementById('jsonData').value.trim();
+    
+    if (!jsonData) {
+        alert('אין נתוני JSON לעיצוב');
+        return;
+    }
+    
+    try {
+        const parsed = JSON.parse(jsonData);
+        const formatted = JSON.stringify(parsed, null, 2);
+        document.getElementById('jsonData').value = formatted;
+        validateJson();
+    } catch (e) {
+        alert('לא ניתן לעצב JSON לא תקין');
+    }
+}
+
+// אירועים אוטומטיים
+document.addEventListener('DOMContentLoaded', function() {
+    // בדיקת תקינות אוטומטית בעת הקלדה
+    const jsonTextarea = document.getElementById('jsonData');
+    if (jsonTextarea) {
+        let timeout;
+        jsonTextarea.addEventListener('input', function() {
+            clearTimeout(timeout);
+            timeout = setTimeout(validateJson, 500); // בדיקה אחרי 500ms של חוסר פעילות
+        });
+    }
+});
 </script>
 
 {% endblock %}

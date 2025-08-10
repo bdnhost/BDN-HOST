@@ -3907,6 +3907,51 @@ https://sms4bizz.top/quote/{quote.quote_number}/reject
         """הצגת פרטי מותג מקיף"""
         brand = Brand.query.get_or_404(brand_id)
         return render_template('view_brand.html', brand=brand)
+    
+    @app.route('/brands/<int:brand_id>/edit', methods=['GET', 'POST'])
+    @login_required
+    def edit_brand(brand_id):
+        """עריכת מותג"""
+        brand = Brand.query.get_or_404(brand_id)
+        
+        if request.method == 'GET':
+            # הצגת טופס עריכה
+            return render_template('edit_brand.html', brand=brand)
+        
+        elif request.method == 'POST':
+            try:
+                # עדכון פרטי המותג
+                brand.name = request.form.get('name', brand.name)
+                brand.code = request.form.get('code', brand.code)
+                brand.company_name = request.form.get('company_name', brand.company_name)
+                brand.description = request.form.get('description', brand.description)
+                brand.slogan = request.form.get('slogan', brand.slogan)
+                brand.contact_phone = request.form.get('contact_phone', brand.contact_phone)
+                brand.contact_email = request.form.get('contact_email', brand.contact_email)
+                brand.website_url = request.form.get('website_url', brand.website_url)
+                brand.logo_url = request.form.get('logo_url', brand.logo_url)
+                brand.primary_color = request.form.get('primary_color', brand.primary_color)
+                brand.secondary_color = request.form.get('secondary_color', brand.secondary_color)
+                brand.accent_color = request.form.get('accent_color', brand.accent_color)
+                brand.address_line1 = request.form.get('address_line1', brand.address_line1)
+                brand.city = request.form.get('city', brand.city)
+                brand.postal_code = request.form.get('postal_code', brand.postal_code)
+                brand.country = request.form.get('country', brand.country)
+                brand.industry = request.form.get('industry', brand.industry)
+                brand.target_audience = request.form.get('target_audience', brand.target_audience)
+                brand.value_proposition = request.form.get('value_proposition', brand.value_proposition)
+                brand.is_active = request.form.get('is_active') == 'on'
+                brand.updated_at = datetime.utcnow()
+                
+                db.session.commit()
+                flash(f'מותג "{brand.name}" עודכן בהצלחה', 'success')
+                return redirect(url_for('view_brand', brand_id=brand.id))
+                
+            except Exception as e:
+                db.session.rollback()
+                logger.error(f"Error updating brand {brand_id}: {str(e)}")
+                flash('שגיאה בעדכון המותג', 'error')
+                return render_template('edit_brand.html', brand=brand)
 
     @app.route('/api/brands', methods=['GET', 'POST'])
     @login_required
