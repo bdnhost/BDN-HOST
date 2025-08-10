@@ -416,7 +416,7 @@
                 <label class="form-label">שאילתות חיפוש נוספות</label>
                 <div style="background: rgba(78, 205, 196, 0.1); border: 1px solid rgba(78, 205, 196, 0.3); border-radius: 12px; padding: 15px; margin-bottom: 15px; color: rgba(255, 255, 255, 0.9);">
                     <strong>🤖 AI חכם:</strong> המערכת יוצרת אוטומטית שאילתות חיפוש מבוססות על המותגים והמוצרים הקיימים במערכת. השאילתות הנוספות כאן יתווספו לשאילתות החכמות.
-                    <div id="smartQueriesPreview" style="margin-top: 10px; font-size: 0.9em; opacity: 0.8; font-style: italic;"></div>
+                    <div id="smartQueriesPreview" style="margin-top: 10px; font-size: 0.9em; opacity: 0.8; font-style: italic; color: rgba(255, 255, 255, 0.9);">טוען שאילתות חכמות...</div>
                 </div>
                 <textarea id="additionalQueries" class="form-control" rows="4" 
                     placeholder="הכנס שאילתות נוספות (שורה לכל שאילתה)&#10;דוגמה:&#10;סטארטאפ טכנולוגיה&#10;חברת הייטק חדשה&#10;פיתוח אפליקציות"></textarea>
@@ -506,7 +506,10 @@
         
         // Initialize smart queries preview on page load
         document.addEventListener('DOMContentLoaded', function() {
-            updateSmartQueriesPreview();
+            console.log('DOM loaded, initializing smart queries preview');
+            setTimeout(() => {
+                updateSmartQueriesPreview();
+            }, 500);
         });
 
         // Category selection - supports both string and element parameter
@@ -545,7 +548,10 @@
                 .map(input => input.parentElement.dataset.category);
             
             // Update smart queries preview
-            updateSmartQueriesPreview();
+            console.log('Category toggled, updating preview for:', selectedCategories);
+            setTimeout(() => {
+                updateSmartQueriesPreview();
+            }, 100);
         }
 
         // Method selection
@@ -582,17 +588,26 @@
 
         // Preview smart queries when categories change
         async function updateSmartQueriesPreview() {
+            const preview = document.getElementById('smartQueriesPreview');
+            if (!preview) return;
+            
             if (selectedCategories.length > 0) {
-                const queries = await generateSmartQueries();
-                const preview = document.getElementById('smartQueriesPreview');
-                if (queries.length > 0) {
-                    preview.innerHTML = `תיווצר ${queries.length} שאילתות חכמות כמו: "${queries.slice(0, 3).join('", "')}"${queries.length > 3 ? '...' : ''}`;
-                } else {
-                    preview.innerHTML = 'לא נמצאו שאילתות חכמות - ישתמש בשאילתות ברירת מחדל';
+                preview.innerHTML = 'טוען שאילתות חכמות...';
+                try {
+                    const queries = await generateSmartQueries();
+                    if (queries.length > 0) {
+                        preview.innerHTML = `תיווצרו ${queries.length} שאילתות חכמות כמו:<br>"${queries.slice(0, 2).join('", "')}"${queries.length > 2 ? ' ועוד...' : ''}`;
+                    } else {
+                        preview.innerHTML = 'לא נמצאו שאילתות חכמות - ישתמש בשאילתות ברירת מחדל';
+                    }
+                } catch (error) {
+                    preview.innerHTML = 'שגיאה בטעינת שאילתות חכמות';
+                    console.error('Error updating preview:', error);
                 }
             } else {
-                document.getElementById('smartQueriesPreview').innerHTML = 'בחר קטגוריה כדי לראות את השאילתות החכמות';
+                preview.innerHTML = 'בחר קטגוריה כדי לראות את השאילתות החכמות';
             }
+            console.log('Preview updated:', preview.innerHTML);
         }
 
         // Start lead generation
