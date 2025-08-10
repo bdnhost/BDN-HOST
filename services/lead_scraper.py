@@ -971,18 +971,110 @@ class AdvancedLeadScraper:
         
         return leads
 
+    async def smart_lead_generator(self, search_queries: List[str], max_results_per_query: int = 50, scraping_method: str = 'httpx') -> List[LeadData]:
+        """יוצר לידים חכם - הפונקציה הראשית"""
+        logger.info(f"Starting smart lead generation with {len(search_queries)} queries using {scraping_method}")
+        all_leads = []
+        
+        for query in search_queries:
+            try:
+                # חיפוש URLs רלוונטיים לשאילתה
+                urls = self.intelligent_lead_search(query, max_results_per_query)
+                
+                if not urls:
+                    logger.warning(f"No URLs found for query: {query}")
+                    continue
+                
+                # בחירת שיטת גירוד
+                if scraping_method == 'httpx':
+                    leads = await self.httpx_parallel_scraper(urls)
+                elif scraping_method == 'crawlee':
+                    leads = await self.advanced_crawlee_scraper(urls, 'beautifulsoup')
+                elif scraping_method == 'anti-detection':
+                    leads = await self.anti_detection_scraper(urls)
+                else:
+                    # ברירת מחדל - HTTPX
+                    leads = await self.httpx_parallel_scraper(urls)
+                
+                # סינון וקטגוריזציה
+                filtered_leads = []
+                for lead in leads:
+                    if self.validate_lead_data(lead):
+                        # קטגוריזציה חכמה
+                        lead = self.smart_categorize_lead(lead, query)
+                        filtered_leads.append(lead)
+                
+                all_leads.extend(filtered_leads)
+                logger.info(f"Found {len(filtered_leads)} quality leads for query: {query}")
+                
+            except Exception as e:
+                logger.error(f"Error processing query '{query}': {str(e)}")
+                continue
+        
+        # דירוג והחזרת הלידים הטובים ביותר
+        sorted_leads = sorted(all_leads, key=lambda x: x.lead_score, reverse=True)
+        return sorted_leads[:max_results_per_query * 2]  # מגביל התוצאות הכוללות
+    
+    def intelligent_lead_search(self, query: str, max_results: int = 50) -> List[str]:
+        """חיפוש חכם של URLs רלוונטיים"""
+        # זוהי גרסה פשוטה - ניתן להרחיב עם Google Search API או Bing API
+        return self.search_relevant_urls(query, max_results)
+    
+    async def httpx_parallel_scraper(self, urls: List[str]) -> List[LeadData]:
+        """גירוד מקבילי עם HTTPX"""
+        return await self.scrape_with_httpx_parallel(urls)
+    
+    async def anti_detection_scraper(self, urls: List[str]) -> List[LeadData]:
+        """גירוד עם Anti-Detection"""
+        return await self.advanced_anti_detection_scraper(urls)
+    
+    def smart_categorize_lead(self, lead: LeadData, original_query: str) -> LeadData:
+        """קטגוריזציה חכמה של ליד"""
+        # שיפור הקטגוריזציה בהתבסס על השאילתה המקורית
+        query_lower = original_query.lower()
+        
+        # זיהוי קטגוריות ספציפיות
+        if any(word in query_lower for word in ['נדלן', 'דירה', 'בית', 'נכס']):
+            lead.business_category = 'real_estate'
+            lead.industry_tags.append('נדל"ן')
+        elif any(word in query_lower for word in ['אתר', 'פיתוח', 'טכנולוגיה', 'דיגיטל']):
+            lead.business_category = 'web_development'
+            lead.industry_tags.append('טכנולוגיה')
+        elif any(word in query_lower for word in ['שיווק', 'פרסום', 'קמפיין']):
+            lead.business_category = 'marketing'
+            lead.industry_tags.append('שיווק דיגיטלי')
+        elif any(word in query_lower for word in ['הדרכה', 'קורס', 'לימוד', 'הכשרה']):
+            lead.business_category = 'education'
+            lead.industry_tags.append('חינוך והדרכה')
+        
+        # חישוב מחדש של ציון הליד
+        lead.calculate_lead_score()
+        return lead
+
     def validate_lead_data(self, lead: LeadData) -> bool:
         """וולידציה של נתוני ליד"""
         # בדיקות בסיסיות
         if not lead.name or lead.name.strip() == "":
             return False
         
-        # לפחות פרט קשר אחד
-        if not (lead.phone or lead.email):
+        # חובה שיהיה לפחות טלפון או אימייל
+        if not lead.phone and not lead.email:
             return False
         
-        # בדיקת ציון אמינות מינימלי
-        if lead.confidence_score < 0.3:
+        # בדיקת תקינות טלפון ישראלי
+        if lead.phone:
+            phone_clean = re.sub(r'[^\d]', '', lead.phone)
+            if not (phone_clean.startswith('05') and len(phone_clean) == 10):
+                return False
+        
+        # בדיקת תקינות אימייל
+        if lead.email:
+            email_pattern = r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$'
+            if not re.match(email_pattern, lead.email):
+                return False
+        
+        # בדיקת ציון מינימלי
+        if lead.lead_score < 50:  # ציון מינימלי של 50
             return False
         
         return True

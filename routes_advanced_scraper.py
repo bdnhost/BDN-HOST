@@ -124,15 +124,28 @@ def crawlee_scraper():
             saved_count = 0
             for lead_data in leads:
                 try:
-                    lead = Lead()
-                    lead.name = lead_data.name
-                    lead.phone = lead_data.phone
-                    lead.email = lead_data.email
-                    lead.business_category = lead_data.business_category
-                    lead.source = f'Crawlee-{scraper_type}'
-                    lead.notes = f"Lead Score: {lead_data.lead_score:.1f}\nKeywords: {', '.join(lead_data.keywords_found)}\nContact Methods: {', '.join(lead_data.contact_methods)}"
-                    db.session.add(lead)
-                    saved_count += 1
+                    # יצירת PhoneNumber אם יש מספר טלפון
+                    phone_number_id = None
+                    if lead_data.phone:
+                        existing_phone = PhoneNumber.query.filter_by(number=lead_data.phone).first()
+                        if existing_phone:
+                            phone_number_id = existing_phone.id
+                        else:
+                            new_phone = PhoneNumber(number=lead_data.phone)
+                            db.session.add(new_phone)
+                            db.session.flush()
+                            phone_number_id = new_phone.id
+                    
+                    if phone_number_id:  # רק אם יש מספר טלפון
+                        lead = Lead()
+                        lead.name = lead_data.name
+                        lead.phone_number_id = phone_number_id
+                        lead.email = lead_data.email
+                        lead.business_category = lead_data.business_category
+                        lead.source = f'Crawlee-{scraper_type}'
+                        lead.notes = f"Lead Score: {lead_data.lead_score:.1f}\nKeywords: {', '.join(lead_data.keywords_found)}\nContact Methods: {', '.join(lead_data.contact_methods)}"
+                        db.session.add(lead)
+                        saved_count += 1
                 except Exception as e:
                     logger.error(f"Error saving lead {lead_data.name}: {str(e)}")
             
@@ -180,15 +193,28 @@ def httpx_parallel_scraper():
             saved_count = 0
             for lead_data in leads:
                 try:
-                    lead = Lead()
-                    lead.name = lead_data.name
-                    lead.phone = lead_data.phone
-                    lead.email = lead_data.email
-                    lead.business_category = lead_data.business_category
-                    lead.source = 'HTTPX-Parallel'
-                    lead.notes = f"Lead Score: {lead_data.lead_score:.1f}\nData Quality: {lead_data.data_quality}\nSocial: {list(lead_data.social_profiles.keys())}"
-                    db.session.add(lead)
-                    saved_count += 1
+                    # יצירת PhoneNumber אם יש מספר טלפון
+                    phone_number_id = None
+                    if lead_data.phone:
+                        existing_phone = PhoneNumber.query.filter_by(number=lead_data.phone).first()
+                        if existing_phone:
+                            phone_number_id = existing_phone.id
+                        else:
+                            new_phone = PhoneNumber(number=lead_data.phone)
+                            db.session.add(new_phone)
+                            db.session.flush()
+                            phone_number_id = new_phone.id
+                    
+                    if phone_number_id:  # רק אם יש מספר טלפון
+                        lead = Lead()
+                        lead.name = lead_data.name
+                        lead.phone_number_id = phone_number_id
+                        lead.email = lead_data.email
+                        lead.business_category = lead_data.business_category
+                        lead.source = 'HTTPX-Parallel'
+                        lead.notes = f"Lead Score: {lead_data.lead_score:.1f}\nData Quality: {lead_data.data_quality}\nSocial: {list(lead_data.social_profiles.keys())}"
+                        db.session.add(lead)
+                        saved_count += 1
                 except Exception as e:
                     logger.error(f"Error saving lead {lead_data.name}: {str(e)}")
             
@@ -235,15 +261,28 @@ def anti_detection_scraper():
             saved_count = 0
             for lead_data in leads:
                 try:
-                    lead = Lead()
-                    lead.name = lead_data.name
-                    lead.phone = lead_data.phone
-                    lead.email = lead_data.email
-                    lead.business_category = lead_data.business_category
-                    lead.source = 'Anti-Detection'
-                    lead.notes = f"Lead Score: {lead_data.lead_score:.1f}\nIndustry Tags: {', '.join(lead_data.industry_tags)}\nLanguages: {', '.join(lead_data.languages)}"
-                    db.session.add(lead)
-                    saved_count += 1
+                    # יצירת PhoneNumber אם יש מספר טלפון
+                    phone_number_id = None
+                    if lead_data.phone:
+                        existing_phone = PhoneNumber.query.filter_by(number=lead_data.phone).first()
+                        if existing_phone:
+                            phone_number_id = existing_phone.id
+                        else:
+                            new_phone = PhoneNumber(number=lead_data.phone)
+                            db.session.add(new_phone)
+                            db.session.flush()
+                            phone_number_id = new_phone.id
+                    
+                    if phone_number_id:  # רק אם יש מספר טלפון
+                        lead = Lead()
+                        lead.name = lead_data.name
+                        lead.phone_number_id = phone_number_id
+                        lead.email = lead_data.email
+                        lead.business_category = lead_data.business_category
+                        lead.source = 'Anti-Detection'
+                        lead.notes = f"Lead Score: {lead_data.lead_score:.1f}\nIndustry Tags: {', '.join(lead_data.industry_tags)}\nLanguages: {', '.join(lead_data.languages)}"
+                        db.session.add(lead)
+                        saved_count += 1
                 except Exception as e:
                     logger.error(f"Error saving lead {lead_data.name}: {str(e)}")
             
@@ -342,24 +381,43 @@ def demo_smart_lead_generation():
                 'error': 'לא צוינו שאילתות חיפוש'
             }), 400
         
-        # ניסיון גירוד אמיתי (במקרה של שגיאה נעבור לדמו)
+        # הפעלת הגירוד האמיתי
         leads = []
         saved_leads_count = 0
+        execution_start = time.time()
         
         try:
             scraper = AdvancedLeadScraper()
+            logger.info(f"Starting real scraping with {len(search_queries)} queries, method: {scraping_method}")
+            
             leads = asyncio.run(scraper.smart_lead_generator(
-                search_queries[:5],  # מוגבל ל-5 queries
+                search_queries[:5],  # מוגבל ל-5 queries לביצועים
                 max_results_per_query, 
                 scraping_method
             ))
             
+            execution_time = f"{time.time() - execution_start:.1f} שניות"
+            
             # שמירת הלידים הגרודים במאגר הרשמי
             if leads:
                 saved_leads_count = save_scraped_leads_to_database(leads)
+                logger.info(f"Real scraping completed: {len(leads)} leads found, {saved_leads_count} saved")
+                
+                return jsonify({
+                    'success': True,
+                    'leads': [lead.__dict__ for lead in leads],
+                    'total_found': len(leads),
+                    'saved_to_database': saved_leads_count,
+                    'execution_time': execution_time,
+                    'method_used': scraping_method,
+                    'queries_processed': min(len(search_queries), 5),
+                    'demo_mode': False,
+                    'message': f'גירוד אמיתי הושלם! נמצאו {len(leads)} לידים איכותיים ו-{saved_leads_count} נשמרו במאגר'
+                })
                 
         except Exception as scraper_error:
-            logger.warning(f"Scraper failed, using demo mode: {str(scraper_error)}")
+            logger.error(f"Real scraper failed: {str(scraper_error)}")
+            # אם הגירוד האמיתי נכשל, נעבור לדמו
             leads = []
         
         # אם לא נמצאו לידים אמיתיים, יצירת דוגמאות איכותיות (דמו)
@@ -448,15 +506,28 @@ def smart_lead_generator():
             saved_count = 0
             for lead_data in leads:
                 try:
-                    lead = Lead()
-                    lead.name = lead_data.name
-                    lead.phone = lead_data.phone
-                    lead.email = lead_data.email
-                    lead.business_category = lead_data.business_category
-                    lead.source = f'Smart-Generator-{scraping_method}'
-                    lead.notes = f"Lead Score: {lead_data.lead_score:.1f}\nEstimated Size: {lead_data.estimated_company_size}\nBusiness Hours: {lead_data.business_hours}"
-                    db.session.add(lead)
-                    saved_count += 1
+                    # יצירת PhoneNumber אם יש מספר טלפון
+                    phone_number_id = None
+                    if lead_data.phone:
+                        existing_phone = PhoneNumber.query.filter_by(number=lead_data.phone).first()
+                        if existing_phone:
+                            phone_number_id = existing_phone.id
+                        else:
+                            new_phone = PhoneNumber(number=lead_data.phone)
+                            db.session.add(new_phone)
+                            db.session.flush()
+                            phone_number_id = new_phone.id
+                    
+                    if phone_number_id:  # רק אם יש מספר טלפון
+                        lead = Lead()
+                        lead.name = lead_data.name
+                        lead.phone_number_id = phone_number_id
+                        lead.email = lead_data.email
+                        lead.business_category = lead_data.business_category
+                        lead.source = f'Smart-Generator-{scraping_method}'
+                        lead.notes = f"Lead Score: {lead_data.lead_score:.1f}\nEstimated Size: {lead_data.estimated_company_size}\nBusiness Hours: {lead_data.business_hours}"
+                        db.session.add(lead)
+                        saved_count += 1
                 except Exception as e:
                     logger.error(f"Error saving lead {lead_data.name}: {str(e)}")
             
