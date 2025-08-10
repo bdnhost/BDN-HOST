@@ -3,6 +3,12 @@
 {% block title %}Smart Lead Generator - יוצר לידים חכם מבוסס AI{% endblock %}
 
 {% block extra_head %}
+<!-- Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+<!-- jQuery (if not already loaded) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+
 <style>
 .smart-interface {
     background: linear-gradient(135deg, #f39c12 0%, #d35400 100%);
@@ -273,35 +279,36 @@
         </div>
 
         <div class="form-group">
-            <label>מספר תוצאות מקסימלי לכל שאילתה:</label>
-            <input type="number" id="maxResults" class="form-control" value="25" min="10" max="100">
+            <label>בחר שיטת גירוד:</label>
+            <div class="method-grid">
+                <div class="method-card active" data-method="httpx">
+                    <i class="fas fa-bolt"></i>
+                    <h5>HTTPX מהיר</h5>
+                    <p>גירוד מהיר ויעיל</p>
+                </div>
+                <div class="method-card" data-method="crawlee_beautifulsoup">
+                    <i class="fas fa-spider"></i>
+                    <h5>Crawlee חכם</h5>
+                    <p>גירוד מתקדם עם ניתוח</p>
+                </div>
+                <div class="method-card" data-method="crawlee_playwright">
+                    <i class="fas fa-theater-masks"></i>
+                    <h5>Playwright דפדפן</h5>
+                    <p>גירוד דינמי עם JavaScript</p>
+                </div>
+                <div class="method-card" data-method="anti_detection">
+                    <i class="fas fa-user-secret"></i>
+                    <h5>נגד זיהוי</h5>
+                    <p>גירוד מוסתר ובטוח</p>
+                </div>
+            </div>
         </div>
-    </div>
 
-    <!-- Method Selection -->
-    <div class="method-selection">
-        <h4><i class="fas fa-cogs"></i> בחר שיטת גירוד</h4>
-        <div class="method-grid">
-            <div class="method-card active" data-method="httpx">
-                <i class="fas fa-bolt"></i>
-                <h5>HTTPX מהיר</h5>
-                <p>מהירות מקסימלית לאתרים פשוטים</p>
-            </div>
-            <div class="method-card" data-method="crawlee_beautifulsoup">
-                <i class="fas fa-spider"></i>
-                <h5>Crawlee BeautifulSoup</h5>
-                <p>חכם ומהיר לרוב האתרים</p>
-            </div>
-            <div class="method-card" data-method="crawlee_playwright">
-                <i class="fas fa-theater-masks"></i>
-                <h5>Crawlee Playwright</h5>
-                <p>לאתרים מורכבים עם JavaScript</p>
-            </div>
-            <div class="method-card" data-method="anti_detection">
-                <i class="fas fa-user-secret"></i>
-                <h5>Anti-Detection</h5>
-                <p>חבוי ובטוח מפני חסימות</p>
-            </div>
+        
+        <div class="text-center mt-4">
+            <button id="startIntelligentScraping" class="btn btn-success btn-lg">
+                <i class="fas fa-rocket"></i> התחל יוצר לידים חכם
+            </button>
         </div>
     </div>
 
@@ -382,10 +389,11 @@ let selectedMethod = 'httpx';
 let discoveredLeads = [];
 
 // Method selection
-$('.method-card').click(function() {
+$(document).on('click', '.method-card', function() {
     $('.method-card').removeClass('active');
     $(this).addClass('active');
     selectedMethod = $(this).data('method');
+    console.log('Selected method:', selectedMethod);
 });
 
 // Add suggestion to queries
@@ -399,7 +407,8 @@ function addSuggestion(element) {
 }
 
 // Start intelligent scraping
-$('#startIntelligentScraping').click(function() {
+$(document).on('click', '#startIntelligentScraping', function() {
+    console.log('Start button clicked');
     const selectedCategories = [];
     $('.target-categories input:checked').each(function() {
         selectedCategories.push($(this).val());
