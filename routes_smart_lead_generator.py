@@ -303,6 +303,116 @@ def smart_lead_generator_page():
     """דף יוצר הלידים החכם"""
     return render_template('admin/smart_lead_generator_modern.html')
 
+@smart_lead_bp.route('/api/smart-queries/generate', methods=['POST'])
+@login_required
+def generate_smart_queries():
+    """API ליצירת שאילתות חכמות לפי קטגוריות"""
+    try:
+        data = request.get_json()
+        if not data or 'categories' not in data:
+            return jsonify({
+                'success': False,
+                'error': 'לא צוינו קטגוריות לחיפוש',
+                'queries': []
+            }), 400
+            
+        categories = data.get('categories', [])
+        
+        # מיפוי קטגוריות לשאילתות חכמות - Google Dorks מתקדמות
+        category_queries = {
+            'web_development': [
+                # שאילתות חיפוש חכמות לפיתוח אתרים
+                'site:co.il "צריכים אתר" OR "מחפשים מפתח" OR "פיתוח אתרים"',
+                'filetype:pdf "השקעה טכנולוגיה" OR "סטארטאפ חדש" site:co.il',
+                'intext:"דרוש מפתח" OR "Full Stack" OR "פיתוח אתרים" site:co.il',
+                '"אתר אינטרנט חדש" OR "פלטפורמה דיגיטלית" site:co.il',
+                'filetype:xlsx OR filetype:csv "חברות הייטק" OR "טכנולוגיה" site:co.il',
+                '"בניית אתר" OR "עיצוב UX/UI" OR "פתרון דיגיטלי" site:co.il'
+            ],
+            'real_estate': [
+                # שאילתות נדל"ן מתקדמות
+                'site:co.il filetype:pdf "השקעות נדל״ן" OR "פרויקטים נדל״ן"',
+                'intext:"משקיע נכסים" OR "רוכש דירות" OR "השקעה נדל״ן" site:co.il',
+                '"קרן השקעות" OR "קבוצת השקעות" OR "פיתוח נכסים" site:co.il',
+                'filetype:xlsx "רשימת לקוחות" OR "משקיעים" OR "נדל״ן" site:co.il',
+                '"מתווך נכסים" OR "משרד תיווך" OR "יועץ השקעות" site:co.il',
+                'site:co.il "מחפש השקעה" OR "פרויקט נדל״ן" OR "בניה וחסכון"'
+            ],
+            'education': [
+                # שאילתות הדרכות וחינוך
+                'site:co.il "הדרכות לעובדים" OR "קורסים מקצועיים" OR "הכשרה"',
+                'filetype:pdf "תוכנית הדרכה" OR "הכשרת צוות" site:co.il',
+                'intext:"מנהל HR" OR "משאבי אנוש" OR "פיתוח עובדים" site:co.il',
+                '"סדנאות מקצועיות" OR "הדרכות ניהול" OR "קורס מנהלים" site:co.il',
+                'filetype:xlsx "עובדים" OR "הדרכות" OR "קורסים" site:co.il',
+                'site:co.il "השתלמות מקצועית" OR "הכשרת צוותים" OR "יועץ ארגוני"'
+            ],
+            'marketing': [
+                # שאילתות שיווק דיגיטלי מתקדמות
+                'site:co.il "שיווק דיגיטלי" OR "קידום אתרים" OR "מדיה חברתית"',
+                'filetype:pdf "אסטרטגיית שיווק" OR "תוכנית שיווק" site:co.il',
+                'intext:"מנהל שיווק" OR "יועץ שיווק" OR "קמפיין פרסום" site:co.il',
+                '"גוגל אדס" OR "פייסבוק אדס" OR "SEM/SEO" OR "שיווק תוכן" site:co.il',
+                'filetype:xlsx "לידים" OR "קמפיינים" OR "שיווק" site:co.il',
+                'site:co.il "מחפש שיווק" OR "צריך פרסום" OR "יועץ דיגיטל"'
+            ]
+        }
+        
+        # שאילתות Google Dorks כלליות חכמות
+        advanced_dorks = [
+            'site:co.il filetype:pdf "תוכנית עסקית" OR "מצגת השקעה"',
+            'site:co.il filetype:xlsx "רשימת לקוחות" OR "אנשי קשר"',
+            'intext:"מנכ״ל" OR "מנהל כללי" OR "בעלים" site:co.il',
+            'site:co.il "חברה חדשה" OR "סטארטאפ" OR "יזמות"',
+            'filetype:csv OR filetype:xlsx "טלפון" OR "אימייל" site:co.il'
+        ]
+        
+        # איסוף שאילתות עבור הקטגוריות הנבחרות
+        generated_queries = []
+        for category in categories:
+            if category in category_queries:
+                generated_queries.extend(category_queries[category])
+        
+        # הוספת Google Dorks מתקדמות אם צריך עוד שאילתות
+        if len(generated_queries) < 10:
+            generated_queries.extend(advanced_dorks[:5])
+            
+        # שאילתות כלליות נוספות אם עדיין לא מספיק
+        if len(generated_queries) < 12:
+            general_queries = [
+                'site:co.il "מחפש ספק" OR "מחפשים שירות"',
+                'site:co.il "צוות ניהול" OR "הנהלה" filetype:pdf',
+                'intext:"למכירה" OR "להשקעה" OR "עסק למכירה" site:co.il'
+            ]
+            generated_queries.extend(general_queries)
+        
+        # הגבלת מספר השאילתות
+        generated_queries = generated_queries[:15]
+        
+        SmartLeadLogger.log_success("SMART_QUERIES_GENERATED", {
+            "categories": categories,
+            "queries_count": len(generated_queries)
+        })
+        
+        return jsonify({
+            'success': True,
+            'queries': generated_queries,
+            'categories_processed': categories,
+            'query_types': {
+                'google_dorks': len([q for q in generated_queries if 'site:' in q or 'filetype:' in q or 'intext:' in q]),
+                'regular_queries': len([q for q in generated_queries if 'site:' not in q and 'filetype:' not in q and 'intext:' not in q])
+            },
+            'message': f'🔥 נוצרו {len(generated_queries)} שאילתות Google Dorks מתקדמות!'
+        })
+        
+    except Exception as e:
+        SmartLeadLogger.log_error("SMART_QUERIES_ERROR", str(e))
+        return jsonify({
+            'success': False,
+            'error': f'שגיאה ביצירת שאילתות: {str(e)}',
+            'queries': []
+        }), 500
+
 def register_smart_lead_routes(app):
     """רישום נתיבי יוצר הלידים החכם"""
     app.register_blueprint(smart_lead_bp)

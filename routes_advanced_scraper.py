@@ -313,60 +313,7 @@ def smart_lead_generator():
     """יוצר לידים חכם - למשתמשים מחוברים בלבד"""
     return render_template('admin/smart_lead_generator_modern.html')
 
-@advanced_scraper_bp.route('/api/smart-queries/generate', methods=['POST'])
-def generate_smart_queries():
-    """יצירת שאילתות חכמות על בסיס קטגוריות"""
-    try:
-        data = request.get_json()
-        categories = data.get('categories', [])
-        
-        if not categories:
-            return jsonify({
-                'success': False,
-                'error': 'לא צוינו קטגוריות'
-            }), 400
-            
-        # ללא שימוש ב-scraper - נשתמש במילון מקומי
-        
-        # יצירת שאילתות לפי קטגוריות
-        all_queries = []
-        category_keywords = {
-            'web_development': ['פיתוח אתרים', 'עיצוב UI/UX', 'חנות אונליין', 'מערכות ניהול', 'אפליקציות'],
-            'real_estate': ['נדלן', 'השקעות נכסים', 'ניהול נכסים', 'תיווך נדלן', 'פרויקטים נדלניים'],
-            'education': ['הדרכות', 'קורסים מקצועיים', 'ייעוץ עסקי', 'הכשרות', 'סדנאות'],
-            'marketing': ['שיווק דיגיטלי', 'פרסום ברשת', 'קמפיינים', 'קידום אתרים', 'ניהול מדיה חברתית']
-        }
-        
-        for category in categories:
-            if category in category_keywords:
-                keywords = category_keywords[category]
-                # יצירת שאילתות חכמות לפי מילות מפתח
-                for keyword in keywords:
-                    category_queries = [
-                        f"מחפשים {keyword}",
-                        f"זקוקים ל{keyword}",
-                        f"מתעניינים ב{keyword}",
-                        f"רוצים {keyword}",
-                        f"צריכים {keyword}"
-                    ]
-                    all_queries.extend(category_queries[:3])  # 3 שאילתות לכל מילת מפתח
-        
-        # הגבלה ל-15 שאילתות ייחודיות
-        smart_queries = list(set(all_queries))[:15]
-        
-        return jsonify({
-            'success': True,
-            'queries': smart_queries,
-            'total': len(smart_queries),
-            'categories_processed': len(categories)
-        })
-        
-    except Exception as e:
-        logger.error(f"Error generating smart queries: {str(e)}")
-        return jsonify({
-            'success': False,
-            'error': f'שגיאה ביצירת שאילתות: {str(e)}'
-        }), 500
+# API ליצירת שאילתות חכמות הועבר ל-routes_smart_lead_generator.py
 
 @advanced_scraper_bp.route('/api/smart-lead-generation', methods=['POST'])
 @login_required
