@@ -28,6 +28,15 @@
     border-left: 5px solid #f39c12;
 }
 
+.system-intelligence h4,
+.system-intelligence h6 {
+    color: #333;
+}
+
+.system-intelligence p {
+    color: #666;
+}
+
 .brand-badges {
     display: flex;
     flex-wrap: wrap;
@@ -58,6 +67,36 @@
     border-radius: 15px;
     padding: 25px;
     margin: 20px 0;
+    color: #333;
+}
+
+.query-builder .form-group {
+    margin-bottom: 20px;
+}
+
+.query-builder label {
+    font-weight: bold;
+    margin-bottom: 8px;
+    display: block;
+    color: #333;
+}
+
+.query-builder .form-control {
+    background-color: white;
+    border: 1px solid #ddd;
+    color: #333;
+    padding: 8px 12px;
+    border-radius: 5px;
+}
+
+.query-builder .form-check {
+    margin: 10px 15px 10px 0;
+}
+
+.query-builder .form-check-label {
+    font-weight: normal;
+    color: #333;
+    margin-right: 8px;
 }
 
 .method-grid {
@@ -65,6 +104,14 @@
     grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
     gap: 20px;
     margin: 20px 0;
+}
+
+.method-grid {
+    display: flex;
+    gap: 15px;
+    margin-top: 15px;
+    flex-wrap: wrap;
+    justify-content: center;
 }
 
 .method-card {
@@ -274,8 +321,13 @@
         </div>
 
         <div class="form-group">
-            <label>שאילתות חיפוש נוספות (אחת בכל שורה):</label>
-            <textarea id="additionalQueries" class="form-control" rows="3" placeholder="חברת הייטק חדשה&#10;סטארטאפ טכנולוגיה&#10;בעל עסק מחפש פתרון דיגיטלי"></textarea>
+            <label for="additionalQueries">שאילתות חיפוש נוספות (אחת בכל שורה):</label>
+            <textarea id="additionalQueries" class="form-control" rows="3" placeholder="חברת הייטק חדשה&#10;סטארטאפ טכנולוגיה&#10;בעל עסק מחפש פתרון דיגיטלי" style="width: 100%; background: white; color: #333; border: 1px solid #ddd; padding: 8px;"></textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="maxResults">מספר מקסימלי של לידים:</label>
+            <input type="number" id="maxResults" class="form-control" value="25" min="5" max="100" style="width: 150px; background: white; color: #333; border: 1px solid #ddd; padding: 8px; border-radius: 5px;">
         </div>
 
         <div class="form-group">
@@ -432,12 +484,15 @@ function initJQuery() {
 
 // Add suggestion to queries
 function addSuggestion(element) {
-    const suggestion = $(element).find('strong').text().replace(/"/g, '');
-    const currentQueries = $('#additionalQueries').val();
-    $('#additionalQueries').val(currentQueries + (currentQueries ? '\n' : '') + suggestion);
+    const suggestion = element.querySelector('strong').textContent.replace(/"/g, '');
+    const queriesTextarea = document.getElementById('additionalQueries');
+    const currentQueries = queriesTextarea.value;
+    queriesTextarea.value = currentQueries + (currentQueries ? '\n' : '') + suggestion;
     
     // Visual feedback
-    $(element).css('opacity', '0.6').find('small').text('נוסף לשאילתות');
+    element.style.opacity = '0.6';
+    const small = element.querySelector('small');
+    if (small) small.textContent = 'נוסף לשאילתות';
 }
 
     // Start intelligent scraping with jQuery
