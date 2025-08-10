@@ -138,7 +138,12 @@ with app.app_context():
             message = request.form.get('message')
             
             if not name or not email:
-                return jsonify({'error': 'נדרש שם ודוא"ל'}), 400
+                # If it's an AJAX request, return JSON error
+                if request.headers.get('Content-Type') == 'application/json' or request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+                    return jsonify({'error': 'נדרש שם ודוא"ל'}), 400
+                # Otherwise redirect to error page
+                return render_template('landing_pages/error.html', 
+                                     error_message='נדרש שם ודוא"ל'), 400
             
             # Create submission
             submission = LandingPageService.submit_form(
@@ -154,15 +159,34 @@ with app.app_context():
             
             logger.info(f"Landing page form submitted: {name} - {email} - {phone}")
             
-            return jsonify({
-                'success': True,
-                'message': 'תודה! הפנייה שלך נשלחה בהצלחה',
+            # Check if it's an AJAX request
+            if request.headers.get('Content-Type') == 'application/json' or request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+                return jsonify({
+                    'success': True,
+                    'message': 'תודה! הפנייה שלך נשלחה בהצלחה',
+                    'submission_id': submission.id
+                })
+            
+            # For regular form submissions, redirect to thank you page
+            submission_details = {
+                'name': name,
+                'email': email,
+                'phone': phone,
                 'submission_id': submission.id
-            })
+            }
+            return render_template('landing_pages/thank_you.html', 
+                                 submission_details=submission_details)
             
         except Exception as e:
             logger.error(f"Error submitting landing page form: {str(e)}", exc_info=True)
-            return jsonify({'error': 'שגיאה בשליחת הפנייה'}), 500
+            
+            # Check if it's an AJAX request
+            if request.headers.get('Content-Type') == 'application/json' or request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+                return jsonify({'error': 'שגיאה בשליחת הפנייה'}), 500
+            
+            # For regular form submissions, show error page
+            return render_template('landing_pages/error.html', 
+                                 error_message='שגיאה בשליחת הפנייה. אנא נסה שוב מאוחר יותר.'), 500
     
     logger.info("Landing page routes registered")
     register_direct_webhook(app)  # רישום נתיב ה-webhook עבור SMS4FREE
