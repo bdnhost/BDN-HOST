@@ -4168,54 +4168,67 @@ https://sms4bizz.top/quote/{quote.quote_number}/reject
             existing_brand = Brand.query.filter_by(code=code).first()
             if existing_brand:
                 if overwrite_existing:
-                    # Create brand from JSON first to get all the data
-                    temp_brand = Brand.import_from_json(brand_data)
-                    if not temp_brand:
-                        return jsonify({'success': False, 'error': 'Failed to parse brand data for update.'}), 400
+                    # Update existing brand directly from brand_data
+                    try:
+                        existing_brand.name = brand_data.get('name', existing_brand.name)
+                        existing_brand.description = brand_data.get('description', existing_brand.description)
+                        existing_brand.company_name = brand_data.get('company_name', existing_brand.company_name)
+                        existing_brand.industry = brand_data.get('industry', existing_brand.industry)
+                        existing_brand.target_audience = brand_data.get('target_audience', existing_brand.target_audience)
+                        existing_brand.brand_personality = brand_data.get('brand_personality', existing_brand.brand_personality)
+                        existing_brand.tone_of_voice = brand_data.get('tone_of_voice', existing_brand.tone_of_voice)
+                        existing_brand.mission = brand_data.get('mission', existing_brand.mission)
+                        existing_brand.vision = brand_data.get('vision', existing_brand.vision)
+                        existing_brand.slogan = brand_data.get('slogan', existing_brand.slogan)
+                        existing_brand.contact_phone = brand_data.get('contact_phone', existing_brand.contact_phone)
+                        existing_brand.contact_email = brand_data.get('contact_email', existing_brand.contact_email)
+                        existing_brand.website_url = brand_data.get('website_url', existing_brand.website_url)
+                        existing_brand.logo_url = brand_data.get('logo_url', existing_brand.logo_url)
+                        existing_brand.address_line1 = brand_data.get('address_line1', existing_brand.address_line1)
+                        existing_brand.city = brand_data.get('city', existing_brand.city)
+                        existing_brand.postal_code = brand_data.get('postal_code', existing_brand.postal_code)
+                        existing_brand.country = brand_data.get('country', existing_brand.country)
+                        existing_brand.payment_terms = brand_data.get('payment_terms', existing_brand.payment_terms)
+                        existing_brand.quote_validity_days = brand_data.get('quote_validity_days', existing_brand.quote_validity_days)
+                        
+                        # Handle color fields - check for visual_style format first
+                        if 'visual_style' in brand_data:
+                            visual = brand_data['visual_style']
+                            if 'primary_colors' in visual and visual['primary_colors']:
+                                existing_brand.primary_color = visual['primary_colors'][0]
+                            if 'secondary_colors' in visual and visual['secondary_colors']:
+                                existing_brand.secondary_color = visual['secondary_colors'][0]
+                            if 'accent_colors' in visual and visual['accent_colors']:
+                                existing_brand.accent_color = visual['accent_colors'][0]
+                        else:
+                            # Direct color assignment
+                            existing_brand.primary_color = brand_data.get('primary_color', existing_brand.primary_color)
+                            existing_brand.secondary_color = brand_data.get('secondary_color', existing_brand.secondary_color)
+                            existing_brand.accent_color = brand_data.get('accent_color', existing_brand.accent_color)
+                        
+                        # Handle JSON array fields
+                        if 'keywords' in brand_data:
+                            existing_brand.keywords = brand_data['keywords']
+                        if 'brand_values' in brand_data:
+                            existing_brand.brand_values = brand_data['brand_values']
+                        if 'specialties' in brand_data:
+                            existing_brand.specialties = brand_data['specialties']
+                        
+                        # Update AI fields safely
+                        if 'ai_description' in brand_data:
+                            existing_brand.ai_description = brand_data['ai_description']
+                        if 'ai_instructions' in brand_data:
+                            existing_brand.ai_instructions = brand_data['ai_instructions']
+                        
+                        existing_brand.updated_at = datetime.utcnow()
+                        
+                        db.session.commit()
+                        return jsonify({'success': True, 'message': 'Brand updated successfully', 'brand_id': existing_brand.id})
                     
-                    # Update existing brand with data from temp_brand
-                    existing_brand.name = brand_data.get('name', existing_brand.name)
-                    existing_brand.description = brand_data.get('description', existing_brand.description)
-                    existing_brand.industry = brand_data.get('industry', existing_brand.industry)
-                    existing_brand.target_audience = brand_data.get('target_audience', existing_brand.target_audience)
-                    existing_brand.brand_personality = brand_data.get('brand_personality', existing_brand.brand_personality)
-                    existing_brand.tone_of_voice = brand_data.get('tone_of_voice', existing_brand.tone_of_voice)
-                    existing_brand.mission = brand_data.get('mission', existing_brand.mission)
-                    existing_brand.vision = brand_data.get('vision', existing_brand.vision)
-                    existing_brand.primary_color = brand_data.get('primary_color', existing_brand.primary_color)
-                    existing_brand.secondary_color = brand_data.get('secondary_color', existing_brand.secondary_color)
-                    existing_brand.logo_url = brand_data.get('logo_url', existing_brand.logo_url)
-                    existing_brand.slogan = brand_data.get('slogan', existing_brand.slogan)
-                    existing_brand.contact_phone = brand_data.get('contact_phone', existing_brand.contact_phone)
-                    existing_brand.contact_email = brand_data.get('contact_email', existing_brand.contact_email)
-                    existing_brand.website_url = brand_data.get('website_url', existing_brand.website_url)
-                    existing_brand.address_line1 = brand_data.get('address_line1', existing_brand.address_line1)
-                    existing_brand.city = brand_data.get('city', existing_brand.city)
-                    existing_brand.payment_terms = brand_data.get('payment_terms', existing_brand.payment_terms)
-                    existing_brand.quote_validity_days = brand_data.get('quote_validity_days', existing_brand.quote_validity_days)
-                    
-                    # Handle JSON array fields
-                    if 'keywords' in brand_data:
-                        existing_brand.keywords = brand_data['keywords']
-                    if 'brand_values' in brand_data:
-                        existing_brand.brand_values = brand_data['brand_values']
-                    if 'specialties' in brand_data:
-                        existing_brand.specialties = brand_data['specialties']
-                    
-                    # Update AI fields safely
-                    if 'ai_description' in brand_data:
-                        existing_brand.ai_description = brand_data['ai_description']
-                    if 'ai_instructions' in brand_data:
-                        existing_brand.ai_instructions = brand_data['ai_instructions']
-                    
-                    existing_brand.updated_at = datetime.utcnow()
-                    
-                    # Delete the temp_brand since we don't need it in the database
-                    if temp_brand.id:
-                        db.session.delete(temp_brand)
-                    
-                    db.session.commit()
-                    return jsonify({'success': True, 'message': 'Brand updated successfully', 'brand_id': existing_brand.id})
+                    except Exception as e:
+                        db.session.rollback()
+                        logger.error(f"Error updating existing brand: {str(e)}")
+                        return jsonify({'success': False, 'error': f'Failed to update brand: {str(e)}'}), 500
                 else:
                     return jsonify({'success': False, 'error': 'Brand already exists. Check "overwrite existing" to replace it.'}), 409
             
