@@ -1,78 +1,92 @@
-/* Dashboard-specific styles */
+/* Dashboard Glass Morphism Styles - NO WHITE BACKGROUNDS */
 
-/* Compact Header Styles */
+/* Remove all compact header styles - using glass theme instead */
 .dashboard-compact-header {
     padding: 1rem 0;
-    border-bottom: 1px solid #e9ecef;
+    background: transparent !important;
+    border: none !important;
 }
 
 .dashboard-compact-header h3 {
-    color: #103e61;
+    color: var(--text-primary);
     font-weight: 600;
     font-size: 1.5rem;
 }
 
+/* Glass Stats Mini Cards */
 .stat-mini {
-    background: #f8f9fa;
-    border-radius: 8px;
-    padding: 0.5rem;
-    border: 1px solid #e9ecef;
-    transition: all 0.3s ease;
+    background: var(--glass-light) !important;
+    backdrop-filter: blur(20px) !important;
+    border-radius: var(--radius-md) !important;
+    padding: 1rem !important;
+    border: 2px solid rgba(255, 255, 255, 0.3) !important;
+    transition: all 0.3s ease !important;
+    box-shadow: var(--shadow-card) !important;
 }
 
 .stat-mini:hover {
-    background: #e9ecef;
-    transform: translateY(-1px);
+    background: var(--glass-white) !important;
+    transform: translateY(-3px) !important;
+    box-shadow: var(--shadow-glass) !important;
+    border-color: rgba(102, 126, 234, 0.5) !important;
 }
 
 .stat-mini-value {
     font-size: 1.25rem;
     font-weight: 700;
-    color: #103e61;
+    color: var(--text-primary) !important;
     line-height: 1.2;
 }
 
 .stat-mini-label {
     font-size: 0.75rem;
-    color: #6c757d;
+    color: var(--text-secondary) !important;
     margin-top: 0.25rem;
 }
 
-/* Quick Actions Bar */
+/* Quick Actions Bar - Glass Style */
 .quick-actions-bar {
     padding: 0.5rem 0;
+    background: transparent !important;
 }
 
 .quick-actions-bar .btn {
-    border-radius: 6px;
+    border-radius: var(--radius-md) !important;
     font-weight: 500;
-    padding: 0.5rem 1rem;
-    transition: all 0.2s ease;
+    padding: 0.75rem 1.5rem !important;
+    transition: all 0.3s ease !important;
+    background: var(--glass-light) !important;
+    backdrop-filter: blur(15px) !important;
+    border: 2px solid rgba(255, 255, 255, 0.3) !important;
+    color: var(--text-primary) !important;
 }
 
 .quick-actions-bar .btn:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    transform: translateY(-2px) !important;
+    box-shadow: var(--shadow-glass) !important;
+    background: var(--glass-white) !important;
 }
 
-/* Dashboard Cards - Compact Layout */
+/* Dashboard Cards - FULL GLASS MORPHISM */
 .dashboard-card-compact {
-    background: #fff;
-    border-radius: 12px;
-    padding: 1.25rem;
-    border: 1px solid #e9ecef;
-    transition: all 0.3s ease;
+    background: var(--glass-light) !important;
+    backdrop-filter: blur(20px) !important;
+    border-radius: var(--radius-lg) !important;
+    padding: 1.5rem !important;
+    border: 2px solid rgba(255, 255, 255, 0.3) !important;
+    transition: all 0.3s ease !important;
     height: 100%;
-    min-height: 140px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    min-height: 160px;
+    box-shadow: var(--shadow-card) !important;
     display: flex;
     flex-direction: column;
 }
 
 .dashboard-card-compact:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
-    border-color: #103e61;
+    transform: translateY(-5px) !important;
+    box-shadow: var(--shadow-glass) !important;
+    border-color: rgba(102, 126, 234, 0.5) !important;
+    background: var(--glass-white) !important;
 }
 
 .card-compact-header {

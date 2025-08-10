@@ -20,8 +20,11 @@
     <!-- Font Awesome Icons -->
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     
-    <!-- Modern Glass Theme - NEW! -->
+    <!-- Modern Glass Theme - Main Theme -->
     <link href="{{ url_for('static', filename='css/modern-glass-theme.css') }}" rel="stylesheet">
+    
+    <!-- Glass Dashboard Override - REMOVE WHITE BACKGROUNDS -->
+    <link href="{{ url_for('static', filename='css/glass-dashboard-override.css') }}" rel="stylesheet">
     
     <!-- Legacy CSS (for compatibility) -->
     <link href="{{ url_for('static', filename='css/modern-style.css') }}" rel="stylesheet">
@@ -43,9 +46,28 @@
     <script src="{{ url_for('static', filename='js/top-navigation.js') }}"></script>
     
     <style>
-        /* Modern Glass Theme Override */
-        body {
+        /* CRITICAL: Force Glass Morphism - NO WHITE BACKGROUNDS */
+        body, html {
             font-family: 'Inter', 'Heebo', sans-serif !important;
+            background: 
+                radial-gradient(ellipse at top left, rgba(102, 126, 234, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at bottom right, rgba(245, 87, 108, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at center, rgba(79, 172, 254, 0.1) 0%, transparent 50%),
+                linear-gradient(135deg, #f6f8ff 0%, #e8f4f8 50%, #f0f8ff 100%) !important;
+            min-height: 100vh !important;
+        }
+        
+        /* REMOVE ALL WHITE BACKGROUNDS */
+        *, *::before, *::after {
+            background-color: transparent !important;
+        }
+        
+        /* Apply glass only to specific elements */
+        .glass-card, .metric-card, .dashboard-card-compact,
+        .card, .modal-content, .navbar, .nav,
+        .btn, .form-control, .form-select, .stat-mini {
+            background: var(--glass-light) !important;
+            backdrop-filter: blur(20px) !important;
         }
         
         /* Enhanced Form Fixes for Glass Theme */
@@ -56,10 +78,11 @@
             cursor: text !important;
             -webkit-user-select: text !important;
             user-select: text !important;
-            background: var(--glass-light) !important;
+            background: var(--glass-white) !important;
             border: 2px solid rgba(255, 255, 255, 0.3) !important;
             border-radius: 16px !important;
-            backdrop-filter: blur(10px) !important;
+            backdrop-filter: blur(15px) !important;
+            color: var(--text-primary) !important;
         }
         
         button, .btn, input[type="submit"], input[type="button"] {

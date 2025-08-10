@@ -1,0 +1,227 @@
+/*
+Glass Dashboard Override - Remove ALL White Backgrounds
+Force Glass Morphism on ALL elements
+*/
+
+/* REMOVE ALL WHITE BACKGROUNDS COMPLETELY */
+* {
+    background-color: transparent !important;
+}
+
+/* Only apply glass backgrounds to specific elements */
+.glass-card, .metric-card, .dashboard-card-compact,
+.card, .modal-content, .navbar, .nav, 
+.btn, .form-control, .form-select, .stat-mini {
+    background: var(--glass-light) !important;
+    backdrop-filter: blur(20px) !important;
+    border: 2px solid rgba(255, 255, 255, 0.3) !important;
+    border-radius: var(--radius-md) !important;
+    box-shadow: var(--shadow-card) !important;
+}
+
+/* Body should NEVER be white */
+body, html, .container, .container-fluid {
+    background: transparent !important;
+}
+
+/* Ensure main container respects the body gradient */
+.main-content, .dashboard-container {
+    background: transparent !important;
+}
+
+/* All text elements should be properly colored */
+h1, h2, h3, h4, h5, h6, p, span, div, label {
+    color: var(--text-primary) !important;
+}
+
+/* Links and interactive elements */
+a {
+    color: #667eea !important;
+}
+
+a:hover {
+    color: #764ba2 !important;
+}
+
+/* Form elements glass styling */
+input, textarea, select {
+    background: var(--glass-white) !important;
+    border: 2px solid rgba(255, 255, 255, 0.4) !important;
+    border-radius: var(--radius-sm) !important;
+    color: var(--text-primary) !important;
+    backdrop-filter: blur(10px) !important;
+}
+
+input:focus, textarea:focus, select:focus {
+    border-color: rgba(102, 126, 234, 0.6) !important;
+    box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25) !important;
+    background: var(--glass-white) !important;
+}
+
+/* Button glass styling */
+.btn {
+    backdrop-filter: blur(15px) !important;
+    border: 2px solid rgba(255, 255, 255, 0.3) !important;
+    transition: all 0.3s ease !important;
+}
+
+.btn:hover {
+    transform: translateY(-2px) !important;
+    box-shadow: var(--shadow-glass) !important;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+    color: white !important;
+    border-color: rgba(102, 126, 234, 0.5) !important;
+}
+
+.btn-success {
+    background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%) !important;
+    color: white !important;
+    border-color: rgba(67, 233, 123, 0.5) !important;
+}
+
+.btn-warning {
+    background: linear-gradient(135deg, #fa709a 0%, #fee140 100%) !important;
+    color: white !important;
+    border-color: rgba(250, 112, 154, 0.5) !important;
+}
+
+.btn-glass {
+    background: var(--glass-medium) !important;
+    color: var(--text-primary) !important;
+    border-color: rgba(255, 255, 255, 0.4) !important;
+}
+
+/* Modal glass styling */
+.modal-content {
+    background: var(--glass-white) !important;
+    backdrop-filter: blur(25px) !important;
+    border: 2px solid rgba(255, 255, 255, 0.3) !important;
+}
+
+.modal-header, .modal-footer {
+    background: transparent !important;
+    border: none !important;
+}
+
+/* Table glass styling */
+.table {
+    background: transparent !important;
+    color: var(--text-primary) !important;
+}
+
+.table th, .table td {
+    background: transparent !important;
+    border-color: rgba(255, 255, 255, 0.2) !important;
+}
+
+/* Navbar glass styling */
+.navbar, .nav {
+    background: var(--glass-white) !important;
+    backdrop-filter: blur(20px) !important;
+    border-bottom: 2px solid rgba(255, 255, 255, 0.3) !important;
+}
+
+/* Specific dashboard elements */
+.metric-card {
+    background: var(--glass-light) !important;
+    backdrop-filter: blur(20px) !important;
+    border: 2px solid rgba(255, 255, 255, 0.3) !important;
+    border-radius: var(--radius-lg) !important;
+    padding: 1.5rem !important;
+    text-align: center !important;
+    transition: all 0.3s ease !important;
+}
+
+.metric-card:hover {
+    transform: translateY(-5px) !important;
+    box-shadow: var(--shadow-glass) !important;
+    border-color: rgba(102, 126, 234, 0.5) !important;
+    background: var(--glass-white) !important;
+}
+
+.metric-value {
+    font-size: 2.5rem !important;
+    font-weight: 700 !important;
+    color: var(--text-primary) !important;
+    margin-bottom: 0.5rem !important;
+}
+
+.metric-label {
+    color: var(--text-secondary) !important;
+    font-size: 0.9rem !important;
+    font-weight: 500 !important;
+}
+
+/* Card grid layout */
+.card-grid {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)) !important;
+    gap: 1.5rem !important;
+    margin-bottom: 2rem !important;
+}
+
+/* Section titles */
+.section-title {
+    font-size: 1.5rem !important;
+    font-weight: 600 !important;
+    color: var(--text-primary) !important;
+    margin-bottom: 1.5rem !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 0.5rem !important;
+}
+
+/* Animations */
+.fade-in-up {
+    animation: fadeInUp 0.6s ease-out !important;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+    .card-grid {
+        grid-template-columns: 1fr !important;
+        gap: 1rem !important;
+    }
+    
+    .metric-card {
+        padding: 1rem !important;
+    }
+    
+    .metric-value {
+        font-size: 2rem !important;
+    }
+}
+
+/* Force removal of any remaining white backgrounds */
+.bg-white, .bg-light, .table-light {
+    background: var(--glass-light) !important;
+}
+
+/* Alert styling */
+.alert {
+    background: var(--glass-light) !important;
+    border: 2px solid rgba(255, 255, 255, 0.3) !important;
+    color: var(--text-primary) !important;
+    backdrop-filter: blur(15px) !important;
+}
+
+/* Badge styling */
+.badge {
+    background: var(--glass-medium) !important;
+    color: var(--text-primary) !important;
+    border: 1px solid rgba(255, 255, 255, 0.3) !important;
+}
