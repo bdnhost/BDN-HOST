@@ -430,6 +430,15 @@ def production_smart_lead_generation():
                 'error': f'שגיאה בגירוד הייצור: {str(scraper_error)}',
                 'production_mode': True
             }), 500
+        
+        # אם לא נמצאו לידים - החזר תגובה מתאימה
+        return jsonify({
+            'success': False,
+            'message': 'לא נמצאו לידים איכותיים עבור השאילתות שצוינו',
+            'leads_found': 0,
+            'saved_to_database': 0,
+            'production_mode': True
+        })
             
     except Exception as e:
         logger.error(f"Error in production smart lead generation: {str(e)}")
