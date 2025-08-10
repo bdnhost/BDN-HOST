@@ -222,7 +222,7 @@
             <p>הפוך את הרעיונות שלך למציאות עם הטכנולוגיות הכי מתקדמות</p>
             
             <!-- Contact Form -->
-            <form class="contact-form" method="POST" action="/submit-contact">
+            <form class="contact-form" id="contactForm">
                 <div class="form-group">
                     <label for="name">שם מלא</label>
                     <input type="text" id="name" name="name" required>
@@ -254,7 +254,8 @@
                     <textarea id="message" name="message" rows="4" placeholder="ספר לנו על הפרויקט שלך..."></textarea>
                 </div>
                 
-                <button type="submit" class="cta-button">שלח פנייה עכשיו</button>
+                <div id="messages"></div>
+                <button type="submit" class="cta-button" id="submitBtn">שלח פנייה עכשיו</button>
             </form>
         </div>
     </section>
@@ -300,26 +301,51 @@
                 });
             });
             
-            // Add form validation
-            const form = document.querySelector('.contact-form');
-            form.addEventListener('submit', function(e) {
-                const inputs = form.querySelectorAll('input[required], select[required]');
-                let valid = true;
-                
-                inputs.forEach(input => {
-                    if (!input.value.trim()) {
-                        valid = false;
-                        input.style.borderColor = '#ef4444';
-                    } else {
-                        input.style.borderColor = '#e5e7eb';
+            // Form submission handling - requires dynamic page ID injection
+            const form = document.getElementById('contactForm');
+            if (form) {
+                form.addEventListener('submit', async function(e) {
+                    e.preventDefault();
+                    
+                    const submitBtn = document.getElementById('submitBtn');
+                    const messagesDiv = document.getElementById('messages');
+                    const formData = new FormData(this);
+                    
+                    // Add service selection to message if exists
+                    const serviceSelect = document.getElementById('service');
+                    if (serviceSelect && serviceSelect.value) {
+                        const currentMessage = formData.get('message') || '';
+                        formData.set('message', `סוג השירות: ${serviceSelect.options[serviceSelect.selectedIndex].text}\n\n${currentMessage}`);
+                    }
+                    
+                    // Disable submit button
+                    submitBtn.disabled = true;
+                    submitBtn.textContent = 'שולח...';
+                    
+                    try {
+                        // This URL will be dynamically replaced with actual page ID
+                        const response = await fetch('/api/landing-pages/DYNAMIC_PAGE_ID/submit', {
+                            method: 'POST',
+                            body: formData
+                        });
+                        
+                        const result = await response.json();
+                        
+                        if (result.success) {
+                            messagesDiv.innerHTML = `<div style="background: #d4edda; color: #155724; padding: 15px; border-radius: 10px; margin-bottom: 20px; text-align: center;">${result.message}</div>`;
+                            this.reset();
+                        } else {
+                            messagesDiv.innerHTML = `<div style="background: #f8d7da; color: #721c24; padding: 15px; border-radius: 10px; margin-bottom: 20px; text-align: center;">${result.error || 'שגיאה בשליחת הפנייה'}</div>`;
+                        }
+                    } catch (error) {
+                        messagesDiv.innerHTML = '<div style="background: #f8d7da; color: #721c24; padding: 15px; border-radius: 10px; margin-bottom: 20px; text-align: center;">שגיאה בשליחת הפנייה. אנא נסה שנית.</div>';
+                    } finally {
+                        // Re-enable submit button
+                        submitBtn.disabled = false;
+                        submitBtn.textContent = 'שלח פנייה עכשיו';
                     }
                 });
-                
-                if (!valid) {
-                    e.preventDefault();
-                    alert('אנא מלא את כל השדות הנדרשים');
-                }
-            });
+            }
         });
     </script>
 </body>

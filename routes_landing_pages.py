@@ -354,6 +354,9 @@ def public_landing_page(slug):
         if page.custom_html and page.custom_html.strip():
             custom_html = page.custom_html
             
+            # Replace dynamic page ID placeholder with actual page ID
+            custom_html = custom_html.replace('DYNAMIC_PAGE_ID', str(page.id))
+            
             # Real-time brand data injection
             if page.brand:
                 brand_phone = getattr(page.brand, 'contact_phone', None) or getattr(page.brand, 'phone', None)
@@ -510,8 +513,101 @@ def auto_generate_brand_landing_page(brand_id):
         return jsonify({'error': 'שגיאה ביצירת דף הנחיתה'}), 500
 
 
+# Public API routes (no authentication required)
+
+@landing_pages_bp.route('/api/landing-pages/<int:page_id>/submit', methods=['POST'])
+def submit_landing_page_form(page_id):
+    """Handle form submissions from public landing pages"""
+    try:
+        # Get landing page
+        page = LandingPage.query.get_or_404(page_id)
+        
+        # Extract form data
+        name = request.form.get('name', '').strip()
+        email = request.form.get('email', '').strip()
+        phone = request.form.get('phone', '').strip()
+        message = request.form.get('message', '').strip()
+        
+        # Validate required fields
+        if not name or not email or not message:
+            return jsonify({
+                'success': False,
+                'error': 'נדרש למלא שם, דוא"ל והודעה'
+            }), 400
+        
+        # Create submission record
+        submission = LandingPageSubmission(
+            landing_page_id=page_id,
+            name=name,
+            email=email,
+            phone=phone,
+            message=message,
+            ip_address=request.environ.get('REMOTE_ADDR'),
+            user_agent=request.headers.get('User-Agent')
+        )
+        
+        db.session.add(submission)
+        
+        # Try to create a lead record for CRM integration
+        try:
+            from models import Lead, PhoneNumber
+            
+            # Check if phone number exists
+            phone_record = None
+            if phone:
+                phone_record = PhoneNumber.query.filter_by(number=phone).first()
+                if not phone_record:
+                    phone_record = PhoneNumber(number=phone)
+                    db.session.add(phone_record)
+                    db.session.flush()
+            
+            # Create lead
+            lead = Lead(
+                phone_number_id=phone_record.id if phone_record else None,
+                name=name,
+                email=email,
+                business_category=page.brand.category if page.brand else 'general',
+                message_content=f"פנייה מדף נחיתה: {page.title}\n\n{message}",
+                source='landing_page',
+                status='new',
+                priority=1
+            )
+            
+            db.session.add(lead)
+            
+        except Exception as lead_error:
+            logger.warning(f"Could not create lead from landing page submission: {str(lead_error)}")
+        
+        # Commit all changes
+        db.session.commit()
+        
+        logger.info(f"New landing page submission from {name} ({email}) on page {page.title}")
+        
+        return jsonify({
+            'success': True,
+            'message': 'תודה! פנייתך התקבלה בהצלחה ונחזור אליך בקרוב'
+        })
+        
+    except Exception as e:
+        logger.error(f"Error handling landing page form submission: {str(e)}")
+        db.session.rollback()
+        return jsonify({
+            'success': False,
+            'error': 'שגיאה בשליחת הפנייה. אנא נסה שנית'
+        }), 500
+
+
 def register_landing_page_routes(app):
     """Register landing page routes with the Flask app"""
-    # Register the blueprint with the main name
+    # Register the blueprint with the main name for admin routes
     app.register_blueprint(landing_pages_bp, url_prefix='/admin')
+    
+    # Register public API routes without prefix
+    public_bp = Blueprint('landing_pages_public', __name__)
+    
+    @public_bp.route('/api/landing-pages/<int:page_id>/submit', methods=['POST'])
+    def submit_form(page_id):
+        return submit_landing_page_form(page_id)
+    
+    app.register_blueprint(public_bp)
     logger.info("Landing page routes registered")

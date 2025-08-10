@@ -321,6 +321,24 @@ def catch_all_webhook(path):
             logger.info(f"WEBHOOK PATH MATCH: {path} -> {webhook_path}")
             return root_webhook()
     
+    # Check if this is a landing page request
+    if path.startswith('lp/'):
+        logger.info(f"LANDING PAGE REQUEST: {path}")
+        # Extract the slug from the path
+        slug = path[3:]  # Remove 'lp/' prefix
+        
+        try:
+            # Import the landing page route handler
+            from routes_landing_pages import public_landing_page
+            return public_landing_page(slug)
+        except Exception as e:
+            logger.error(f"Error handling landing page request for {slug}: {str(e)}")
+            return jsonify({
+                'status': 'error',
+                'message': 'שגיאה בטעינת דף הנחיתה',
+                'timestamp': datetime.utcnow().isoformat()
+            }), 500
+    
     # For other routes, return a proper response
     return jsonify({
         'status': 'not_found',
