@@ -485,85 +485,200 @@
             }
         }
 
-        /* Tooltips for Navigation Icons */
+        /* Tooltips for Navigation Icons - Fixed Version */
         .nav-icon {
-            position: relative;
+            position: relative !important;
+            z-index: 100 !important;
         }
 
         .nav-icon::after {
-            content: attr(data-tooltip);
-            position: absolute;
-            bottom: -40px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: rgba(0, 0, 0, 0.9);
-            color: white;
-            padding: 8px 12px;
-            border-radius: 8px;
-            font-size: 12px;
-            white-space: nowrap;
-            opacity: 0;
-            visibility: hidden;
-            transition: all 0.3s ease;
-            z-index: 1000;
-            pointer-events: none;
+            content: attr(data-tooltip) !important;
+            position: absolute !important;
+            bottom: -50px !important;
+            left: 50% !important;
+            transform: translateX(-50%) !important;
+            background: rgba(40, 40, 40, 0.95) !important;
+            color: white !important;
+            padding: 10px 14px !important;
+            border-radius: 8px !important;
+            font-size: 13px !important;
+            font-weight: 500 !important;
+            white-space: nowrap !important;
+            opacity: 0 !important;
+            visibility: hidden !important;
+            transition: all 0.2s ease !important;
+            z-index: 9999 !important;
+            pointer-events: none !important;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3) !important;
         }
 
         .nav-icon::before {
-            content: '';
-            position: absolute;
-            bottom: -34px;
-            left: 50%;
-            transform: translateX(-50%);
-            border-left: 6px solid transparent;
-            border-right: 6px solid transparent;
-            border-bottom: 6px solid rgba(0, 0, 0, 0.9);
-            opacity: 0;
-            visibility: hidden;
-            transition: all 0.3s ease;
-            z-index: 1000;
-            pointer-events: none;
+            content: '' !important;
+            position: absolute !important;
+            bottom: -38px !important;
+            left: 50% !important;
+            transform: translateX(-50%) !important;
+            border-left: 8px solid transparent !important;
+            border-right: 8px solid transparent !important;
+            border-bottom: 8px solid rgba(40, 40, 40, 0.95) !important;
+            opacity: 0 !important;
+            visibility: hidden !important;
+            transition: all 0.2s ease !important;
+            z-index: 9999 !important;
+            pointer-events: none !important;
         }
 
-        .nav-icon:hover::after,
+        .nav-icon:hover::after {
+            opacity: 1 !important;
+            visibility: visible !important;
+            transform: translateX(-50%) translateY(-8px) !important;
+        }
+
         .nav-icon:hover::before {
-            opacity: 1;
-            visibility: visible;
-            transform: translateX(-50%) translateY(-5px);
+            opacity: 1 !important;
+            visibility: visible !important;
+            transform: translateX(-50%) translateY(-8px) !important;
         }
 
         /* Fix tooltip positioning for RTL */
         html[dir="rtl"] .nav-icon::after,
         body[dir="rtl"] .nav-icon::after {
-            left: 50%;
-            right: auto;
+            left: 50% !important;
+            right: auto !important;
         }
 
         html[dir="rtl"] .nav-icon::before,
         body[dir="rtl"] .nav-icon::before {
-            left: 50%;
-            right: auto;
+            left: 50% !important;
+            right: auto !important;
         }
 
         /* Responsive tooltip adjustments */
         @media (max-width: 768px) {
             .nav-icon::after {
-                bottom: -35px;
-                font-size: 11px;
-                padding: 6px 8px;
+                bottom: -45px !important;
+                font-size: 12px !important;
+                padding: 8px 10px !important;
             }
             
             .nav-icon::before {
-                bottom: -29px;
+                bottom: -33px !important;
             }
         }
 
-        /* Additional tooltip debugging */
-        .nav-icon[data-tooltip]:hover {
-            position: relative;
-            z-index: 1000;
+        /* Force tooltip display on hover */
+        .nav-icon:hover {
+            position: relative !important;
+            z-index: 9999 !important;
+        }
+
+        /* Make sure tooltips work on touch devices too */
+        .nav-icon:focus::after,
+        .nav-icon:active::after {
+            opacity: 1 !important;
+            visibility: visible !important;
+            transform: translateX(-50%) translateY(-8px) !important;
+        }
+
+        .nav-icon:focus::before,
+        .nav-icon:active::before {
+            opacity: 1 !important;
+            visibility: visible !important;
+            transform: translateX(-50%) translateY(-8px) !important;
+        }
+
+        /* Fallback tooltip using JavaScript */
+        .tooltip-container {
+            position: relative !important;
+            display: inline-block !important;
+        }
+
+        .tooltip-text {
+            position: absolute !important;
+            bottom: -50px !important;
+            left: 50% !important;
+            transform: translateX(-50%) !important;
+            background: rgba(40, 40, 40, 0.95) !important;
+            color: white !important;
+            padding: 10px 14px !important;
+            border-radius: 8px !important;
+            font-size: 13px !important;
+            font-weight: 500 !important;
+            white-space: nowrap !important;
+            z-index: 9999 !important;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3) !important;
+            opacity: 0 !important;
+            visibility: hidden !important;
+            transition: all 0.2s ease !important;
+            pointer-events: none !important;
+        }
+
+        .tooltip-text::before {
+            content: '' !important;
+            position: absolute !important;
+            top: -8px !important;
+            left: 50% !important;
+            transform: translateX(-50%) !important;
+            border-left: 8px solid transparent !important;
+            border-right: 8px solid transparent !important;
+            border-bottom: 8px solid rgba(40, 40, 40, 0.95) !important;
+        }
+
+        .tooltip-text.show {
+            opacity: 1 !important;
+            visibility: visible !important;
+            transform: translateX(-50%) translateY(-8px) !important;
         }
     </style>
+
+    <!-- Tooltip Enforcement Script -->
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('🔧 Initializing tooltip system...');
+        
+        // Find all nav icons with tooltips
+        const navIcons = document.querySelectorAll('.nav-icon[data-tooltip]');
+        console.log('Found', navIcons.length, 'nav icons with tooltips');
+        
+        navIcons.forEach(function(icon, index) {
+            const tooltipText = icon.getAttribute('data-tooltip');
+            console.log('Setting up tooltip', index + 1, ':', tooltipText);
+            
+            // Create tooltip element
+            const tooltip = document.createElement('div');
+            tooltip.className = 'tooltip-text';
+            tooltip.textContent = tooltipText;
+            tooltip.setAttribute('role', 'tooltip');
+            
+            // Add tooltip to icon
+            icon.style.position = 'relative';
+            icon.appendChild(tooltip);
+            
+            // Show tooltip on hover
+            icon.addEventListener('mouseenter', function() {
+                console.log('🔍 Showing tooltip for:', tooltipText);
+                tooltip.classList.add('show');
+            });
+            
+            // Hide tooltip on leave
+            icon.addEventListener('mouseleave', function() {
+                console.log('🔍 Hiding tooltip for:', tooltipText);
+                tooltip.classList.remove('show');
+            });
+            
+            // Also show on focus for accessibility
+            icon.addEventListener('focus', function() {
+                tooltip.classList.add('show');
+            });
+            
+            icon.addEventListener('blur', function() {
+                tooltip.classList.remove('show');
+            });
+        });
+        
+        console.log('✅ Tooltip system initialized successfully');
+    });
+    </script>
 </head>
 <body>
     <!-- Modern Top Navigation Bar -->
