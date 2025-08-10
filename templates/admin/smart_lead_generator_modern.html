@@ -393,11 +393,6 @@
         <div class="header">
             <h1>
                 <i class="fas fa-robot"></i> יוצר לידים חכם
-                {% if production_mode %}
-                <span class="production-badge">מצב ייצור</span>
-                {% else %}
-                <span class="demo-badge">מצב דמו</span>
-                {% endif %}
             </h1>
             <p>מערכת AI מתקדמת לגילוי לקוחות פוטנציאליים באינטרנט</p>
         </div>
@@ -622,10 +617,8 @@
                 progressFill.style.width = '60%';
             }, 2000);
 
-            // Make API call - detect production mode
-            const apiUrl = window.location.pathname.includes('/admin/') ? 
-                '/api/smart-lead-generation' : '/api/demo-smart-lead-generation';
-            fetch(apiUrl, {
+            // Make API call
+            fetch('/api/smart-lead-generation', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({

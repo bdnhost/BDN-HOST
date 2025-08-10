@@ -70,8 +70,9 @@ def register_routes(app):
     register_integration_routes(app)
     
     # Register advanced scraper routes
-    from routes_advanced_scraper import register_advanced_scraper_routes
-    register_advanced_scraper_routes(app)
+    # רישום נתיבי יוצר לידים חכם פשוט
+    from routes_smart_lead_generator import register_smart_lead_routes
+    register_smart_lead_routes(app)
     
     # Register custom filters
     app.jinja_env.filters['fromjson'] = fromjson_filter

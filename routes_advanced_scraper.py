@@ -307,16 +307,11 @@ def anti_detection_scraper():
     
     return render_template('admin/anti_detection_scraper.html')
 
-@advanced_scraper_bp.route('/demo/smart-lead-generator', methods=['GET'])
-def smart_lead_generator_demo_page():
-    """דמו יוצר לידים חכם - נגיש לכולם"""
-    return render_template('admin/smart_lead_generator_modern.html')
-
 @advanced_scraper_bp.route('/admin/smart-lead-generator', methods=['GET'])
 @login_required
-def smart_lead_generator_production():
-    """יוצר לידים חכם - גירוד אמיתי למשתמשים מחוברים"""
-    return render_template('admin/smart_lead_generator_modern.html', production_mode=True)
+def smart_lead_generator():
+    """יוצר לידים חכם - למשתמשים מחוברים בלבד"""
+    return render_template('admin/smart_lead_generator_modern.html')
 
 @advanced_scraper_bp.route('/api/smart-queries/generate', methods=['POST'])
 def generate_smart_queries():
