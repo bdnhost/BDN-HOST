@@ -324,7 +324,6 @@ body, input, textarea, select, button {
 .nav-icon[data-tooltip]:hover:before {
     opacity: 1;
     visibility: visible;
-    bottom: -40px;
 }
 
 /* User Menu */

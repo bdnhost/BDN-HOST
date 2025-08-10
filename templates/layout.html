@@ -532,6 +532,19 @@
             transform: translateX(-50%) translateY(-5px);
         }
 
+        /* Fix tooltip positioning for RTL */
+        html[dir="rtl"] .nav-icon::after,
+        body[dir="rtl"] .nav-icon::after {
+            left: 50%;
+            right: auto;
+        }
+
+        html[dir="rtl"] .nav-icon::before,
+        body[dir="rtl"] .nav-icon::before {
+            left: 50%;
+            right: auto;
+        }
+
         /* Responsive tooltip adjustments */
         @media (max-width: 768px) {
             .nav-icon::after {
@@ -543,6 +556,12 @@
             .nav-icon::before {
                 bottom: -29px;
             }
+        }
+
+        /* Additional tooltip debugging */
+        .nav-icon[data-tooltip]:hover {
+            position: relative;
+            z-index: 1000;
         }
     </style>
 </head>
