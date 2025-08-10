@@ -121,8 +121,9 @@ def smart_lead_generator():
     return render_template('admin/smart_lead_generator_modern.html')
 
 def _execute_smart_scraping_sync(search_queries, max_results_per_query, scraping_method):
-    """פונקציה סינכרונית ליוצר לידים - בלי async כדי למנוע בעיות"""
+    """פונקציה סינכרונית ליוצר לידים - כולל Google Dorks חדש!"""
     from services.lead_scraper import AdvancedLeadScraper
+    from services.google_dorks_scraper import GoogleDorksLeadScraper
     import requests
     import re
     from bs4 import BeautifulSoup
@@ -135,61 +136,103 @@ def _execute_smart_scraping_sync(search_queries, max_results_per_query, scraping
     })
     
     leads = []
-    scraper = AdvancedLeadScraper()
     
-    # גירוד סינכרוני פשוט ויעיל
-    for query in search_queries:
-        try:
-            # קבלת URLs רלוונטיים
-            urls = scraper.search_relevant_urls_by_query(query, 5)
+    # בחירה בין שיטות גירוד
+    if scraping_method == "google_dorks":
+        # שיטת Google Dorks החדשה והמתקדמת
+        google_scraper = GoogleDorksLeadScraper()
+        
+        for query in search_queries:
+            SmartLeadLogger.log_performance(f"GOOGLE_DORKS_SCRAPING", 0, {"query": query})
             
-            # גירוד סינכרוני של כל URL
-            for i, url in enumerate(urls[:5]):  # מגביל ל-5 URLs לכיסוי רחב יותר
-                try:
-                    SmartLeadLogger.log_performance(f"SCRAPING_URL_{i+1}", 0, {"url": url})
+            try:
+                # גירוד עם Google Dorks - הרבה יותר יעיל!
+                google_leads = google_scraper.scrape_leads_with_google_dorks(query, max_results_per_query)
+                
+                # המרה לפורמט המקומי
+                for google_lead in google_leads:
+                    from services.lead_scraper import LeadData
+                    lead = LeadData(
+                        name=google_lead.name,
+                        phone=google_lead.phone,
+                        email=google_lead.email,
+                        business_category="web_development",
+                        source_url=google_lead.source_url,
+                        lead_score=int(google_lead.confidence_score * 100),
+                        confidence_score=google_lead.confidence_score,
+                        description=google_lead.description,
+                        industry_tags=["Google Dorks", "אמיתי", "מתקדם", google_lead.file_type]
+                    )
+                    leads.append(lead)
                     
-                    # בקשה סינכרונית פשוטה
-                    headers = {
-                        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
-                    }
+                    SmartLeadLogger.log_success("GOOGLE_DORKS_LEAD_FOUND", {
+                        "name": google_lead.name,
+                        "phone": google_lead.phone or "N/A",
+                        "email": google_lead.email or "N/A",
+                        "source": google_lead.source_url,
+                        "file_type": google_lead.file_type,
+                        "confidence": google_lead.confidence_score
+                    })
                     
-                    SmartLeadLogger.log_performance(f"HTTP_REQUEST", 0, {"url": url, "status": "starting"})
-                    response = requests.get(url, headers=headers, timeout=15)
-                    SmartLeadLogger.log_performance(f"HTTP_REQUEST", 0, {"url": url, "status": response.status_code})
-                    
-                    if response.status_code == 200:
-                        soup = BeautifulSoup(response.content, 'html.parser')
-                        page_text = soup.get_text()
+            except Exception as e:
+                SmartLeadLogger.log_error(f"GOOGLE_DORKS_ERROR", str(e), {"query": query})
+                
+    else:
+        # השיטה הישנה - גירוד רגיל
+        scraper = AdvancedLeadScraper()
+        
+        for query in search_queries:
+            try:
+                # קבלת URLs רלוונטיים
+                urls = scraper.search_relevant_urls_by_query(query, 5)
+                
+                # גירוד סינכרוני של כל URL
+                for i, url in enumerate(urls[:5]):  # מגביל ל-5 URLs לכיסוי רחב יותר
+                    try:
+                        SmartLeadLogger.log_performance(f"SCRAPING_URL_{i+1}", 0, {"url": url})
                         
-                        # חיפוש פרטי קשר ישראליים - רגקסים מורחבים
-                        phone_patterns = [
-                            r'0[5-9]\d[\s\-]?\d{3}[\s\-]?\d{4}',  # נייד עם רווחים או מקפים
-                            r'0[2-4]\d[\s\-]?\d{3}[\s\-]?\d{4}',  # קבוע עם רווחים או מקפים
-                            r'\+972[\s\-]?[5-9]\d[\s\-]?\d{3}[\s\-]?\d{4}',  # בינלאומי נייד
-                            r'\+972[\s\-]?[2-4]\d[\s\-]?\d{3}[\s\-]?\d{4}',  # בינלאומי קבוע
-                            r'05\d{8}',  # נייד רציף
-                            r'0[2-4]\d{7,8}',  # קבוע רציף
-                        ]
+                        # בקשה סינכרונית פשוטה
+                        headers = {
+                            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
+                        }
                         
-                        phones = []
-                        for pattern in phone_patterns:
-                            found = re.findall(pattern, page_text)
-                            phones.extend(found)
+                        SmartLeadLogger.log_performance(f"HTTP_REQUEST", 0, {"url": url, "status": "starting"})
+                        response = requests.get(url, headers=headers, timeout=15)
+                        SmartLeadLogger.log_performance(f"HTTP_REQUEST", 0, {"url": url, "status": response.status_code})
                         
-                        # ניקוי כפילויות ותיקוף
-                        clean_phones = []
-                        for phone in phones:
-                            clean = re.sub(r'[\s\-]', '', phone)
-                            if len(clean) >= 9 and clean not in clean_phones:
-                                clean_phones.append(phone)
+                        if response.status_code == 200:
+                            soup = BeautifulSoup(response.content, 'html.parser')
+                            page_text = soup.get_text()
                         
-                        # חיפוש אימיילים מורחב
-                        email_patterns = [
-                            r'\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.co\.il\b',
-                            r'\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.org\.il\b',
-                            r'\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.ac\.il\b',
-                            r'\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.gov\.il\b',
-                            r'\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.com\b',
+                            # חיפוש פרטי קשר ישראליים - רגקסים מורחבים
+                            phone_patterns = [
+                                r'0[5-9]\d[\s\-]?\d{3}[\s\-]?\d{4}',  # נייד עם רווחים או מקפים
+                                r'0[2-4]\d[\s\-]?\d{3}[\s\-]?\d{4}',  # קבוע עם רווחים או מקפים
+                                r'\+972[\s\-]?[5-9]\d[\s\-]?\d{3}[\s\-]?\d{4}',  # בינלאומי נייד
+                                r'\+972[\s\-]?[2-4]\d[\s\-]?\d{3}[\s\-]?\d{4}',  # בינלאומי קבוע
+                                r'05\d{8}',  # נייד רציף
+                                r'0[2-4]\d{7,8}',  # קבוע רציף
+                            ]
+                            
+                            phones = []
+                            for pattern in phone_patterns:
+                                found = re.findall(pattern, page_text)
+                                phones.extend(found)
+                            
+                            # ניקוי כפילויות ותיקוף
+                            clean_phones = []
+                            for phone in phones:
+                                clean = re.sub(r'[\s\-]', '', phone)
+                                if len(clean) >= 9 and clean not in clean_phones:
+                                    clean_phones.append(phone)
+                            
+                            # חיפוש אימיילים מורחב
+                            email_patterns = [
+                                r'\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.co\.il\b',
+                                r'\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.org\.il\b',
+                                r'\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.ac\.il\b',
+                                r'\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.gov\.il\b',
+                                r'\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.com\b',
                             r'\b[A-Za-z0-9._%+-]+@gmail\.com\b',
                             r'\b[A-Za-z0-9._%+-]+@walla\.com\b'
                         ]
@@ -242,19 +285,19 @@ def _execute_smart_scraping_sync(search_queries, max_results_per_query, scraping
                                 "page_size": len(page_text)
                             })
                             
-                except requests.RequestException as e:
-                    SmartLeadLogger.log_error("REQUEST_ERROR", str(e), {"url": url})
-                    continue
-                except Exception as e:
-                    SmartLeadLogger.log_error("SCRAPING_ERROR", str(e), {"url": url})
-                    continue
+                    except requests.RequestException as e:
+                        SmartLeadLogger.log_error("REQUEST_ERROR", str(e), {"url": url})
+                        continue
+                    except Exception as e:
+                        SmartLeadLogger.log_error("SCRAPING_ERROR", str(e), {"url": url})
+                        continue
+                        
+                    # המתנה קצרה בין בקשות
+                    time.sleep(1)
                     
-                # המתנה קצרה בין בקשות
-                time.sleep(1)
-                
-        except Exception as e:
-            SmartLeadLogger.log_error("QUERY_ERROR", str(e), {"query": query})
-            continue
+            except Exception as e:
+                SmartLeadLogger.log_error("QUERY_ERROR", str(e), {"query": query})
+                continue
     
     SmartLeadLogger.log_success("SYNC_SCRAPING_COMPLETED", {"leads_found": len(leads)})
     return leads
@@ -316,6 +359,12 @@ def smart_lead_generation():
         
         # עיבוד התוצאות - רק לידים עם פרטי קשר אמיתיים
         authentic_leads = [lead for lead in leads if hasattr(lead, 'industry_tags') and 'מדומה' not in (lead.industry_tags or [])]
+        
+        SmartLeadLogger.log_performance("RESULTS_PROCESSING", 0, {
+            "total_leads_found": len(leads),
+            "authentic_leads": len(authentic_leads),
+            "execution_time_so_far": time.time() - start_time
+        })
         
         if authentic_leads:
             db_save_start = time.time()
