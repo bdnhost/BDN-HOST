@@ -194,10 +194,7 @@ def anti_detection_scraper():
 @advanced_scraper_bp.route('/demo/smart-lead-generator', methods=['GET'])
 def smart_lead_generator_demo_page():
     """דמו יוצר לידים חכם - נגיש לכולם"""
-    # טעינת מותגים פעילים
-    brands = Brand.query.filter_by(is_active=True).all()
-    
-    return render_template('admin/smart_lead_generator_v2.html', brands=brands)
+    return render_template('admin/smart_lead_generator_modern.html')
 
 @advanced_scraper_bp.route('/api/smart-queries/generate', methods=['POST'])
 def generate_smart_queries():
@@ -217,9 +214,16 @@ def generate_smart_queries():
         
         # יצירת שאילתות לפי קטגוריות
         all_queries = []
+        category_keywords = {
+            'web_development': ['פיתוח אתרים', 'עיצוב UI/UX', 'חנות אונליין', 'מערכות ניהול', 'אפליקציות'],
+            'real_estate': ['נדלן', 'השקעות נכסים', 'ניהול נכסים', 'תיווך נדלן', 'פרויקטים נדלניים'],
+            'education': ['הדרכות', 'קורסים מקצועיים', 'ייעוץ עסקי', 'הכשרות', 'סדנאות'],
+            'marketing': ['שיווק דיגיטלי', 'פרסום ברשת', 'קמפיינים', 'קידום אתרים', 'ניהול מדיה חברתית']
+        }
+        
         for category in categories:
-            if category in scraper.business_keywords:
-                keywords = scraper.business_keywords[category]
+            if category in category_keywords:
+                keywords = category_keywords[category]
                 # יצירת שאילתות חכמות לפי מילות מפתח
                 category_queries = [
                     f"מחפשים {keyword}",
