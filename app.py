@@ -202,6 +202,16 @@ with app.app_context():
     register_direct_webhook(app)  # רישום נתיב ה-webhook עבור SMS4FREE
     register_sms4free_webhook(app)  # רישום נתיב מיוחד עבור SMS4FREE
     register_landing_routes(app)  # רישום נתיבי API לטפסים מדפי נחיתה
+    
+    # Add direct route for /landing-pages
+    from flask_login import login_required
+    from flask import redirect, url_for
+    
+    @app.route('/landing-pages')
+    @login_required
+    def landing_pages_direct():
+        """Direct access to landing pages list"""
+        return redirect(url_for('landing_pages_admin.landing_pages_list'))
     register_notification_routes(app)  # רישום נתיבי API להתראות
     register_sms_receiver(app)  # Register integrated SMS receiver endpoints
     
