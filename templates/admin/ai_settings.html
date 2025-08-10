@@ -37,9 +37,9 @@
                             <small class="text-muted">סטטוס API:</small>
                             <div class="h6">
                                 {% if providers.deepseek and providers.deepseek.api_configured %}
-                                    <span class="text-success">מוגדר</span>
+                                    <span class="text-success"><i class="fas fa-check-circle"></i> מוגדר</span>
                                 {% else %}
-                                    <span class="text-danger">לא מוגדר</span>
+                                    <span class="text-danger"><i class="fas fa-times-circle"></i> חסר מפתח API</span>
                                 {% endif %}
                             </div>
                         </div>
@@ -80,9 +80,9 @@
                             <small class="text-muted">סטטוס API:</small>
                             <div class="h6">
                                 {% if providers.openrouter and providers.openrouter.api_configured %}
-                                    <span class="text-success">מוגדר</span>
+                                    <span class="text-success"><i class="fas fa-check-circle"></i> מוגדר</span>
                                 {% else %}
-                                    <span class="text-danger">לא מוגדר</span>
+                                    <span class="text-danger"><i class="fas fa-times-circle"></i> חסר מפתח API</span>
                                 {% endif %}
                             </div>
                         </div>

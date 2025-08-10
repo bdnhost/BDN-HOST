@@ -44,16 +44,17 @@
         <!-- API Settings -->
         <div class="card mb-4">
             <div class="card-header">
-                <h5 class="mb-0">API Settings</h5>
+                <h5 class="mb-0">SMS API Settings</h5>
             </div>
             <div class="card-body">
                 <div class="alert alert-info">
                     <i data-feather="info" class="feather-sm me-2"></i>
-                    API credentials are managed through environment variables for security.
+                    SMS API credentials are managed through environment variables for security.
+                    <br><strong>לניהול מפתחות AI</strong> - עבור להגדרות AI דרך התפריט "מערכת" → "הגדרות AI"
                 </div>
                 
                 <div class="mb-3">
-                    <label class="form-label">DeepSeek LLM API</label>
+                    <label class="form-label">SMS4Free API</label>
                     <div class="input-group">
                         <input type="text" class="form-control" value="••••••••••••••••" disabled>
                         <span class="input-group-text bg-success text-white">
@@ -63,11 +64,11 @@
                 </div>
                 
                 <div class="mb-3">
-                    <label class="form-label">SMS4Free API</label>
+                    <label class="form-label">Twilio API (Backup)</label>
                     <div class="input-group">
                         <input type="text" class="form-control" value="••••••••••••••••" disabled>
-                        <span class="input-group-text bg-success text-white">
-                            <i data-feather="check-circle" class="feather-sm"></i> Configured
+                        <span class="input-group-text bg-warning text-dark">
+                            <i data-feather="alert-circle" class="feather-sm"></i> Optional
                         </span>
                     </div>
                 </div>
