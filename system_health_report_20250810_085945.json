@@ -1,0 +1,106 @@
+{
+  "timestamp": "2025-08-10T08:59:45.691879",
+  "summary": {
+    "passed_tests": 5,
+    "total_tests": 6,
+    "success_rate": 83.33333333333334,
+    "failed_tests": [
+      "brands"
+    ]
+  },
+  "detailed_results": {
+    "database": {
+      "status": "success",
+      "phones": 195,
+      "messages": 256,
+      "customers": 6,
+      "quotes": 64
+    },
+    "datetime": {
+      "status": "success",
+      "israel_time": "2025-08-10T08:59:43.691843",
+      "utc_time": "2025-08-10T05:59:43.691869",
+      "timezone_offset_hours": 3.0,
+      "timezone_correct": true
+    },
+    "brands": {
+      "status": "error",
+      "error": "cannot import name 'get_all_brands' from 'services.brand_service' (/home/runner/workspace/services/brand_service.py)"
+    },
+    "web_routes": {
+      "status": "success",
+      "total_routes": 8,
+      "successful_routes": 8,
+      "routes": {
+        "/": {
+          "status_code": 200,
+          "description": "דף הבית",
+          "accessible": true
+        },
+        "/admin": {
+          "status_code": 404,
+          "description": "ממשק ניהול",
+          "accessible": true
+        },
+        "/admin/messages": {
+          "status_code": 404,
+          "description": "ניהול הודעות",
+          "accessible": true
+        },
+        "/admin/customers": {
+          "status_code": 404,
+          "description": "ניהול לקוחות",
+          "accessible": true
+        },
+        "/admin/quotes": {
+          "status_code": 200,
+          "description": "ניהול הצעות מחיר",
+          "accessible": true
+        },
+        "/admin/brands": {
+          "status_code": 404,
+          "description": "ניהול מותגים",
+          "accessible": true
+        },
+        "/sms": {
+          "status_code": 200,
+          "description": "webhook SMS",
+          "accessible": true
+        },
+        "/status": {
+          "status_code": 404,
+          "description": "סטטוס מערכת",
+          "accessible": true
+        }
+      }
+    },
+    "sms_webhook": {
+      "status": "success",
+      "endpoint_accessible": true,
+      "status_code": 200,
+      "note": "Webhook endpoint is accessible (405 expected for GET)"
+    },
+    "api_endpoints": {
+      "status": "success",
+      "total_endpoints": 3,
+      "working_endpoints": 3,
+      "endpoints": {
+        "/api/notifications/status": {
+          "status_code": 404,
+          "description": "סטטוס התראות",
+          "working": true
+        },
+        "/api/analytics/dashboard": {
+          "status_code": 404,
+          "description": "נתוני dashboard",
+          "working": true
+        },
+        "/webhook/sms4free": {
+          "status_code": 200,
+          "description": "webhook SMS4FREE",
+          "working": true
+        }
+      }
+    }
+  }
+}

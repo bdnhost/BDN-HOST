@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>דשבורד בדיקת מערכת - SMS AI Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .test-card {
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        .test-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        .test-success {
+            border-color: #28a745;
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+        }
+        .test-warning {
+            border-color: #ffc107;
+            background: linear-gradient(135deg, #fff3cd 0%, #fdeaa7 100%);
+        }
+        .test-error {
+            border-color: #dc3545;
+            background: linear-gradient(135deg, #f8d7da 0%, #f1aeb5 100%);
+        }
+        .status-badge {
+            font-size: 0.9rem;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+        }
+        .test-details {
+            background: rgba(255,255,255,0.8);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-top: 1rem;
+        }
+        .progress-custom {
+            height: 8px;
+            border-radius: 10px;
+        }
+        .btn-test {
+            background: linear-gradient(135deg, #007bff, #0056b3);
+            border: none;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .btn-test:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,123,255,0.3);
+            color: white;
+        }
+        .system-overview {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+    </style>
+</head>
+<body class="bg-light">
+    <div class="container-fluid py-4">
+        <!-- כותרת ראשית -->
+        <div class="system-overview text-center">
+            <h1 class="display-4 mb-3">
+                <i class="fas fa-heartbeat me-3"></i>
+                דשבורד בדיקת מערכת
+            </h1>
+            <p class="lead mb-4">מסלול בדיקה מקיף לכל מודולי SMS AI Dashboard</p>
+            <button id="runAllTests" class="btn btn-test btn-lg">
+                <i class="fas fa-play me-2"></i>
+                הרץ בדיקה מקיפה
+            </button>
+        </div>
+
+        <!-- סטטיסטיקות כלליות -->
+        <div class="row mb-4" id="overallStats" style="display: none;">
+            <div class="col-md-3">
+                <div class="card text-center h-100">
+                    <div class="card-body">
+                        <i class="fas fa-check-circle fa-2x text-success mb-2"></i>
+                        <h4 id="passedCount">0</h4>
+                        <p class="text-muted">בדיקות עברו</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-center h-100">
+                    <div class="card-body">
+                        <i class="fas fa-times-circle fa-2x text-danger mb-2"></i>
+                        <h4 id="failedCount">0</h4>
+                        <p class="text-muted">בדיקות כשלו</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-center h-100">
+                    <div class="card-body">
+                        <i class="fas fa-percentage fa-2x text-info mb-2"></i>
+                        <h4 id="successRate">0%</h4>
+                        <p class="text-muted">אחוז הצלחה</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-center h-100">
+                    <div class="card-body">
+                        <i class="fas fa-clock fa-2x text-warning mb-2"></i>
+                        <h4 id="testTime">--</h4>
+                        <p class="text-muted">זמן בדיקה</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- מודולי בדיקה -->
+        <div class="row" id="testModules">
+            <!-- מסד נתונים -->
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card test-card h-100" data-test="database">
+                    <div class="card-header bg-transparent">
+                        <h5 class="mb-0">
+                            <i class="fas fa-database me-2"></i>
+                            מסד נתונים
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="status-badge badge bg-secondary">ממתין</span>
+                            <button class="btn btn-sm btn-outline-primary test-single" data-test="database">
+                                <i class="fas fa-play"></i>
+                            </button>
+                        </div>
+                        <p class="text-muted">בדיקת חיבור ותקינות מסד הנתונים</p>
+                        <div class="test-details" style="display: none;">
+                            <div class="test-results"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- שירות זמן -->
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card test-card h-100" data-test="datetime">
+                    <div class="card-header bg-transparent">
+                        <h5 class="mb-0">
+                            <i class="fas fa-clock me-2"></i>
+                            שירות זמן
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="status-badge badge bg-secondary">ממתין</span>
+                            <button class="btn btn-sm btn-outline-primary test-single" data-test="datetime">
+                                <i class="fas fa-play"></i>
+                            </button>
+                        </div>
+                        <p class="text-muted">בדיקת אזור זמן ירושלים ועקביות</p>
+                        <div class="test-details" style="display: none;">
+                            <div class="test-results"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- שירות מותגים -->
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card test-card h-100" data-test="brands">
+                    <div class="card-header bg-transparent">
+                        <h5 class="mb-0">
+                            <i class="fas fa-tags me-2"></i>
+                            מותגים
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="status-badge badge bg-secondary">ממתין</span>
+                            <button class="btn btn-sm btn-outline-primary test-single" data-test="brands">
+                                <i class="fas fa-play"></i>
+                            </button>
+                        </div>
+                        <p class="text-muted">בדיקת שירות ניהול מותגים</p>
+                        <div class="test-details" style="display: none;">
+                            <div class="test-results"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- נתיבי אינטרנט -->
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card test-card h-100" data-test="routes">
+                    <div class="card-header bg-transparent">
+                        <h5 class="mb-0">
+                            <i class="fas fa-globe me-2"></i>
+                            נתיבי אינטרנט
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="status-badge badge bg-secondary">ממתין</span>
+                            <button class="btn btn-sm btn-outline-primary test-single" data-test="routes">
+                                <i class="fas fa-play"></i>
+                            </button>
+                        </div>
+                        <p class="text-muted">בדיקת זמינות דפי האינטרנט</p>
+                        <div class="test-details" style="display: none;">
+                            <div class="test-results"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SMS Webhook -->
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card test-card h-100" data-test="sms">
+                    <div class="card-header bg-transparent">
+                        <h5 class="mb-0">
+                            <i class="fas fa-sms me-2"></i>
+                            SMS Webhook
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="status-badge badge bg-secondary">ממתין</span>
+                            <button class="btn btn-sm btn-outline-primary test-single" data-test="sms">
+                                <i class="fas fa-play"></i>
+                            </button>
+                        </div>
+                        <p class="text-muted">בדיקת קבלת הודעות SMS</p>
+                        <div class="test-details" style="display: none;">
+                            <div class="test-results"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- API Endpoints -->
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card test-card h-100" data-test="api">
+                    <div class="card-header bg-transparent">
+                        <h5 class="mb-0">
+                            <i class="fas fa-code me-2"></i>
+                            API Endpoints
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="status-badge badge bg-secondary">ממתין</span>
+                            <button class="btn btn-sm btn-outline-primary test-single" data-test="api">
+                                <i class="fas fa-play"></i>
+                            </button>
+                        </div>
+                        <p class="text-muted">בדיקת ממשקי API</p>
+                        <div class="test-details" style="display: none;">
+                            <div class="test-results"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- יומן בדיקות -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-clipboard-list me-2"></i>
+                            יומן בדיקות
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="testLog" class="bg-dark text-light p-3 rounded" style="height: 300px; overflow-y: auto; font-family: monospace; font-size: 0.9rem;">
+                            <div class="text-muted">ממתין להרצת בדיקות...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        class SystemTestDashboard {
+            constructor() {
+                this.testResults = {};
+                this.testLog = document.getElementById('testLog');
+                this.setupEventListeners();
+            }
+
+            setupEventListeners() {
+                // כפתור הרצה כללית
+                document.getElementById('runAllTests').addEventListener('click', () => {
+                    this.runAllTests();
+                });
+
+                // כפתורי בדיקה יחידה
+                document.querySelectorAll('.test-single').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const testType = e.target.closest('button').dataset.test;
+                        this.runSingleTest(testType);
+                    });
+                });
+            }
+
+            logMessage(message, type = 'info') {
+                const timestamp = new Date().toLocaleTimeString('he-IL');
+                const colors = {
+                    info: 'text-info',
+                    success: 'text-success',
+                    warning: 'text-warning',
+                    error: 'text-danger'
+                };
+                
+                const logEntry = document.createElement('div');
+                logEntry.className = colors[type] || 'text-light';
+                logEntry.innerHTML = `[${timestamp}] ${message}`;
+                
+                this.testLog.appendChild(logEntry);
+                this.testLog.scrollTop = this.testLog.scrollHeight;
+            }
+
+            updateTestCard(testType, status, results = null) {
+                const card = document.querySelector(`[data-test="${testType}"]`);
+                const badge = card.querySelector('.status-badge');
+                const details = card.querySelector('.test-details');
+                const resultsDiv = card.querySelector('.test-results');
+
+                // עדכון סטטוס
+                badge.className = 'status-badge badge';
+                card.className = 'card test-card h-100';
+
+                switch(status) {
+                    case 'success':
+                        badge.classList.add('bg-success');
+                        badge.textContent = 'הצליח';
+                        card.classList.add('test-success');
+                        break;
+                    case 'warning':
+                        badge.classList.add('bg-warning');
+                        badge.textContent = 'חלקי';
+                        card.classList.add('test-warning');
+                        break;
+                    case 'error':
+                        badge.classList.add('bg-danger');
+                        badge.textContent = 'כשל';
+                        card.classList.add('test-error');
+                        break;
+                    case 'running':
+                        badge.classList.add('bg-primary');
+                        badge.textContent = 'רץ...';
+                        break;
+                }
+
+                // הצגת תוצאות
+                if (results) {
+                    resultsDiv.innerHTML = this.formatResults(results);
+                    details.style.display = 'block';
+                }
+            }
+
+            formatResults(results) {
+                let html = '<div class="small">';
+                
+                for (const [key, value] of Object.entries(results)) {
+                    if (typeof value === 'object' && value !== null) {
+                        html += `<strong>${key}:</strong><br>`;
+                        for (const [subKey, subValue] of Object.entries(value)) {
+                            html += `&nbsp;&nbsp;${subKey}: ${subValue}<br>`;
+                        }
+                    } else {
+                        html += `<strong>${key}:</strong> ${value}<br>`;
+                    }
+                }
+                
+                html += '</div>';
+                return html;
+            }
+
+            async runSingleTest(testType) {
+                this.logMessage(`מתחיל בדיקה: ${testType}`, 'info');
+                this.updateTestCard(testType, 'running');
+
+                try {
+                    const response = await fetch(`/api/system-test/${testType}`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        }
+                    });
+
+                    const result = await response.json();
+                    
+                    if (result.status === 'success') {
+                        this.logMessage(`✅ ${testType}: הצליח`, 'success');
+                        this.updateTestCard(testType, 'success', result);
+                    } else if (result.status === 'warning') {
+                        this.logMessage(`⚠️ ${testType}: חלקי`, 'warning');
+                        this.updateTestCard(testType, 'warning', result);
+                    } else {
+                        this.logMessage(`❌ ${testType}: כשל - ${result.error || 'שגיאה לא ידועה'}`, 'error');
+                        this.updateTestCard(testType, 'error', result);
+                    }
+
+                    this.testResults[testType] = result;
+
+                } catch (error) {
+                    this.logMessage(`❌ ${testType}: שגיאה בחיבור - ${error.message}`, 'error');
+                    this.updateTestCard(testType, 'error', {error: error.message});
+                }
+            }
+
+            async runAllTests() {
+                this.logMessage('מתחיל בדיקה מקיפה של כל המערכת', 'info');
+                this.testLog.innerHTML = '';
+                document.getElementById('overallStats').style.display = 'none';
+
+                const testTypes = ['database', 'datetime', 'brands', 'routes', 'sms', 'api'];
+                const startTime = Date.now();
+
+                for (const testType of testTypes) {
+                    await this.runSingleTest(testType);
+                    // השהיה קצרה בין בדיקות
+                    await new Promise(resolve => setTimeout(resolve, 500));
+                }
+
+                const endTime = Date.now();
+                const testDuration = ((endTime - startTime) / 1000).toFixed(1);
+
+                // חישוב סטטיסטיקות
+                const passed = Object.values(this.testResults).filter(r => r.status === 'success').length;
+                const failed = Object.values(this.testResults).filter(r => r.status === 'error').length;
+                const successRate = ((passed / testTypes.length) * 100).toFixed(1);
+
+                // עדכון סטטיסטיקות
+                document.getElementById('passedCount').textContent = passed;
+                document.getElementById('failedCount').textContent = failed;
+                document.getElementById('successRate').textContent = successRate + '%';
+                document.getElementById('testTime').textContent = testDuration + 's';
+                document.getElementById('overallStats').style.display = 'block';
+
+                this.logMessage(`🎯 בדיקה הושלמה: ${passed}/${testTypes.length} עברו (${successRate}%) תוך ${testDuration} שניות`, 'info');
+            }
+        }
+
+        // אתחול הדשבורד
+        document.addEventListener('DOMContentLoaded', () => {
+            new SystemTestDashboard();
+        });
+    </script>
+</body>
+</html>

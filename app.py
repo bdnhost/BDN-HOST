@@ -125,6 +125,16 @@ with app.app_context():
     from routes_orders import orders_bp
     app.register_blueprint(orders_bp)
     
+    # רישום נתיבי בדיקת מערכת
+    from routes_system_test import system_test_bp
+    app.register_blueprint(system_test_bp)
+    logging.info("System test routes registered successfully")
+    
+    # רישום נתיבי מסלול משתמש
+    from routes_user_journey import user_journey_bp
+    app.register_blueprint(user_journey_bp)
+    logging.info("User journey routes registered successfully")
+    
     # Register public landing page form submission route
     @app.route('/api/landing-pages/<int:page_id>/submit', methods=['POST'])
     def submit_landing_page_form(page_id):
