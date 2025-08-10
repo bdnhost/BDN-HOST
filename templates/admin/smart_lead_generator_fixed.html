@@ -503,22 +503,38 @@
         let selectedMethod = 'httpx';
         let selectedCategories = ['web_development'];
 
-        // Category selection
-        function toggleCategory(card) {
+        // Category selection - supports both string and element parameter
+        function toggleCategory(param) {
+            let card, category;
+            
+            if (typeof param === 'string') {
+                // Called with category string
+                category = param;
+                card = document.querySelector(`[data-category="${category}"]`);
+            } else {
+                // Called with card element
+                card = param;
+                category = card.dataset.category;
+            }
+            
+            if (!card || !category) return;
+            
             const checkbox = card.querySelector('input');
-            const category = card.dataset.category;
+            if (!checkbox) return;
             
             checkbox.checked = !checkbox.checked;
             
             if (checkbox.checked) {
                 card.classList.add('selected');
-                selectedCategories.push(category);
+                if (!selectedCategories.includes(category)) {
+                    selectedCategories.push(category);
+                }
             } else {
                 card.classList.remove('selected');
                 selectedCategories = selectedCategories.filter(c => c !== category);
             }
             
-            // Update selectedCategories array
+            // Update selectedCategories array from all checked inputs
             selectedCategories = Array.from(document.querySelectorAll('.category-card input:checked'))
                 .map(input => input.parentElement.dataset.category);
         }
@@ -619,22 +635,17 @@
             }
 
             // Start progress animation
-            let progress = 0;
-            const progressFill = document.getElementById('progressFill');
-            const statusText = document.getElementById('statusText');
-            
             statusText.textContent = 'בונה שאילתות חיפוש...';
-            progressFill.style.width = '10%';
             
             setTimeout(() => {
-                statusText.textContent = `מחפש אתרים רלוונטיים עם ${queries.length} שאילתות חכמות...`;
+                statusText.textContent = `נמצאו ${smartQueries.length} שאילתות חכמות - מחפש אתרים רלוונטיים...`;
                 progressFill.style.width = '30%';
-            }, 1000);
+            }, 1500);
 
             setTimeout(() => {
                 statusText.textContent = 'גורד מידע מהאתרים עם שיטות אנטי-זיהוי...';
                 progressFill.style.width = '60%';
-            }, 2000);
+            }, 3000);
 
             // Make API call
             fetch('/api/demo-execute-smart-lead-generation', {
@@ -682,7 +693,7 @@
                     <div class="result-details">
                         נמצאו <strong>${data.leads.length}</strong> לידים איכותיים<br>
                         שיטת גירוד: <strong>${selectedMethod}</strong><br>
-                        שאילתות חכמות: <strong>${data.total_smart_queries || 'N/A'}</strong><br>
+                        שאילתות חכמות: <strong>${smartQueries.length}</strong><br>
                         מותגים במערכת: <strong>${data.total_brands || 'N/A'}</strong><br>
                         מוצרים במערכת: <strong>${data.total_products || 'N/A'}</strong><br>
                         זמן חיפוש: <strong>${data.execution_time || 'לא זמין'}</strong>
