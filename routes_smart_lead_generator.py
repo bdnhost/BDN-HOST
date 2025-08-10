@@ -144,7 +144,7 @@ def _execute_smart_scraping_sync(search_queries, max_results_per_query, scraping
             urls = scraper.search_relevant_urls_by_query(query, 5)
             
             # גירוד סינכרוני של כל URL
-            for i, url in enumerate(urls[:2]):  # מגביל ל-2 URLs לביטחון
+            for i, url in enumerate(urls[:5]):  # מגביל ל-5 URLs לכיסוי רחב יותר
                 try:
                     SmartLeadLogger.log_performance(f"SCRAPING_URL_{i+1}", 0, {"url": url})
                     

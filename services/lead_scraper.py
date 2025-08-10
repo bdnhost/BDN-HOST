@@ -772,60 +772,178 @@ class AdvancedLeadScraper:
         """חיפוש URLs רלוונטיים לפי שאילתה - אתרים ישראליים אמיתיים"""
         logger.info(f"Searching for real Israeli business URLs for query: {query}")
         
-        # אתרים ישראליים אמיתיים בלבד עם סיכוי למצוא פרטי קשר
+        # מאגר עשיר של אתרים ישראליים אמיתיים עם פרטי קשר
         israeli_business_urls = {
             'פיתוח': [
-                'https://www.bizportal.co.il/contacts',
-                'https://www.chamber.org.il/companies',
-                'https://www.tase.co.il/en/companies',
-                'https://www.duns100.co.il',
-                'https://www.ice.gov.il/business'
-            ],
-            'נדלן': [
-                'https://www.chamber.org.il/real-estate',
-                'https://www.bizportal.co.il/realestate',
-                'https://www.tase.co.il/companies',
-                'https://www.export.org.il/construction',
-                'https://www.manufacturers.org.il'
-            ],
-            'שיווק': [
-                'https://www.chamber.org.il/marketing',
-                'https://www.bizportal.co.il/marketing',
-                'https://www.export.org.il/services',
-                'https://www.tase.co.il/services',
-                'https://www.manufacturers.org.il/services'
-            ],
-            'הדרכות': [
-                'https://www.chamber.org.il/education',
-                'https://www.bizportal.co.il/training',
-                'https://www.export.org.il/training',
-                'https://www.manufacturers.org.il/training',
-                'https://www.ice.gov.il/education'
-            ],
-            'כללי': [
-                'https://www.chamber.org.il',
                 'https://www.bizportal.co.il',
+                'https://www.chamber.org.il',
                 'https://www.export.org.il',
                 'https://www.manufacturers.org.il',
-                'https://www.tase.co.il'
+                'https://www.tase.co.il',
+                'https://www.iai.co.il',
+                'https://www.rafael.co.il',
+                'https://www.elbit.com',
+                'https://www.nice.com',
+                'https://www.matrix.co.il',
+                'https://www.bezeq.co.il',
+                'https://www.cellcom.co.il',
+                'https://www.partner.co.il',
+                'https://www.012.co.il',
+                'https://www.verint.com'
+            ],
+            'נדלן': [
+                'https://www.yad2.co.il',
+                'https://www.madlan.co.il',
+                'https://www.homeless.co.il',
+                'https://www.onmap.co.il',
+                'https://www.nadlan.com',
+                'https://www.bizportal.co.il',
+                'https://www.chamber.org.il',
+                'https://www.export.org.il',
+                'https://www.tase.co.il',
+                'https://www.manufacturers.org.il',
+                'https://www.citybook.co.il',
+                'https://www.winwin.co.il',
+                'https://www.yellow.co.il',
+                'https://www.all.co.il',
+                'https://www.biznet.co.il'
+            ],
+            'שיווק': [
+                'https://www.bizportal.co.il',
+                'https://www.chamber.org.il',
+                'https://www.export.org.il',
+                'https://www.manufacturers.org.il',
+                'https://www.tase.co.il',
+                'https://www.yellow.co.il',
+                'https://www.all.co.il',
+                'https://www.biznet.co.il',
+                'https://www.citybook.co.il',
+                'https://www.winwin.co.il',
+                'https://www.dapei-zahav.co.il',
+                'https://www.b144.co.il',
+                'https://www.masa.co.il',
+                'https://www.isoc.org.il',
+                'https://www.ice.gov.il'
+            ],
+            'הדרכות': [
+                'https://www.bizportal.co.il',
+                'https://www.chamber.org.il',
+                'https://www.export.org.il',
+                'https://www.manufacturers.org.il',
+                'https://www.tase.co.il',
+                'https://www.isoc.org.il',
+                'https://www.ice.gov.il',
+                'https://www.ort.org.il',
+                'https://www.technion.ac.il',
+                'https://www.tau.ac.il',
+                'https://www.huji.ac.il',
+                'https://www.bgu.ac.il',
+                'https://www.biu.ac.il',
+                'https://www.openu.ac.il',
+                'https://www.braude.ac.il'
+            ],
+            'כללי': [
+                'https://www.bizportal.co.il',
+                'https://www.chamber.org.il',
+                'https://www.export.org.il',
+                'https://www.manufacturers.org.il',
+                'https://www.tase.co.il',
+                'https://www.yellow.co.il',
+                'https://www.all.co.il',
+                'https://www.biznet.co.il',
+                'https://www.citybook.co.il',
+                'https://www.winwin.co.il',
+                'https://www.dapei-zahav.co.il',
+                'https://www.b144.co.il',
+                'https://www.isoc.org.il',
+                'https://www.ice.gov.il',
+                'https://www.gov.il',
+                'https://www.bank-hapoalim.co.il',
+                'https://www.leumi.co.il',
+                'https://www.mizrahi-tefahot.co.il',
+                'https://www.fibi.co.il',
+                'https://www.unionbank.co.il'
+            ],
+            'בנקים_וביטוח': [
+                'https://www.bank-hapoalim.co.il',
+                'https://www.leumi.co.il',
+                'https://www.mizrahi-tefahot.co.il',
+                'https://www.fibi.co.il',
+                'https://www.unionbank.co.il',
+                'https://www.clal.co.il',
+                'https://www.phoenix.co.il',
+                'https://www.harel-group.co.il',
+                'https://www.migdal.co.il',
+                'https://www.menora.co.il'
+            ],
+            'קמעונות': [
+                'https://www.shufersal.co.il',
+                'https://www.rami-levy.co.il',
+                'https://www.victory.co.il',
+                'https://www.mega.co.il',
+                'https://www.machsanei-hashuk.co.il',
+                'https://www.zol.co.il',
+                'https://www.bug.co.il',
+                'https://www.ivory.co.il',
+                'https://www.ksp.co.il',
+                'https://www.plonter.co.il'
+            ],
+            'בריאות': [
+                'https://www.clalit.co.il',
+                'https://www.maccabi4u.co.il',
+                'https://www.leumit.co.il',
+                'https://www.meuhedet.co.il',
+                'https://www.hadassah.org.il',
+                'https://www.tasmc.org.il',
+                'https://www.rambam.org.il',
+                'https://www.sheba.co.il',
+                'https://www.herzliya-mc.co.il',
+                'https://www.assuta.co.il'
             ]
         }
         
-        # בחירת URLs לפי מילות מפתח בשאילתה
+        # בחירת URLs לפי מילות מפתח בשאילתה - חיפוש חכם יותר
         selected_urls = []
         query_lower = query.lower()
         
-        # חיפוש התאמות ישירות
-        for category, urls in israeli_business_urls.items():
-            if category in query_lower or any(keyword in query_lower for keyword in [category]):
-                selected_urls.extend(urls[:3])
+        # מילות מפתח לכל קטגוריה
+        category_keywords = {
+            'פיתוח': ['פיתוח', 'תוכנה', 'אפליקציה', 'אתר', 'מחשב', 'טכנולוגיה', 'בינה מלאכותית', 'סייבר'],
+            'נדלן': ['נדלן', 'דירה', 'בית', 'משרד', 'קרקע', 'השקעה', 'נכס', 'בנייה', 'יזם'],
+            'שיווק': ['שיווק', 'פרסום', 'מכירות', 'דיגיטל', 'קידום', 'גוגל', 'פייסבוק', 'מדיה'],
+            'הדרכות': ['הדרכה', 'קורס', 'לימוד', 'הכשרה', 'ייעוץ', 'חינוך', 'הוראה', 'אקדמיה'],
+            'בנקים_וביטוח': ['בנק', 'ביטוח', 'כספים', 'הלוואה', 'משכנתא', 'פנסיה', 'חיסכון'],
+            'קמעונות': ['חנות', 'מכולת', 'קניות', 'מוצרים', 'מכירה', 'צרכן', 'סופר'],
+            'בריאות': ['רפואה', 'בריאות', 'רופא', 'בית חולים', 'קופת חולים', 'טיפול', 'רפואי']
+        }
         
-        # אם לא נמצאו התאמות ספציפיות, השתמש באתרים כלליים
+        # חיפוש התאמות לפי מילות מפתח
+        matched_categories = []
+        for category, keywords in category_keywords.items():
+            if any(keyword in query_lower for keyword in keywords):
+                matched_categories.append(category)
+        
+        # הוספת URLs מהקטגוריות המתאימות
+        for category in matched_categories:
+            if category in israeli_business_urls:
+                selected_urls.extend(israeli_business_urls[category][:4])  # 4 URLs מכל קטגוריה
+        
+        # אם לא נמצאו התאמות ספציפיות, השתמש בכמה קטגוריות כלליות
         if not selected_urls:
-            selected_urls.extend(israeli_business_urls['כללי'][:3])
-            selected_urls.extend(israeli_business_urls['פיתוח'][:2])
+            selected_urls.extend(israeli_business_urls['כללי'][:5])
+            selected_urls.extend(israeli_business_urls['פיתוח'][:3])
+            selected_urls.extend(israeli_business_urls['שיווק'][:2])
         
-        return selected_urls[:max_results]
+        # הסרת כפילויות ושמירה על סדר
+        seen = set()
+        unique_urls = []
+        for url in selected_urls:
+            if url not in seen:
+                seen.add(url)
+                unique_urls.append(url)
+        
+        logger.info(f"Selected {len(unique_urls)} unique URLs for query '{query}': categories {matched_categories}")
+        return unique_urls[:max_results]
 
     async def export_leads_to_file(self, leads: List[LeadData], format: str = 'json') -> str:
         """יצוא לידים לקובץ - 2025"""
