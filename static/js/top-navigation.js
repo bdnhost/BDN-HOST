@@ -12,7 +12,7 @@ function initTopNavigation() {
     const navIcons = document.querySelectorAll('.nav-icon[data-tooltip]');
     
     navIcons.forEach(icon => {
-        // Enhanced hover effects
+        // Enhanced hover effects with tooltip functionality
         icon.addEventListener('mouseenter', function() {
             this.style.position = 'relative';
             
@@ -22,6 +22,8 @@ function initTopNavigation() {
                 ripple.className = 'ripple';
                 this.appendChild(ripple);
             }
+            
+            // Enhanced tooltip display (handled by CSS)
         });
         
         icon.addEventListener('mouseleave', function() {
@@ -32,6 +34,49 @@ function initTopNavigation() {
                     ripple.remove();
                 }
             }, 300);
+        });
+        
+        // Touch support for mobile tooltips
+        icon.addEventListener('touchstart', function(e) {
+            // Prevent default to avoid double-tap issues
+            e.preventDefault();
+            
+            // Create temporary tooltip for touch devices
+            const existingTooltip = document.querySelector('.mobile-tooltip');
+            if (existingTooltip) {
+                existingTooltip.remove();
+            }
+            
+            const tooltip = document.createElement('div');
+            tooltip.className = 'mobile-tooltip';
+            tooltip.textContent = this.getAttribute('data-tooltip');
+            tooltip.style.cssText = `
+                position: fixed;
+                top: 10px;
+                left: 50%;
+                transform: translateX(-50%);
+                background: rgba(0, 0, 0, 0.9);
+                color: white;
+                padding: 8px 12px;
+                border-radius: 8px;
+                font-size: 12px;
+                z-index: 10000;
+                pointer-events: none;
+            `;
+            
+            document.body.appendChild(tooltip);
+            
+            // Remove tooltip after 2 seconds
+            setTimeout(() => {
+                if (tooltip.parentNode) {
+                    tooltip.remove();
+                }
+            }, 2000);
+            
+            // Navigate after showing tooltip
+            setTimeout(() => {
+                window.location.href = this.href;
+            }, 100);
         });
     });
 
