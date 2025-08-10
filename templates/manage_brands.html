@@ -76,6 +76,9 @@
                                         <button class="btn btn-sm btn-outline-{{ 'danger' if brand.is_active else 'success' }}" onclick="toggleBrandStatus({{ brand.id }})">
                                             <i class="fas fa-{{ 'pause' if brand.is_active else 'play' }}"></i> {{ 'השבת' if brand.is_active else 'הפעל' }}
                                         </button>
+                                        <button class="btn btn-sm btn-outline-danger" onclick="deleteBrand({{ brand.id }}, '{{ brand.name }}')">
+                                            <i class="fas fa-trash"></i> מחק
+                                        </button>
                                     </div>
                                 </div>
                             </div>
@@ -544,6 +547,37 @@ function importJsonData() {
     .catch(error => {
         console.error('Error:', error);
         alert('שגיאה ביבוא המותג');
+    });
+}
+
+function deleteBrand(brandId, brandName) {
+    if (!confirm(`האם אתה בטוח שברצונך למחוק את המותג "${brandName}"?\n\nפעולה זו לא ניתנת לביטול!`)) {
+        return;
+    }
+    
+    // אישור נוסף למחיקה
+    if (!confirm(`אישור סופי: מחיקת המותג "${brandName}" תמחק את כל הנתונים הקשורים אליו.\n\nהמשך?`)) {
+        return;
+    }
+    
+    fetch(`/api/brands/${brandId}`, {
+        method: 'DELETE',
+        headers: {
+            'Content-Type': 'application/json',
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert(`המותג "${brandName}" נמחק בהצלחה`);
+            location.reload();
+        } else {
+            alert('שגיאה במחיקת המותג: ' + data.error);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('שגיאה במחיקת המותג');
     });
 }
 
