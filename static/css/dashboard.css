@@ -56,6 +56,91 @@
 }
 
 /* Dashboard Cards - Compact Layout */
+.dashboard-card-compact {
+    background: #fff;
+    border-radius: 12px;
+    padding: 1rem;
+    border: 1px solid #e9ecef;
+    transition: all 0.3s ease;
+    height: 100%;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+
+.dashboard-card-compact:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    border-color: #103e61;
+}
+
+.card-compact-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.card-compact-icon {
+    width: 35px;
+    height: 35px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: 0.75rem;
+    flex-shrink: 0;
+}
+
+.card-compact-icon i {
+    color: white;
+    stroke-width: 2.5;
+    width: 18px;
+    height: 18px;
+}
+
+.card-compact-info {
+    flex: 1;
+}
+
+.card-compact-title {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #103e61;
+    margin-bottom: 0.25rem;
+}
+
+.card-compact-stats {
+    font-size: 0.75rem;
+    color: #6c757d;
+}
+
+.stat-highlight {
+    font-weight: 700;
+    color: #103e61;
+    font-size: 0.85rem;
+}
+
+.card-compact-actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.btn-xs {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.75rem;
+    border-radius: 4px;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+}
+
+.btn-xs i {
+    width: 14px;
+    height: 14px;
+    stroke-width: 2;
+}
+
+/* Legacy dashboard cards for backwards compatibility */
 .dashboard-card {
     background: #fff;
     border-radius: 12px;
@@ -116,13 +201,32 @@
         font-size: 1.1rem;
     }
     
-    .dashboard-card {
-        padding: 1.25rem;
+    .dashboard-card-compact {
+        padding: 0.75rem;
     }
     
-    .dashboard-card-icon {
-        width: 40px;
-        height: 40px;
+    .card-compact-icon {
+        width: 30px;
+        height: 30px;
+    }
+    
+    .card-compact-icon i {
+        width: 16px;
+        height: 16px;
+    }
+    
+    .card-compact-title {
+        font-size: 0.85rem;
+    }
+    
+    .card-compact-actions {
+        flex-direction: column;
+        gap: 0.25rem;
+    }
+    
+    .btn-xs {
+        padding: 0.375rem 0.5rem;
+        font-size: 0.7rem;
     }
 }
 
