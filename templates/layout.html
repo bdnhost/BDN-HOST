@@ -507,25 +507,58 @@
                             <span class="notification-badge">{{ unread_messages }}</span>
                         {% endif %}
                     </a>
-                    <a href="{{ url_for('leads_page') }}" class="nav-icon {% if request.endpoint == 'leads_page' %}active{% endif %}" data-tooltip="ניהול לידים">
-                        <i class="fas fa-users"></i>
+                    <a href="{{ url_for('leads_page') }}" class="nav-icon {% if request.endpoint == 'leads_page' %}active{% endif %}" data-tooltip="לידים">
+                        <i class="fas fa-user"></i>
                     </a>
-                    <a href="{{ url_for('campaigns_page') }}" class="nav-icon {% if request.endpoint == 'campaigns_page' %}active{% endif %}" data-tooltip="קמפיינים">
-                        <i class="fas fa-paper-plane"></i>
+                    <a href="{{ url_for('customers_page') }}" class="nav-icon {% if request.endpoint == 'customers_page' %}active{% endif %}" data-tooltip="לקוחות">
+                        <i class="fas fa-users"></i>
                     </a>
                     <a href="/demo/smart-lead-generator" class="nav-icon" data-tooltip="יוצר לידים חכם">
                         <i class="fas fa-magic"></i>
                     </a>
+                    
+                    <!-- קבוצת מכירות -->
                     <a href="{{ url_for('quotes_page') }}" class="nav-icon {% if request.endpoint == 'quotes_page' %}active{% endif %}" data-tooltip="הצעות מחיר">
-                        <i class="fas fa-file-invoice-dollar"></i>
+                        <i class="fas fa-file-text"></i>
                     </a>
-                    <a href="{{ url_for('products_page') }}" class="nav-icon {% if request.endpoint == 'products_page' %}active{% endif %}" data-tooltip="מוצרים">
-                        <i class="fas fa-shopping-bag"></i>
+                    <a href="{{ url_for('orders_page') }}" class="nav-icon {% if request.endpoint == 'orders_page' %}active{% endif %}" data-tooltip="הזמנות">
+                        <i class="fas fa-shopping-cart"></i>
                     </a>
-                    <a href="{{ url_for('autonomous_content_dashboard') }}" class="nav-icon {% if 'autonomous' in request.endpoint %}active{% endif %}" data-tooltip="AI אוטונומי">
-                        <i class="fas fa-robot"></i>
+                    <a href="/invoices" class="nav-icon {% if 'invoices' in request.endpoint %}active{% endif %}" data-tooltip="חשבוניות">
+                        <i class="fas fa-file-invoice"></i>
                     </a>
-                    <a href="{{ url_for('integrations') }}" class="nav-icon {% if request.endpoint == 'integrations' %}active{% endif %}" data-tooltip="הגדרות">
+                    <a href="{{ url_for('appointments_page') }}" class="nav-icon {% if request.endpoint == 'appointments_page' %}active{% endif %}" data-tooltip="תורים">
+                        <i class="fas fa-calendar"></i>
+                    </a>
+                    <a href="{{ url_for('products_page') }}" class="nav-icon {% if request.endpoint == 'products_page' %}active{% endif %}" data-tooltip="מוצרים ושירותים">
+                        <i class="fas fa-package"></i>
+                    </a>
+                    <a href="{{ url_for('manage_brands') }}" class="nav-icon {% if request.endpoint == 'manage_brands' %}active{% endif %}" data-tooltip="ניהול מותגים">
+                        <i class="fas fa-award"></i>
+                    </a>
+                    
+                    <!-- קבוצת שיווק -->
+                    <a href="{{ url_for('campaigns_page') }}" class="nav-icon {% if request.endpoint == 'campaigns_page' %}active{% endif %}" data-tooltip="קמפיינים">
+                        <i class="fas fa-send"></i>
+                    </a>
+                    <a href="{{ url_for('templates') }}" class="nav-icon {% if request.endpoint == 'templates' %}active{% endif %}" data-tooltip="תבניות">
+                        <i class="fas fa-file-text"></i>
+                    </a>
+                    <a href="/landing-pages" class="nav-icon {% if 'landing' in request.endpoint %}active{% endif %}" data-tooltip="דפי נחיתה">
+                        <i class="fas fa-desktop"></i>
+                    </a>
+                    
+                    <!-- קבוצת כלים -->
+                    <a href="/admin/autonomous-content" class="nav-icon {% if 'autonomous' in request.endpoint %}active{% endif %}" data-tooltip="AI אוטונומי">
+                        <i class="fas fa-brain"></i>
+                    </a>
+                    <a href="/admin/advanced-scraper" class="nav-icon {% if 'scraper' in request.endpoint %}active{% endif %}" data-tooltip="גירוד לידים">
+                        <i class="fas fa-search"></i>
+                    </a>
+                    <a href="/admin/ai-settings" class="nav-icon {% if 'ai-settings' in request.endpoint %}active{% endif %}" data-tooltip="הגדרות AI">
+                        <i class="fas fa-cog"></i>
+                    </a>
+                    <a href="{{ url_for('integrations') }}" class="nav-icon {% if request.endpoint == 'integrations' %}active{% endif %}" data-tooltip="הגדרות והתחברויות">
                         <i class="fas fa-cog"></i>
                     </a>
                 </div>
