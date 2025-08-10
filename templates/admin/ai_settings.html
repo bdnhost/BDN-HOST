@@ -401,11 +401,27 @@
                         <div class="form-group">
                             <label for="test-model">בחר מודל:</label>
                             <select class="form-control" id="test-model" name="model_id">
-                                <option value="">בחירה אוטומטית</option>
-                                {% for model in models %}
-                                <option value="{{ model.model_id }}">{{ model.display_name }} ({{ model.provider }})</option>
-                                {% endfor %}
+                                <option value="">בחירה אוטומטית (Claude 3.5 Sonnet)</option>
+                                <optgroup label="OpenRouter Models">
+                                    {% for model in models %}
+                                        {% if model.provider == 'openrouter' %}
+                                            <option value="{{ model.model_id }}" data-cost="{{ model.cost_per_1k_tokens }}" data-strengths="{{ model.strengths|join(',') }}">
+                                                {{ model.display_name }} (${{ "%.3f"|format(model.cost_per_1k_tokens) }}/1K)
+                                            </option>
+                                        {% endif %}
+                                    {% endfor %}
+                                </optgroup>
+                                <optgroup label="DeepSeek Models">
+                                    {% for model in models %}
+                                        {% if model.provider == 'deepseek' %}
+                                            <option value="{{ model.model_id }}" data-cost="{{ model.cost_per_1k_tokens }}">
+                                                {{ model.display_name }} (${{ "%.3f"|format(model.cost_per_1k_tokens) }}/1K)
+                                            </option>
+                                        {% endif %}
+                                    {% endfor %}
+                                </optgroup>
                             </select>
+                            <small class="form-text text-muted">בחר מודל ספציפי או השאר ריק לבחירה אוטומטית</small>
                         </div>
                     </div>
                     <div class="col-md-6">
@@ -425,9 +441,17 @@
                     <textarea class="form-control" id="test-message" rows="3" placeholder="הכנס הודעה לבדיקה...">שלום, אני מעוניין במידע על שירותי פיתוח אתרים</textarea>
                 </div>
                 <div class="form-group">
-                    <button type="button" class="btn btn-primary" onclick="runAITest()">
-                        <i class="fas fa-play"></i> הרץ בדיקה
-                    </button>
+                    <div class="btn-group">
+                        <button type="button" class="btn btn-primary" onclick="runAITest()">
+                            <i class="fas fa-play"></i> הרץ בדיקה מלאה
+                        </button>
+                        <button type="button" class="btn btn-secondary" onclick="testSelectedModel()">
+                            <i class="fas fa-vial"></i> בדוק מודל נבחר
+                        </button>
+                        <button type="button" class="btn btn-info" onclick="quickProviderTest()">
+                            <i class="fas fa-bolt"></i> בדיקה מהירה
+                        </button>
+                    </div>
                     <button type="button" class="btn btn-secondary" onclick="clearTestResults()">
                         <i class="fas fa-eraser"></i> נקה
                     </button>
@@ -603,22 +627,101 @@ function testProvider(providerName) {
             'Content-Type': 'application/json'
         },
         body: JSON.stringify({
-            provider: providerName,
-            message: 'שלום, זה בדיקת חיבור'
+            message: 'שלום, זה בדיקת חיבור - אנא ענה בעברית בקצרה'
         })
     })
     .then(response => response.json())
     .then(data => {
         if (data.success) {
-            showSuccessToast(`ספק ${providerName} עובד תקין`);
+            showSuccessToast(`✅ ספק ${providerName} עובד תקין!`);
             displayTestResults(data);
         } else {
-            showErrorToast(`שגיאה בספק ${providerName}: ${data.error}`);
+            showErrorToast(`❌ שגיאה בספק ${providerName}: ${data.error}`);
         }
     })
     .catch(error => {
         console.error('Error testing provider:', error);
-        showErrorToast('שגיאה בבדיקת ספק');
+        showErrorToast('❌ שגיאת רשת בבדיקת ספק');
+    });
+}
+
+function testSelectedModel() {
+    const selectedModel = document.getElementById('test-model').value;
+    if (!selectedModel) {
+        showErrorToast('יש לבחור מודל לבדיקה');
+        return;
+    }
+    
+    const testMessage = document.getElementById('test-message').value || 'שלום, זה בדיקת מודל ספציפי';
+    
+    showLoadingToast('בודק מודל נבחר...');
+    
+    fetch('/api/ai/test-model', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            model_id: selectedModel,
+            message: testMessage
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showSuccessToast(`✅ מודל ${selectedModel} עובד תקין!`);
+            displayTestResults(data);
+        } else {
+            showErrorToast(`❌ שגיאה במודל: ${data.error}`);
+        }
+    })
+    .catch(error => {
+        console.error('Error testing model:', error);
+        showErrorToast('❌ שגיאת רשת בבדיקת מודל');
+    });
+}
+
+function quickProviderTest() {
+    // בדיקה מהירה של כל הספקים הפעילים
+    showLoadingToast('מריץ בדיקה מהירה...');
+    
+    const providers = ['deepseek', 'openrouter'];
+    let testPromises = [];
+    
+    providers.forEach(provider => {
+        const testPromise = fetch('/api/ai/provider/' + provider + '/test', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                message: 'בדיקה מהירה'
+            })
+        }).then(response => response.json());
+        
+        testPromises.push(testPromise);
+    });
+    
+    Promise.allSettled(testPromises)
+    .then(results => {
+        let workingProviders = [];
+        let failedProviders = [];
+        
+        results.forEach((result, index) => {
+            if (result.status === 'fulfilled' && result.value.success) {
+                workingProviders.push(providers[index]);
+            } else {
+                failedProviders.push(providers[index]);
+            }
+        });
+        
+        if (workingProviders.length > 0) {
+            showSuccessToast(`✅ ספקים פועלים: ${workingProviders.join(', ')}`);
+        }
+        
+        if (failedProviders.length > 0) {
+            showErrorToast(`❌ ספקים לא פועלים: ${failedProviders.join(', ')}`);
+        }
     });
 }
 

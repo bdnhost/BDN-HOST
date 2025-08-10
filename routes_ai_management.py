@@ -147,30 +147,62 @@ def register_ai_management_routes(app):
     def test_provider(provider_name):
         """API לבדיקת ספק AI"""
         try:
-            data = request.get_json()
+            data = request.get_json() or {}
             test_message = data.get('message', 'שלום, זה בדיקת חיבור')
             
             logger.info(f"Testing provider {provider_name}")
             
-            # בדיקת הספק
-            from services.ai_provider_manager import TaskType
+            # בדיקת אם הספק קיים
+            provider_type = None
+            for p_type in ai_provider_manager.providers.keys():
+                if p_type.value == provider_name.lower():
+                    provider_type = p_type
+                    break
+            
+            if not provider_type:
+                return jsonify({
+                    'success': False,
+                    'error': f'ספק {provider_name} לא נמצא במערכת'
+                }), 404
+            
+            provider_config = ai_provider_manager.providers[provider_type]
+            
+            # בדיקה שיש מפתח API
+            if not provider_config.api_key or provider_config.api_key.strip() == "":
+                return jsonify({
+                    'success': False,
+                    'error': f'חסר מפתח API עבור ספק {provider_name}. יש להגדיר מפתח API תחילה.'
+                }), 400
+            
+            # בחירת מודל לבדיקה
+            if not provider_config.available_models:
+                return jsonify({
+                    'success': False,
+                    'error': f'אין מודלים זמינים עבור ספק {provider_name}'
+                }), 400
+                
+            test_model = provider_config.available_models[0]  # המודל הראשון
+            
+            # בדיקת הספק עם מודל ספציפי
             response = ai_provider_manager.call_ai_api(
                 prompt=test_message,
-                system_prompt="אתה עוזר AI לבדיקת חיבור. ענה בעברית בקיצור.",
+                model_config=test_model,
+                system_prompt="אתה עוזר AI לבדיקת חיבור. ענה בעברית בקיצור."
             )
             
-            if response and response.get('success'):
+            if response:
                 return jsonify({
                     'success': True,
                     'message': f'ספק {provider_name} עובד תקין',
                     'response': response.get('content', ''),
-                    'model_used': response.get('model_used'),
-                    'response_time': response.get('response_time')
+                    'model_used': response.get('model_used', test_model.model_id),
+                    'provider': response.get('provider', provider_name),
+                    'response_time': f"{response.get('response_time', 0):.2f}s"
                 })
             else:
                 return jsonify({
                     'success': False,
-                    'error': f'ספק {provider_name} לא זמין או לא מגיב'
+                    'error': f'ספק {provider_name} לא הגיב או חזר עם תשובה ריקה'
                 }), 500
                 
         except Exception as e:
@@ -241,7 +273,7 @@ def register_ai_management_routes(app):
     @app.route('/api/ai/test-model', methods=['POST'])
     @login_required
     def test_model():
-        """API לבדיקת מודל AI"""
+        """API לבדיקת מודל AI ספציפי"""
         try:
             data = request.get_json()
             model_id = data.get('model_id')
@@ -253,22 +285,44 @@ def register_ai_management_routes(app):
                     'error': 'נדרש מזהה מודל'
                 }), 400
             
-            # בדיקת המודל
-            from services.ai_provider_manager import get_ai_response, TaskType
+            # מציאת המודל בקטלוג
+            model_config = None
+            for provider_config in ai_provider_manager.providers.values():
+                for model in provider_config.available_models:
+                    if model.model_id == model_id:
+                        model_config = model
+                        break
+                if model_config:
+                    break
+                    
+            if not model_config:
+                return jsonify({
+                    'success': False,
+                    'error': f'מודל {model_id} לא נמצא במערכת'
+                }), 404
             
-            response = get_ai_response(
+            # בדיקה שיש מפתח API לספק
+            provider_config = ai_provider_manager.providers.get(model_config.provider)
+            if not provider_config or not provider_config.api_key or provider_config.api_key.strip() == "":
+                return jsonify({
+                    'success': False,
+                    'error': f'חסר מפתח API עבור ספק {model_config.provider.value}'
+                }), 400
+            
+            # בדיקת המודל הספציפי
+            response = ai_provider_manager.call_ai_api(
                 prompt=test_message,
-                task_type=TaskType.MESSAGE_ANALYSIS,
-                model_id=model_id
+                model_config=model_config,
+                system_prompt="אתה עוזר AI. ענה בעברית בקיצור שהמודל עובד תקין."
             )
             
             if response:
                 return jsonify({
                     'success': True,
                     'response': response.get('content', ''),
-                    'model_used': response.get('model_used'),
-                    'provider': response.get('provider'),
-                    'response_time': response.get('response_time')
+                    'model_used': response.get('model_used', model_id),
+                    'provider': response.get('provider', model_config.provider.value),
+                    'response_time': f"{response.get('response_time', 0):.3f}s"
                 })
             else:
                 return jsonify({
