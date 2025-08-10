@@ -612,7 +612,11 @@
                     displayResults(data);
                     
                     if (data.success && data.leads && data.leads.length > 0) {
-                        showNotification(`נמצאו ${data.leads.length} לידים איכותיים!`, 'success');
+                        const savedCount = data.saved_to_database || 0;
+                        const message = savedCount > 0 
+                            ? `נמצאו ${data.leads.length} לידים איכותיים! ${savedCount} נשמרו במאגר הלידים.`
+                            : `נמצאו ${data.leads.length} לידים איכותיים!`;
+                        showNotification(message, 'success');
                     } else {
                         showNotification('לא נמצאו לידים. נסה שאילתות שונות.', 'error');
                     }
@@ -635,6 +639,7 @@
                     <div class="result-title">סיכום תוצאות</div>
                     <div class="result-details">
                         נמצאו <strong>${data.leads.length}</strong> לידים איכותיים<br>
+                        נשמרו במאגר: <strong style="color: #28a745;">${data.saved_to_database || 0}</strong> לידים<br>
                         שיטת גירוד: <strong>${selectedMethod}</strong><br>
                         זמן חיפוש: <strong>${data.execution_time || 'לא זמין'}</strong>
                     </div>

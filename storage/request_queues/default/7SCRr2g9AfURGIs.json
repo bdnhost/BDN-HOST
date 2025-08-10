@@ -1,0 +1,23 @@
+{
+  "id": "7SCRr2g9AfURGIs",
+  "unique_key": "https://www.monday.com",
+  "order_no": null,
+  "handled_at": "2025-08-10 15:38:18.312108+00:00",
+  "request": {
+    "url": "https://www.monday.com",
+    "method": "GET",
+    "headers": {},
+    "payload": null,
+    "user_data": {
+      "__crawlee": {
+        "state": 3
+      }
+    },
+    "retry_count": 0,
+    "no_retry": false,
+    "loaded_url": "https://www.monday.com",
+    "handled_at": "2025-08-10 15:38:18.312108+00:00",
+    "unique_key": "https://www.monday.com",
+    "id": "7SCRr2g9AfURGIs"
+  }
+}

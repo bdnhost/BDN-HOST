@@ -1,0 +1,23 @@
+{
+  "id": "hNoVxpNHrXgGlH2",
+  "unique_key": "https://www.012.co.il",
+  "order_no": null,
+  "handled_at": "2025-08-10 15:38:23.723436+00:00",
+  "request": {
+    "url": "https://www.012.co.il",
+    "method": "GET",
+    "headers": {},
+    "payload": null,
+    "user_data": {
+      "__crawlee": {
+        "state": 5
+      }
+    },
+    "retry_count": 3,
+    "no_retry": false,
+    "loaded_url": null,
+    "handled_at": "2025-08-10 15:38:23.723436+00:00",
+    "unique_key": "https://www.012.co.il",
+    "id": "hNoVxpNHrXgGlH2"
+  }
+}

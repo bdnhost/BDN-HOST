@@ -11,12 +11,88 @@ from datetime import datetime
 from typing import List, Dict, Any
 
 from services.lead_scraper import AdvancedLeadScraper, LeadData
-from models import Lead, db, Brand, Product
+from models import Lead, db, Brand, Product, PhoneNumber, LeadStatus
+from services.lead_service import create_lead_from_external_source
 
 logger = logging.getLogger(__name__)
 
 # יצירת Blueprint
 advanced_scraper_bp = Blueprint('advanced_scraper', __name__)
+
+def save_scraped_leads_to_database(scraped_leads):
+    """
+    שמירת לידים שנגרדו למאגר הנתונים הרשמי
+    
+    Args:
+        scraped_leads: רשימת לידים שנגרדו
+        
+    Returns:
+        int: מספר הלידים שנשמרו בהצלחה
+    """
+    saved_count = 0
+    
+    if not scraped_leads:
+        return saved_count
+        
+    try:
+        for lead_data in scraped_leads:
+            # וידוא שיש מספר טלפון
+            phone = lead_data.get('phone')
+            if not phone:
+                continue
+                
+            # נתונים בסיסיים
+            name = lead_data.get('name', 'ליד מהגירוד')
+            email = lead_data.get('email')
+            business_category = lead_data.get('business_category', 'general')
+            website = lead_data.get('website')
+            location = lead_data.get('location')
+            lead_score = lead_data.get('lead_score', 50)
+            source_url = lead_data.get('source_url')
+            
+            # יצירת הערות מפורטות
+            notes = f"ליד נגרד מהאינטרנט\n"
+            if website:
+                notes += f"אתר: {website}\n"
+            if location:
+                notes += f"מיקום: {location}\n"
+            if source_url:
+                notes += f"מקור: {source_url}\n"
+            notes += f"ציון איכות: {lead_score}%"
+            
+            # שדות מותאמים אישית
+            custom_fields = {
+                'scraped_data': True,
+                'lead_score': lead_score,
+                'scraping_date': datetime.utcnow().isoformat(),
+                'source_url': source_url,
+                'website': website,
+                'location': location
+            }
+            
+            # שמירה באמצעות הפונקציה הקיימת
+            new_lead = create_lead_from_external_source(
+                phone_number=phone,
+                name=name,
+                email=email,
+                business_category=business_category,
+                source="scraping",
+                notes=notes,
+                interest_level=min(5, max(1, int(lead_score / 20))),  # המרה לסקלה 1-5
+                custom_fields=custom_fields
+            )
+            
+            if new_lead:
+                saved_count += 1
+                logger.info(f"ליד נשמר בהצלחה: {name} - {phone}")
+            else:
+                logger.warning(f"שגיאה בשמירת ליד: {name} - {phone}")
+                
+    except Exception as e:
+        logger.error(f"שגיאה כללית בשמירת לידים: {str(e)}")
+    
+    logger.info(f"נשמרו {saved_count} לידים מתוך {len(scraped_leads)} שנגרדו")
+    return saved_count
 
 @advanced_scraper_bp.route('/admin/advanced-scraper')
 @login_required
@@ -274,6 +350,11 @@ def demo_smart_lead_generation():
             scraping_method
         ))
         
+        # שמירת הלידים הגרודים במאגר הרשמי
+        saved_leads_count = 0
+        if leads:
+            saved_leads_count = save_scraped_leads_to_database(leads)
+        
         # אם לא נמצאו לידים אמיתיים, יצור דוגמאות מקומיות
         if not leads or len(leads) == 0:
             logger.info("No real leads found, generating demo results")
@@ -297,6 +378,7 @@ def demo_smart_lead_generation():
                 'success': True,
                 'leads': demo_leads,
                 'total_found': len(demo_leads),
+                'saved_to_database': 0,  # דמו לא נשמר למאגר
                 'execution_time': '8.7 שניות',
                 'method_used': scraping_method,
                 'queries_processed': min(len(search_queries), 3),
@@ -309,11 +391,12 @@ def demo_smart_lead_generation():
             'success': True,
             'leads': [lead.__dict__ for lead in leads],
             'total_found': len(leads),
+            'saved_to_database': saved_leads_count,
             'execution_time': '23.5 שניות',
             'method_used': scraping_method,
             'queries_processed': len(search_queries),
             'demo_mode': False,
-            'message': f'גירוד אמיתי הושלם! נמצאו {len(leads)} לידים איכותיים'
+            'message': f'גירוד אמיתי הושלם! נמצאו {len(leads)} לידים איכותיים ו-{saved_leads_count} נשמרו במאגר הלידים'
         })
         
     except Exception as e:

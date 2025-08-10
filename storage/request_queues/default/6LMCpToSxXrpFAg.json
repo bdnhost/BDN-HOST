@@ -1,0 +1,23 @@
+{
+  "id": "6LMCpToSxXrpFAg",
+  "unique_key": "https://www.orange.co.il",
+  "order_no": null,
+  "handled_at": "2025-08-10 15:38:19.029585+00:00",
+  "request": {
+    "url": "https://www.orange.co.il",
+    "method": "GET",
+    "headers": {},
+    "payload": null,
+    "user_data": {
+      "__crawlee": {
+        "state": 5
+      }
+    },
+    "retry_count": 3,
+    "no_retry": false,
+    "loaded_url": null,
+    "handled_at": "2025-08-10 15:38:19.029585+00:00",
+    "unique_key": "https://www.orange.co.il",
+    "id": "6LMCpToSxXrpFAg"
+  }
+}
