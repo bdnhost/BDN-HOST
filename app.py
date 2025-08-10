@@ -205,6 +205,14 @@ with app.app_context():
     register_notification_routes(app)  # רישום נתיבי API להתראות
     register_sms_receiver(app)  # Register integrated SMS receiver endpoints
     
+    # Register AI management routes
+    try:
+        from routes_ai_management import register_ai_management_routes
+        register_ai_management_routes(app)
+        logger.info("AI management routes registered successfully")
+    except Exception as e:
+        logger.warning(f"Could not register AI management routes: {str(e)}")
+    
     # נטפל בבעיות שירותי ניהול לקוחות בהמשך
     # בינתיים נרשום נתיב ישירות כאן
     

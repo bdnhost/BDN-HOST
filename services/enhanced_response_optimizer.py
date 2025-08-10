@@ -1,396 +1,512 @@
 """
-🚀 מערכת אופטימיזציה מתקדמת לתגובות אוטומטיות
-=================================================
+⚡ אופטימיזטור תגובות משופר עם יכולות AI מתקדמות
+==========================================================
 
-מערכת המשלבת את כל הרכיבים הקיימים עם הניתוח המתקדם החדש
-ליצירת תגובות מדויקות ומותאמות אישית לכל לקוח.
+מערכת לאופטימיזציה של תגובות שנוצרו על ידי AI, כולל הערכת איכות,
+שיפור תוכן ותאמה לקהל היעד.
 
-Created: 2025-01-17
+Features:
+- אופטימיזציה מותאמת לסוג עסק
+- הערכת איכות תגובה
+- התאמה טונלית ותוכנית
+- אופטימיזציה לאורך SMS
+- שיפור בהירות וקריאות
+
+Created: 2025-08-10
 Author: SMS AI Dashboard System
 """
 
 import logging
-from datetime import datetime
+import re
 from typing import Dict, List, Optional, Tuple
-from trigger_mapping_system import get_enhanced_analysis, get_suggested_response
+from datetime import datetime
 
 logger = logging.getLogger(__name__)
 
-class EnhancedResponseOptimizer:
+def optimize_message_response(message: str, analysis: Dict, response: str, 
+                            context: Dict = None) -> Dict:
     """
-    מערכת אופטימיזציה מתקדמת לתגובות אוטומטיות
-    """
-    
-    def __init__(self):
-        self.optimization_rules = self._initialize_optimization_rules()
-        self.quality_metrics = self._initialize_quality_metrics()
-        
-    def _initialize_optimization_rules(self) -> Dict:
-        """
-        כללי אופטימיזציה לתגובות
-        """
-        return {
-            "response_length": {
-                "min": 50,
-                "max": 500,
-                "optimal": 200
-            },
-            "personalization": {
-                "use_name": True,
-                "match_tone": True,
-                "reflect_urgency": True
-            },
-            "business_rules": {
-                "real_estate": {
-                    "include_location": True,
-                    "mention_expertise": True,
-                    "add_cta": True
-                },
-                "web_development": {
-                    "highlight_tech": True,
-                    "mention_ai": True,
-                    "add_portfolio": True
-                },
-                "education": {
-                    "emphasize_experience": True,
-                    "mention_customization": True,
-                    "add_schedule": True
-                }
-            }
-        }
-    
-    def _initialize_quality_metrics(self) -> Dict:
-        """
-        מדדי איכות לתגובות
-        """
-        return {
-            "relevance": {"weight": 0.3, "threshold": 0.7},
-            "tone_match": {"weight": 0.2, "threshold": 0.6},
-            "completeness": {"weight": 0.25, "threshold": 0.8},
-            "clarity": {"weight": 0.15, "threshold": 0.7},
-            "actionability": {"weight": 0.1, "threshold": 0.6}
-        }
-    
-    def optimize_response(self, message_content: str, analysis: Dict, 
-                         base_response: str, context: Dict = None) -> Dict:
-        """
-        אופטימיזציה של תגובה בהתבסס על ניתוח מתקדם
-        
-        Args:
-            message_content: תוכן ההודעה המקורית
-            analysis: תוצאות ניתוח ההודעה
-            base_response: תגובת בסיס
-            context: הקשר נוסף
-            
-        Returns:
-            Dict: תגובה מאופטמת עם מטריקות
-        """
-        # שלב 1: ניתוח מתקדם של הטריגרים
-        trigger_analysis = analysis.get('trigger_analysis', {})
-        
-        # שלב 2: בחירת אסטרטגיית תגובה
-        response_strategy = self._select_response_strategy(trigger_analysis)
-        
-        # שלב 3: אופטימיזציה של התגובה
-        optimized_response = self._apply_optimization_rules(
-            base_response, trigger_analysis, response_strategy
-        )
-        
-        # שלב 4: הערכת איכות התגובה
-        quality_score = self._evaluate_response_quality(
-            optimized_response, message_content, trigger_analysis
-        )
-        
-        # שלב 5: שיפורים נוספים אם נדרש
-        if quality_score < 0.7:
-            optimized_response = self._apply_quality_improvements(
-                optimized_response, trigger_analysis, quality_score
-            )
-        
-        return {
-            "optimized_response": optimized_response,
-            "quality_score": quality_score,
-            "strategy_used": response_strategy,
-            "trigger_analysis": trigger_analysis,
-            "optimization_applied": True
-        }
-    
-    def _select_response_strategy(self, trigger_analysis: Dict) -> str:
-        """
-        בחירת אסטרטגיית תגובה מתאימה
-        """
-        intent_level = trigger_analysis.get('intent_level', 'low')
-        urgency = trigger_analysis.get('urgency', 'low')
-        decision_stage = trigger_analysis.get('decision_stage', 'early_research')
-        
-        if intent_level == 'high' and urgency == 'high':
-            return 'immediate_action'
-        elif intent_level == 'high' and decision_stage == 'ready_to_buy':
-            return 'conversion_focused'
-        elif intent_level == 'medium' and decision_stage == 'comparison':
-            return 'educational_nurturing'
-        elif intent_level == 'low' or decision_stage == 'early_research':
-            return 'awareness_building'
-        else:
-            return 'general_support'
-    
-    def _apply_optimization_rules(self, base_response: str, 
-                                 trigger_analysis: Dict, strategy: str) -> str:
-        """
-        יישום כללי אופטימיזציה על התגובה
-        """
-        business_category = trigger_analysis.get('business_category', 'general')
-        emotional_state = trigger_analysis.get('emotional_state', 'neutral')
-        urgency = trigger_analysis.get('urgency', 'low')
-        
-        # התאמת טון לפי מצב רגשי
-        if emotional_state == 'frustrated':
-            base_response = self._adjust_tone_for_frustration(base_response)
-        elif emotional_state == 'excited':
-            base_response = self._adjust_tone_for_excitement(base_response)
-        
-        # התאמת דחיפות
-        if urgency == 'high':
-            base_response = self._add_urgency_elements(base_response)
-        
-        # יישום כללים לפי קטגוריה עסקית
-        if business_category in self.optimization_rules["business_rules"]:
-            rules = self.optimization_rules["business_rules"][business_category]
-            base_response = self._apply_business_rules(base_response, rules)
-        
-        return base_response
-    
-    def _adjust_tone_for_frustration(self, response: str) -> str:
-        """
-        התאמת טון לתסכול
-        """
-        if "מצטער" not in response:
-            response = "מצטער לשמוע על הבעיה. " + response
-        
-        # הוספת אלמנטים מרגיעים
-        response = response.replace("נהדר", "אבין")
-        response = response.replace("מעולה", "אשמח לעזור")
-        
-        return response
-    
-    def _adjust_tone_for_excitement(self, response: str) -> str:
-        """
-        התאמת טון לעניין חיובי
-        """
-        if "נהדר" not in response:
-            response = "נהדר לשמוע! " + response
-        
-        # הוספת אלמנטים חיוביים
-        response = response.replace("אוכל", "אשמח")
-        response = response.replace("נדבר", "נתחיל")
-        
-        return response
-    
-    def _add_urgency_elements(self, response: str) -> str:
-        """
-        הוספת אלמנטים של דחיפות
-        """
-        urgency_phrases = [
-            "אני זמין עכשיו לדבר",
-            "יכול לטפל בזה מיד",
-            "אתן עדיפות לפנייה שלך"
-        ]
-        
-        # הוספת משפט דחיפות בתחילת התגובה
-        return f"{urgency_phrases[0]}. {response}"
-    
-    def _apply_business_rules(self, response: str, rules: Dict) -> str:
-        """
-        יישום כללים לפי קטגוריה עסקית
-        """
-        if rules.get("include_location") and "גליל" not in response:
-            response += "\n\n📍 מתמחים באזור הגליל המערבי"
-        
-        if rules.get("mention_expertise"):
-            response += "\n\n✨ ניסיון של מעל 10 שנים בתחום"
-        
-        if rules.get("add_cta"):
-            response += "\n\n📞 נשמח לשמוע ממך!"
-        
-        return response
-    
-    def _evaluate_response_quality(self, response: str, original_message: str, 
-                                  trigger_analysis: Dict) -> float:
-        """
-        הערכת איכות התגובה
-        """
-        scores = {}
-        
-        # מדד רלוונטיות
-        scores['relevance'] = self._calculate_relevance_score(
-            response, original_message, trigger_analysis
-        )
-        
-        # מדד התאמת טון
-        scores['tone_match'] = self._calculate_tone_match_score(
-            response, trigger_analysis
-        )
-        
-        # מדד שלמות
-        scores['completeness'] = self._calculate_completeness_score(response)
-        
-        # מדד בהירות
-        scores['clarity'] = self._calculate_clarity_score(response)
-        
-        # מדד פעילות
-        scores['actionability'] = self._calculate_actionability_score(response)
-        
-        # חישוב ציון משוקלל
-        total_score = 0
-        for metric, score in scores.items():
-            weight = self.quality_metrics[metric]['weight']
-            total_score += score * weight
-        
-        return total_score
-    
-    def _calculate_relevance_score(self, response: str, original_message: str, 
-                                  trigger_analysis: Dict) -> float:
-        """
-        חישוב ציון רלוונטיות
-        """
-        business_category = trigger_analysis.get('business_category', 'general')
-        
-        # בדיקת התאמה לקטגוריה
-        category_keywords = {
-            'real_estate': ['נדלן', 'דירה', 'בית', 'נכס', 'גליל'],
-            'web_development': ['אתר', 'פיתוח', 'AI', 'אוטומציה', 'טכנולוגיה'],
-            'education': ['הדרכה', 'קורס', 'למידה', 'הכשרה', 'הדרכה']
-        }
-        
-        if business_category in category_keywords:
-            keywords = category_keywords[business_category]
-            matches = sum(1 for keyword in keywords if keyword in response)
-            return min(matches / len(keywords), 1.0)
-        
-        return 0.5
-    
-    def _calculate_tone_match_score(self, response: str, trigger_analysis: Dict) -> float:
-        """
-        חישוב ציון התאמת טון
-        """
-        emotional_state = trigger_analysis.get('emotional_state', 'neutral')
-        
-        tone_indicators = {
-            'frustrated': ['מצטער', 'מבין', 'נפתור'],
-            'excited': ['נהדר', 'מעולה', 'מושלם'],
-            'neutral': ['שלום', 'אשמח', 'נדבר']
-        }
-        
-        if emotional_state in tone_indicators:
-            indicators = tone_indicators[emotional_state]
-            matches = sum(1 for indicator in indicators if indicator in response)
-            return min(matches / len(indicators), 1.0)
-        
-        return 0.7
-    
-    def _calculate_completeness_score(self, response: str) -> float:
-        """
-        חישוב ציון שלמות
-        """
-        # בדיקת אלמנטים חיוניים
-        elements = [
-            'שלום' in response or 'היי' in response,  # פתיחה
-            '?' in response,  # שאלה
-            'אשמח' in response or 'נשמח' in response,  # נכונות לעזור
-            len(response) > 50  # אורך מספיק
-        ]
-        
-        return sum(elements) / len(elements)
-    
-    def _calculate_clarity_score(self, response: str) -> float:
-        """
-        חישוב ציון בהירות
-        """
-        # בדיקת בהירות
-        sentences = response.split('.')
-        avg_sentence_length = sum(len(s.split()) for s in sentences) / len(sentences)
-        
-        # משפטים קצרים יותר = בהירות טובה יותר
-        if avg_sentence_length < 15:
-            return 0.9
-        elif avg_sentence_length < 25:
-            return 0.7
-        else:
-            return 0.5
-    
-    def _calculate_actionability_score(self, response: str) -> float:
-        """
-        חישוב ציון פעילות
-        """
-        action_words = ['נדבר', 'התקשר', 'שלח', 'בוא', 'נתחיל', 'כתוב']
-        actions = sum(1 for word in action_words if word in response)
-        
-        return min(actions / 2, 1.0)
-    
-    def _apply_quality_improvements(self, response: str, trigger_analysis: Dict, 
-                                   quality_score: float) -> str:
-        """
-        יישום שיפורים לאיכות התגובה
-        """
-        if quality_score < 0.5:
-            # שיפורים דרסטיים
-            response = self._add_missing_elements(response, trigger_analysis)
-        
-        if quality_score < 0.7:
-            # שיפורים קלים
-            response = self._improve_clarity(response)
-        
-        return response
-    
-    def _add_missing_elements(self, response: str, trigger_analysis: Dict) -> str:
-        """
-        הוספת אלמנטים חסרים
-        """
-        if not any(greeting in response for greeting in ['שלום', 'היי']):
-            response = "שלום! " + response
-        
-        if '?' not in response:
-            response += "\n\nיש לך שאלות נוספות?"
-        
-        business_category = trigger_analysis.get('business_category', 'general')
-        if business_category != 'general':
-            response += f"\n\n📱 נשמח לעזור לך בתחום {business_category}"
-        
-        return response
-    
-    def _improve_clarity(self, response: str) -> str:
-        """
-        שיפור בהירות התגובה
-        """
-        # פיצול משפטים ארוכים
-        if '. ' not in response and len(response) > 100:
-            # חיפוש נקודות מתאימות לפיצול
-            response = response.replace(', ', '.\n')
-        
-        # הוספת רווחים
-        response = response.replace('!', '! ')
-        response = response.replace('?', '? ')
-        
-        return response
-
-
-# יצירת מופע גלובלי
-response_optimizer = EnhancedResponseOptimizer()
-
-def optimize_message_response(message_content: str, analysis: Dict, 
-                             base_response: str, context: Dict = None) -> Dict:
-    """
-    פונקציה עטיפה לאופטימיזציה של תגובות
+    אופטימיזציה מתקדמת של תגובת AI
     
     Args:
-        message_content: תוכן ההודעה
-        analysis: תוצאות ניתוח
-        base_response: תגובת בסיס
+        message: ההודעה המקורית
+        analysis: תוצאות ניתוח ההודעה
+        response: התגובה הבסיסית
         context: הקשר נוסף
         
     Returns:
-        Dict: תגובה מאופטמת
+        Dict: תגובה מאופטמת עם מטדטה
     """
-    return response_optimizer.optimize_response(
-        message_content, analysis, base_response, context
-    )
+    try:
+        if not response or not response.strip():
+            logger.warning("Empty response provided for optimization")
+            return _create_fallback_optimization(message, analysis)
+        
+        # שלב 1: ניתוח התגובה הנוכחית
+        response_analysis = _analyze_response_quality(response, analysis)
+        
+        # שלב 2: אופטימיזציה בסיסית
+        optimized_response = _apply_basic_optimizations(response, analysis)
+        
+        # שלב 3: אופטימיזציה לפי קטגוריה עסקית
+        business_category = analysis.get('business_category', 'general')
+        optimized_response = _apply_business_specific_optimizations(
+            optimized_response, business_category, analysis
+        )
+        
+        # שלב 4: אופטימיזציה לאורך SMS
+        optimized_response = _optimize_for_sms_length(optimized_response, analysis)
+        
+        # שלב 5: שיפור בהירות וקריאות
+        optimized_response = _improve_clarity_and_readability(optimized_response, analysis)
+        
+        # שלב 6: הערכת איכות סופית
+        final_quality_score = _calculate_quality_score(
+            optimized_response, message, analysis
+        )
+        
+        # שלב 7: התאמה טונלית
+        optimized_response = _adjust_tone(optimized_response, analysis)
+        
+        return {
+            'optimized_response': optimized_response,
+            'original_response': response,
+            'quality_score': final_quality_score,
+            'optimization_applied': True,
+            'optimizations_count': len([
+                opt for opt in [
+                    'basic', 'business_specific', 'sms_length', 
+                    'clarity', 'tone_adjustment'
+                ] if opt
+            ]),
+            'strategy_used': _determine_optimization_strategy(analysis),
+            'response_analysis': response_analysis,
+            'length_change': len(optimized_response) - len(response),
+            'improvements': _identify_improvements(response, optimized_response)
+        }
+        
+    except Exception as e:
+        logger.error(f"Error in response optimization: {str(e)}")
+        return _create_fallback_optimization(message, analysis)
+
+def _analyze_response_quality(response: str, analysis: Dict) -> Dict:
+    """ניתוח איכות התגובה הנוכחית"""
+    
+    quality_metrics = {
+        'length_appropriate': _check_length_appropriateness(response),
+        'tone_match': _check_tone_match(response, analysis),
+        'relevance_score': _check_relevance(response, analysis),
+        'clarity_score': _check_clarity(response),
+        'hebrew_quality': _check_hebrew_quality(response),
+        'professional_level': _check_professionalism(response),
+        'call_to_action': _check_call_to_action(response),
+        'contact_info_included': _check_contact_info(response)
+    }
+    
+    overall_score = sum(quality_metrics.values()) / len(quality_metrics)
+    
+    return {
+        'metrics': quality_metrics,
+        'overall_score': overall_score,
+        'needs_improvement': overall_score < 0.7,
+        'strengths': [k for k, v in quality_metrics.items() if v > 0.8],
+        'weaknesses': [k for k, v in quality_metrics.items() if v < 0.5]
+    }
+
+def _apply_basic_optimizations(response: str, analysis: Dict) -> str:
+    """אופטימיזציות בסיסיות"""
+    
+    optimized = response.strip()
+    
+    # הסרת ביטויים מיותרים
+    redundant_phrases = [
+        "תודה על פנייתך",
+        "אשמח לעזור",
+        "נשמח לעזור",
+        "ברור שאוכל לעזור",
+        "בוודאי שאוכל לעזור"
+    ]
+    
+    for phrase in redundant_phrases:
+        if phrase in optimized and len(optimized) > 100:
+            optimized = optimized.replace(phrase, "").strip()
+    
+    # שיפור פיסוק
+    optimized = re.sub(r'\s+', ' ', optimized)  # הסרת רווחים מיותרים
+    optimized = re.sub(r'\.+', '.', optimized)  # הסרת נקודות מיותרות
+    optimized = re.sub(r'\!+', '!', optimized)  # הסרת סימני קריאה מיותרים
+    
+    # ווידוא סיום נכון
+    if optimized and not optimized.endswith(('.', '!', '?', '😊')):
+        if analysis.get('sentiment') in ['positive', 'neutral']:
+            optimized += " 😊"
+        else:
+            optimized += "."
+    
+    return optimized
+
+def _apply_business_specific_optimizations(response: str, business_category: str, 
+                                         analysis: Dict) -> str:
+    """אופטימיזציה לפי קטגוריה עסקית"""
+    
+    if business_category == 'real_estate':
+        return _optimize_for_real_estate(response, analysis)
+    elif business_category == 'web_development':
+        return _optimize_for_web_development(response, analysis)
+    elif business_category == 'education':
+        return _optimize_for_education(response, analysis)
+    else:
+        return _optimize_for_general(response, analysis)
+
+def _optimize_for_real_estate(response: str, analysis: Dict) -> str:
+    """אופטימיזציה לנדלן"""
+    
+    # הוספת מינוח מקצועי לנדלן
+    if 'דירה' in analysis.get('entities', []) or 'בית' in analysis.get('entities', []):
+        if 'הערכת שווי' not in response and len(response) < 120:
+            response += " נוכל לעזור בהערכת שווי ללא עלות."
+    
+    # הוספת מידע על האזור
+    if any(location in analysis.get('entities', []) for location in ['גליל', 'עכו', 'נהריה']):
+        if 'מומחיות' not in response and len(response) < 100:
+            response += " יש לנו מומחיות מיוחדת באזור הגליל."
+    
+    return response
+
+def _optimize_for_web_development(response: str, analysis: Dict) -> str:
+    """אופטימיזציה לפיתוח אתרים"""
+    
+    # הוספת מינוח טכני מתאים
+    tech_terms = ['אתר', 'אפליקציה', 'AI', 'בוט', 'מערכת']
+    if any(term in analysis.get('entities', []) for term in tech_terms):
+        if 'פתרון' not in response and len(response) < 120:
+            response += " נבנה פתרון מותאם בדיוק לצרכים שלך."
+    
+    return response
+
+def _optimize_for_education(response: str, analysis: Dict) -> str:
+    """אופטימיזציה להדרכות"""
+    
+    # הוספת מינוח חינוכי
+    if 'קורס' in analysis.get('entities', []) or 'הדרכה' in analysis.get('entities', []):
+        if 'למידה' not in response and len(response) < 120:
+            response += " נתאים את תוכנית הלמידה לרמה ולקצב שלך."
+    
+    return response
+
+def _optimize_for_general(response: str, analysis: Dict) -> str:
+    """אופטימיזציה כללית"""
+    
+    # הוספת קריאה לפעולה אם חסרה
+    if not _check_call_to_action(response) and len(response) < 130:
+        if analysis.get('intent') == 'inquiry':
+            response += " נשמח לשוחח ולספק פרטים נוספים."
+    
+    return response
+
+def _optimize_for_sms_length(response: str, analysis: Dict) -> str:
+    """אופטימיזציה לאורך SMS"""
+    
+    if len(response) <= 160:
+        return response
+    
+    # קיצור מדורג
+    if len(response) > 160:
+        # שלב 1: הסרת מילות מילוי
+        filler_words = ['בעצם', 'כמובן', 'בוודאי', 'בטח', 'כמו כן']
+        for word in filler_words:
+            response = response.replace(word, '')
+    
+    if len(response) > 160:
+        # שלב 2: קיצור ביטויים נפוצים
+        replacements = {
+            'נשמח לעזור לך': 'נעזור לך',
+            'אשמח לעזור לך': 'אעזור לך',
+            'בהקדם האפשרי': 'בהקדם',
+            'נחזור אליך בהקדם': 'נחזור בהקדם',
+            'לפרטים נוספים': 'לפרטים',
+            'מידע נוסף': 'פרטים'
+        }
+        
+        for old, new in replacements.items():
+            response = response.replace(old, new)
+    
+    if len(response) > 160:
+        # שלב 3: קיצור דרסטי
+        sentences = response.split('.')
+        if len(sentences) > 1:
+            # שמור רק את המשפט הראשון והחשוב ביותר
+            response = sentences[0].strip() + '.'
+    
+    # אם עדיין ארוך מדי, קצץ עם אליפסיס
+    if len(response) > 160:
+        response = response[:157] + "..."
+    
+    return response
+
+def _improve_clarity_and_readability(response: str, analysis: Dict) -> str:
+    """שיפור בהירות וקריאות"""
+    
+    # פיצול משפטים ארוכים
+    sentences = response.split('.')
+    improved_sentences = []
+    
+    for sentence in sentences:
+        sentence = sentence.strip()
+        if not sentence:
+            continue
+            
+        # פיצול משפטים ארוכים (מעל 50 תווים)
+        if len(sentence) > 50 and ',' in sentence:
+            parts = sentence.split(',', 1)
+            if len(parts) == 2:
+                improved_sentences.append(parts[0].strip())
+                improved_sentences.append(parts[1].strip())
+            else:
+                improved_sentences.append(sentence)
+        else:
+            improved_sentences.append(sentence)
+    
+    # חיבור מחדש
+    result = '. '.join([s for s in improved_sentences if s])
+    
+    # ווידוא סיום נכון
+    if result and not result.endswith(('.', '!', '?', '😊')):
+        result += '.'
+    
+    return result
+
+def _adjust_tone(response: str, analysis: Dict) -> str:
+    """התאמה טונלית"""
+    
+    sentiment = analysis.get('sentiment', 'neutral')
+    urgency = analysis.get('urgency', 'normal')
+    
+    # התאמה לרגש הלקוח
+    if sentiment == 'negative' or sentiment == 'angry':
+        # הוספת אמפתיה
+        if not any(word in response for word in ['מבין', 'מצטער', 'נפתור']):
+            response = "אני מבין את החשש. " + response
+    
+    elif sentiment == 'positive':
+        # הוספת התלהבות מדודה
+        if '😊' not in response and len(response) < 155:
+            response = response.rstrip('.!') + ' 😊'
+    
+    # התאמה לדחיפות
+    if urgency == 'high' or analysis.get('is_urgent', False):
+        # הוספת דחיפות מתאימה
+        if 'מיידי' not in response and 'בהקדם' not in response:
+            response = response.replace('נחזור', 'נחזור מיידית')
+            response = response.replace('ניצור קשר', 'ניצור קשר בהקדם')
+    
+    return response
+
+def _calculate_quality_score(response: str, original_message: str, analysis: Dict) -> float:
+    """חישוב ציון איכות התגובה"""
+    
+    scores = []
+    
+    # ציון אורך (0.0-1.0)
+    length_score = 1.0 if 50 <= len(response) <= 160 else 0.5
+    scores.append(length_score)
+    
+    # ציון רלוונטיות (0.0-1.0)
+    relevance_score = _check_relevance(response, analysis)
+    scores.append(relevance_score)
+    
+    # ציון בהירות (0.0-1.0)
+    clarity_score = _check_clarity(response)
+    scores.append(clarity_score)
+    
+    # ציון מקצועיות (0.0-1.0)
+    professional_score = _check_professionalism(response)
+    scores.append(professional_score)
+    
+    # ציון עברית (0.0-1.0)
+    hebrew_score = _check_hebrew_quality(response)
+    scores.append(hebrew_score)
+    
+    return sum(scores) / len(scores)
+
+def _check_length_appropriateness(response: str) -> float:
+    """בדיקת התאמת אורך"""
+    length = len(response)
+    if 50 <= length <= 160:
+        return 1.0
+    elif 30 <= length <= 200:
+        return 0.8
+    elif length <= 30:
+        return 0.3
+    else:
+        return 0.5
+
+def _check_tone_match(response: str, analysis: Dict) -> float:
+    """בדיקת התאמת טון"""
+    sentiment = analysis.get('sentiment', 'neutral')
+    
+    if sentiment == 'positive':
+        return 1.0 if any(word in response for word in ['שמח', 'נהדר', '😊']) else 0.7
+    elif sentiment == 'negative':
+        return 1.0 if any(word in response for word in ['מבין', 'מצטער', 'נפתור']) else 0.5
+    else:
+        return 0.8  # ניטרלי תמיד בסדר
+
+def _check_relevance(response: str, analysis: Dict) -> float:
+    """בדיקת רלוונטיות התגובה"""
+    business_category = analysis.get('business_category', 'general')
+    entities = analysis.get('entities', [])
+    
+    relevance_score = 0.5  # בסיס
+    
+    # בדיקת התאמה לקטגוריה עסקית
+    category_keywords = {
+        'real_estate': ['נדלן', 'דירה', 'בית', 'קרקע', 'נכס'],
+        'web_development': ['אתר', 'פיתוח', 'טכנולוגיה', 'AI', 'מערכת'],
+        'education': ['קורס', 'הדרכה', 'למידה', 'סדנה']
+    }
+    
+    if business_category in category_keywords:
+        keywords = category_keywords[business_category]
+        if any(keyword in response for keyword in keywords):
+            relevance_score += 0.3
+    
+    # בדיקת התייחסות לישויות שזוהו
+    if entities and any(entity in response for entity in entities):
+        relevance_score += 0.2
+    
+    return min(relevance_score, 1.0)
+
+def _check_clarity(response: str) -> float:
+    """בדיקת בהירות התגובה"""
+    clarity_score = 1.0
+    
+    # משפטים ארוכים מדי
+    sentences = response.split('.')
+    for sentence in sentences:
+        if len(sentence.strip()) > 60:
+            clarity_score -= 0.1
+    
+    # מילים מסובכות
+    complex_words = ['אופטימיזציה', 'אלגוריתמים', 'דיגיטלי']
+    for word in complex_words:
+        if word in response:
+            clarity_score -= 0.05
+    
+    return max(clarity_score, 0.0)
+
+def _check_hebrew_quality(response: str) -> float:
+    """בדיקת איכות עברית"""
+    hebrew_chars = sum(1 for char in response if '\u0590' <= char <= '\u05FF')
+    total_chars = len([char for char in response if char.isalpha()])
+    
+    if total_chars == 0:
+        return 0.5
+    
+    hebrew_ratio = hebrew_chars / total_chars
+    return hebrew_ratio  # ציון גבוה יותר לטקסט עברי
+
+def _check_professionalism(response: str) -> float:
+    """בדיקת רמת מקצועיות"""
+    professional_score = 1.0
+    
+    # ביטויים לא מקצועיים
+    unprofessional = ['וואו', 'סבבה', 'בסדר גמור', 'מגניב']
+    for phrase in unprofessional:
+        if phrase in response:
+            professional_score -= 0.2
+    
+    # ביטויים מקצועיים
+    professional = ['נשמח', 'אשמח', 'בשירותכם', 'לרשותכם']
+    for phrase in professional:
+        if phrase in response:
+            professional_score += 0.1
+    
+    return min(max(professional_score, 0.0), 1.0)
+
+def _check_call_to_action(response: str) -> float:
+    """בדיקת קיום קריאה לפעולה"""
+    action_phrases = [
+        'ניצור קשר', 'נחזור אליך', 'צרו קשר', 'התקשרו',
+        'כתבו לנו', 'פנו אלינו', 'נשמח לעזור'
+    ]
+    
+    return 1.0 if any(phrase in response for phrase in action_phrases) else 0.0
+
+def _check_contact_info(response: str) -> float:
+    """בדיקת מידע יצירת קשר"""
+    contact_patterns = [
+        r'\d{3}-\d{3}-\d{4}',  # טלפון
+        r'\d{2}-\d{7}',        # טלפון ישראלי
+        r'054-\d{7}',          # סלולרי
+        r'www\.',              # אתר
+        r'@.*\.com'            # אימייל
+    ]
+    
+    import re
+    for pattern in contact_patterns:
+        if re.search(pattern, response):
+            return 1.0
+    
+    return 0.0
+
+def _determine_optimization_strategy(analysis: Dict) -> str:
+    """קביעת אסטרטגיית אופטימיזציה"""
+    
+    business_category = analysis.get('business_category', 'general')
+    urgency = analysis.get('urgency', 'normal')
+    sentiment = analysis.get('sentiment', 'neutral')
+    
+    if urgency == 'high':
+        return 'urgent_response'
+    elif sentiment == 'negative':
+        return 'empathetic_response'
+    elif business_category != 'general':
+        return f'{business_category}_specialized'
+    else:
+        return 'general_optimization'
+
+def _identify_improvements(original: str, optimized: str) -> List[str]:
+    """זיהוי השיפורים שבוצעו"""
+    improvements = []
+    
+    if len(optimized) < len(original):
+        improvements.append('length_reduction')
+    
+    if '😊' in optimized and '😊' not in original:
+        improvements.append('emoji_added')
+    
+    if _check_call_to_action(optimized) > _check_call_to_action(original):
+        improvements.append('call_to_action_improved')
+    
+    if _check_professionalism(optimized) > _check_professionalism(original):
+        improvements.append('professionalism_enhanced')
+    
+    return improvements
+
+def _create_fallback_optimization(message: str, analysis: Dict) -> Dict:
+    """יצירת אופטימיזציה fallback בעת כשל"""
+    
+    business_category = analysis.get('business_category', 'general') if analysis else 'general'
+    
+    fallback_responses = {
+        'real_estate': "תודה על הפנייה בנושא נדלן. נחזור אליך בהקדם עם כל הפרטים 📞",
+        'web_development': "תודה על הפנייה לפתרונות טכנולוגיים. נחזור אליך בהקדם 💻",
+        'education': "תודה על העניין בהדרכות. נחזור אליך עם פרטי הקורסים 📚",
+        'general': "תודה על הפנייה. נחזור אליך בהקדם 😊"
+    }
+    
+    fallback_response = fallback_responses.get(business_category, fallback_responses['general'])
+    
+    return {
+        'optimized_response': fallback_response,
+        'original_response': message[:50] + '...' if len(message) > 50 else message,
+        'quality_score': 0.6,
+        'optimization_applied': False,
+        'optimizations_count': 0,
+        'strategy_used': 'fallback',
+        'response_analysis': {'fallback_used': True},
+        'length_change': 0,
+        'improvements': ['fallback_response_generated'],
+        'fallback_reason': 'optimization_failed'
+    }

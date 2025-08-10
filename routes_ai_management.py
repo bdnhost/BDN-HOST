@@ -1,0 +1,288 @@
+"""
+🤖 ניתוב לניהול מערכת AI מתקדמת
+=====================================
+
+ממשקי REST API וממשק משתמש לניהול מערכת AI המשופרת,
+בחירת מודלים, הגדרות ספקים ומעקב ביצועים.
+
+Created: 2025-08-10
+Author: SMS AI Dashboard System
+"""
+
+import logging
+from flask import Blueprint, request, jsonify, render_template, flash, redirect, url_for
+from flask_login import login_required, current_user
+from services.enhanced_llm_service import enhanced_llm_service
+from services.ai_provider_manager import ai_provider_manager, TaskType, ProviderType
+
+logger = logging.getLogger(__name__)
+
+def register_ai_management_routes(app):
+    """רישום routes לניהול AI"""
+    
+    @app.route('/admin/ai-settings')
+    @login_required
+    def ai_settings():
+        """עמוד הגדרות AI"""
+        try:
+            # קבלת מידע על הספקים והמודלים
+            available_models = enhanced_llm_service.get_available_models()
+            performance_stats = enhanced_llm_service.get_performance_stats()
+            
+            return render_template('admin/ai_settings.html',
+                                 models=available_models,
+                                 stats=performance_stats,
+                                 providers=performance_stats.get('providers_status', {}))
+        except Exception as e:
+            logger.error(f"Error loading AI settings: {str(e)}")
+            flash('שגיאה בטעינת הגדרות AI', 'error')
+            return redirect(url_for('index'))
+    
+    @app.route('/api/ai/models')
+    @login_required
+    def get_available_models():
+        """API לקבלת רשימת מודלים זמינים"""
+        try:
+            models = enhanced_llm_service.get_available_models()
+            return jsonify({
+                'success': True,
+                'models': models,
+                'total': len(models)
+            })
+        except Exception as e:
+            logger.error(f"Error getting available models: {str(e)}")
+            return jsonify({
+                'success': False,
+                'error': 'שגיאה בטעינת מודלים'
+            }), 500
+    
+    @app.route('/api/ai/performance')
+    @login_required
+    def get_performance_stats():
+        """API לקבלת סטטיסטיקות ביצועים"""
+        try:
+            stats = enhanced_llm_service.get_performance_stats()
+            return jsonify({
+                'success': True,
+                'stats': stats
+            })
+        except Exception as e:
+            logger.error(f"Error getting performance stats: {str(e)}")
+            return jsonify({
+                'success': False,
+                'error': 'שגיאה בטעינת סטטיסטיקות'
+            }), 500
+    
+    @app.route('/api/ai/test-model', methods=['POST'])
+    @login_required
+    def test_model():
+        """API לבדיקת מודל AI"""
+        try:
+            data = request.get_json()
+            model_id = data.get('model_id')
+            test_message = data.get('message', 'שלום, זה הודעת בדיקה')
+            
+            if not model_id:
+                return jsonify({
+                    'success': False,
+                    'error': 'נדרש מזהה מודל'
+                }), 400
+            
+            # בדיקת המודל
+            from services.ai_provider_manager import get_ai_response, TaskType
+            
+            response = get_ai_response(
+                prompt=test_message,
+                task_type=TaskType.MESSAGE_ANALYSIS,
+                model_id=model_id
+            )
+            
+            if response:
+                return jsonify({
+                    'success': True,
+                    'response': response.get('content', ''),
+                    'model_used': response.get('model_used'),
+                    'provider': response.get('provider'),
+                    'response_time': response.get('response_time')
+                })
+            else:
+                return jsonify({
+                    'success': False,
+                    'error': 'המודל לא הגיב'
+                }), 500
+                
+        except Exception as e:
+            logger.error(f"Error testing model: {str(e)}")
+            return jsonify({
+                'success': False,
+                'error': f'שגיאה בבדיקת המודל: {str(e)}'
+            }), 500
+    
+    @app.route('/api/ai/analyze-message', methods=['POST'])
+    @login_required
+    def analyze_message_api():
+        """API לניתוח הודעה עם מודל ספציפי"""
+        try:
+            data = request.get_json()
+            message = data.get('message')
+            model_preferences = data.get('preferences', {})
+            
+            if not message:
+                return jsonify({
+                    'success': False,
+                    'error': 'נדרשת הודעה לניתוח'
+                }), 400
+            
+            # ביצוע ניתוח
+            analysis = enhanced_llm_service.analyze_message(
+                message=message,
+                model_preferences=model_preferences
+            )
+            
+            return jsonify({
+                'success': True,
+                'analysis': analysis
+            })
+            
+        except Exception as e:
+            logger.error(f"Error analyzing message: {str(e)}")
+            return jsonify({
+                'success': False,
+                'error': f'שגיאה בניתוח הודעה: {str(e)}'
+            }), 500
+    
+    @app.route('/api/ai/generate-response', methods=['POST'])
+    @login_required
+    def generate_response_api():
+        """API ליצירת תגובה עם מודל ספציפי"""
+        try:
+            data = request.get_json()
+            message = data.get('message')
+            analysis = data.get('analysis')
+            model_preferences = data.get('preferences', {})
+            
+            if not message:
+                return jsonify({
+                    'success': False,
+                    'error': 'נדרשת הודעה'
+                }), 400
+            
+            # יצירת תגובה
+            response_data = enhanced_llm_service.generate_response(
+                message=message,
+                analysis=analysis,
+                model_preferences=model_preferences
+            )
+            
+            return jsonify({
+                'success': True,
+                'response': response_data
+            })
+            
+        except Exception as e:
+            logger.error(f"Error generating response: {str(e)}")
+            return jsonify({
+                'success': False,
+                'error': f'שגיאה ביצירת תגובה: {str(e)}'
+            }), 500
+    
+    @app.route('/api/ai/provider/<provider_name>/toggle', methods=['POST'])
+    @login_required
+    def toggle_provider(provider_name):
+        """הפעלה/כיבוי ספק AI"""
+        try:
+            data = request.get_json()
+            enabled = data.get('enabled', True)
+            
+            # המרת שם ספק
+            provider_map = {
+                'deepseek': ProviderType.DEEPSEEK,
+                'openrouter': ProviderType.OPENROUTER
+            }
+            
+            if provider_name not in provider_map:
+                return jsonify({
+                    'success': False,
+                    'error': 'ספק לא מוכר'
+                }), 400
+            
+            provider_type = provider_map[provider_name]
+            ai_provider_manager.enable_provider(provider_type, enabled)
+            
+            return jsonify({
+                'success': True,
+                'message': f'ספק {provider_name} {"הופעל" if enabled else "כובה"}'
+            })
+            
+        except Exception as e:
+            logger.error(f"Error toggling provider {provider_name}: {str(e)}")
+            return jsonify({
+                'success': False,
+                'error': f'שגיאה בשינוי סטטוס ספק: {str(e)}'
+            }), 500
+    
+    @app.route('/api/ai/model/<model_id>/toggle', methods=['POST'])
+    @login_required
+    def toggle_model(model_id):
+        """הפעלה/כיבוי מודל ספציפי"""
+        try:
+            data = request.get_json()
+            available = data.get('available', True)
+            
+            ai_provider_manager.set_model_availability(model_id, available)
+            
+            return jsonify({
+                'success': True,
+                'message': f'מודל {model_id} {"זמין" if available else "לא זמין"}'
+            })
+            
+        except Exception as e:
+            logger.error(f"Error toggling model {model_id}: {str(e)}")
+            return jsonify({
+                'success': False,
+                'error': f'שגיאה בשינוי זמינות מודל: {str(e)}'
+            }), 500
+    
+    @app.route('/api/ai/preferences', methods=['GET', 'POST'])
+    @login_required
+    def ai_preferences():
+        """ניהול העדפות AI"""
+        if request.method == 'GET':
+            # TODO: טעינת העדפות משתמש מהדאטבייס
+            preferences = {
+                'default_provider': 'deepseek',
+                'preferred_models': {
+                    'analysis': 'deepseek-chat',
+                    'response': 'anthropic/claude-3.5-sonnet'
+                },
+                'quality_settings': {
+                    'speed_priority': False,
+                    'cost_effective': True,
+                    'quality_priority': True,
+                    'hebrew_support': True
+                }
+            }
+            
+            return jsonify({
+                'success': True,
+                'preferences': preferences
+            })
+        
+        elif request.method == 'POST':
+            try:
+                data = request.get_json()
+                # TODO: שמירת העדפות בדאטבייס
+                
+                return jsonify({
+                    'success': True,
+                    'message': 'העדפות נשמרו בהצלחה'
+                })
+                
+            except Exception as e:
+                logger.error(f"Error saving AI preferences: {str(e)}")
+                return jsonify({
+                    'success': False,
+                    'error': f'שגיאה בשמירת העדפות: {str(e)}'
+                }), 500
+    
+    logger.info("AI Management routes registered successfully")

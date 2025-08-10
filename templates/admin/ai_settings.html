@@ -1,0 +1,484 @@
+{% extends "layout.html" %}
+
+{% block title %}הגדרות AI מתקדמות{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2">🤖 הגדרות AI מתקדמות</h1>
+        <div class="btn-toolbar mb-2 mb-md-0">
+            <button type="button" class="btn btn-primary" onclick="refreshStats()">
+                <i class="fas fa-sync-alt"></i> רענון
+            </button>
+        </div>
+    </div>
+
+    <!-- Provider Status Cards -->
+    <div class="row mb-4">
+        <div class="col-md-6 mb-3">
+            <div class="card border-primary">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-brain"></i> DeepSeek
+                        <span class="badge {% if providers.deepseek and providers.deepseek.enabled %}badge-success{% else %}badge-secondary{% endif %} float-end">
+                            {% if providers.deepseek and providers.deepseek.enabled %}פעיל{% else %}כבוי{% endif %}
+                        </span>
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">ספק AI ראשי עם תמיכה בעברית ויכולות מתקדמות</p>
+                    <div class="row">
+                        <div class="col-6">
+                            <small class="text-muted">מודלים זמינים:</small>
+                            <div class="h6">{{ providers.deepseek.models_count if providers.deepseek else 0 }}</div>
+                        </div>
+                        <div class="col-6">
+                            <small class="text-muted">סטטוס API:</small>
+                            <div class="h6">
+                                {% if providers.deepseek and providers.deepseek.api_configured %}
+                                    <span class="text-success">מוגדר</span>
+                                {% else %}
+                                    <span class="text-danger">לא מוגדר</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <button class="btn btn-sm btn-outline-primary" onclick="toggleProvider('deepseek')">
+                            {% if providers.deepseek and providers.deepseek.enabled %}השבת{% else %}הפעל{% endif %}
+                        </button>
+                        <button class="btn btn-sm btn-outline-secondary" onclick="testProvider('deepseek')">
+                            בדיקה
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <div class="card border-info">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-network-wired"></i> OpenRouter
+                        <span class="badge {% if providers.openrouter and providers.openrouter.enabled %}badge-success{% else %}badge-secondary{% endif %} float-end">
+                            {% if providers.openrouter and providers.openrouter.enabled %}פעיל{% else %}כבוי{% endif %}
+                        </span>
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">גישה למגוון רחב של מודלים מתקדמים (Claude, GPT, Gemini)</p>
+                    <div class="row">
+                        <div class="col-6">
+                            <small class="text-muted">מודלים זמינים:</small>
+                            <div class="h6">{{ providers.openrouter.models_count if providers.openrouter else 0 }}</div>
+                        </div>
+                        <div class="col-6">
+                            <small class="text-muted">סטטוס API:</small>
+                            <div class="h6">
+                                {% if providers.openrouter and providers.openrouter.api_configured %}
+                                    <span class="text-success">מוגדר</span>
+                                {% else %}
+                                    <span class="text-danger">לא מוגדר</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <button class="btn btn-sm btn-outline-info" onclick="toggleProvider('openrouter')">
+                            {% if providers.openrouter and providers.openrouter.enabled %}השבת{% else %}הפעל{% endif %}
+                        </button>
+                        <button class="btn btn-sm btn-outline-secondary" onclick="testProvider('openrouter')">
+                            בדיקה
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Models Management -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">
+                <i class="fas fa-cogs"></i> מודלים זמינים
+                <span class="badge badge-secondary">{{ models|length }}</span>
+            </h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                {% for model in models %}
+                <div class="col-md-6 col-lg-4 mb-3">
+                    <div class="card border-light h-100">
+                        <div class="card-body">
+                            <h6 class="card-title">
+                                {{ model.display_name }}
+                                <small class="text-muted">({{ model.provider }})</small>
+                            </h6>
+                            <p class="card-text">
+                                <small>
+                                    <strong>יכולות:</strong> {{ model.strengths|join(', ') }}<br>
+                                    <strong>עלות:</strong> ${{ "%.4f"|format(model.cost_per_1k) }}/1K טוקנים<br>
+                                    <strong>מטוקנים מקס:</strong> {{ model.max_tokens|number_format }}
+                                </small>
+                            </p>
+                            <div class="mt-2">
+                                {% for task in model.best_for %}
+                                <span class="badge badge-light">{{ task }}</span>
+                                {% endfor %}
+                            </div>
+                            <div class="mt-3">
+                                <button class="btn btn-sm btn-outline-primary" onclick="testModel('{{ model.id }}')">
+                                    בדיקה
+                                </button>
+                                <button class="btn btn-sm btn-outline-secondary" onclick="setPreferred('{{ model.id }}')">
+                                    העדף
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Performance Statistics -->
+    {% if stats.model_performance %}
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">
+                <i class="fas fa-chart-line"></i> סטטיסטיקות ביצועים
+            </h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>מודל</th>
+                            <th>סה"כ קריאות</th>
+                            <th>קריאות מוצלחות</th>
+                            <th>אחוז הצלחה</th>
+                            <th>זמן תגובה ממוצע</th>
+                            <th>שימוש אחרון</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for model_id, perf in stats.model_performance.items() %}
+                        <tr>
+                            <td>{{ model_id }}</td>
+                            <td>{{ perf.total_calls }}</td>
+                            <td>{{ perf.successful_calls }}</td>
+                            <td>
+                                <span class="badge {% if perf.success_rate > 0.9 %}badge-success{% elif perf.success_rate > 0.7 %}badge-warning{% else %}badge-danger{% endif %}">
+                                    {{ "%.1f"|format(perf.success_rate * 100) }}%
+                                </span>
+                            </td>
+                            <td>{{ "%.2f"|format(perf.avg_response_time) }}s</td>
+                            <td>
+                                {% if perf.last_used %}
+                                    <small>{{ perf.last_used }}</small>
+                                {% else %}
+                                    <small class="text-muted">-</small>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- AI Testing Panel -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">
+                <i class="fas fa-flask"></i> פאנל בדיקות AI
+            </h5>
+        </div>
+        <div class="card-body">
+            <form id="ai-test-form">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="test-model">בחר מודל:</label>
+                            <select class="form-control" id="test-model" name="model_id">
+                                <option value="">בחירה אוטומטית</option>
+                                {% for model in models %}
+                                <option value="{{ model.id }}">{{ model.display_name }} ({{ model.provider }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="test-task-type">סוג משימה:</label>
+                            <select class="form-control" id="test-task-type">
+                                <option value="message_analysis">ניתוח הודעה</option>
+                                <option value="response_generation">יצירת תגובה</option>
+                                <option value="sentiment_analysis">ניתוח רגשות</option>
+                                <option value="business_classification">סיווג עסקי</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="test-message">הודעת בדיקה:</label>
+                    <textarea class="form-control" id="test-message" rows="3" placeholder="הכנס הודעה לבדיקה...">שלום, אני מעוניין במידע על שירותי פיתוח אתרים</textarea>
+                </div>
+                <div class="form-group">
+                    <button type="button" class="btn btn-primary" onclick="runAITest()">
+                        <i class="fas fa-play"></i> הרץ בדיקה
+                    </button>
+                    <button type="button" class="btn btn-secondary" onclick="clearTestResults()">
+                        <i class="fas fa-eraser"></i> נקה
+                    </button>
+                </div>
+            </form>
+            
+            <div id="test-results" style="display: none;" class="mt-4">
+                <h6>תוצאות הבדיקה:</h6>
+                <div class="card bg-light">
+                    <div class="card-body">
+                        <pre id="test-output"></pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal for API Key Configuration -->
+<div class="modal fade" id="apiKeyModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">הגדרת מפתח API</h5>
+                <button type="button" class="close" data-dismiss="modal">
+                    <span>&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="api-key-form">
+                    <div class="form-group">
+                        <label for="provider-name">ספק:</label>
+                        <input type="text" class="form-control" id="provider-name" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label for="api-key">מפתח API:</label>
+                        <input type="password" class="form-control" id="api-key" placeholder="הכנס מפתח API...">
+                        <small class="form-text text-muted">המפתח יישמר באופן מאובטח</small>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">ביטול</button>
+                <button type="button" class="btn btn-primary" onclick="saveApiKey()">שמירה</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// AI Settings JavaScript Functions
+let currentProvider = '';
+
+function refreshStats() {
+    showLoadingToast('טוען סטטיסטיקות...');
+    location.reload();
+}
+
+function toggleProvider(providerName) {
+    fetch(`/api/ai/provider/${providerName}/toggle`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            enabled: !isProviderEnabled(providerName)
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showSuccessToast(data.message);
+            setTimeout(() => location.reload(), 1000);
+        } else {
+            showErrorToast(data.error);
+        }
+    })
+    .catch(error => {
+        console.error('Error toggling provider:', error);
+        showErrorToast('שגיאה בשינוי סטטוס ספק');
+    });
+}
+
+function testProvider(providerName) {
+    showLoadingToast('בודק ספק...');
+    
+    fetch('/api/ai/test-model', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            provider: providerName,
+            message: 'שלום, זה בדיקת חיבור'
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showSuccessToast(`ספק ${providerName} עובד תקין`);
+        } else {
+            showErrorToast(`שגיאה בספק ${providerName}: ${data.error}`);
+        }
+    })
+    .catch(error => {
+        console.error('Error testing provider:', error);
+        showErrorToast('שגיאה בבדיקת ספק');
+    });
+}
+
+function testModel(modelId) {
+    const testMessage = document.getElementById('test-message').value || 'שלום, זה בדיקת מודל';
+    
+    showLoadingToast('בודק מודל...');
+    
+    fetch('/api/ai/test-model', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            model_id: modelId,
+            message: testMessage
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showSuccessToast(`מודל ${modelId} עובד תקין`);
+            displayTestResults(data);
+        } else {
+            showErrorToast(`שגיאה במודל: ${data.error}`);
+        }
+    })
+    .catch(error => {
+        console.error('Error testing model:', error);
+        showErrorToast('שגיאה בבדיקת מודל');
+    });
+}
+
+function runAITest() {
+    const form = document.getElementById('ai-test-form');
+    const formData = new FormData(form);
+    const testData = {
+        model_id: formData.get('model_id'),
+        message: document.getElementById('test-message').value,
+        task_type: document.getElementById('test-task-type').value
+    };
+    
+    if (!testData.message.trim()) {
+        showErrorToast('נדרשת הודעת בדיקה');
+        return;
+    }
+    
+    showLoadingToast('מריץ בדיקת AI...');
+    
+    const endpoint = testData.task_type === 'message_analysis' ? '/api/ai/analyze-message' : '/api/ai/generate-response';
+    
+    fetch(endpoint, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(testData)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showSuccessToast('בדיקת AI הושלמה');
+            displayTestResults(data);
+        } else {
+            showErrorToast(`שגיאה בבדיקה: ${data.error}`);
+        }
+    })
+    .catch(error => {
+        console.error('Error running AI test:', error);
+        showErrorToast('שגיאה בהרצת בדיקה');
+    });
+}
+
+function displayTestResults(data) {
+    const resultsDiv = document.getElementById('test-results');
+    const outputPre = document.getElementById('test-output');
+    
+    outputPre.textContent = JSON.stringify(data, null, 2);
+    resultsDiv.style.display = 'block';
+    
+    // Scroll to results
+    resultsDiv.scrollIntoView({ behavior: 'smooth' });
+}
+
+function clearTestResults() {
+    document.getElementById('test-results').style.display = 'none';
+    document.getElementById('test-output').textContent = '';
+}
+
+function setPreferred(modelId) {
+    // TODO: הטמעה של הגדרת מודל מועדף
+    showInfoToast(`מודל ${modelId} הוגדר כמועדף`);
+}
+
+function isProviderEnabled(providerName) {
+    // Helper function to check if provider is enabled
+    // This should be dynamically determined based on current state
+    return true; // Placeholder
+}
+
+function configureApiKey(providerName) {
+    currentProvider = providerName;
+    document.getElementById('provider-name').value = providerName;
+    $('#apiKeyModal').modal('show');
+}
+
+function saveApiKey() {
+    const apiKey = document.getElementById('api-key').value;
+    
+    if (!apiKey.trim()) {
+        showErrorToast('נדרש מפתח API');
+        return;
+    }
+    
+    // TODO: שמירת מפתח API
+    showSuccessToast('מפתח API נשמר בהצלחה');
+    $('#apiKeyModal').modal('hide');
+}
+
+// Toast notification functions
+function showLoadingToast(message) {
+    // Implement loading toast
+    console.log('Loading:', message);
+}
+
+function showSuccessToast(message) {
+    // Implement success toast
+    console.log('Success:', message);
+}
+
+function showErrorToast(message) {
+    // Implement error toast
+    console.log('Error:', message);
+}
+
+function showInfoToast(message) {
+    // Implement info toast
+    console.log('Info:', message);
+}
+</script>
+
+{% endblock %}

@@ -18,6 +18,16 @@ class Config:
     DEEPSEEK_API_URL = os.environ.get("DEEPSEEK_API_URL", "https://api.deepseek.com/v1/chat/completions")
     DEEPSEEK_MODEL = os.environ.get("DEEPSEEK_MODEL", "deepseek-chat")
     
+    # OpenRouter AI API configuration
+    OPENROUTER_API_KEY = os.environ.get("OPENROUTER_API_KEY")
+    OPENROUTER_API_URL = os.environ.get("OPENROUTER_API_URL", "https://openrouter.ai/api/v1/chat/completions")
+    OPENROUTER_DEFAULT_MODEL = os.environ.get("OPENROUTER_DEFAULT_MODEL", "anthropic/claude-3.5-sonnet")
+    
+    # AI Provider Settings
+    DEFAULT_AI_PROVIDER = os.environ.get("DEFAULT_AI_PROVIDER", "deepseek")  # deepseek or openrouter
+    AI_FALLBACK_ENABLED = os.environ.get("AI_FALLBACK_ENABLED", "true").lower() in ('true', '1', 't')
+    AI_PERFORMANCE_TRACKING = os.environ.get("AI_PERFORMANCE_TRACKING", "true").lower() in ('true', '1', 't')
+    
     # Twilio configuration
     TWILIO_ACCOUNT_SID = os.environ.get("TWILIO_ACCOUNT_SID")
     TWILIO_AUTH_TOKEN = os.environ.get("TWILIO_AUTH_TOKEN")
