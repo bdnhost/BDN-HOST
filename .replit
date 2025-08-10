@@ -2,7 +2,7 @@ modules = ["python-3.11", "postgresql-16"]
 
 [nix]
 channel = "stable-24_05"
-packages = ["glibcLocales", "openssl", "postgresql"]
+packages = ["geckodriver", "gitFull", "glibcLocales", "openssl", "playwright-driver", "postgresql", "xcodebuild", "zlib"]
 
 [deployment]
 deploymentTarget = "autoscale"
@@ -36,3 +36,6 @@ externalPort = 80
 [[ports]]
 localPort = 5555
 externalPort = 3000
+
+[agent]
+integrations = ["web_scraper==1.0.0"]

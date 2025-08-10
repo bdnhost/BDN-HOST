@@ -69,6 +69,10 @@ def register_routes(app):
     from integration_routes import register_integration_routes
     register_integration_routes(app)
     
+    # Register advanced scraper routes
+    from routes_advanced_scraper import register_advanced_scraper_routes
+    register_advanced_scraper_routes(app)
+    
     # Register custom filters
     app.jinja_env.filters['fromjson'] = fromjson_filter
     app.jinja_env.filters['localtime'] = localtime_filter

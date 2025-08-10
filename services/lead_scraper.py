@@ -1,0 +1,884 @@
+"""
+מערכת גירוד לידים מתקדמת 2025 - Advanced Lead Scraper System
+מערכת מהפכנית לגירוד מידע וזיהוי לידים פוטנציאליים באמצעות הטכנולוגיות החדשות ביותר
+משתמשת ב-Crawlee, HTTPX, וטכנולוגיות async מתקדמות
+"""
+import asyncio
+import json
+import logging
+import re
+import time
+from datetime import datetime, timedelta
+from typing import Dict, List, Optional, Union
+from dataclasses import dataclass, field
+from urllib.parse import urljoin, urlparse
+import aiofiles
+
+# Modern scraping libraries 2025
+import httpx
+try:
+    from crawlee.crawlers import BeautifulSoupCrawler, PlaywrightCrawler
+    from crawlee import Request
+    CRAWLEE_AVAILABLE = True
+except ImportError:
+    logger.warning("Crawlee not available - falling back to basic scraping")
+    CRAWLEE_AVAILABLE = False
+    BeautifulSoupCrawler = None
+    PlaywrightCrawler = None
+    Request = None
+
+from bs4 import BeautifulSoup
+import trafilatura
+from fake_useragent import UserAgent
+import lxml.html
+
+logger = logging.getLogger(__name__)
+
+@dataclass
+class LeadData:
+    """מבנה נתונים משופר לליד - 2025 Edition"""
+    name: str
+    company: Optional[str] = None
+    phone: Optional[str] = None
+    email: Optional[str] = None
+    website: Optional[str] = None
+    business_category: str = 'unknown'
+    location: Optional[str] = None
+    description: Optional[str] = None
+    source_url: str = ''
+    confidence_score: float = 0.0
+    keywords_found: List[str] = field(default_factory=list)
+    scraped_at: datetime = field(default_factory=datetime.now)
+    
+    # Enhanced fields for 2025
+    social_profiles: Dict[str, str] = field(default_factory=dict)  # LinkedIn, Facebook, etc.
+    estimated_company_size: Optional[str] = None
+    industry_tags: List[str] = field(default_factory=list)
+    lead_score: float = 0.0  # AI-calculated lead quality score
+    contact_methods: List[str] = field(default_factory=list)  # phone, email, whatsapp, etc.
+    business_hours: Optional[str] = None
+    languages: List[str] = field(default_factory=lambda: ['he'])  # Hebrew default
+    data_quality: str = 'unknown'  # high, medium, low
+    
+    def calculate_lead_score(self) -> float:
+        """חישוב ציון ליד מתקדם"""
+        score = self.confidence_score * 100
+        
+        # Bonus points
+        if self.phone: score += 20
+        if self.email: score += 15
+        if self.website: score += 10
+        if self.company: score += 10
+        if len(self.keywords_found) > 3: score += 15
+        if self.social_profiles: score += len(self.social_profiles) * 5
+        
+        self.lead_score = min(score, 100.0)  # Cap at 100
+        return self.lead_score
+
+class AdvancedLeadScraper:
+    """מערכת גירוד לידים מתקדמת 2025 - מבוססת Crawlee ו-HTTPX"""
+    
+    def __init__(self):
+        self.ua = UserAgent()
+        self.scraped_leads = []
+        
+        # Initialize HTTPX client with modern configuration
+        self.http_client = httpx.AsyncClient(
+            timeout=30.0,
+            limits=httpx.Limits(max_keepalive_connections=20, max_connections=100),
+            headers={'User-Agent': self.ua.random}
+        )
+        
+        # מילות מפתח משופרות לזיהוי עסקים פוטנציאליים - 2025
+        self.business_keywords = {
+            'web_development': [
+                'אתר אינטרנט', 'פיתוח אתר', 'בניית אתר', 'עיצוב אתר',
+                'דיגיטל', 'קידום אתרים', 'SEO', 'שיווק דיגיטלי',
+                'אפליקציה', 'מערכת מידע', 'פרויקט טכנולוגי', 'בינה מלאכותית',
+                'AI', 'ChatGPT', 'אוטומציה', 'דאטה', 'מחשוב ענן', 'קלאוד'
+            ],
+            'real_estate': [
+                'נדל"ן', 'דירה', 'בית', 'מגרש', 'השקעה',
+                'תיווך', 'נכס', 'קניה', 'מכירה', 'השכרה',
+                'יזם', 'קבלן', 'בנייה', 'פרויקט', 'פיתוח'
+            ],
+            'education': [
+                'הדרכה', 'קורס', 'הכשרה', 'לימוד', 'הוראה',
+                'סדנה', 'ייעוץ מקצועי', 'כנס', 'הרצאה',
+                'אוניברסיטה', 'מכללה', 'חינוך', 'מורה', 'מדריך'
+            ],
+            'general': [
+                'עסק', 'חברה', 'שירות', 'פתרון', 'ייעוץ',
+                'מומחה', 'מקצועי', 'פרוייקט', 'בעל עסק',
+                'סטארטאפ', 'יזמות', 'חדשנות', 'טכנולוגיה'
+            ],
+            'marketing': [
+                'שיווק', 'פרסום', 'מיתוג', 'קמפיין', 'לידים',
+                'פייסבוק', 'גוגל', 'אדוורדס', 'קהל יעד', 'המרות'
+            ],
+            'consulting': [
+                'ייעוץ', 'יועץ', 'מנהל', 'ניהול', 'אסטרטגיה',
+                'פיתוח עסקי', 'בעל עסק', 'מנכ"ל', 'מייסד'
+            ]
+        }
+        
+        # ביטויים רגולריים משופרים לזיהוי פרטי קשר
+        self.phone_regex = re.compile(r'0\d{1,2}-?\d{7}|0\d{9}|\+972-?\d{1,2}-?\d{7}')
+        self.email_regex = re.compile(r'\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b')
+        self.whatsapp_regex = re.compile(r'whatsapp|וואטסאפ|וואטס אפ', re.IGNORECASE)
+        self.social_regex = {
+            'linkedin': re.compile(r'linkedin\.com/[^\s<>"]+', re.IGNORECASE),
+            'facebook': re.compile(r'facebook\.com/[^\s<>"]+', re.IGNORECASE),
+            'instagram': re.compile(r'instagram\.com/[^\s<>"]+', re.IGNORECASE),
+            'twitter': re.compile(r'twitter\.com/[^\s<>"]+', re.IGNORECASE)
+        }
+        
+    def extract_contact_info(self, text: str, url: str = '') -> Dict[str, Union[str, List[str], Dict[str, str]]]:
+        """חילוץ פרטי קשר משופר מטקסט - 2025"""
+        contacts = {
+            'phones': [],
+            'emails': [],
+            'websites': [],
+            'social_profiles': {},
+            'contact_methods': [],
+            'whatsapp_available': False
+        }
+        
+        # חיפוש טלפונים משופר
+        phones = self.phone_regex.findall(text)
+        contacts['phones'] = list(set(phones))
+        
+        # חיפוש מיילים
+        emails = self.email_regex.findall(text)
+        contacts['emails'] = list(set(emails))
+        
+        # חיפוש אתרים
+        website_patterns = [
+            r'https?://[^\s<>"]+',
+            r'www\.[^\s<>"]+',
+        ]
+        
+        for pattern in website_patterns:
+            websites = re.findall(pattern, text, re.IGNORECASE)
+            contacts['websites'].extend(websites)
+        
+        contacts['websites'] = list(set(contacts['websites']))
+        
+        # חיפוש פרופילים חברתיים
+        for platform, regex in self.social_regex.items():
+            matches = regex.findall(text)
+            if matches:
+                contacts['social_profiles'][platform] = matches[0]
+        
+        # בדיקת WhatsApp
+        contacts['whatsapp_available'] = bool(self.whatsapp_regex.search(text))
+        
+        # זיהוי שיטות קשר זמינות
+        if contacts['phones']:
+            contacts['contact_methods'].append('phone')
+        if contacts['emails']:
+            contacts['contact_methods'].append('email')
+        if contacts['whatsapp_available']:
+            contacts['contact_methods'].append('whatsapp')
+        if contacts['social_profiles']:
+            contacts['contact_methods'].extend(contacts['social_profiles'].keys())
+        
+        return contacts
+
+    async def advanced_crawlee_scraper(self, urls: List[str], scraper_type: str = 'beautifulsoup') -> List[LeadData]:
+        """גירוד מתקדם באמצעות Crawlee - 2025"""
+        if not CRAWLEE_AVAILABLE:
+            logger.warning("Crawlee not available - falling back to HTTPX scraping")
+            return await self.scrape_with_httpx_parallel(urls)
+            
+        scraped_leads = []
+        
+        try:
+            if scraper_type == 'beautifulsoup':
+                crawler = BeautifulSoupCrawler(
+                    max_requests_per_crawl=len(urls),
+                    request_handler_timeout=30,
+                )
+                
+                @crawler.router.default_handler
+                async def request_handler(context):
+                    """Handler לטיפול בכל URL"""
+                    try:
+                        url = context.request.url
+                        soup = context.soup
+                        
+                        # חילוץ טקסט נקי
+                        text_content = soup.get_text()
+                        title = soup.title.string if soup.title else ''
+                        
+                        # ניתוח מידע
+                        contacts = self.extract_contact_info(text_content, url)
+                        category, keywords, confidence = self.analyze_business_category(text_content, title)
+                        
+                        # יצירת ליד אם נמצאו פרטי קשר
+                        if contacts['phones'] or contacts['emails']:
+                            # חיפוש שם העסק
+                            business_name = self._extract_business_name(soup, text_content)
+                            
+                            lead = LeadData(
+                                name=business_name,
+                                phone=contacts['phones'][0] if contacts['phones'] else None,
+                                email=contacts['emails'][0] if contacts['emails'] else None,
+                                website=contacts['websites'][0] if contacts['websites'] else url,
+                                business_category=category,
+                                description=text_content[:500] + '...' if len(text_content) > 500 else text_content,
+                                source_url=url,
+                                confidence_score=confidence,
+                                keywords_found=keywords,
+                                social_profiles=contacts['social_profiles'],
+                                contact_methods=contacts['contact_methods']
+                            )
+                            
+                            # חישוב ציון ליד
+                            lead.calculate_lead_score()
+                            
+                            await context.push_data(lead.__dict__)
+                            scraped_leads.append(lead)
+                            
+                            logger.info(f"Found lead: {business_name} from {url}")
+                    
+                    except Exception as e:
+                        logger.error(f"Error processing {context.request.url}: {str(e)}")
+                
+                # הרצת הזחילה
+                requests = [Request.from_url(url) for url in urls]
+                await crawler.run(requests)
+                
+            elif scraper_type == 'playwright':
+                # גירוד מתקדם עם Playwright לאתרים דינמיים
+                crawler = PlaywrightCrawler(
+                    max_requests_per_crawl=len(urls),
+                    request_handler_timeout=60,
+                    browser_type='chromium',
+                    headless=True
+                )
+                
+                @crawler.router.default_handler
+                async def playwright_handler(context):
+                    """Handler ל-Playwright"""
+                    try:
+                        url = str(context.request.url)
+                        page = context.page
+                        
+                        # המתנה לטעינת עמוד
+                        await page.wait_for_load_state('networkidle')
+                        
+                        # חילוץ תוכן
+                        content = await page.content()
+                        text_content = await page.inner_text('body')
+                        title = await page.title()
+                        
+                        # ניתוח מידע
+                        contacts = self.extract_contact_info(text_content, url)
+                        category, keywords, confidence = self.analyze_business_category(text_content, title)
+                        
+                        if contacts['phones'] or contacts['emails']:
+                            business_name = await self._extract_business_name_playwright(page, text_content)
+                            
+                            lead = LeadData(
+                                name=business_name,
+                                phone=contacts['phones'][0] if contacts['phones'] else None,
+                                email=contacts['emails'][0] if contacts['emails'] else None,
+                                website=contacts['websites'][0] if contacts['websites'] else url,
+                                business_category=category,
+                                description=text_content[:500] + '...' if len(text_content) > 500 else text_content,
+                                source_url=url,
+                                confidence_score=confidence,
+                                keywords_found=keywords,
+                                social_profiles=contacts['social_profiles'],
+                                contact_methods=contacts['contact_methods']
+                            )
+                            
+                            lead.calculate_lead_score()
+                            await context.push_data(lead.__dict__)
+                            scraped_leads.append(lead)
+                            
+                            logger.info(f"Found JS lead: {business_name} from {url}")
+                    
+                    except Exception as e:
+                        logger.error(f"Error with Playwright processing {context.request.url}: {str(e)}")
+                
+                requests = [Request.from_url(url) for url in urls]
+                await crawler.run(requests)
+        
+        except Exception as e:
+            logger.error(f"Error in advanced Crawlee scraper: {str(e)}")
+        
+        return scraped_leads
+
+    def _extract_business_name(self, soup: BeautifulSoup, text: str) -> str:
+        """חילוץ שם העסק מ-HTML"""
+        # חיפוש בכותרות
+        for tag in ['h1', 'h2', 'title']:
+            element = soup.find(tag)
+            if element and element.string:
+                name = element.string.strip()
+                if len(name) > 3 and len(name) < 100:
+                    return name
+        
+        # חיפוש במטא תגים
+        for meta in soup.find_all('meta'):
+            if meta.get('property') == 'og:site_name' or meta.get('name') == 'application-name':
+                if meta.get('content'):
+                    return meta.get('content').strip()
+        
+        # פשוט נפול חזרה לשורה ראשונה של טקסט
+        lines = text.split('\n')
+        for line in lines:
+            line = line.strip()
+            if len(line) > 5 and len(line) < 100:
+                return line
+        
+        return "עסק ללא שם"
+    
+    async def _extract_business_name_playwright(self, page, text: str) -> str:
+        """חילוץ שם העסק מדף Playwright"""
+        try:
+            # נסה כותרת ראשית
+            h1 = await page.query_selector('h1')
+            if h1:
+                name = await h1.inner_text()
+                if name and len(name.strip()) > 3:
+                    return name.strip()
+            
+            # נסה כותרת דף
+            title = await page.title()
+            if title and len(title.strip()) > 3:
+                return title.strip()
+        
+        except:
+            pass
+        
+        # חזרה לשם ברירת מחדל
+        return self._extract_business_name(BeautifulSoup(), text)
+
+    async def scrape_with_httpx_parallel(self, urls: List[str], max_concurrent: int = 10) -> List[LeadData]:
+        """גירוד במקביל עם HTTPX - אופטימלי למהירות"""
+        semaphore = asyncio.Semaphore(max_concurrent)
+        leads = []
+        
+        async def scrape_single_url(url: str) -> Optional[LeadData]:
+            async with semaphore:
+                try:
+                    response = await self.http_client.get(url, follow_redirects=True)
+                    response.raise_for_status()
+                    
+                    # חילוץ תוכן
+                    html = response.text
+                    soup = BeautifulSoup(html, 'lxml')
+                    text_content = soup.get_text()
+                    
+                    # ניתוח
+                    contacts = self.extract_contact_info(text_content, url)
+                    category, keywords, confidence = self.analyze_business_category(text_content, soup.title.string if soup.title else '')
+                    
+                    if contacts['phones'] or contacts['emails']:
+                        business_name = self._extract_business_name(soup, text_content)
+                        
+                        lead = LeadData(
+                            name=business_name,
+                            phone=contacts['phones'][0] if contacts['phones'] else None,
+                            email=contacts['emails'][0] if contacts['emails'] else None,
+                            website=contacts['websites'][0] if contacts['websites'] else url,
+                            business_category=category,
+                            description=text_content[:500] + '...' if len(text_content) > 500 else text_content,
+                            source_url=url,
+                            confidence_score=confidence,
+                            keywords_found=keywords,
+                            social_profiles=contacts['social_profiles'],
+                            contact_methods=contacts['contact_methods']
+                        )
+                        
+                        lead.calculate_lead_score()
+                        return lead
+                        
+                except Exception as e:
+                    logger.error(f"Error scraping {url}: {str(e)}")
+                    
+                return None
+        
+        # הרצה במקביל
+        tasks = [scrape_single_url(url) for url in urls]
+        results = await asyncio.gather(*tasks, return_exceptions=True)
+        
+        # סינון תוצאות תקינות
+        leads = [result for result in results if isinstance(result, LeadData)]
+        
+        logger.info(f"HTTPX parallel scraping completed: {len(leads)} leads found from {len(urls)} URLs")
+        return leads
+
+    def analyze_business_category(self, text: str, title: str = '') -> tuple[str, List[str], float]:
+        """ניתוח קטגוריית עסק לפי תוכן"""
+        combined_text = f"{title} {text}".lower()
+        category_scores = {}
+        found_keywords = []
+        
+        for category, keywords in self.business_keywords.items():
+            score = 0
+            category_keywords = []
+            
+            for keyword in keywords:
+                count = combined_text.count(keyword.lower())
+                if count > 0:
+                    score += count
+                    category_keywords.append(keyword)
+            
+            if score > 0:
+                category_scores[category] = score
+                found_keywords.extend(category_keywords)
+        
+        if not category_scores:
+            return 'general', [], 0.0
+        
+        # מצא את הקטגוריה עם הציון הגבוה ביותר
+        best_category = max(category_scores, key=category_scores.get)
+        max_score = category_scores[best_category]
+        confidence = min(max_score / 10.0, 1.0)  # נורמליזציה לציון בין 0-1
+        
+        return best_category, list(set(found_keywords)), confidence
+
+    async def advanced_anti_detection_scraper(self, urls: List[str]) -> List[LeadData]:
+        """גירוד מתקדם עם אנטי-דיטקציה מלאה - 2025"""
+        import random
+        leads = []
+        
+        # הגדרות אנטי-דיטקציה
+        user_agents = [
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+            'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15',
+            'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
+        ]
+        
+        for i, url in enumerate(urls):
+            try:
+                # יצירת headers חדשים לכל בקשה
+                headers = {
+                    'User-Agent': user_agents[i % len(user_agents)],
+                    'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8',
+                    'Accept-Language': 'he,en-US;q=0.9,en;q=0.8',
+                    'Accept-Encoding': 'gzip, deflate, br',
+                    'Connection': 'keep-alive',
+                    'Upgrade-Insecure-Requests': '1',
+                    'Sec-Fetch-Dest': 'document',
+                    'Sec-Fetch-Mode': 'navigate',
+                    'Sec-Fetch-Site': 'none',
+                }
+                
+                # הכנת client עם headers חדשים
+                async with httpx.AsyncClient(headers=headers, timeout=30.0) as client:
+                    # המתנה רנדומלית בין בקשות
+                    if i > 0:
+                        await asyncio.sleep(random.uniform(1, 3))
+                    
+                    response = await client.get(url, follow_redirects=True)
+                    response.raise_for_status()
+                    
+                    # חילוץ תוכן
+                    html = response.text
+                    
+                    # שימוש ב-trafilatura לחילוץ טקסט נקי
+                    text_content = trafilatura.extract(html, include_comments=False, include_tables=False)
+                    if not text_content:
+                        # fallback ל-BeautifulSoup
+                        soup = BeautifulSoup(html, 'lxml')
+                        text_content = soup.get_text()
+                    
+                    # ניתוח מידע
+                    contacts = self.extract_contact_info(text_content, url)
+                    category, keywords, confidence = self.analyze_business_category(text_content, '')
+                    
+                    if contacts['phones'] or contacts['emails']:
+                        soup = BeautifulSoup(html, 'lxml')
+                        business_name = self._extract_business_name(soup, text_content)
+                        
+                        lead = LeadData(
+                            name=business_name,
+                            phone=contacts['phones'][0] if contacts['phones'] else None,
+                            email=contacts['emails'][0] if contacts['emails'] else None,
+                            website=contacts['websites'][0] if contacts['websites'] else url,
+                            business_category=category,
+                            description=text_content[:500] + '...' if len(text_content) > 500 else text_content,
+                            source_url=url,
+                            confidence_score=confidence,
+                            keywords_found=keywords,
+                            social_profiles=contacts['social_profiles'],
+                            contact_methods=contacts['contact_methods'],
+                            data_quality='high' if confidence > 0.8 else 'medium' if confidence > 0.5 else 'low'
+                        )
+                        
+                        lead.calculate_lead_score()
+                        leads.append(lead)
+                        
+                        logger.info(f"Anti-detection scraper found lead: {business_name} (score: {lead.lead_score:.1f})")
+                        
+            except Exception as e:
+                logger.error(f"Error in anti-detection scraping {url}: {str(e)}")
+                continue
+        
+        return leads
+
+    async def smart_lead_generator(self, 
+                                   search_queries: List[str], 
+                                   max_results_per_query: int = 50,
+                                   scraping_method: str = 'httpx') -> List[LeadData]:
+        """יוצר לידים חכם - משלב חיפוש וגירוד מתקדם"""
+        
+        logger.info(f"Starting smart lead generation with {len(search_queries)} queries")
+        all_leads = []
+        
+        for query in search_queries:
+            try:
+                logger.info(f"Processing query: {query}")
+                
+                # שלב 1: חיפוש URLs רלוונטיים (סימולציה - במציאות נחבר ל-Google Search API)
+                potential_urls = await self._simulate_search_results(query, max_results_per_query)
+                
+                if potential_urls:
+                    # שלב 2: גירוד מתקדם לפי השיטה שנבחרה
+                    if scraping_method == 'crawlee_beautifulsoup':
+                        query_leads = await self.advanced_crawlee_scraper(potential_urls, 'beautifulsoup')
+                    elif scraping_method == 'crawlee_playwright':
+                        query_leads = await self.advanced_crawlee_scraper(potential_urls, 'playwright')
+                    elif scraping_method == 'httpx':
+                        query_leads = await self.scrape_with_httpx_parallel(potential_urls)
+                    elif scraping_method == 'anti_detection':
+                        query_leads = await self.advanced_anti_detection_scraper(potential_urls)
+                    else:
+                        query_leads = await self.scrape_with_httpx_parallel(potential_urls)
+                    
+                    # שלב 3: סינון לידים איכותיים
+                    quality_leads = [lead for lead in query_leads if lead.lead_score > 40]
+                    all_leads.extend(quality_leads)
+                    
+                    logger.info(f"Query '{query}' generated {len(quality_leads)} quality leads")
+                    
+                    # המתנה בין queries
+                    await asyncio.sleep(2)
+                    
+            except Exception as e:
+                logger.error(f"Error processing query '{query}': {str(e)}")
+                continue
+        
+        # מיון לפי ציון ליד
+        all_leads.sort(key=lambda x: x.lead_score, reverse=True)
+        
+        logger.info(f"Smart lead generation completed: {len(all_leads)} total quality leads")
+        return all_leads
+
+    async def _simulate_search_results(self, query: str, max_results: int = 50) -> List[str]:
+        """סימולציה של תוצאות חיפוש - במציאות נחבר ל-API אמיתי"""
+        # במציאות כאן נחבר ל-Google Search API או Bing Search API
+        
+        # דוגמאות URLs לבדיקה
+        sample_urls = [
+            "https://bdnhost.net",
+            "https://example-business.co.il",
+            "https://test-company.com",
+        ]
+        
+        # החזר URL מדגם לצורך בדיקה
+        return sample_urls[:min(len(sample_urls), max_results)]
+
+    async def export_leads_to_file(self, leads: List[LeadData], format: str = 'json') -> str:
+        """יצוא לידים לקובץ - 2025"""
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        
+        if format == 'json':
+            filename = f"leads_export_{timestamp}.json"
+            data = [lead.__dict__ for lead in leads]
+            
+            async with aiofiles.open(filename, 'w', encoding='utf-8') as f:
+                await f.write(json.dumps(data, ensure_ascii=False, indent=2, default=str))
+                
+        elif format == 'csv':
+            import csv
+            filename = f"leads_export_{timestamp}.csv"
+            
+            if leads:
+                fieldnames = list(leads[0].__dict__.keys())
+                
+                async with aiofiles.open(filename, 'w', newline='', encoding='utf-8') as f:
+                    # Convert to string content first
+                    output = []
+                    writer_data = []
+                    
+                    for lead in leads:
+                        row = {}
+                        for field in fieldnames:
+                            value = getattr(lead, field)
+                            # Handle complex types
+                            if isinstance(value, (list, dict)):
+                                row[field] = json.dumps(value, ensure_ascii=False)
+                            else:
+                                row[field] = str(value) if value is not None else ''
+                        writer_data.append(row)
+                    
+                    # Create CSV content
+                    import io
+                    output_stream = io.StringIO()
+                    writer = csv.DictWriter(output_stream, fieldnames=fieldnames)
+                    writer.writeheader()
+                    writer.writerows(writer_data)
+                    
+                    await f.write(output_stream.getvalue())
+        
+        logger.info(f"Exported {len(leads)} leads to {filename}")
+        return filename
+
+    def scrape_facebook_groups(self, search_terms: List[str], max_results: int = 50) -> List[LeadData]:
+        """גירוד קבוצות פייסבוק (אקדמי בלבד - דורש הרשאות מיוחדות)"""
+        logger.info("Facebook scraping requires special permissions and API access")
+        # זה דורש Graph API של פייסבוק ולא ניתן לביצוע ישיר
+        return []
+    
+    def scrape_linkedin_companies(self, keywords: List[str], location: str = 'Israel') -> List[LeadData]:
+        """גירוד חברות לינקדאין (דורש API מיוחד)"""
+        logger.info("LinkedIn scraping requires LinkedIn API access")
+        # זה דורש LinkedIn API ולא ניתן לביצוע ישיר
+        return []
+
+    def scrape_government_tenders(self) -> List[LeadData]:
+        """גירוד מכרזים ממשלתיים מאתרים פומביים"""
+        leads = []
+        
+        # אתרי מכרזים ידועים
+        tender_sites = [
+            'https://www.mr.gov.il/tender',  # אתר מכרזים ממשלתיים
+        ]
+        
+        for site_url in tender_sites:
+            try:
+                response = self.session.get(site_url, timeout=10)
+                if response.status_code == 200:
+                    # השתמש ב-trafilatura לחילוץ טקסט נקי
+                    text_content = trafilatura.extract(response.text)
+                    if text_content:
+                        contacts = self.extract_contact_info(text_content, site_url)
+                        category, keywords, confidence = self.analyze_business_category(text_content)
+                        
+                        if contacts['phones'] or contacts['emails']:
+                            lead = LeadData(
+                                name=f"מכרז ממשלתי - {keywords[0] if keywords else 'כללי'}",
+                                phone=contacts['phones'][0] if contacts['phones'] else None,
+                                email=contacts['emails'][0] if contacts['emails'] else None,
+                                website=contacts['websites'][0] if contacts['websites'] else None,
+                                business_category=category,
+                                description=text_content[:500] + '...' if len(text_content) > 500 else text_content,
+                                source_url=site_url,
+                                confidence_score=confidence,
+                                keywords_found=keywords
+                            )
+                            leads.append(lead)
+                            
+            except Exception as e:
+                logger.error(f"Error scraping {site_url}: {str(e)}")
+        
+        return leads
+
+    def scrape_yellow_pages(self, business_category: str = 'all', location: str = 'israel') -> List[LeadData]:
+        """גירוד דפי זהב (אקדמי - דורש הסכמות מיוחדות)"""
+        logger.info("Yellow pages scraping demo - limited results")
+        
+        # דמו בלבד - בפועל צריך הסכמות מיוחדות
+        demo_leads = [
+            LeadData(
+                name="עסק דמו - אתרים",
+                company="חברת אתרים בע\"מ",
+                phone="050-1234567",
+                email="info@demo-websites.co.il",
+                business_category="web_development",
+                location="תל אביב",
+                description="חברה המתמחה בבניית אתרי אינטרנט",
+                source_url="demo",
+                confidence_score=0.8,
+                keywords_found=["אתר אינטרנט", "פיתוח", "דיגיטל"]
+            )
+        ]
+        
+        return demo_leads
+
+    async def scrape_real_estate_sites(self) -> List[LeadData]:
+        """גירוד אתרי נדל"ן פומביים"""
+        leads = []
+        
+        # אתרי נדל"ן פומביים (מידע כללי בלבד)
+        real_estate_sites = [
+            'https://www.yad2.co.il/realestate',
+        ]
+        
+        async with aiohttp.ClientSession() as session:
+            for site_url in real_estate_sites:
+                try:
+                    async with session.get(site_url) as response:
+                        if response.status == 200:
+                            html = await response.text()
+                            text_content = trafilatura.extract(html)
+                            
+                            if text_content:
+                                contacts = self.extract_contact_info(text_content, site_url)
+                                category, keywords, confidence = self.analyze_business_category(text_content)
+                                
+                                if 'נדל"ן' in text_content.lower() and (contacts['phones'] or contacts['emails']):
+                                    lead = LeadData(
+                                        name=f"איש נדל\"ן - {location}",
+                                        phone=contacts['phones'][0] if contacts['phones'] else None,
+                                        email=contacts['emails'][0] if contacts['emails'] else None,
+                                        business_category='real_estate',
+                                        description=f"נמצא באתר נדל\"ן - {keywords}",
+                                        source_url=site_url,
+                                        confidence_score=confidence,
+                                        keywords_found=keywords
+                                    )
+                                    leads.append(lead)
+                                    
+                except Exception as e:
+                    logger.error(f"Error scraping real estate site {site_url}: {str(e)}")
+        
+        return leads
+
+    def scrape_business_directories(self, category: str = 'all') -> List[LeadData]:
+        """גירוד ספריות עסקים פומביות"""
+        leads = []
+        
+        # ספריות עסקים פומביות
+        directories = [
+            'https://www.allbiz.co.il/',  # AllBiz Israel
+        ]
+        
+        for directory_url in directories:
+            try:
+                response = self.session.get(directory_url, timeout=10)
+                if response.status_code == 200:
+                    soup = BeautifulSoup(response.text, 'html.parser')
+                    
+                    # חפש פרטי עסקים
+                    business_entries = soup.find_all(['div', 'article'], class_=re.compile('business|company|listing'))
+                    
+                    for entry in business_entries[:10]:  # מגביל ל-10 ראשונים
+                        text = entry.get_text()
+                        contacts = self.extract_contact_info(text)
+                        category, keywords, confidence = self.analyze_business_category(text)
+                        
+                        if contacts['phones'] or contacts['emails']:
+                            # נסה למצוא שם העסק
+                            name_element = entry.find(['h1', 'h2', 'h3', 'strong', 'b'])
+                            business_name = name_element.get_text().strip() if name_element else "עסק ללא שם"
+                            
+                            lead = LeadData(
+                                name=business_name,
+                                phone=contacts['phones'][0] if contacts['phones'] else None,
+                                email=contacts['emails'][0] if contacts['emails'] else None,
+                                website=contacts['websites'][0] if contacts['websites'] else None,
+                                business_category=category,
+                                description=text[:300] + '...' if len(text) > 300 else text,
+                                source_url=directory_url,
+                                confidence_score=confidence,
+                                keywords_found=keywords
+                            )
+                            leads.append(lead)
+                            
+            except Exception as e:
+                logger.error(f"Error scraping directory {directory_url}: {str(e)}")
+        
+        return leads
+
+    def validate_lead_data(self, lead: LeadData) -> bool:
+        """וולידציה של נתוני ליד"""
+        # בדיקות בסיסיות
+        if not lead.name or lead.name.strip() == "":
+            return False
+        
+        # לפחות פרט קשר אחד
+        if not (lead.phone or lead.email):
+            return False
+        
+        # בדיקת ציון אמינות מינימלי
+        if lead.confidence_score < 0.3:
+            return False
+        
+        return True
+
+    def run_comprehensive_scraping(self, categories: List[str] = None, max_leads: int = 100) -> List[LeadData]:
+        """הרצת גירוד מקיף"""
+        if categories is None:
+            categories = ['web_development', 'real_estate', 'education']
+        
+        all_leads = []
+        
+        logger.info("Starting comprehensive lead scraping...")
+        
+        # גירוד ספריות עסקים
+        directory_leads = self.scrape_business_directories()
+        all_leads.extend(directory_leads)
+        logger.info(f"Found {len(directory_leads)} leads from business directories")
+        
+        # גירוד מכרזים ממשלתיים
+        tender_leads = self.scrape_government_tenders()
+        all_leads.extend(tender_leads)
+        logger.info(f"Found {len(tender_leads)} leads from government tenders")
+        
+        # גירוד דפי זהב (דמו)
+        yellow_pages_leads = self.scrape_yellow_pages()
+        all_leads.extend(yellow_pages_leads)
+        logger.info(f"Found {len(yellow_pages_leads)} leads from yellow pages")
+        
+        # פילטור וולידציה
+        valid_leads = [lead for lead in all_leads if self.validate_lead_data(lead)]
+        
+        # הסרת כפילויות (לפי טלפון או מייל)
+        unique_leads = []
+        seen_contacts = set()
+        
+        for lead in valid_leads:
+            contact_key = f"{lead.phone or ''}-{lead.email or ''}"
+            if contact_key not in seen_contacts:
+                seen_contacts.add(contact_key)
+                unique_leads.append(lead)
+        
+        # מגביל למספר המבוקש
+        final_leads = unique_leads[:max_leads]
+        
+        logger.info(f"Scraping completed: {len(final_leads)} unique valid leads found")
+        
+        return final_leads
+
+# פונקציות עזר
+def save_leads_to_json(leads: List[LeadData], filename: str = 'scraped_leads.json'):
+    """שמירת לידים לקובץ JSON"""
+    leads_data = []
+    for lead in leads:
+        leads_data.append({
+            'name': lead.name,
+            'company': lead.company,
+            'phone': lead.phone,
+            'email': lead.email,
+            'website': lead.website,
+            'business_category': lead.business_category,
+            'location': lead.location,
+            'description': lead.description,
+            'source_url': lead.source_url,
+            'confidence_score': lead.confidence_score,
+            'keywords_found': lead.keywords_found,
+            'scraped_at': lead.scraped_at.isoformat() if lead.scraped_at else None
+        })
+    
+    with open(filename, 'w', encoding='utf-8') as f:
+        json.dump(leads_data, f, ensure_ascii=False, indent=2)
+    
+    logger.info(f"Saved {len(leads)} leads to {filename}")
+
+if __name__ == "__main__":
+    # דמו
+    scraper = LeadScraper()
+    leads = scraper.run_comprehensive_scraping(max_leads=20)
+    
+    print(f"נמצאו {len(leads)} לידים:")
+    for lead in leads[:5]:  # הצג 5 ראשונים
+        print(f"- {lead.name}: {lead.phone or lead.email} ({lead.business_category})")
+    
+    save_leads_to_json(leads)

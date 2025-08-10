@@ -41,6 +41,7 @@ The system is built on a multi-tenant architecture supporting various business c
 - **Quote Management System**: Unified AI-driven quote management with dynamic product selection, tax calculation, and approval workflows.
 - **Orders Module**: Full lifecycle management for orders, including SMS notifications and approval workflows.
 - **Payment Processing**: System for invoices, supporting PayPal and bank transfers.
+- **Advanced Lead Scraping System (2025)**: Revolutionary lead generation system using Crawlee, HTTPX, anti-detection techniques, and modern web scraping technologies with AI-powered lead scoring.
 
 ### Data Flow
 - **Incoming Messages**: Received via webhooks, stored, AI-analyzed, generating leads and auto-responses, and triggering notifications.
@@ -57,6 +58,14 @@ The system is built on a multi-tenant architecture supporting various business c
 - **DeepSeek API**: Large Language Model.
 - **OpenRouter**: Provides access to various LLMs including Claude 3.5 Sonnet, GPT-4o, Gemini Pro 1.5, Llama 3.1, Mistral Large, Perplexity Sonar, Qwen 2.5.
 - **Custom NLP**: For intent recognition and entity extraction.
+
+### Advanced Web Scraping (2025)
+- **Crawlee**: Revolutionary web scraping framework (March 2025) - unified interface for HTTP and browser scraping.
+- **HTTPX**: Modern HTTP client for high-performance concurrent scraping.
+- **Playwright**: Browser automation for dynamic content scraping.
+- **Trafilatura**: Advanced text extraction from HTML content.
+- **Fake-UserAgent**: Anti-detection with rotating user agents.
+- **BeautifulSoup & lxml**: HTML parsing and content extraction.
 
 ### Integration Services
 - **Google Sheets**: For data import/export.

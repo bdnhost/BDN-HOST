@@ -1,0 +1,346 @@
+"""
+Routes לגירוד לידים מתקדם 2025 - Advanced Lead Scraper Routes
+ממשק web למערכת הגירוד המתקדמת בבינה מלאכותית
+"""
+from flask import Blueprint, render_template, request, jsonify, flash, redirect, url_for
+from flask_login import login_required
+import asyncio
+import logging
+import json
+from datetime import datetime
+from typing import List, Dict, Any
+
+from services.lead_scraper import AdvancedLeadScraper, LeadData
+from models import Lead, db
+
+logger = logging.getLogger(__name__)
+
+# יצירת Blueprint
+advanced_scraper_bp = Blueprint('advanced_scraper', __name__)
+
+@advanced_scraper_bp.route('/admin/advanced-scraper')
+@login_required
+def advanced_scraper_dashboard():
+    """דשבורד ראשי לגירוד מתקדם"""
+    return render_template('admin/advanced_scraper_dashboard.html')
+
+@advanced_scraper_bp.route('/admin/advanced-scraper/crawlee', methods=['GET', 'POST'])
+@login_required
+def crawlee_scraper():
+    """ממשק Crawlee Scraper"""
+    if request.method == 'POST':
+        try:
+            data = request.get_json()
+            urls = data.get('urls', [])
+            scraper_type = data.get('scraper_type', 'beautifulsoup')  # או 'playwright'
+            
+            if not urls:
+                return jsonify({
+                    'success': False,
+                    'error': 'לא צוינו URLs לגירוד'
+                }), 400
+            
+            # הפעלה אסינכרונית
+            scraper = AdvancedLeadScraper()
+            leads = asyncio.run(scraper.advanced_crawlee_scraper(urls, scraper_type))
+            
+            # שמירה למסד נתונים
+            saved_count = 0
+            for lead_data in leads:
+                try:
+                    lead = Lead()
+                    lead.name = lead_data.name
+                    lead.phone = lead_data.phone
+                    lead.email = lead_data.email
+                    lead.business_category = lead_data.business_category
+                    lead.source = f'Crawlee-{scraper_type}'
+                    lead.notes = f"Lead Score: {lead_data.lead_score:.1f}\nKeywords: {', '.join(lead_data.keywords_found)}\nContact Methods: {', '.join(lead_data.contact_methods)}"
+                    db.session.add(lead)
+                    saved_count += 1
+                except Exception as e:
+                    logger.error(f"Error saving lead {lead_data.name}: {str(e)}")
+            
+            db.session.commit()
+            
+            return jsonify({
+                'success': True,
+                'message': f'גירוד הושלם בהצלחה! נמצאו {len(leads)} לידים, נשמרו {saved_count}',
+                'leads_found': len(leads),
+                'leads_saved': saved_count,
+                'scraper_type': scraper_type,
+                'leads': [lead.__dict__ for lead in leads]
+            })
+            
+        except Exception as e:
+            logger.error(f"Error in Crawlee scraper: {str(e)}")
+            return jsonify({
+                'success': False,
+                'error': f'שגיאה בגירוד: {str(e)}'
+            }), 500
+    
+    return render_template('admin/crawlee_scraper.html')
+
+@advanced_scraper_bp.route('/admin/advanced-scraper/httpx-parallel', methods=['GET', 'POST'])
+@login_required
+def httpx_parallel_scraper():
+    """ממשק HTTPX Parallel Scraper"""
+    if request.method == 'POST':
+        try:
+            data = request.get_json()
+            urls = data.get('urls', [])
+            max_concurrent = data.get('max_concurrent', 10)
+            
+            if not urls:
+                return jsonify({
+                    'success': False,
+                    'error': 'לא צוינו URLs לגירוד'
+                }), 400
+            
+            # הפעלה אסינכרונית
+            scraper = AdvancedLeadScraper()
+            leads = asyncio.run(scraper.scrape_with_httpx_parallel(urls, max_concurrent))
+            
+            # שמירה למסד נתונים
+            saved_count = 0
+            for lead_data in leads:
+                try:
+                    lead = Lead()
+                    lead.name = lead_data.name
+                    lead.phone = lead_data.phone
+                    lead.email = lead_data.email
+                    lead.business_category = lead_data.business_category
+                    lead.source = 'HTTPX-Parallel'
+                    lead.notes = f"Lead Score: {lead_data.lead_score:.1f}\nData Quality: {lead_data.data_quality}\nSocial: {list(lead_data.social_profiles.keys())}"
+                    db.session.add(lead)
+                    saved_count += 1
+                except Exception as e:
+                    logger.error(f"Error saving lead {lead_data.name}: {str(e)}")
+            
+            db.session.commit()
+            
+            return jsonify({
+                'success': True,
+                'message': f'גירוד מקבילי הושלם! נמצאו {len(leads)} לידים איכותיים',
+                'leads_found': len(leads),
+                'leads_saved': saved_count,
+                'performance': f'עובד עם {max_concurrent} חיבורים במקביל',
+                'leads': [lead.__dict__ for lead in leads]
+            })
+            
+        except Exception as e:
+            logger.error(f"Error in HTTPX parallel scraper: {str(e)}")
+            return jsonify({
+                'success': False,
+                'error': f'שגיאה בגירוד מקבילי: {str(e)}'
+            }), 500
+    
+    return render_template('admin/httpx_parallel_scraper.html')
+
+@advanced_scraper_bp.route('/admin/advanced-scraper/anti-detection', methods=['GET', 'POST'])
+@login_required
+def anti_detection_scraper():
+    """ממשק Anti-Detection Scraper"""
+    if request.method == 'POST':
+        try:
+            data = request.get_json()
+            urls = data.get('urls', [])
+            
+            if not urls:
+                return jsonify({
+                    'success': False,
+                    'error': 'לא צוינו URLs לגירוד'
+                }), 400
+            
+            # הפעלה אסינכרונית
+            scraper = AdvancedLeadScraper()
+            leads = asyncio.run(scraper.advanced_anti_detection_scraper(urls))
+            
+            # שמירה למסד נתונים
+            saved_count = 0
+            for lead_data in leads:
+                try:
+                    lead = Lead()
+                    lead.name = lead_data.name
+                    lead.phone = lead_data.phone
+                    lead.email = lead_data.email
+                    lead.business_category = lead_data.business_category
+                    lead.source = 'Anti-Detection'
+                    lead.notes = f"Lead Score: {lead_data.lead_score:.1f}\nIndustry Tags: {', '.join(lead_data.industry_tags)}\nLanguages: {', '.join(lead_data.languages)}"
+                    db.session.add(lead)
+                    saved_count += 1
+                except Exception as e:
+                    logger.error(f"Error saving lead {lead_data.name}: {str(e)}")
+            
+            db.session.commit()
+            
+            return jsonify({
+                'success': True,
+                'message': f'גירוד אנטי-דיטקציה הושלם! נמצאו {len(leads)} לידים מוסתרים',
+                'leads_found': len(leads),
+                'leads_saved': saved_count,
+                'security': 'גירוד מוסתר עם רוטציה של User-Agents',
+                'leads': [lead.__dict__ for lead in leads]
+            })
+            
+        except Exception as e:
+            logger.error(f"Error in anti-detection scraper: {str(e)}")
+            return jsonify({
+                'success': False,
+                'error': f'שגיאה בגירוד מוסתר: {str(e)}'
+            }), 500
+    
+    return render_template('admin/anti_detection_scraper.html')
+
+@advanced_scraper_bp.route('/admin/advanced-scraper/smart-generator', methods=['GET', 'POST'])
+@login_required
+def smart_lead_generator():
+    """יוצר לידים חכם"""
+    if request.method == 'POST':
+        try:
+            data = request.get_json()
+            search_queries = data.get('search_queries', [])
+            max_results_per_query = data.get('max_results_per_query', 50)
+            scraping_method = data.get('scraping_method', 'httpx')
+            
+            if not search_queries:
+                return jsonify({
+                    'success': False,
+                    'error': 'לא צוינו שאילתות חיפוש'
+                }), 400
+            
+            # הפעלה אסינכרונית
+            scraper = AdvancedLeadScraper()
+            leads = asyncio.run(scraper.smart_lead_generator(
+                search_queries, 
+                max_results_per_query, 
+                scraping_method
+            ))
+            
+            # שמירה למסד נתונים
+            saved_count = 0
+            for lead_data in leads:
+                try:
+                    lead = Lead()
+                    lead.name = lead_data.name
+                    lead.phone = lead_data.phone
+                    lead.email = lead_data.email
+                    lead.business_category = lead_data.business_category
+                    lead.source = f'Smart-Generator-{scraping_method}'
+                    lead.notes = f"Lead Score: {lead_data.lead_score:.1f}\nEstimated Size: {lead_data.estimated_company_size}\nBusiness Hours: {lead_data.business_hours}"
+                    db.session.add(lead)
+                    saved_count += 1
+                except Exception as e:
+                    logger.error(f"Error saving lead {lead_data.name}: {str(e)}")
+            
+            db.session.commit()
+            
+            # יצוא לקובץ
+            if leads:
+                filename = asyncio.run(scraper.export_leads_to_file(leads, 'json'))
+                
+                return jsonify({
+                    'success': True,
+                    'message': f'יוצר הלידים החכם הושלם! נמצאו {len(leads)} לידים איכותיים',
+                    'leads_found': len(leads),
+                    'leads_saved': saved_count,
+                    'export_file': filename,
+                    'queries_processed': len(search_queries),
+                    'method_used': scraping_method,
+                    'leads': [lead.__dict__ for lead in leads[:10]]  # רק 10 הראשונים לתצוגה
+                })
+            else:
+                return jsonify({
+                    'success': False,
+                    'message': 'לא נמצאו לידים איכותיים עבור השאילתות שצוינו'
+                })
+            
+        except Exception as e:
+            logger.error(f"Error in smart lead generator: {str(e)}")
+            return jsonify({
+                'success': False,
+                'error': f'שגיאה ביוצר הלידים החכם: {str(e)}'
+            }), 500
+    
+    return render_template('admin/smart_lead_generator.html')
+
+@advanced_scraper_bp.route('/admin/advanced-scraper/performance-test', methods=['GET', 'POST'])
+@login_required
+def performance_test():
+    """בדיקת ביצועים של שיטות גירוד שונות"""
+    if request.method == 'POST':
+        try:
+            data = request.get_json()
+            test_urls = data.get('urls', ['https://bdnhost.net', 'https://example.com', 'https://test.com'])
+            
+            scraper = AdvancedLeadScraper()
+            results = {}
+            
+            # בדיקת כל שיטה
+            methods = [
+                ('HTTPX Parallel', lambda: scraper.scrape_with_httpx_parallel(test_urls)),
+                ('Crawlee BeautifulSoup', lambda: scraper.advanced_crawlee_scraper(test_urls, 'beautifulsoup')),
+                ('Anti-Detection', lambda: scraper.advanced_anti_detection_scraper(test_urls))
+            ]
+            
+            for method_name, method_func in methods:
+                start_time = datetime.now()
+                try:
+                    leads = asyncio.run(method_func())
+                    end_time = datetime.now()
+                    
+                    results[method_name] = {
+                        'leads_found': len(leads),
+                        'execution_time': (end_time - start_time).total_seconds(),
+                        'success': True,
+                        'leads_per_second': len(leads) / max((end_time - start_time).total_seconds(), 0.1),
+                        'average_lead_score': sum(lead.lead_score for lead in leads) / max(len(leads), 1)
+                    }
+                except Exception as e:
+                    results[method_name] = {
+                        'error': str(e),
+                        'success': False,
+                        'execution_time': (datetime.now() - start_time).total_seconds()
+                    }
+            
+            return jsonify({
+                'success': True,
+                'message': 'בדיקת ביצועים הושלמה',
+                'test_urls_count': len(test_urls),
+                'results': results,
+                'recommendation': _get_performance_recommendation(results)
+            })
+            
+        except Exception as e:
+            logger.error(f"Error in performance test: {str(e)}")
+            return jsonify({
+                'success': False,
+                'error': f'שגיאה בבדיקת ביצועים: {str(e)}'
+            }), 500
+    
+    return render_template('admin/performance_test.html')
+
+def _get_performance_recommendation(results: Dict[str, Any]) -> str:
+    """המלצה על שיטת הגירוד הטובה ביותר"""
+    successful_methods = {k: v for k, v in results.items() if v.get('success')}
+    
+    if not successful_methods:
+        return "לא ניתן להמליץ - כל השיטות נכשלו"
+    
+    # חישוב ציון משוקלל
+    best_method = None
+    best_score = 0
+    
+    for method, stats in successful_methods.items():
+        # ציון משוקלל: מספר לידים * איכות ממוצעת / זמן ביצוע
+        score = (stats['leads_found'] * stats.get('average_lead_score', 50)) / max(stats['execution_time'], 1)
+        if score > best_score:
+            best_score = score
+            best_method = method
+    
+    return f"מומלץ להשתמש ב-{best_method} - ציון ביצועים: {best_score:.2f}"
+
+# רישום ה-Blueprint
+def register_advanced_scraper_routes(app):
+    """רישום routes של הגירוד המתקדם"""
+    app.register_blueprint(advanced_scraper_bp)
+    logger.info("Advanced scraper routes registered successfully")
