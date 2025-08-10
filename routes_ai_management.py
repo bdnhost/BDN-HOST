@@ -243,6 +243,60 @@ def register_ai_management_routes(app):
                 'error': f'שגיאה בשינוי זמינות מודל: {str(e)}'
             }), 500
     
+    @app.route('/api/ai/configure-api-key', methods=['POST'])
+    @login_required
+    def configure_api_key():
+        """הגדרת מפתח API לספק"""
+        try:
+            data = request.get_json()
+            provider_name = data.get('provider')
+            api_key = data.get('api_key')
+            
+            if not provider_name or not api_key:
+                return jsonify({
+                    'success': False,
+                    'error': 'נדרש שם ספק ומפתח API'
+                }), 400
+            
+            # שמירת מפתח API בסביבת העבודה
+            import os
+            
+            if provider_name == 'openrouter':
+                os.environ['OPENROUTER_API_KEY'] = api_key
+                # גם עדכון קונפיגורציה
+                from config import Config
+                Config.OPENROUTER_API_KEY = api_key
+                
+            elif provider_name == 'deepseek':
+                os.environ['DEEPSEEK_API_KEY'] = api_key
+                from config import Config
+                Config.DEEPSEEK_API_KEY = api_key
+            
+            # עדכון ספק ב-AI Provider Manager
+            from services.ai_provider_manager import ai_provider_manager, ProviderType
+            
+            provider_map = {
+                'openrouter': ProviderType.OPENROUTER,
+                'deepseek': ProviderType.DEEPSEEK
+            }
+            
+            if provider_name in provider_map:
+                provider_type = provider_map[provider_name]
+                # עדכון הספק עם המפתח החדש
+                ai_provider_manager.update_provider_config(provider_type, {'api_key': api_key})
+                
+            return jsonify({
+                'success': True,
+                'message': f'מפתח API עבור {provider_name} נשמר בהצלחה'
+            })
+            
+        except Exception as e:
+            logger.error(f"Error configuring API key: {str(e)}")
+            return jsonify({
+                'success': False,
+                'error': f'שגיאה בהגדרת מפתח API: {str(e)}'
+            }), 500
+
     @app.route('/api/ai/preferences', methods=['GET', 'POST'])
     @login_required
     def ai_preferences():

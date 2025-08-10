@@ -51,6 +51,9 @@
                         <button class="btn btn-sm btn-outline-secondary" onclick="testProvider('deepseek')">
                             בדיקה
                         </button>
+                        <button class="btn btn-sm btn-outline-warning" onclick="configureApiKey('deepseek')">
+                            הגדר API Key
+                        </button>
                     </div>
                 </div>
             </div>
@@ -91,6 +94,9 @@
                         <button class="btn btn-sm btn-outline-secondary" onclick="testProvider('openrouter')">
                             בדיקה
                         </button>
+                        <button class="btn btn-sm btn-outline-warning" onclick="configureApiKey('openrouter')">
+                            הגדר API Key
+                        </button>
                     </div>
                 </div>
             </div>
@@ -119,7 +125,7 @@
                                 <small>
                                     <strong>יכולות:</strong> {{ model.strengths|join(', ') }}<br>
                                     <strong>עלות:</strong> ${{ "%.4f"|format(model.cost_per_1k) }}/1K טוקנים<br>
-                                    <strong>מטוקנים מקס:</strong> {{ model.max_tokens|number_format }}
+                                    <strong>מטוקנים מקס:</strong> {{ "{:,}".format(model.max_tokens) }}
                                 </small>
                             </p>
                             <div class="mt-2">
@@ -442,7 +448,20 @@ function isProviderEnabled(providerName) {
 
 function configureApiKey(providerName) {
     currentProvider = providerName;
+    
+    // Clear previous input
+    document.getElementById('api-key').value = '';
+    
+    // Set modal title based on provider
+    const modalTitle = document.querySelector('#apiKeyModal .modal-title');
+    if (modalTitle) {
+        modalTitle.textContent = `הגדרת מפתח API עבור ${providerName === 'openrouter' ? 'OpenRouter' : 'DeepSeek'}`;
+    }
+    
+    // Set provider name in hidden field
     document.getElementById('provider-name').value = providerName;
+    
+    // Show modal
     $('#apiKeyModal').modal('show');
 }
 
@@ -454,29 +473,53 @@ function saveApiKey() {
         return;
     }
     
-    // TODO: שמירת מפתח API
-    showSuccessToast('מפתח API נשמר בהצלחה');
-    $('#apiKeyModal').modal('hide');
+    showLoadingToast('שומר מפתח API...');
+    
+    fetch('/api/ai/configure-api-key', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            provider: currentProvider,
+            api_key: apiKey
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showSuccessToast(data.message);
+            $('#apiKeyModal').modal('hide');
+            // רענון הדף להצגת הסטטוס המעודכן
+            setTimeout(() => location.reload(), 1500);
+        } else {
+            showErrorToast(data.error);
+        }
+    })
+    .catch(error => {
+        console.error('Error saving API key:', error);
+        showErrorToast('שגיאה בשמירת מפתח API');
+    });
 }
 
 // Toast notification functions
 function showLoadingToast(message) {
-    // Implement loading toast
+    // Simple alert for now, can be enhanced with proper toast library
     console.log('Loading:', message);
 }
 
 function showSuccessToast(message) {
-    // Implement success toast
+    alert('✅ ' + message);
     console.log('Success:', message);
 }
 
 function showErrorToast(message) {
-    // Implement error toast
+    alert('❌ ' + message);
     console.log('Error:', message);
 }
 
 function showInfoToast(message) {
-    // Implement info toast
+    alert('ℹ️ ' + message);
     console.log('Info:', message);
 }
 </script>

@@ -588,6 +588,12 @@
                         <span>הגדרות</span>
                     </a>
                 </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if request.path.startswith('/admin/ai-settings') %}active{% endif %}" href="/admin/ai-settings">
+                        <i data-feather="cpu"></i>
+                        <span>הגדרות AI</span>
+                    </a>
+                </li>
 
             </ul>
             
@@ -642,6 +648,8 @@
                         תבניות
                     {% elif request.path.startswith('/settings') %}
                         הגדרות
+                    {% elif request.path.startswith('/admin/ai-settings') %}
+                        הגדרות AI מתקדמות
                     {% elif request.path.startswith('/test') %}
                         בדיקת SMS
                     {% elif request.path.startswith('/integrations') %}

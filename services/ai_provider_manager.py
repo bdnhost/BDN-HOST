@@ -78,6 +78,31 @@ class AIProviderManager:
         self._load_model_catalog()
         logger.info(f"AI Provider Manager initialized with {len(self.providers)} providers")
     
+    def update_provider_config(self, provider_type: ProviderType, config_updates: Dict):
+        """עדכון קונפיגורציה של ספק"""
+        try:
+            if provider_type in self.providers:
+                provider_config = self.providers[provider_type]
+                
+                # עדכון מפתח API אם נתן
+                if 'api_key' in config_updates:
+                    provider_config.api_key = config_updates['api_key']
+                    logger.info(f"Updated API key for {provider_type.value}")
+                
+                # עדכון זמינות אם נתן
+                if 'enabled' in config_updates:
+                    provider_config.is_enabled = config_updates['enabled']
+                    logger.info(f"Updated enabled status for {provider_type.value}: {config_updates['enabled']}")
+                
+                return True
+            else:
+                logger.warning(f"Provider {provider_type.value} not found for config update")
+                return False
+                
+        except Exception as e:
+            logger.error(f"Error updating provider config: {str(e)}")
+            return False
+    
     def _initialize_providers(self):
         """אתחול ספקי AI"""
         
