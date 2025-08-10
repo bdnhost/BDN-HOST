@@ -206,18 +206,26 @@ def register_routes(app):
         # Get statistics for dashboard
         today = date.today()
         
-        # Get today's analytics
+        # Get comprehensive analytics (total counts, not just today)
+        total_received = Message.query.filter_by(direction='inbound').count()
+        total_sent = Message.query.filter_by(direction='outbound').count()
+        
+        # Get today's analytics for other metrics
         analytics = Analytics.query.filter_by(date=today).first()
         if not analytics:
             analytics = Analytics(
                 date=today,
-                messages_received=0,
-                messages_sent=0,
+                messages_received=total_received,
+                messages_sent=total_sent,
                 ai_responses=0,
                 template_responses=0,
                 manual_responses=0,
                 average_response_time=0
             )
+        else:
+            # Override with total counts instead of daily counts
+            analytics.messages_received = total_received
+            analytics.messages_sent = total_sent
         
         # Get recent messages
         recent_messages = Message.query.order_by(Message.sent_at.desc()).limit(5).all()
@@ -234,8 +242,10 @@ def register_routes(app):
             logger.error(f"Error counting active threads: {str(e)}")
             active_threads = 0
         
-        # Get total phone numbers
-        total_numbers = PhoneNumber.query.count()
+        # Get more meaningful contact metrics
+        total_numbers = PhoneNumber.query.count()  # Keep as is for backward compatibility
+        total_customers = Customer.query.count()  # Real customers, not just phone numbers
+        total_contacts = total_customers if total_customers > 0 else total_numbers  # Prefer customers over raw phone numbers
         
         # Get templates for modals
         templates = Template.query.filter_by(is_active=True).all()
@@ -301,7 +311,7 @@ def register_routes(app):
             recent_messages=recent_messages,
             recent_leads=recent_leads,
             active_threads=active_threads,
-            total_numbers=total_numbers,
+            total_numbers=total_contacts,  # Show customer count instead of raw phone numbers
             templates=templates,
             auto_response_enabled=auto_response_enabled,
             
