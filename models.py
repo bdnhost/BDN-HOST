@@ -567,57 +567,61 @@ class Brand(db.Model):
     def import_from_json(json_data):
         """יבוא מותג מנתוני JSON"""
         try:
+            # Validate required fields
+            if not json_data.get('name'):
+                logging.error("Brand name is required")
+                return None
+                
             # מיפוי קטגוריות
             category_mapping = {
-                'טכנולוגיה ובינה מלאכותית': 'bdnhost',
-                'נדל"ן': 'real_estate',
-                'הדרכות': 'education'
+                'טכנולוגיה': 'bdnhost',
+                'נדל"ן': 'real_estate', 
+                'הדרכות': 'education',
+                'education': 'education',
+                'real_estate': 'real_estate',
+                'web_development': 'bdnhost'
             }
             
-            code = category_mapping.get(json_data.get('industry'), json_data.get('code', 'bdnhost'))
+            # Get code from JSON or map from industry
+            code = json_data.get('code')
+            if not code:
+                code = category_mapping.get(json_data.get('industry'), 'custom_brand')
             
             # Create brand instance with safe field assignment
             brand = Brand()
             
-            # Basic fields
+            # Basic required fields
             brand.name = json_data.get('name')
             brand.code = code
+            brand.is_active = json_data.get('is_active', True)
+            brand.created_at = datetime.utcnow()
+            brand.updated_at = datetime.utcnow()
+            
+            # Optional basic fields  
             brand.company_name = json_data.get('company_name')
             brand.description = json_data.get('description')
             brand.slogan = json_data.get('slogan')
             brand.industry = json_data.get('industry')
             brand.target_audience = json_data.get('target_audience')
-            brand.brand_personality = json_data.get('brand_personality')
-            brand.tone_of_voice = json_data.get('tone_of_voice')
-            brand.mission = json_data.get('mission')
-            brand.vision = json_data.get('vision')
-            brand.brand_values = json_data.get('brand_values', [])
-            brand.keywords = json_data.get('keywords', [])
-            brand.content_guidelines = json_data.get('content_guidelines', {})
-            brand.visual_style = json_data.get('visual_style', {})
-            brand.social_media_strategy = json_data.get('social_media_strategy', {})
-            brand.competitor_analysis = json_data.get('competitor_analysis', {})
-            brand.content_templates = json_data.get('content_templates', [])
-            brand.sample_content = json_data.get('sample_content', {})
+            brand.value_proposition = json_data.get('value_proposition')
+            
+            # Contact information
             brand.contact_phone = json_data.get('contact_phone')
             brand.contact_email = json_data.get('contact_email')
             brand.website_url = json_data.get('website_url')
+            brand.logo_url = json_data.get('logo_url')
+            
+            # Address fields
             brand.address_line1 = json_data.get('address_line1')
             brand.city = json_data.get('city')
+            brand.postal_code = json_data.get('postal_code')
+            brand.country = json_data.get('country')
+            
+            # Business fields
             brand.payment_terms = json_data.get('payment_terms')
             brand.quote_validity_days = json_data.get('quote_validity_days', 30)
-            brand.is_active = json_data.get('is_active', True)
             
-            # AI fields (safe assignment)
-            try:
-                brand.ai_description = json_data.get('ai_description')
-                brand.ai_instructions = json_data.get('ai_prompt_instructions')
-                brand.ai_context = json_data.get('ai_capabilities')
-            except Exception as e:
-                logging.warning(f"Could not set AI fields: {str(e)}")
-                # Continue without AI fields if they don't exist in database
-            
-            # הוספת נתוני עיצוב אם קיימים
+            # Color fields - handle both direct and visual_style format
             if 'visual_style' in json_data:
                 visual = json_data['visual_style']
                 if 'primary_colors' in visual and visual['primary_colors']:
@@ -628,22 +632,22 @@ class Brand(db.Model):
                     brand.accent_color = visual['accent_colors'][0]
                 if 'logo_url' in visual:
                     brand.logo_url = visual['logo_url']
-                if 'font_family' in visual:
-                    brand.font_family = visual['font_family']
-                if 'image_style' in visual:
-                    brand.image_style = visual['image_style']
+            else:
+                # Direct color assignment
+                brand.primary_color = json_data.get('primary_color')
+                brand.secondary_color = json_data.get('secondary_color')
+                brand.accent_color = json_data.get('accent_color')
             
             # Save the brand to database
             try:
                 db.session.add(brand)
                 db.session.commit()
                 logging.info(f"Successfully imported brand {brand.name} with code {brand.code}")
+                return brand
             except Exception as e:
                 db.session.rollback()
                 logging.error(f"Error saving brand to database: {str(e)}")
                 raise
-            
-            return brand
             
         except Exception as e:
             logging.error(f"Error importing brand from JSON: {str(e)}")
@@ -659,35 +663,18 @@ class Brand(db.Model):
             'slogan': self.slogan,
             'industry': self.industry,
             'target_audience': self.target_audience,
-            'brand_personality': self.brand_personality,
-            'tone_of_voice': self.tone_of_voice,
-            'mission': self.mission,
-            'vision': self.vision,
-            'brand_values': self.brand_values or [],
-            'keywords': self.keywords or [],
-            'content_guidelines': self.content_guidelines or {},
-            'ai_description': self.ai_description,
-            'ai_capabilities': self.ai_capabilities,
-            'ai_prompt_instructions': self.ai_prompt_instructions,
-            'specialized_prompts': self.specialized_prompts or {},
-            'automation_rules': self.automation_rules or {},
-            'visual_style': {
-                'primary_colors': [self.primary_color] if self.primary_color else [],
-                'secondary_colors': [self.secondary_color] if self.secondary_color else [],
-                'accent_colors': [self.accent_color] if self.accent_color else [],
-                'logo_url': self.logo_url,
-                'font_family': self.font_family,
-                'image_style': self.image_style
-            },
-            'social_media_strategy': self.social_media_strategy or {},
-            'competitor_analysis': self.competitor_analysis or {},
-            'content_templates': self.content_templates or [],
-            'sample_content': self.sample_content or {},
+            'value_proposition': self.value_proposition,
             'contact_phone': self.contact_phone,
             'contact_email': self.contact_email,
             'website_url': self.website_url,
+            'logo_url': self.logo_url,
+            'primary_color': self.primary_color,
+            'secondary_color': self.secondary_color,
+            'accent_color': self.accent_color,
             'address_line1': self.address_line1,
             'city': self.city,
+            'postal_code': self.postal_code,
+            'country': self.country,
             'payment_terms': self.payment_terms,
             'quote_validity_days': self.quote_validity_days,
             'is_active': self.is_active
