@@ -603,7 +603,10 @@ class Brand(db.Model):
             brand.slogan = json_data.get('slogan')
             brand.industry = json_data.get('industry')
             brand.target_audience = json_data.get('target_audience')
-            brand.value_proposition = json_data.get('value_proposition')
+            
+            # Handle specialties array from JSON
+            if 'specialties' in json_data:
+                brand.specialties = json_data['specialties']
             
             # Contact information
             brand.contact_phone = json_data.get('contact_phone')
@@ -620,6 +623,9 @@ class Brand(db.Model):
             # Business fields
             brand.payment_terms = json_data.get('payment_terms')
             brand.quote_validity_days = json_data.get('quote_validity_days', 30)
+            
+            # Handle additional JSON fields that don't have direct columns
+            # Store them as extra info that can be used for reference
             
             # Color fields - handle both direct and visual_style format
             if 'visual_style' in json_data:
@@ -647,10 +653,12 @@ class Brand(db.Model):
             except Exception as e:
                 db.session.rollback()
                 logging.error(f"Error saving brand to database: {str(e)}")
-                raise
+                logging.error(f"Brand data: name={brand.name}, code={brand.code}")
+                return None
             
         except Exception as e:
             logging.error(f"Error importing brand from JSON: {str(e)}")
+            logging.error(f"JSON data keys: {list(json_data.keys()) if json_data else 'None'}")
             return None
     
     def export_to_json(self):
