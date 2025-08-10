@@ -50,6 +50,86 @@ def check_database_schema():
 
 
 # Register a super-simple emergency webhook endpoint directly in main.py
+# נתיב ישיר ליצירת שאילתות חכמות
+@app.route('/api/smart-queries/generate', methods=['POST'])
+def direct_smart_queries():
+    """API ליצירת שאילתות חכמות - נתיב ישיר"""
+    from flask import request, jsonify
+    try:
+        data = request.get_json()
+        if not data or 'categories' not in data:
+            return jsonify({
+                'success': False,
+                'error': 'לא צוינו קטגוריות לחיפוש',
+                'queries': []
+            }), 400
+            
+        categories = data.get('categories', [])
+        
+        # מיפוי קטגוריות לשאילתות Google Dorks מתקדמות
+        category_queries = {
+            'web_development': [
+                'site:co.il "צריכים אתר" OR "מחפשים מפתח" OR "פיתוח אתרים"',
+                'filetype:pdf "השקעה טכנולוגיה" OR "סטארטאפ חדש" site:co.il',
+                'intext:"דרוש מפתח" OR "Full Stack" OR "פיתוח אתרים" site:co.il',
+                '"אתר אינטרנט חדש" OR "פלטפורמה דיגיטלית" site:co.il',
+                'filetype:xlsx OR filetype:csv "חברות הייטק" OR "טכנולוגיה" site:co.il'
+            ],
+            'real_estate': [
+                'site:co.il filetype:pdf "השקעות נדל״ן" OR "פרויקטים נדל״ן"',
+                'intext:"משקיע נכסים" OR "רוכש דירות" OR "השקעה נדל״ן" site:co.il',
+                '"קרן השקעות" OR "קבוצת השקעות" OR "פיתוח נכסים" site:co.il',
+                'filetype:xlsx "רשימת לקוחות" OR "משקיעים" OR "נדל״ן" site:co.il'
+            ],
+            'education': [
+                'site:co.il "הדרכות לעובדים" OR "קורסים מקצועיים" OR "הכשרה"',
+                'filetype:pdf "תוכנית הדרכה" OR "הכשרת צוות" site:co.il',
+                'intext:"מנהל HR" OR "משאבי אנוש" OR "פיתוח עובדים" site:co.il'
+            ],
+            'marketing': [
+                'site:co.il "שיווק דיגיטלי" OR "קידום אתרים" OR "מדיה חברתית"',
+                'filetype:pdf "אסטרטגיית שיווק" OR "תוכנית שיווק" site:co.il',
+                'intext:"מנהל שיווק" OR "יועץ שיווק" OR "קמפיין פרסום" site:co.il'
+            ]
+        }
+        
+        # איסוף שאילתות עבור הקטגוריות הנבחרות
+        generated_queries = []
+        for category in categories:
+            if category in category_queries:
+                generated_queries.extend(category_queries[category])
+        
+        # הוספת שאילתות כלליות אם צריך
+        if len(generated_queries) < 10:
+            general_queries = [
+                'site:co.il filetype:pdf "תוכנית עסקית" OR "מצגת השקעה"',
+                'site:co.il filetype:xlsx "רשימת לקוחות" OR "אנשי קשר"',
+                'intext:"מנכ״ל" OR "מנהל כללי" OR "בעלים" site:co.il'
+            ]
+            generated_queries.extend(general_queries)
+        
+        # הגבלת מספר השאילתות
+        generated_queries = generated_queries[:15]
+        
+        return jsonify({
+            'success': True,
+            'queries': generated_queries,
+            'categories_processed': categories,
+            'query_types': {
+                'google_dorks': len([q for q in generated_queries if 'site:' in q or 'filetype:' in q or 'intext:' in q]),
+                'regular_queries': len([q for q in generated_queries if 'site:' not in q and 'filetype:' not in q and 'intext:' not in q])
+            },
+            'message': f'🔥 נוצרו {len(generated_queries)} שאילתות Google Dorks מתקדמות!'
+        })
+        
+    except Exception as e:
+        logger.error(f"Error in direct smart queries: {str(e)}")
+        return jsonify({
+            'success': False,
+            'error': f'שגיאה ביצירת שאילתות: {str(e)}',
+            'queries': []
+        }), 500
+
 @app.route('/sms', methods=['POST', 'GET'])
 @app.route('/sms4free', methods=['POST', 'GET'])
 @app.route('/webhook/sms4free', methods=['POST', 'GET'])
