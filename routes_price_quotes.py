@@ -151,12 +151,47 @@ def register_price_quote_routes(app):
                     # עדכון סטטוס להצעה מאושרת
                     manual_quote.status = 'accepted'
                     db.session.commit()
-                    return jsonify({'success': True, 'message': 'הצעת המחיר אושרה בהצלחה!'})
-                return jsonify({'success': False, 'message': 'הצעת המחיר לא נמצאה'})
+                    
+                    # הכנת נתונים לדף התגובה - CRM experience
+                    customer_name = "לקוח יקר"
+                    if manual_quote.customer:
+                        customer_name = manual_quote.customer.name
+                    
+                    # טעינת פרטי מותג
+                    brand_info = None
+                    if manual_quote.customer and manual_quote.customer.business_category:
+                        from models import Brand
+                        brand = Brand.query.filter_by(category=manual_quote.customer.business_category).first()
+                        if brand:
+                            brand_info = {
+                                'name': brand.name,
+                                'tagline': brand.tagline,
+                                'primary_color': brand.primary_color,
+                                'secondary_color': brand.secondary_color,
+                                'contact_email': brand.contact_email,
+                                'contact_phone': brand.contact_phone,
+                                'website_url': brand.website_url
+                            }
+                    
+                    return render_template('quote_response.html', 
+                                         response_type='success_approve',
+                                         title='הצעת המחיר אושרה',
+                                         quote=manual_quote,
+                                         customer_name=customer_name,
+                                         brand=brand_info)
+                return render_template('quote_response.html', 
+                                     response_type='error',
+                                     title='שגיאה',
+                                     message='הצעת המחיר לא נמצאה',
+                                     brand=None)
             
             # בדיקת תוקף
             if hasattr(quote, 'is_expired') and quote.is_expired():
-                return jsonify({'success': False, 'message': 'הצעת המחיר פגה תוקף'})
+                return render_template('quote_response.html', 
+                                     response_type='error',
+                                     title='הצעת מחיר פגה תוקף',
+                                     message='הצעת המחיר פגה תוקף ולא ניתן לאשר אותה',
+                                     brand=None)
             
             # עדכון סטטוס להצעה מאושרת
             quote.status = 'accepted'
@@ -165,7 +200,11 @@ def register_price_quote_routes(app):
             except Exception as e:
                 logger.error(f"Error updating quote status: {str(e)}")
                 db.session.rollback()
-                return jsonify({'success': False, 'message': 'שגיאה בעדכון הצעת המחיר'})
+                return render_template('quote_response.html', 
+                                     response_type='error',
+                                     title='שגיאה בעדכון',
+                                     message='אירעה שגיאה בעדכון הצעת המחיר',
+                                     brand=None)
             
             # שליחת הודעת אישור ללקוח
             customer_name = ""
@@ -195,11 +234,36 @@ def register_price_quote_routes(app):
             
             logger.info(f"הצעת מחיר {quote_id} אושרה על ידי הלקוח")
             
-            return jsonify({'success': True, 'message': 'הצעת המחיר אושרה בהצלחה!'})
+            # הכנת נתונים לדף התגובה - CRM experience
+            brand_info = None
+            if quote.customer and quote.customer.business_category:
+                from models import Brand
+                brand = Brand.query.filter_by(category=quote.customer.business_category).first()
+                if brand:
+                    brand_info = {
+                        'name': brand.name,
+                        'tagline': brand.tagline,
+                        'primary_color': brand.primary_color,
+                        'secondary_color': brand.secondary_color,
+                        'contact_email': brand.contact_email,
+                        'contact_phone': brand.contact_phone,
+                        'website_url': brand.website_url
+                    }
+            
+            return render_template('quote_response.html', 
+                                 response_type='success_approve',
+                                 title='הצעת המחיר אושרה',
+                                 quote=quote,
+                                 customer_name=customer_name,
+                                 brand=brand_info)
             
         except Exception as e:
             logger.error(f"Error approving quote {quote_id}: {str(e)}")
-            return jsonify({'success': False, 'message': 'שגיאה בעיבוד הבקשה'})
+            return render_template('quote_response.html', 
+                                 response_type='error',
+                                 title='שגיאה',
+                                 message='אירעה שגיאה בעיבוד הבקשה',
+                                 brand=None)
 
     @app.route('/quote/<quote_id>/reject', methods=['GET', 'POST'])
     def reject_quote(quote_id):
@@ -220,8 +284,39 @@ def register_price_quote_routes(app):
                     # עדכון סטטוס להצעה שנדחתה
                     manual_quote.status = 'rejected'
                     db.session.commit()
-                    return jsonify({'success': True, 'message': 'הצעת המחיר נדחתה'})
-                return jsonify({'success': False, 'message': 'הצעת המחיר לא נמצאה'})
+                    
+                    # הכנת נתונים לדף התגובה - CRM experience
+                    customer_name = "לקוח יקר"
+                    if manual_quote.customer:
+                        customer_name = manual_quote.customer.name
+                    
+                    # טעינת פרטי מותג
+                    brand_info = None
+                    if manual_quote.customer and manual_quote.customer.business_category:
+                        from models import Brand
+                        brand = Brand.query.filter_by(category=manual_quote.customer.business_category).first()
+                        if brand:
+                            brand_info = {
+                                'name': brand.name,
+                                'tagline': brand.tagline,
+                                'primary_color': brand.primary_color,
+                                'secondary_color': brand.secondary_color,
+                                'contact_email': brand.contact_email,
+                                'contact_phone': brand.contact_phone,
+                                'website_url': brand.website_url
+                            }
+                    
+                    return render_template('quote_response.html', 
+                                         response_type='success_reject',
+                                         title='הצעת המחיר נדחתה',
+                                         quote=manual_quote,
+                                         customer_name=customer_name,
+                                         brand=brand_info)
+                return render_template('quote_response.html', 
+                                     response_type='error',
+                                     title='שגיאה',
+                                     message='הצעת המחיר לא נמצאה',
+                                     brand=None)
             
             # עדכון סטטוס להצעה שנדחתה
             quote.status = 'rejected'
@@ -230,11 +325,15 @@ def register_price_quote_routes(app):
             except Exception as e:
                 logger.error(f"Error updating quote status: {str(e)}")
                 db.session.rollback()
-                return jsonify({'success': False, 'message': 'שגיאה בעדכון הצעת המחיר'})
+                return render_template('quote_response.html', 
+                                     response_type='error',
+                                     title='שגיאה בעדכון',
+                                     message='אירעה שגיאה בעדכון הצעת המחיר',
+                                     brand=None)
             
             # שליחת הודעה ללקוח
+            customer_name = "לקוח יקר"
             try:
-                customer_name = "לקוח יקר"
                 if quote.customer:
                     customer_name = quote.customer.name
                 elif quote.lead:
@@ -258,11 +357,37 @@ def register_price_quote_routes(app):
                 logger.error(f"Error sending rejection SMS: {str(e)}")
             
             logger.info(f"הצעת מחיר {quote_id} נדחתה על ידי הלקוח")
-            return jsonify({'success': True, 'message': 'הצעת המחיר נדחתה'})
+            
+            # הכנת נתונים לדף התגובה - CRM experience
+            brand_info = None
+            if quote.customer and quote.customer.business_category:
+                from models import Brand
+                brand = Brand.query.filter_by(category=quote.customer.business_category).first()
+                if brand:
+                    brand_info = {
+                        'name': brand.name,
+                        'tagline': brand.tagline,
+                        'primary_color': brand.primary_color,
+                        'secondary_color': brand.secondary_color,
+                        'contact_email': brand.contact_email,
+                        'contact_phone': brand.contact_phone,
+                        'website_url': brand.website_url
+                    }
+            
+            return render_template('quote_response.html', 
+                                 response_type='success_reject',
+                                 title='הצעת המחיר נדחתה',
+                                 quote=quote,
+                                 customer_name=customer_name,
+                                 brand=brand_info)
             
         except Exception as e:
             logger.error(f"Error rejecting quote {quote_id}: {str(e)}")
-            return jsonify({'success': False, 'message': 'שגיאה בעיבוד הבקשה'})
+            return render_template('quote_response.html', 
+                                 response_type='error',
+                                 title='שגיאה',
+                                 message='אירעה שגיאה בעיבוד הבקשה',
+                                 brand=None)
     
     @app.route('/admin/quotes')
     def admin_quotes():
