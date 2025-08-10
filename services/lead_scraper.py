@@ -1098,6 +1098,10 @@ class AdvancedLeadScraper:
                     try:
                         response = await client.get(url, follow_redirects=True)
                         if response.status_code == 200:
+                            # בדיקת תוכן התגובה
+                            if not response.content:
+                                logger.warning(f"Empty response from {url}")
+                                continue
                             soup = BeautifulSoup(response.content, 'html.parser')
                             
                             # חיפוש מידע אמיתי באתר
@@ -1124,18 +1128,22 @@ class AdvancedLeadScraper:
                             
                             # יצירת ליד רק אם נמצאו פרטי קשר אמיתיים
                             if phones or emails:
-                                lead = LeadData(
-                                    name=company_name[:50],  # מגביל אורך
-                                    phone=phones[0] if phones else None,
-                                    email=emails[0] if emails else None,
-                                    business_category="web_development",
-                                    source_url=url,
-                                    lead_score=85,
-                                    confidence_score=0.9,
-                                    description=f"ליד אמיתי נגרד מהאתר {url}"
-                                )
-                                if lead.phone or lead.email:  # רק אם יש פרטי קשר
-                                    leads.append(lead)
+                                try:
+                                    lead = LeadData(
+                                        name=company_name[:50] if company_name else "חברה ללא שם",
+                                        phone=phones[0] if phones else None,
+                                        email=emails[0] if emails else None,
+                                        business_category="web_development",
+                                        source_url=url,
+                                        lead_score=85,
+                                        confidence_score=0.9,
+                                        description=f"ליד אמיתי נגרד מהאתר {url}"
+                                    )
+                                    if lead.phone or lead.email:  # רק אם יש פרטי קשר
+                                        leads.append(lead)
+                                        logger.info(f"Found authentic lead from {url}: {lead.name} - {lead.phone or lead.email}")
+                                except Exception as lead_error:
+                                    logger.warning(f"Failed to create lead from {url}: {str(lead_error)}")
                                     
                     except Exception as e:
                         logger.warning(f"Failed to scrape {url}: {str(e)}")

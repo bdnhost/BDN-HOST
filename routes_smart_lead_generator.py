@@ -85,12 +85,20 @@ def smart_lead_generation():
         logger.info(f"Starting smart lead generation with {len(search_queries)} queries, method: {scraping_method}")
         
         # הפעלת יוצר לידים
-        scraper = AdvancedLeadScraper()
-        leads = asyncio.run(scraper.smart_lead_generator(
-            search_queries, 
-            max_results_per_query, 
-            scraping_method
-        ))
+        try:
+            scraper = AdvancedLeadScraper()
+            leads = asyncio.run(scraper.smart_lead_generator(
+                search_queries, 
+                max_results_per_query, 
+                scraping_method
+            ))
+        except Exception as scraper_error:
+            logger.error(f"Scraper execution failed: {str(scraper_error)}")
+            return jsonify({
+                'success': False,
+                'error': f'שגיאה בהפעלת גירוד הלידים: {str(scraper_error)}',
+                'details': 'נכשל בביצוע הגירוד'
+            }), 500
         
         if leads:
             # שמירה למאגר נתונים
