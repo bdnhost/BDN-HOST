@@ -722,8 +722,18 @@ function isProviderEnabled(providerName) {
 function configureApiKey(providerName) {
     currentProvider = providerName;
     
-    // Clear previous input
+    // Clear previous input and set provider
     document.getElementById('api-key').value = '';
+    document.getElementById('provider-name').value = providerName;
+    
+    // Update modal title
+    const modalTitle = document.querySelector('#apiKeyModal .modal-title');
+    if (modalTitle) {
+        modalTitle.textContent = `הגדרת מפתח API עבור ${providerName === 'openrouter' ? 'OpenRouter' : 'DeepSeek'}`;
+    }
+    
+    // Show modal
+    $('#apiKeyModal').modal('show');
     
     // Set modal title based on provider
     const modalTitle = document.querySelector('#apiKeyModal .modal-title');
@@ -739,39 +749,50 @@ function configureApiKey(providerName) {
 }
 
 function saveApiKey() {
-    const apiKey = document.getElementById('api-key').value;
+    const apiKey = document.getElementById('api-key').value.trim();
+    const providerName = document.getElementById('provider-name').value;
     
-    if (!apiKey.trim()) {
+    if (!apiKey) {
         showErrorToast('נדרש מפתח API');
+        return;
+    }
+    
+    if (!providerName) {
+        showErrorToast('שגיאה: ספק לא נבחר');
         return;
     }
     
     showLoadingToast('שומר מפתח API...');
     
-    fetch('/api/ai/configure-api-key', {
+    fetch(`/api/ai/provider/${providerName}/configure`, {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json'
         },
         body: JSON.stringify({
-            provider: currentProvider,
             api_key: apiKey
         })
     })
-    .then(response => response.json())
+    .then(response => {
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        }
+        return response.json();
+    })
     .then(data => {
+        console.log('API Response:', data);
         if (data.success) {
-            showSuccessToast(data.message);
+            showSuccessToast(data.message || `מפתח API נשמר בהצלחה עבור ${providerName}`);
             $('#apiKeyModal').modal('hide');
             // רענון הדף להצגת הסטטוס המעודכן
             setTimeout(() => location.reload(), 1500);
         } else {
-            showErrorToast(data.error);
+            showErrorToast(data.error || 'שגיאה לא ידועה');
         }
     })
     .catch(error => {
         console.error('Error saving API key:', error);
-        showErrorToast('שגיאה בשמירת מפתח API');
+        showErrorToast(`שגיאה בשמירת מפתח API: ${error.message}`);
     });
 }
 
