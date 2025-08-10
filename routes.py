@@ -3939,7 +3939,40 @@ https://sms4bizz.top/quote/{quote.quote_number}/reject
                 brand.country = request.form.get('country', brand.country)
                 brand.industry = request.form.get('industry', brand.industry)
                 brand.target_audience = request.form.get('target_audience', brand.target_audience)
-                brand.value_proposition = request.form.get('value_proposition', brand.value_proposition)
+                brand.brand_personality = request.form.get('brand_personality', brand.brand_personality)
+                brand.tone_of_voice = request.form.get('tone_of_voice', brand.tone_of_voice)
+                brand.mission = request.form.get('mission', brand.mission)
+                brand.vision = request.form.get('vision', brand.vision)
+                brand.ai_description = request.form.get('ai_description', brand.ai_description)
+                brand.ai_instructions = request.form.get('ai_instructions', brand.ai_instructions)
+                
+                # Handle JSON fields
+                try:
+                    keywords_text = request.form.get('keywords', '')
+                    if keywords_text.strip():
+                        brand.keywords = json.loads(keywords_text)
+                    else:
+                        brand.keywords = []
+                except (json.JSONDecodeError, ValueError):
+                    pass  # Keep existing value if parsing fails
+                
+                try:
+                    brand_values_text = request.form.get('brand_values', '')
+                    if brand_values_text.strip():
+                        brand.brand_values = json.loads(brand_values_text)
+                    else:
+                        brand.brand_values = []
+                except (json.JSONDecodeError, ValueError):
+                    pass  # Keep existing value if parsing fails
+                
+                try:
+                    specialties_text = request.form.get('specialties', '')
+                    if specialties_text.strip():
+                        brand.specialties = json.loads(specialties_text)
+                    else:
+                        brand.specialties = []
+                except (json.JSONDecodeError, ValueError):
+                    pass  # Keep existing value if parsing fails
                 brand.is_active = request.form.get('is_active') == 'on'
                 brand.updated_at = datetime.utcnow()
                 

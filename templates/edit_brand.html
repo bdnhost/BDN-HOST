@@ -129,8 +129,13 @@
                                 </div>
                                 
                                 <div class="mb-3">
-                                    <label for="value_proposition" class="form-label">הצעת ערך</label>
-                                    <textarea class="form-control" id="value_proposition" name="value_proposition" rows="2">{{ brand.value_proposition or '' }}</textarea>
+                                    <label for="brand_personality" class="form-label">אישיות המותג</label>
+                                    <input type="text" class="form-control" id="brand_personality" name="brand_personality" value="{{ brand.brand_personality or '' }}">
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="tone_of_voice" class="form-label">טון דיבור</label>
+                                    <input type="text" class="form-control" id="tone_of_voice" name="tone_of_voice" value="{{ brand.tone_of_voice or '' }}">
                                 </div>
                             </div>
                         </div>
@@ -170,6 +175,78 @@
                                             </div>
                                         </div>
                                     </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row mt-4">
+                            <!-- חזון ומשימה -->
+                            <div class="col-md-6">
+                                <h6 class="text-primary mb-3">חזון ומשימה</h6>
+                                
+                                <div class="mb-3">
+                                    <label for="mission" class="form-label">משימה</label>
+                                    <textarea class="form-control" id="mission" name="mission" rows="3">{{ brand.mission or '' }}</textarea>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="vision" class="form-label">חזון</label>
+                                    <textarea class="form-control" id="vision" name="vision" rows="3">{{ brand.vision or '' }}</textarea>
+                                </div>
+                            </div>
+                            
+                            <!-- תשלומים -->
+                            <div class="col-md-6">
+                                <h6 class="text-primary mb-3">הגדרות עסקיות</h6>
+                                
+                                <div class="mb-3">
+                                    <label for="payment_terms" class="form-label">תנאי תשלום</label>
+                                    <textarea class="form-control" id="payment_terms" name="payment_terms" rows="2">{{ brand.payment_terms or '' }}</textarea>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="quote_validity_days" class="form-label">תוקף הצעה (ימים)</label>
+                                    <input type="number" class="form-control" id="quote_validity_days" name="quote_validity_days" value="{{ brand.quote_validity_days or 30 }}" min="1" max="365">
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="specialties" class="form-label">התמחויות (JSON)</label>
+                                    <textarea class="form-control" id="specialties" name="specialties" rows="3" placeholder='["התמחות 1", "התמחות 2"]'>{{ brand.specialties | tojson if brand.specialties else '' }}</textarea>
+                                    <small class="form-text text-muted">פורמט JSON - רשימה של התמחויות</small>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row mt-4">
+                            <!-- מילות מפתח וערכים -->
+                            <div class="col-md-6">
+                                <h6 class="text-primary mb-3">מילות מפתח וערכים</h6>
+                                
+                                <div class="mb-3">
+                                    <label for="keywords" class="form-label">מילות מפתח (JSON)</label>
+                                    <textarea class="form-control" id="keywords" name="keywords" rows="3" placeholder='["מילה 1", "מילה 2"]'>{{ brand.keywords | tojson if brand.keywords else '' }}</textarea>
+                                    <small class="form-text text-muted">פורמט JSON - רשימה של מילות מפתח</small>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="brand_values" class="form-label">ערכי המותג (JSON)</label>
+                                    <textarea class="form-control" id="brand_values" name="brand_values" rows="3" placeholder='["ערך 1", "ערך 2"]'>{{ brand.brand_values | tojson if brand.brand_values else '' }}</textarea>
+                                    <small class="form-text text-muted">פורמט JSON - רשימה של ערכים</small>
+                                </div>
+                            </div>
+                            
+                            <!-- AI -->
+                            <div class="col-md-6">
+                                <h6 class="text-primary mb-3">הגדרות AI</h6>
+                                
+                                <div class="mb-3">
+                                    <label for="ai_description" class="form-label">תיאור ל-AI</label>
+                                    <textarea class="form-control" id="ai_description" name="ai_description" rows="2">{{ brand.ai_description or '' }}</textarea>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="ai_instructions" class="form-label">הוראות ל-AI</label>
+                                    <textarea class="form-control" id="ai_instructions" name="ai_instructions" rows="3">{{ brand.ai_instructions or '' }}</textarea>
                                 </div>
                             </div>
                         </div>

@@ -86,6 +86,28 @@
                 </div>
             </div>
             
+            <!-- Specialties -->
+            {% if brand.specialties %}
+            <div class="row mb-4">
+                <div class="col-md-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">התמחויות</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                {% for specialty in brand.specialties %}
+                                    <div class="col-md-6 mb-2">
+                                        <span class="badge badge-info me-1"><i class="fas fa-star me-1"></i>{{ specialty }}</span>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+            
             <!-- Keywords and Values -->
             <div class="row mb-4">
                 <div class="col-md-6">
