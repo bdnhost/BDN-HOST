@@ -4150,13 +4150,22 @@ https://sms4bizz.top/quote/{quote.quote_number}/reject
             except json.JSONDecodeError:
                 return jsonify({'success': False, 'error': 'Invalid JSON format'}), 400
             
-            # Create brand from JSON
-            brand = Brand.import_from_json(brand_data)
-            if not brand:
-                return jsonify({'success': False, 'error': 'Failed to create brand from JSON'}), 400
+            # Extract code from brand data to check for existing brand first
+            code = brand_data.get('code')
+            if not code:
+                # Map from industry if no code provided
+                category_mapping = {
+                    'טכנולוגיה': 'bdnhost',
+                    'נדל"ן': 'real_estate', 
+                    'הדרכות': 'education',
+                    'education': 'education',
+                    'real_estate': 'real_estate',
+                    'web_development': 'bdnhost'
+                }
+                code = category_mapping.get(brand_data.get('industry'), 'custom_brand')
             
             # Check if brand already exists
-            existing_brand = Brand.query.filter_by(code=brand.code).first()
+            existing_brand = Brand.query.filter_by(code=code).first()
             if existing_brand:
                 if overwrite_existing:
                     # Update existing brand
@@ -4195,7 +4204,11 @@ https://sms4bizz.top/quote/{quote.quote_number}/reject
                 else:
                     return jsonify({'success': False, 'error': 'Brand already exists. Check "overwrite existing" to replace it.'}), 409
             
-            # Brand already added in import_from_json method
+            # Create new brand from JSON since it doesn't exist
+            brand = Brand.import_from_json(brand_data)
+            if not brand:
+                return jsonify({'success': False, 'error': 'Failed to create brand from JSON. Check brand data format.'}), 400
+            
             return jsonify({'success': True, 'message': 'Brand imported successfully', 'brand_id': brand.id})
             
         except Exception as e:

@@ -644,6 +644,12 @@ class Brand(db.Model):
                 brand.secondary_color = json_data.get('secondary_color')
                 brand.accent_color = json_data.get('accent_color')
             
+            # Check if brand with this code already exists before saving
+            existing_brand = Brand.query.filter_by(code=brand.code).first()
+            if existing_brand:
+                logging.warning(f"Brand with code '{brand.code}' already exists. Cannot create duplicate.")
+                return None
+            
             # Save the brand to database
             try:
                 db.session.add(brand)
