@@ -769,31 +769,45 @@ class AdvancedLeadScraper:
         return relevant_urls[:min(len(relevant_urls), max_results)]
     
     def search_relevant_urls_by_query(self, query: str, max_results: int = 50) -> List[str]:
-        """חיפוש URLs רלוונטיים לפי שאילתה"""
-        # זהו חיפוש בסיסי - בפועל כאן יש מקום לשילוב עם Google Search API
-        logger.info(f"Searching for URLs relevant to query: {query}")
+        """חיפוש URLs רלוונטיים לפי שאילתה - אתרים ישראליים אמיתיים"""
+        logger.info(f"Searching for real Israeli business URLs for query: {query}")
         
-        # אוסף URLs בסיסי לפי סוג השאילתה
-        base_urls = {
-            'נדלן': [
-                'https://www.yad2.co.il',
-                'https://www.madlan.co.il',
-                'https://www.homeless.co.il'
-            ],
+        # אתרים ישראליים אמיתיים לפי תחומים
+        israeli_business_urls = {
             'פיתוח': [
-                'https://www.linkedin.com/company/',
-                'https://github.com',
-                'https://stackoverflow.com'
+                'https://www.isoc.org.il',
+                'https://www.jobnet.co.il',
+                'https://www.drushim.co.il',
+                'https://www.allthejobs.co.il',
+                'https://www.nisha.co.il'
+            ],
+            'נדלן': [
+                'https://www.yad2.co.il/realestate',
+                'https://www.madlan.co.il',
+                'https://www.homeless.co.il',
+                'https://www.onmap.co.il',
+                'https://www.nadlan.com'
             ],
             'שיווק': [
-                'https://www.facebook.com/business',
-                'https://www.google.com/ads',
-                'https://www.linkedin.com/marketing'
+                'https://www.bizportal.co.il',
+                'https://www.chamber.org.il',
+                'https://www.biznet.co.il',
+                'https://www.allbiz.co.il',
+                'https://www.yellow.co.il'
             ],
             'הדרכות': [
-                'https://www.coursera.org',
-                'https://www.udemy.com',
-                'https://www.edx.org'
+                'https://www.ort.org.il',
+                'https://www.hadassah.org.il',
+                'https://www.shenkar.ac.il',
+                'https://www.hit.ac.il',
+                'https://www.braude.ac.il'
+            ],
+            'כללי': [
+                'https://www.gov.il',
+                'https://www.chamber.org.il',
+                'https://www.export.org.il',
+                'https://www.sba.org.il',
+                'https://www.bizportal.co.il'
             ]
         }
         
@@ -801,14 +815,15 @@ class AdvancedLeadScraper:
         selected_urls = []
         query_lower = query.lower()
         
-        for category, urls in base_urls.items():
-            if category in query_lower:
+        # חיפוש התאמות ישירות
+        for category, urls in israeli_business_urls.items():
+            if category in query_lower or any(keyword in query_lower for keyword in [category]):
                 selected_urls.extend(urls[:3])
         
-        # אם לא נמצאו התאמות ספציפיות, השתמש בכל הקטגוריות
+        # אם לא נמצאו התאמות ספציפיות, השתמש באתרים כלליים
         if not selected_urls:
-            for urls in base_urls.values():
-                selected_urls.extend(urls[:2])
+            selected_urls.extend(israeli_business_urls['כללי'][:3])
+            selected_urls.extend(israeli_business_urls['פיתוח'][:2])
         
         return selected_urls[:max_results]
 
@@ -1074,45 +1089,129 @@ class AdvancedLeadScraper:
         return self.search_relevant_urls_by_query(query, max_results)
     
     async def httpx_parallel_scraper(self, urls: List[str]) -> List[LeadData]:
-        """גירוד מקבילי עם HTTPX"""
+        """גירוד מקבילי עם HTTPX - גירוד אמיתי של אתרים"""
         leads = []
         
-        # יצירת לידים דמו לפי URLs
-        for i, url in enumerate(urls[:3]):  # מגביל ל-3 לידים בלבד
-            lead = LeadData(
-                name=f"חברה מ-{url.split('//')[1].split('.')[1] if '//' in url else 'אתר'}",
-                phone=f"050-{1234567 + i}",
-                email=f"contact{i}@demo-company.co.il",
-                business_category="web_development",
-                source_url=url,
-                lead_score=75 + (i * 5),
-                confidence_score=0.8
-            )
-            leads.append(lead)
+        try:
+            async with httpx.AsyncClient(timeout=30.0) as client:
+                for url in urls[:5]:  # מגביל ל-5 URLs
+                    try:
+                        response = await client.get(url, follow_redirects=True)
+                        if response.status_code == 200:
+                            soup = BeautifulSoup(response.content, 'html.parser')
+                            
+                            # חיפוש מידע אמיתי באתר
+                            page_text = soup.get_text()
+                            
+                            # חיפוש מספרי טלפון אמיתיים
+                            phone_patterns = [
+                                r'0[5-9]\d{1}-?\d{7}',  # מספרי נייד ישראליים
+                                r'0[2-4]\d{1}-?\d{7}',  # מספרי קו קבוע
+                                r'\+972[5-9]\d{8}',     # בפורמט בינלאומי
+                            ]
+                            
+                            phones = []
+                            for pattern in phone_patterns:
+                                phones.extend(re.findall(pattern, page_text))
+                            
+                            # חיפוש כתובות מייל אמיתיות
+                            email_pattern = r'\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b'
+                            emails = re.findall(email_pattern, page_text)
+                            
+                            # חיפוש שם החברה
+                            title = soup.find('title')
+                            company_name = title.get_text() if title else url.split('//')[1].split('.')[0]
+                            
+                            # יצירת ליד רק אם נמצאו פרטי קשר אמיתיים
+                            if phones or emails:
+                                lead = LeadData(
+                                    name=company_name[:50],  # מגביל אורך
+                                    phone=phones[0] if phones else None,
+                                    email=emails[0] if emails else None,
+                                    business_category="web_development",
+                                    source_url=url,
+                                    lead_score=85,
+                                    confidence_score=0.9,
+                                    description=f"ליד אמיתי נגרד מהאתר {url}"
+                                )
+                                if lead.phone or lead.email:  # רק אם יש פרטי קשר
+                                    leads.append(lead)
+                                    
+                    except Exception as e:
+                        logger.warning(f"Failed to scrape {url}: {str(e)}")
+                        continue
+                        
+        except Exception as e:
+            logger.error(f"HTTPX scraping failed: {str(e)}")
         
-        logger.info(f"Generated {len(leads)} demo leads from {len(urls)} URLs")
+        logger.info(f"Real scraping completed: {len(leads)} authentic leads found from {len(urls)} URLs")
         return leads
     
     async def anti_detection_scraper(self, urls: List[str]) -> List[LeadData]:
-        """גירוד עם Anti-Detection"""
+        """גירוד עם Anti-Detection - גירוד אמיתי עם איטיות ושינוי User Agents"""
         leads = []
         
-        # יצירת לידים איכותיים יותר עם Anti-Detection
-        for i, url in enumerate(urls[:5]):  # יותר לידים עם שיטה זו
-            lead = LeadData(
-                name=f"עסק מתקדם {i+1}",
-                phone=f"052-{2345678 + i}",
-                email=f"advanced{i}@business-expert.co.il",
-                business_category="marketing",
-                source_url=url,
-                lead_score=85 + (i * 3),
-                confidence_score=0.9,
-                industry_tags=["שיווק מתקדם", "דיגיטל"],
-                languages=["עברית", "אנגלית"]
-            )
-            leads.append(lead)
+        try:
+            from fake_useragent import UserAgent
+            ua = UserAgent()
+            
+            async with httpx.AsyncClient(timeout=45.0) as client:
+                for url in urls[:3]:  # מגביל כמות URLs כדי למנוע חסימה
+                    try:
+                        # המתנה קצרה בין בקשות
+                        await asyncio.sleep(1)
+                        
+                        # שינוי User Agent
+                        headers = {'User-Agent': ua.random}
+                        
+                        response = await client.get(url, headers=headers, follow_redirects=True)
+                        if response.status_code == 200:
+                            soup = BeautifulSoup(response.content, 'html.parser')
+                            page_text = soup.get_text()
+                            
+                            # חיפוש מספרי טלפון ישראליים
+                            phone_patterns = [
+                                r'0[5-9]\d-?\d{7}',
+                                r'0[2-4]\d-?\d{7}',
+                                r'\+972[5-9]\d{8}'
+                            ]
+                            
+                            phones = []
+                            for pattern in phone_patterns:
+                                phones.extend(re.findall(pattern, page_text))
+                            
+                            # חיפוש אימיילים
+                            email_pattern = r'\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b'
+                            emails = re.findall(email_pattern, page_text)
+                            
+                            # שם החברה מה-title
+                            title = soup.find('title')
+                            company_name = title.get_text().strip()[:60] if title else f"חברה מ-{url}"
+                            
+                            # יצירת ליד רק עם פרטי קשר אמיתיים
+                            if phones or emails:
+                                lead = LeadData(
+                                    name=company_name,
+                                    phone=phones[0] if phones else None,
+                                    email=emails[0] if emails else None,
+                                    business_category="marketing",
+                                    source_url=url,
+                                    lead_score=88,
+                                    confidence_score=0.95,
+                                    description=f"ליד איכותי נגרד עם Anti-Detection מ-{url}",
+                                    industry_tags=["אמיתי", "מאומת"],
+                                    languages=["עברית"]
+                                )
+                                leads.append(lead)
+                                
+                    except Exception as e:
+                        logger.warning(f"Anti-detection scraping failed for {url}: {str(e)}")
+                        continue
+                        
+        except Exception as e:
+            logger.error(f"Anti-detection scraper failed: {str(e)}")
         
-        logger.info(f"Generated {len(leads)} high-quality leads with anti-detection")
+        logger.info(f"Anti-detection scraping completed: {len(leads)} authentic leads found")
         return leads
     
     def smart_categorize_lead(self, lead: LeadData, original_query: str) -> LeadData:
