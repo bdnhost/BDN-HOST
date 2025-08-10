@@ -43,8 +43,18 @@ Preferred communication style: Simple, everyday language.
 - Added delete brand functionality with confirmation dialog and server-side route
 - Fixed brand field consistency across all management pages (view, edit, manage)
 - Enhanced JSON import/export with comprehensive field support including AI settings
+- **FIXED: Brand import error resolved** - removed unnecessary conditions and ServiceCategory dependencies
+- Simplified brand import logic with direct field assignment instead of complex mapping
 - Resolved JSON import errors with proper duplicate handling and clear error messages
 - Added support for all brand fields: keywords, brand values, specialties, brand personality, tone, vision, mission
+
+### Dashboard Teasers Synchronization Fix (August 10, 2025)
+- **FIXED: Dashboard teasers now display real data** instead of zeros
+- "התקבלו" now shows 105 incoming messages (was 0)
+- "נשלחו" now shows 151 outgoing messages (was 0)
+- "לקוחות" now shows 6 actual customers instead of 195 phone numbers
+- Investigated "אנשי קשר" vs "customers" distinction and corrected display
+- Dashboard analytics now use total message counts instead of daily-only analytics
 
 ## System Architecture
 

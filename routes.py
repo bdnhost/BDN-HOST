@@ -4160,24 +4160,12 @@ https://sms4bizz.top/quote/{quote.quote_number}/reject
             except json.JSONDecodeError:
                 return jsonify({'success': False, 'error': 'Invalid JSON format'}), 400
             
-            # Extract code from brand data to check for existing brand first
-            code = brand_data.get('code')
-            if not code:
-                # Map from industry if no code provided
-                category_mapping = {
-                    'טכנולוגיה': 'bdnhost',
-                    'נדל"ן': 'real_estate', 
-                    'הדרכות': 'education',
-                    'education': 'education',
-                    'real_estate': 'real_estate',
-                    'web_development': 'bdnhost'
-                }
-                code = category_mapping.get(brand_data.get('industry'), 'custom_brand')
+            # Get brand code - simplified without unnecessary mapping
+            code = brand_data.get('code') or brand_data.get('name', '').lower().replace(' ', '_')
             
-            # Check if brand already exists
+            # Check if brand already exists - simplified check
             existing_brand = Brand.query.filter_by(code=code).first()
-            if existing_brand:
-                if overwrite_existing:
+            if existing_brand and overwrite_existing:
                     # Update existing brand directly from brand_data
                     try:
                         existing_brand.name = brand_data.get('name', existing_brand.name)
@@ -4239,15 +4227,52 @@ https://sms4bizz.top/quote/{quote.quote_number}/reject
                         db.session.rollback()
                         logger.error(f"Error updating existing brand: {str(e)}")
                         return jsonify({'success': False, 'error': f'Failed to update brand: {str(e)}'}), 500
-                else:
-                    return jsonify({'success': False, 'error': 'Brand already exists. Check "overwrite existing" to replace it.'}), 409
+            elif existing_brand:
+                return jsonify({'success': False, 'error': 'Brand already exists. Check "overwrite existing" to replace it.'}), 409
             
-            # Create new brand from JSON since it doesn't exist
-            brand = Brand.import_from_json(brand_data)
-            if not brand:
-                return jsonify({'success': False, 'error': 'Failed to create brand from JSON. Check brand data format.'}), 400
-            
-            return jsonify({'success': True, 'message': 'Brand imported successfully', 'brand_id': brand.id})
+            # Create new brand from JSON data directly (no unnecessary conditions)
+            try:
+                brand = Brand()
+                brand.name = brand_data.get('name')
+                brand.code = code
+                brand.description = brand_data.get('description')
+                brand.company_name = brand_data.get('company_name')
+                brand.industry = brand_data.get('industry')
+                brand.target_audience = brand_data.get('target_audience')
+                brand.contact_phone = brand_data.get('contact_phone')
+                brand.contact_email = brand_data.get('contact_email')
+                brand.website_url = brand_data.get('website_url')
+                brand.logo_url = brand_data.get('logo_url')
+                brand.address_line1 = brand_data.get('address_line1')
+                brand.city = brand_data.get('city')
+                brand.postal_code = brand_data.get('postal_code')
+                brand.country = brand_data.get('country')
+                brand.payment_terms = brand_data.get('payment_terms')
+                brand.quote_validity_days = brand_data.get('quote_validity_days', 30)
+                brand.primary_color = brand_data.get('primary_color')
+                brand.secondary_color = brand_data.get('secondary_color')
+                brand.accent_color = brand_data.get('accent_color')
+                brand.is_active = brand_data.get('is_active', True)
+                brand.created_at = israel_now()
+                brand.updated_at = israel_now()
+                
+                # Handle JSON fields
+                if 'keywords' in brand_data:
+                    brand.keywords = brand_data['keywords']
+                if 'brand_values' in brand_data:
+                    brand.brand_values = brand_data['brand_values']
+                if 'specialties' in brand_data:
+                    brand.specialties = brand_data['specialties']
+                
+                db.session.add(brand)
+                db.session.commit()
+                
+                return jsonify({'success': True, 'message': 'Brand imported successfully', 'brand_id': brand.id})
+                
+            except Exception as e:
+                db.session.rollback()
+                logger.error(f"Error creating new brand: {str(e)}")
+                return jsonify({'success': False, 'error': f'Failed to create brand: {str(e)}'}), 500
             
         except Exception as e:
             logger.error(f"Error importing brand: {str(e)}")

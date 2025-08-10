@@ -7,7 +7,7 @@ import logging
 from datetime import datetime
 from typing import Dict, List, Optional
 from app import db
-from models import Brand, ServiceCategory
+from models import Brand
 
 logger = logging.getLogger(__name__)
 
@@ -68,8 +68,7 @@ class BrandService:
             
             db.session.commit()
             
-            # יצירת קטגוריות שירותים לכל מותג
-            self._create_default_categories(created_brands)
+            # הושלמה יצירת המותגים בהצלחה - אין צורך בקטגוריות נוספות
             
             logger.info(f"Successfully created {len(created_brands)} default brands")
             return True
@@ -79,48 +78,7 @@ class BrandService:
             db.session.rollback()
             return False
     
-    def _create_default_categories(self, brands: List[Brand]) -> None:
-        """יצירת קטגוריות שירותים ברירת מחדל"""
-        categories_by_brand = {
-            'bdnhost': [
-                {'name': 'אתרי אינטרנט', 'description': 'פיתוח אתרים רספונסיביים', 'icon': 'fa-globe', 'sort_order': 1},
-                {'name': 'אפליקציות', 'description': 'פיתוח אפליקציות מובייל ודסקטופ', 'icon': 'fa-mobile', 'sort_order': 2},
-                {'name': 'בינה מלאכותית', 'description': 'פתרונות AI ואוטומציה', 'icon': 'fa-brain', 'sort_order': 3},
-                {'name': 'מסחר אלקטרוני', 'description': 'חנויות אונליין', 'icon': 'fa-shopping-cart', 'sort_order': 4},
-                {'name': 'ייעוץ טכנולוגי', 'description': 'ייעוץ וליווי טכנולוגי', 'icon': 'fa-lightbulb', 'sort_order': 5}
-            ],
-            'education': [
-                {'name': 'הדרכות פרטיות', 'description': 'הדרכות מותאמות אישית', 'icon': 'fa-user-graduate', 'sort_order': 1},
-                {'name': 'קורסים קבוצתיים', 'description': 'קורסים לקבוצות וארגונים', 'icon': 'fa-users', 'sort_order': 2},
-                {'name': 'סדנאות', 'description': 'סדנאות מקצועיות', 'icon': 'fa-tools', 'sort_order': 3},
-                {'name': 'הדרכות אונליין', 'description': 'הדרכות מרחוק', 'icon': 'fa-video', 'sort_order': 4},
-                {'name': 'חומרי הכשרה', 'description': 'הכנת חומרים לימודיים', 'icon': 'fa-book', 'sort_order': 5}
-            ],
-            'real_estate': [
-                {'name': 'מכירת נכסים', 'description': 'שירותי מכירה', 'icon': 'fa-home', 'sort_order': 1},
-                {'name': 'השכרת נכסים', 'description': 'שירותי השכרה', 'icon': 'fa-key', 'sort_order': 2},
-                {'name': 'ניהול נכסים', 'description': 'ניהול וטיפוח נכסים', 'icon': 'fa-building', 'sort_order': 3},
-                {'name': 'הערכת שווי', 'description': 'שירותי הערכה', 'icon': 'fa-calculator', 'sort_order': 4},
-                {'name': 'ייעוץ נדל"ני', 'description': 'ייעוץ מקצועי', 'icon': 'fa-handshake', 'sort_order': 5}
-            ]
-        }
-        
-        try:
-            for brand in brands:
-                if brand.code in categories_by_brand:
-                    for category_data in categories_by_brand[brand.code]:
-                        category = ServiceCategory(
-                            brand_id=brand.id,
-                            **category_data
-                        )
-                        db.session.add(category)
-            
-            db.session.commit()
-            logger.info("Successfully created default service categories")
-            
-        except Exception as e:
-            logger.error(f"Error creating default categories: {str(e)}")
-            db.session.rollback()
+
     
     def get_all_brands(self) -> List[Brand]:
         """מחזיר את כל המותגים הפעילים"""
@@ -190,12 +148,7 @@ class BrandService:
             db.session.rollback()
             return False
     
-    def get_brand_categories(self, brand_id: int) -> List[ServiceCategory]:
-        """מחזיר קטגוריות שירותים עבור מותג"""
-        return ServiceCategory.query.filter_by(
-            brand_id=brand_id, 
-            is_active=True
-        ).order_by(ServiceCategory.sort_order, ServiceCategory.name).all()
+
 
 # Global service instance
 brand_service = BrandService()
