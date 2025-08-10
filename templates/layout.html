@@ -594,6 +594,12 @@
                         <span>הגדרות AI</span>
                     </a>
                 </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if request.path.startswith('/admin/autonomous-content') %}active{% endif %}" href="{{ url_for('autonomous_content_dashboard') }}">
+                        <i data-feather="brain"></i>
+                        <span>AI אוטונומי</span>
+                    </a>
+                </li>
 
             </ul>
             
