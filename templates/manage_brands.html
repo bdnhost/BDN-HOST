@@ -234,10 +234,30 @@
                     </div>
                     
                     <div class="row">
-                        <div class="col-12">
+                        <div class="col-md-6">
                             <div class="mb-3">
-                                <label for="keywords" class="form-label">מילות מפתח (מופרדות בפסיקים)</label>
-                                <textarea class="form-control" id="keywords" name="keywords" rows="2" placeholder="AI לעסקים, אוטומציה, פיתוח מערכות"></textarea>
+                                <label for="keywords" class="form-label">מילות מפתח (JSON)</label>
+                                <textarea class="form-control" id="keywords" name="keywords" rows="3" placeholder='["מילה 1", "מילה 2"]'></textarea>
+                                <small class="form-text text-muted">פורמט JSON - רשימה של מילות מפתח</small>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="brandValues" class="form-label">ערכי המותג (JSON)</label>
+                                <textarea class="form-control" id="brandValues" name="brand_values" rows="3" placeholder='["ערך 1", "ערך 2"]'></textarea>
+                                <small class="form-text text-muted">פורמט JSON - רשימה של ערכים</small>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="specialties" class="form-label">התמחויות (JSON)</label>
+                                <textarea class="form-control" id="specialties" name="specialties" rows="3" placeholder='["התמחות 1", "התמחות 2"]'></textarea>
+                                <small class="form-text text-muted">פורמט JSON - רשימה של התמחויות</small>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="aiDescription" class="form-label">תיאור ל-AI</label>
+                                <textarea class="form-control" id="aiDescription" name="ai_description" rows="3"></textarea>
                             </div>
                         </div>
                     </div>
