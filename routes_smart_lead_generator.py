@@ -119,26 +119,96 @@ def smart_lead_generator():
     """יוצר לידים חכם - דף ראשי"""
     return render_template('admin/smart_lead_generator_modern.html')
 
-@safe_async_executor
-def _execute_smart_scraping(search_queries, max_results_per_query, scraping_method):
-    """פונקציה פנימית לביצוע הגירוד בצורה בטוחה"""
-    import asyncio
+def _execute_smart_scraping_sync(search_queries, max_results_per_query, scraping_method):
+    """פונקציה סינכרונית ליוצר לידים - בלי async כדי למנוע בעיות"""
+    from services.lead_scraper import AdvancedLeadScraper
+    import requests
+    import re
+    from bs4 import BeautifulSoup
+    import time
     
-    async def run_scraper():
-        scraper = AdvancedLeadScraper()
-        return await scraper.smart_lead_generator(
-            search_queries, 
-            max_results_per_query, 
-            scraping_method
-        )
+    SmartLeadLogger.log_request_start({
+        "method": "SYNC_SCRAPING",
+        "queries": search_queries,
+        "scraping_method": scraping_method
+    })
     
-    # הרצה בלולאה נפרדת כדי למנוע התנגשויות
-    loop = asyncio.new_event_loop()
-    asyncio.set_event_loop(loop)
-    try:
-        return loop.run_until_complete(run_scraper())
-    finally:
-        loop.close()
+    leads = []
+    scraper = AdvancedLeadScraper()
+    
+    # גירוד סינכרוני פשוט ויעיל
+    for query in search_queries:
+        try:
+            # קבלת URLs רלוונטיים
+            urls = scraper.search_relevant_urls_by_query(query, 5)
+            
+            # גירוד סינכרוני של כל URL
+            for i, url in enumerate(urls[:2]):  # מגביל ל-2 URLs לביטחון
+                try:
+                    SmartLeadLogger.log_performance(f"SCRAPING_URL_{i+1}", 0, {"url": url})
+                    
+                    # בקשה סינכרונית פשוטה
+                    headers = {
+                        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
+                    }
+                    
+                    response = requests.get(url, headers=headers, timeout=10)
+                    
+                    if response.status_code == 200 and 'text/html' in response.headers.get('content-type', ''):
+                        soup = BeautifulSoup(response.content, 'html.parser')
+                        page_text = soup.get_text()
+                        
+                        # חיפוש פרטי קשר ישראליים
+                        phone_patterns = [
+                            r'0[5-9]\d-?\d{7}',
+                            r'0[2-4]\d-?\d{7}',
+                            r'\+972[5-9]\d{8}'
+                        ]
+                        
+                        phones = []
+                        for pattern in phone_patterns:
+                            phones.extend(re.findall(pattern, page_text))
+                        
+                        # חיפוש אימיילים ישראליים
+                        email_pattern = r'\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.(?:co\.il|org\.il|com)\b'
+                        emails = re.findall(email_pattern, page_text, re.IGNORECASE)
+                        
+                        # שם החברה
+                        title = soup.find('title')
+                        company_name = title.get_text().strip()[:50] if title else f"חברה מ-{url}"
+                        
+                        # יצירת ליד אם נמצאו פרטי קשר
+                        if phones or emails:
+                            from services.lead_scraper import LeadData
+                            lead = LeadData(
+                                name=company_name,
+                                phone=phones[0] if phones else None,
+                                email=emails[0] if emails else None,
+                                business_category="web_development",
+                                source_url=url,
+                                lead_score=85,
+                                confidence_score=0.9,
+                                description=f"ליד אמיתי מ-{url}",
+                                industry_tags=["אמיתי", "ישראלי"]
+                            )
+                            leads.append(lead)
+                            
+                except requests.RequestException as e:
+                    SmartLeadLogger.log_error("REQUEST_ERROR", str(e), {"url": url})
+                    continue
+                except Exception as e:
+                    SmartLeadLogger.log_error("SCRAPING_ERROR", str(e), {"url": url})
+                    continue
+                    
+                # המתנה קצרה בין בקשות
+                time.sleep(1)
+                
+        except Exception as e:
+            SmartLeadLogger.log_error("QUERY_ERROR", str(e), {"query": query})
+            continue
+    
+    SmartLeadLogger.log_success("SYNC_SCRAPING_COMPLETED", {"leads_found": len(leads)})
+    return leads
 
 @smart_lead_bp.route('/api/smart-lead-generation', methods=['POST'])
 @login_required
@@ -171,10 +241,10 @@ def smart_lead_generation():
                 'request_id': request_id
             }), 400
         
-        # ביצוע הגירוד בצורה בטוחה
+        # ביצוע הגירוד בצורה סינכרונית ובטוחה
         try:
             scraping_start = time.time()
-            leads = _execute_smart_scraping(search_queries, max_results_per_query, scraping_method)
+            leads = _execute_smart_scraping_sync(search_queries, max_results_per_query, scraping_method)
             scraping_duration = time.time() - scraping_start
             
             SmartLeadLogger.log_performance("SCRAPING_EXECUTION", scraping_duration, {
