@@ -971,6 +971,116 @@
             this.disabled = false;
         });
     });
+
+    // Load campaigns when "Add to Campaign" modal is shown
+    document.getElementById('addToCompaignModal').addEventListener('show.bs.modal', function() {
+        const campaignsContainer = document.querySelector('#addToCompaignModal .list-group');
+        
+        // Show loading state
+        campaignsContainer.innerHTML = `
+            <button type="button" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center bg-dark">
+                <div>
+                    <strong>טוען קמפיינים...</strong>
+                </div>
+                <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+            </button>
+        `;
+        
+        // Fetch campaigns
+        fetch('/api/campaigns')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success && data.campaigns && data.campaigns.length > 0) {
+                let campaignsHtml = '';
+                data.campaigns.forEach(campaign => {
+                    const typeClass = campaign.type === 'real_estate' ? 'badge-real-estate' : 
+                                    campaign.type === 'web_development' ? 'badge-web-dev' : 
+                                    campaign.type === 'education' ? 'badge-education' : 'badge-secondary';
+                    
+                    campaignsHtml += `
+                        <button type="button" class="list-group-item list-group-item-action bg-dark campaign-item" data-campaign-id="${campaign.id}">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <strong>${campaign.name}</strong>
+                                    <br>
+                                    <small class="text-muted">${campaign.description || 'אין תיאור'}</small>
+                                    <br>
+                                    <span class="badge ${typeClass}">${campaign.type}</span>
+                                    <span class="badge bg-info ms-1">${campaign.recipients_count} נמענים</span>
+                                </div>
+                                <i class="bi bi-arrow-left"></i>
+                            </div>
+                        </button>
+                    `;
+                });
+                campaignsContainer.innerHTML = campaignsHtml;
+            } else {
+                campaignsContainer.innerHTML = `
+                    <div class="list-group-item bg-dark text-center">
+                        <p class="text-muted mb-0">אין קמפיינים פעילים</p>
+                    </div>
+                `;
+            }
+        })
+        .catch(error => {
+            console.error('Error loading campaigns:', error);
+            campaignsContainer.innerHTML = `
+                <div class="list-group-item bg-danger text-center">
+                    <p class="mb-0">שגיאה בטעינת קמפיינים</p>
+                </div>
+            `;
+        });
+    });
+
+    // Handle campaign selection
+    document.addEventListener('click', function(e) {
+        if (e.target.closest('.campaign-item')) {
+            const campaignItem = e.target.closest('.campaign-item');
+            const campaignId = campaignItem.dataset.campaignId;
+            const campaignName = campaignItem.querySelector('strong').textContent;
+            
+            if (confirm(`האם אתה בטוח שברצונך להוסיף את הליד לקמפיין "${campaignName}"?`)) {
+                // Show loading state
+                campaignItem.innerHTML = `
+                    <div class="d-flex justify-content-center">
+                        <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                        <span class="ms-2">מוסיף לקמפיין...</span>
+                    </div>
+                `;
+                
+                // Add lead to campaign
+                fetch(`/api/leads/{{ lead.id }}/add-to-campaign`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: JSON.stringify({ campaign_id: parseInt(campaignId) })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        alert(data.message);
+                        // Close modal
+                        const modal = bootstrap.Modal.getInstance(document.getElementById('addToCompaignModal'));
+                        modal.hide();
+                        // Reload page to show updated information
+                        location.reload();
+                    } else {
+                        alert('שגיאה: ' + data.error);
+                        // Reload campaigns list
+                        document.getElementById('addToCompaignModal').dispatchEvent(new Event('show.bs.modal'));
+                    }
+                })
+                .catch(error => {
+                    console.error('Error adding lead to campaign:', error);
+                    alert('שגיאה בהוספת הליד לקמפיין');
+                    // Reload campaigns list
+                    document.getElementById('addToCompaignModal').dispatchEvent(new Event('show.bs.modal'));
+                });
+            }
+        }
+    });
 </script>
 
 <style>

@@ -5154,3 +5154,88 @@ https://sms4bizz.top/quote/{quote.quote_number}/reject
                 'error': str(e),
                 'messages': []
             }), 500
+
+    # API endpoint for campaigns (for dropdowns)
+    @app.route('/api/campaigns')
+    @login_required
+    def api_campaigns():
+        """Get campaigns list for dropdowns"""
+        try:
+            campaigns = Campaign.query.filter_by(status='active').order_by(Campaign.name).all()
+            campaigns_data = []
+            for campaign in campaigns:
+                campaigns_data.append({
+                    'id': campaign.id,
+                    'name': campaign.name,
+                    'description': campaign.description,
+                    'type': campaign.campaign_type,
+                    'recipients_count': len(campaign.recipients) if hasattr(campaign, 'recipients') else 0
+                })
+            
+            return jsonify({
+                'success': True,
+                'campaigns': campaigns_data
+            })
+        except Exception as e:
+            logger.error(f"Error loading campaigns API: {str(e)}")
+            return jsonify({
+                'success': False,
+                'error': 'שגיאה בטעינת הקמפיינים'
+            }), 500
+
+    # API endpoint for adding lead to campaign
+    @app.route('/api/leads/<int:lead_id>/add-to-campaign', methods=['POST'])
+    @login_required
+    def api_add_lead_to_campaign(lead_id):
+        """Add lead to campaign"""
+        try:
+            data = request.get_json()
+            campaign_id = data.get('campaign_id')
+            
+            if not campaign_id:
+                return jsonify({
+                    'success': False,
+                    'error': 'קמפיין לא נבחר'
+                }), 400
+            
+            lead = Lead.query.get_or_404(lead_id)
+            campaign = Campaign.query.get_or_404(campaign_id)
+            
+            # Check if lead is already in this campaign
+            existing_recipient = CampaignRecipient.query.filter_by(
+                campaign_id=campaign_id,
+                phone_number_id=lead.phone_number_id
+            ).first()
+            
+            if existing_recipient:
+                return jsonify({
+                    'success': False,
+                    'error': 'הליד כבר קיים בקמפיין זה'
+                }), 400
+            
+            # Add lead to campaign
+            recipient = CampaignRecipient(
+                campaign_id=campaign_id,
+                phone_number_id=lead.phone_number_id,
+                lead_id=lead.id,
+                status='pending',
+                current_sequence=0
+            )
+            
+            db.session.add(recipient)
+            db.session.commit()
+            
+            logger.info(f"Added lead {lead_id} to campaign {campaign_id}")
+            
+            return jsonify({
+                'success': True,
+                'message': f'הליד נוסף לקמפיין "{campaign.name}" בהצלחה'
+            })
+            
+        except Exception as e:
+            logger.error(f"Error adding lead to campaign: {str(e)}")
+            db.session.rollback()
+            return jsonify({
+                'success': False,
+                'error': 'שגיאה בהוספת הליד לקמפיין'
+            }), 500
