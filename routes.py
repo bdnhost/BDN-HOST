@@ -4168,36 +4168,51 @@ https://sms4bizz.top/quote/{quote.quote_number}/reject
             existing_brand = Brand.query.filter_by(code=code).first()
             if existing_brand:
                 if overwrite_existing:
-                    # Update existing brand
-                    existing_brand.name = brand.name
-                    existing_brand.description = brand.description
-                    existing_brand.industry = brand.industry
-                    existing_brand.target_audience = brand.target_audience
-                    existing_brand.brand_personality = brand.brand_personality
-                    existing_brand.tone_of_voice = brand.tone_of_voice
-                    existing_brand.keywords = brand.keywords
-                    existing_brand.content_guidelines = brand.content_guidelines
-                    existing_brand.visual_style = brand.visual_style
-                    existing_brand.social_media_strategy = brand.social_media_strategy
-                    existing_brand.competitor_analysis = brand.competitor_analysis
-                    existing_brand.content_templates = brand.content_templates
-                    existing_brand.brand_values = brand.brand_values
-                    existing_brand.mission = brand.mission
-                    existing_brand.vision = brand.vision
-                    existing_brand.sample_content = brand.sample_content
-                    existing_brand.primary_color = brand.primary_color
-                    existing_brand.secondary_color = brand.secondary_color
-                    existing_brand.logo_url = brand.logo_url
-                    existing_brand.font_family = brand.font_family
-                    existing_brand.image_style = brand.image_style
+                    # Create brand from JSON first to get all the data
+                    temp_brand = Brand.import_from_json(brand_data)
+                    if not temp_brand:
+                        return jsonify({'success': False, 'error': 'Failed to parse brand data for update.'}), 400
+                    
+                    # Update existing brand with data from temp_brand
+                    existing_brand.name = brand_data.get('name', existing_brand.name)
+                    existing_brand.description = brand_data.get('description', existing_brand.description)
+                    existing_brand.industry = brand_data.get('industry', existing_brand.industry)
+                    existing_brand.target_audience = brand_data.get('target_audience', existing_brand.target_audience)
+                    existing_brand.brand_personality = brand_data.get('brand_personality', existing_brand.brand_personality)
+                    existing_brand.tone_of_voice = brand_data.get('tone_of_voice', existing_brand.tone_of_voice)
+                    existing_brand.mission = brand_data.get('mission', existing_brand.mission)
+                    existing_brand.vision = brand_data.get('vision', existing_brand.vision)
+                    existing_brand.primary_color = brand_data.get('primary_color', existing_brand.primary_color)
+                    existing_brand.secondary_color = brand_data.get('secondary_color', existing_brand.secondary_color)
+                    existing_brand.logo_url = brand_data.get('logo_url', existing_brand.logo_url)
+                    existing_brand.slogan = brand_data.get('slogan', existing_brand.slogan)
+                    existing_brand.contact_phone = brand_data.get('contact_phone', existing_brand.contact_phone)
+                    existing_brand.contact_email = brand_data.get('contact_email', existing_brand.contact_email)
+                    existing_brand.website_url = brand_data.get('website_url', existing_brand.website_url)
+                    existing_brand.address_line1 = brand_data.get('address_line1', existing_brand.address_line1)
+                    existing_brand.city = brand_data.get('city', existing_brand.city)
+                    existing_brand.payment_terms = brand_data.get('payment_terms', existing_brand.payment_terms)
+                    existing_brand.quote_validity_days = brand_data.get('quote_validity_days', existing_brand.quote_validity_days)
+                    
+                    # Handle JSON array fields
+                    if 'keywords' in brand_data:
+                        existing_brand.keywords = brand_data['keywords']
+                    if 'brand_values' in brand_data:
+                        existing_brand.brand_values = brand_data['brand_values']
+                    if 'specialties' in brand_data:
+                        existing_brand.specialties = brand_data['specialties']
                     
                     # Update AI fields safely
-                    try:
-                        existing_brand.ai_description = brand.ai_description
-                        existing_brand.ai_instructions = brand.ai_instructions
-                        existing_brand.ai_context = brand.ai_context
-                    except Exception as e:
-                        logging.warning(f"Could not update AI fields: {str(e)}")
+                    if 'ai_description' in brand_data:
+                        existing_brand.ai_description = brand_data['ai_description']
+                    if 'ai_instructions' in brand_data:
+                        existing_brand.ai_instructions = brand_data['ai_instructions']
+                    
+                    existing_brand.updated_at = datetime.utcnow()
+                    
+                    # Delete the temp_brand since we don't need it in the database
+                    if temp_brand.id:
+                        db.session.delete(temp_brand)
                     
                     db.session.commit()
                     return jsonify({'success': True, 'message': 'Brand updated successfully', 'brand_id': existing_brand.id})
@@ -4214,7 +4229,7 @@ https://sms4bizz.top/quote/{quote.quote_number}/reject
         except Exception as e:
             logger.error(f"Error importing brand: {str(e)}")
             db.session.rollback()
-            return jsonify({'success': False, 'error': str(e)}), 500
+            return jsonify({'success': False, 'error': f'Failed to import brand: {str(e)}'}), 500
 
 
 
