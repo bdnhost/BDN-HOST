@@ -68,13 +68,22 @@ Preferred communication style: Simple, everyday language.
 - **Provider Status Management**: Visual status indicators, enable/disable controls, and API key configuration modals
 - **Fixed API Key Integration**: Resolved modal functionality and API endpoint routing for secure key storage
 
+### Custom Model Support Enhancement (August 10, 2025)
+- **Custom Model Input Feature**: Added ability for users to specify custom OpenRouter models not in predefined list
+- **Dynamic Model Testing**: Users can now test any OpenRouter model by entering its full model ID (e.g., anthropic/claude-3-opus-20240229)
+- **Enhanced Model Selection Interface**: Added "מודל מותאם אישית" option with dedicated input field for custom model IDs
+- **Intelligent Model Validation**: System automatically creates ModelConfig objects for custom models and validates against OpenRouter API
+- **Real-time Custom Model Testing**: Custom models are tested with proper error handling and clear success/failure feedback
+- **Extended Model Coverage**: Beyond 18 predefined models, users can now access any model available on OpenRouter platform
+- **Model Type Detection**: System differentiates between catalog models and custom models with appropriate handling
+
 ### OpenRouter as Default AI Provider (August 10, 2025)
 - **OpenRouter Set as Default**: Configured OpenRouter as the primary AI provider across the entire system
 - **Provider Priority Updated**: Changed fallback order - OpenRouter (priority 0) over DeepSeek (priority 1)  
 - **Configuration Updates**: Updated config.py DEFAULT_AI_PROVIDER to "openrouter"
 - **Model Selection Priority**: Claude 3.5 Sonnet is now the default model for all AI operations
 - **Enhanced System Integration**: All message analysis and response generation defaults to OpenRouter
-- **Complete Model Catalog**: 18 premium models accessible: Claude 3.5 Sonnet (מומלץ), GPT-4o, Gemini Pro 1.5, Llama 3.1 405B/70B/8B, Mistral Large, Perplexity Sonar, Qwen 2.5 72B
+- **Complete Model Catalog**: 18+ premium models accessible: Claude 3.5 Sonnet (מומלץ), GPT-4o, Gemini Pro 1.5, Llama 3.1 405B/70B/8B, Mistral Large, Perplexity Sonar, Qwen 2.5 72B + Custom models
 - **Provider Cards Enhancement**: Individual configuration cards with advanced parameter control
 - **Real-time Configuration**: Immediate updates, proper API routing, comprehensive error handling
 

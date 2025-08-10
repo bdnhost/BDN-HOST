@@ -278,6 +278,7 @@ def register_ai_management_routes(app):
             data = request.get_json()
             model_id = data.get('model_id')
             test_message = data.get('message', 'שלום, זה הודעת בדיקה')
+            is_custom = data.get('is_custom', False)
             
             if not model_id:
                 return jsonify({
@@ -285,31 +286,56 @@ def register_ai_management_routes(app):
                     'error': 'נדרש מזהה מודל'
                 }), 400
             
-            # מציאת המודל בקטלוג
             model_config = None
-            for provider_config in ai_provider_manager.providers.values():
-                for model in provider_config.available_models:
-                    if model.model_id == model_id:
-                        model_config = model
-                        break
-                if model_config:
-                    break
+            
+            if is_custom:
+                # יצירת מודל מותאם אישית עבור OpenRouter
+                from services.ai_provider_manager import ModelConfig, ProviderType, TaskType
+                model_config = ModelConfig(
+                    provider=ProviderType.OPENROUTER,
+                    model_id=model_id,
+                    display_name=f"מודל מותאם: {model_id}",
+                    max_tokens=4096,
+                    temperature=0.3,
+                    cost_per_1k_tokens=0.0,  # לא ידוע
+                    strengths=["Custom Model", "Unknown"],
+                    best_for_tasks=[TaskType.MESSAGE_ANALYSIS, TaskType.RESPONSE_GENERATION],
+                    is_available=True
+                )
+                
+                # בדיקה שיש מפתח API ל-OpenRouter
+                openrouter_config = ai_provider_manager.providers.get(ProviderType.OPENROUTER)
+                if not openrouter_config or not openrouter_config.api_key or openrouter_config.api_key.strip() == "":
+                    return jsonify({
+                        'success': False,
+                        'error': 'חסר מפתח API עבור OpenRouter. נדרש מפתח API כדי לבדוק מודל מותאם אישית.'
+                    }), 400
                     
-            if not model_config:
-                return jsonify({
-                    'success': False,
-                    'error': f'מודל {model_id} לא נמצא במערכת'
-                }), 404
+            else:
+                # מציאת המודל בקטלוג הקיים
+                for provider_config in ai_provider_manager.providers.values():
+                    for model in provider_config.available_models:
+                        if model.model_id == model_id:
+                            model_config = model
+                            break
+                    if model_config:
+                        break
+                        
+                if not model_config:
+                    return jsonify({
+                        'success': False,
+                        'error': f'מודל {model_id} לא נמצא במערכת. נסה לבחור "מודל מותאם אישית" אם זה מודל חדש.'
+                    }), 404
+                
+                # בדיקה שיש מפתח API לספק
+                provider_config = ai_provider_manager.providers.get(model_config.provider)
+                if not provider_config or not provider_config.api_key or provider_config.api_key.strip() == "":
+                    return jsonify({
+                        'success': False,
+                        'error': f'חסר מפתח API עבור ספק {model_config.provider.value}'
+                    }), 400
             
-            # בדיקה שיש מפתח API לספק
-            provider_config = ai_provider_manager.providers.get(model_config.provider)
-            if not provider_config or not provider_config.api_key or provider_config.api_key.strip() == "":
-                return jsonify({
-                    'success': False,
-                    'error': f'חסר מפתח API עבור ספק {model_config.provider.value}'
-                }), 400
-            
-            # בדיקת המודל הספציפי
+            # בדיקת המודל
             response = ai_provider_manager.call_ai_api(
                 prompt=test_message,
                 model_config=model_config,
@@ -317,12 +343,15 @@ def register_ai_management_routes(app):
             )
             
             if response:
+                response_message = "✅ מודל מותאם אישית" if is_custom else "✅ מודל מהקטלוג"
                 return jsonify({
                     'success': True,
                     'response': response.get('content', ''),
                     'model_used': response.get('model_used', model_id),
                     'provider': response.get('provider', model_config.provider.value),
-                    'response_time': f"{response.get('response_time', 0):.3f}s"
+                    'response_time': f"{response.get('response_time', 0):.3f}s",
+                    'is_custom': is_custom,
+                    'note': response_message
                 })
             else:
                 return jsonify({

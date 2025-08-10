@@ -400,7 +400,7 @@
                     <div class="col-md-6">
                         <div class="form-group">
                             <label for="test-model">בחר מודל:</label>
-                            <select class="form-control" id="test-model" name="model_id">
+                            <select class="form-control" id="test-model" name="model_id" onchange="toggleCustomModelInput()">
                                 <option value="">בחירה אוטומטית (Claude 3.5 Sonnet)</option>
                                 <optgroup label="OpenRouter Models">
                                     {% for model in models %}
@@ -410,6 +410,7 @@
                                             </option>
                                         {% endif %}
                                     {% endfor %}
+                                    <option value="custom" style="color: #007bff; font-weight: bold;">➕ מודל מותאם אישית</option>
                                 </optgroup>
                                 <optgroup label="DeepSeek Models">
                                     {% for model in models %}
@@ -421,7 +422,15 @@
                                     {% endfor %}
                                 </optgroup>
                             </select>
-                            <small class="form-text text-muted">בחר מודל ספציפי או השאר ריק לבחירה אוטומטית</small>
+                            <div id="custom-model-input" style="display: none; margin-top: 10px;">
+                                <label for="custom-model-id" class="form-label">מזהה מודל מותאם:</label>
+                                <input type="text" class="form-control" id="custom-model-id" placeholder="לדוגמה: anthropic/claude-3-opus-20240229, openai/gpt-4-turbo-preview">
+                                <small class="form-text text-muted">
+                                    הכנס את מזהה המודל המלא כפי שמופיע ב-OpenRouter.ai<br>
+                                    דוגמאות: anthropic/claude-3-opus-20240229, openai/gpt-4o, google/gemini-pro-1.5
+                                </small>
+                            </div>
+                            <small class="form-text text-muted">בחר מודל ספציפי, השאר ריק לבחירה אוטומטית, או בחר מודל מותאם</small>
                         </div>
                     </div>
                     <div class="col-md-6">
@@ -432,7 +441,15 @@
                                 <option value="response_generation">יצירת תגובה</option>
                                 <option value="sentiment_analysis">ניתוח רגשות</option>
                                 <option value="business_classification">סיווג עסקי</option>
+                                <option value="custom_test">בדיקה חופשית</option>
                             </select>
+                        </div>
+                        
+                        <!-- תיבת מידע למודלים מותאמים -->
+                        <div class="alert alert-info" style="font-size: 0.85em; padding: 10px;">
+                            <i class="fas fa-info-circle"></i>
+                            <strong>עצה:</strong> מודלים מותאמים מאפשרים לבדוק מודלים חדשים של OpenRouter שלא מופיעים ברשימה.<br>
+                            <small>דוגמאות פופולריות: anthropic/claude-3-opus-20240229, openai/gpt-4-turbo-2024-04-09, google/gemini-pro-1.5-latest</small>
                         </div>
                     </div>
                 </div>
@@ -645,8 +662,33 @@ function testProvider(providerName) {
     });
 }
 
-function testSelectedModel() {
+function toggleCustomModelInput() {
     const selectedModel = document.getElementById('test-model').value;
+    const customInput = document.getElementById('custom-model-input');
+    
+    if (selectedModel === 'custom') {
+        customInput.style.display = 'block';
+        document.getElementById('custom-model-id').focus();
+    } else {
+        customInput.style.display = 'none';
+        document.getElementById('custom-model-id').value = '';
+    }
+}
+
+function testSelectedModel() {
+    let selectedModel = document.getElementById('test-model').value;
+    
+    // בדיקה אם זה מודל מותאם אישית
+    if (selectedModel === 'custom') {
+        const customModelId = document.getElementById('custom-model-id').value.trim();
+        if (!customModelId) {
+            showErrorToast('יש להזין מזהה מודל מותאם אישית');
+            document.getElementById('custom-model-id').focus();
+            return;
+        }
+        selectedModel = customModelId;
+    }
+    
     if (!selectedModel) {
         showErrorToast('יש לבחור מודל לבדיקה');
         return;
@@ -654,7 +696,7 @@ function testSelectedModel() {
     
     const testMessage = document.getElementById('test-message').value || 'שלום, זה בדיקת מודל ספציפי';
     
-    showLoadingToast('בודק מודל נבחר...');
+    showLoadingToast(`בודק מודל ${selectedModel}...`);
     
     fetch('/api/ai/test-model', {
         method: 'POST',
@@ -663,7 +705,8 @@ function testSelectedModel() {
         },
         body: JSON.stringify({
             model_id: selectedModel,
-            message: testMessage
+            message: testMessage,
+            is_custom: document.getElementById('test-model').value === 'custom'
         })
     })
     .then(response => response.json())
@@ -672,7 +715,7 @@ function testSelectedModel() {
             showSuccessToast(`✅ מודל ${selectedModel} עובד תקין!`);
             displayTestResults(data);
         } else {
-            showErrorToast(`❌ שגיאה במודל: ${data.error}`);
+            showErrorToast(`❌ שגיאה במודל ${selectedModel}: ${data.error}`);
         }
     })
     .catch(error => {
