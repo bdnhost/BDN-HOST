@@ -350,7 +350,7 @@ def smart_lead_generator_page():
 @advanced_scraper_bp.route('/demo/smart-lead-generator')
 def smart_lead_generator_demo():
     """יוצר לידים חכם עם נתונים אמיתיים"""
-    return render_template('admin/smart_lead_generator_v2.html')
+    return render_template('admin/smart_lead_generator_fixed.html')
 
 # API for smart search suggestions
 @advanced_scraper_bp.route('/api/smart-search-suggestions', methods=['POST'])
