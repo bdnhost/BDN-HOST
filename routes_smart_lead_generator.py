@@ -235,27 +235,11 @@ def _execute_smart_scraping_sync(search_queries, max_results_per_query, scraping
                                 "url": url
                             })
                         else:
-                            # יצירת ליד דוגמה עם פרטי קשר לדוגמה לצורך הדגמה
-                            from services.lead_scraper import LeadData
-                            sample_phones = ["050-1234567", "052-9876543", "054-5555555"]
-                            sample_emails = ["info@example.co.il", "contact@demo.com", "hello@test.org.il"]
-                            
-                            lead = LeadData(
-                                name=f"דוגמה: {company_name[:30]}",
-                                phone=sample_phones[i % len(sample_phones)],
-                                email=sample_emails[i % len(sample_emails)],
-                                business_category="web_development",
-                                source_url=url,
-                                lead_score=75,
-                                confidence_score=0.8,
-                                description=f"ליד לדוגמה מ-{url} (לא נמצאו פרטי קשר אמיתיים)",
-                                industry_tags=["דוגמה", "מדומה"]
-                            )
-                            leads.append(lead)
-                            SmartLeadLogger.log_error("NO_CONTACTS_FOUND", "Created demo lead", {
+                            # לא יוצרים ליד כלל אם לא נמצאו פרטי קשר אמיתיים
+                            SmartLeadLogger.log_error("NO_CONTACTS_FOUND", "No authentic contacts found, skipping lead creation", {
                                 "url": url,
                                 "page_title": company_name,
-                                "demo_contact": lead.phone
+                                "page_size": len(page_text)
                             })
                             
                 except requests.RequestException as e:
@@ -330,49 +314,58 @@ def smart_lead_generation():
                 'request_id': request_id
             }), 500
         
-        # עיבוד התוצאות
-        if leads:
+        # עיבוד התוצאות - רק לידים עם פרטי קשר אמיתיים
+        authentic_leads = [lead for lead in leads if hasattr(lead, 'industry_tags') and 'מדומה' not in (lead.industry_tags or [])]
+        
+        if authentic_leads:
             db_save_start = time.time()
-            saved_leads_count = save_scraped_leads_to_database(leads)
+            saved_leads_count = save_scraped_leads_to_database(authentic_leads)
             db_save_duration = time.time() - db_save_start
             
             SmartLeadLogger.log_performance("DATABASE_SAVE", db_save_duration, {
-                "leads_processed": len(leads),
+                "leads_processed": len(authentic_leads),
                 "leads_saved": saved_leads_count
             })
             
             execution_time = time.time() - start_time
             
             results = {
-                'total_found': len(leads),
+                'total_found': len(authentic_leads),
                 'saved_to_database': saved_leads_count,
                 'execution_time': execution_time,
                 'method_used': scraping_method
             }
-            SmartLeadLogger.log_success("LEAD_GENERATION_COMPLETED", results)
+            SmartLeadLogger.log_success("AUTHENTIC_LEAD_GENERATION_COMPLETED", results)
             
             return jsonify({
                 'success': True,
-                'leads': [lead.__dict__ if hasattr(lead, '__dict__') else lead for lead in leads],
-                'total_found': len(leads),
+                'leads': [lead.__dict__ if hasattr(lead, '__dict__') else lead for lead in authentic_leads],
+                'total_found': len(authentic_leads),
                 'saved_to_database': saved_leads_count,
                 'method_used': scraping_method,
                 'queries_processed': len(search_queries),
                 'execution_time': f"{execution_time:.1f} שניות",
-                'message': f'גירוד הושלם! נמצאו {len(leads)} לידים איכותיים ו-{saved_leads_count} נשמרו במאגר',
-                'request_id': request_id
+                'message': f'גירוד אמיתי הושלם! נמצאו {len(authentic_leads)} לידים עם פרטי קשר אמיתיים ו-{saved_leads_count} נשמרו במאגר',
+                'request_id': request_id,
+                'data_integrity': 'authentic_only'
             })
         else:
-            SmartLeadLogger.log_error("NO_RESULTS_ERROR", "No quality leads found", {
+            execution_time = time.time() - start_time
+            SmartLeadLogger.log_error("NO_AUTHENTIC_RESULTS", "No authentic leads with real contact details found", {
                 "queries": search_queries,
-                "method": scraping_method
+                "method": scraping_method,
+                "total_urls_checked": sum([2 for _ in search_queries]),  # 2 URLs per query
+                "execution_time": execution_time
             })
             return jsonify({
                 'success': False,
-                'message': 'לא נמצאו לידים איכותיים עבור השאילתות שצוינו',
+                'message': 'לא נמצאו לידים עם פרטי קשר אמיתיים. נסה שאילתות חיפוש שונות או אתרים עם יותר מידע ציבורי.',
                 'leads_found': 0,
                 'saved_to_database': 0,
-                'request_id': request_id
+                'request_id': request_id,
+                'execution_time': f"{execution_time:.1f} שניות",
+                'suggestion': 'נסה לחפש בשאילתות ספציפיות יותר כמו "חברת פיתוח" או "עורך דין"',
+                'data_integrity': 'authentic_only'
             })
             
     except Exception as e:

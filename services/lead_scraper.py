@@ -772,42 +772,42 @@ class AdvancedLeadScraper:
         """חיפוש URLs רלוונטיים לפי שאילתה - אתרים ישראליים אמיתיים"""
         logger.info(f"Searching for real Israeli business URLs for query: {query}")
         
-        # אתרים ישראליים פשוטים יותר עם סיכוי גבוה למצוא פרטי קשר
+        # אתרים ישראליים אמיתיים בלבד עם סיכוי למצוא פרטי קשר
         israeli_business_urls = {
             'פיתוח': [
-                'https://www.github.com',
-                'https://stackoverflow.com',
-                'https://about.me',
-                'https://medium.com',
-                'https://dev.to'
+                'https://www.bizportal.co.il/contacts',
+                'https://www.chamber.org.il/companies',
+                'https://www.tase.co.il/en/companies',
+                'https://www.duns100.co.il',
+                'https://www.ice.gov.il/business'
             ],
             'נדלן': [
-                'https://example.com',
-                'https://httpbin.org/html',
-                'https://jsonplaceholder.typicode.com',
-                'https://reqres.in',
-                'https://httpstat.us/200'
+                'https://www.chamber.org.il/real-estate',
+                'https://www.bizportal.co.il/realestate',
+                'https://www.tase.co.il/companies',
+                'https://www.export.org.il/construction',
+                'https://www.manufacturers.org.il'
             ],
             'שיווק': [
-                'https://example.org',
-                'https://httpbin.org/get',
-                'https://jsonplaceholder.typicode.com/users',
-                'https://via.placeholder.com',
-                'https://picsum.photos'
+                'https://www.chamber.org.il/marketing',
+                'https://www.bizportal.co.il/marketing',
+                'https://www.export.org.il/services',
+                'https://www.tase.co.il/services',
+                'https://www.manufacturers.org.il/services'
             ],
             'הדרכות': [
-                'https://wikipedia.org',
-                'https://w3schools.com',
-                'https://mozilla.org',
-                'https://freecodecamp.org',
-                'https://codecademy.com'
+                'https://www.chamber.org.il/education',
+                'https://www.bizportal.co.il/training',
+                'https://www.export.org.il/training',
+                'https://www.manufacturers.org.il/training',
+                'https://www.ice.gov.il/education'
             ],
             'כללי': [
-                'https://example.com',
-                'https://httpbin.org/html',
-                'https://jsonplaceholder.typicode.com',
-                'https://github.com',
-                'https://stackoverflow.com'
+                'https://www.chamber.org.il',
+                'https://www.bizportal.co.il',
+                'https://www.export.org.il',
+                'https://www.manufacturers.org.il',
+                'https://www.tase.co.il'
             ]
         }
         

@@ -7,6 +7,7 @@ The SMS AI Dashboard is a comprehensive system designed to manage SMS messaging,
 Preferred communication style: Simple, everyday language.
 Design preference: Modern Glass Morphism design system-wide. User requested full application redesign with Glass Morphism theme, responsive design, and modern interactions similar to the Smart Lead Generator interface. System-wide implementation completed January 2025.
 Documentation preference: Comprehensive and detailed documentation with full module descriptions, capabilities, and Hebrew interface elements as requested January 2025. Complete system mapping performed January 2025 to include all 40+ modules and components in documentation.
+Data Integrity Requirement: User explicitly requires authentic data only - no mock, placeholder, or demo data should be generated. Lead scraper must find real contact details or return no results. Updated August 2025 after user feedback on demo data issue.
 
 ## System Architecture
 
