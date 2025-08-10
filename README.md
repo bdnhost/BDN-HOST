@@ -43,6 +43,16 @@ SMS AI Dashboard היא מערכת מתקדמת וחכמה לניהול הודע
 - **מעקב אינטראקציות**: כל נקודות המגע
 - **ניהול unsubscribe**: מערכת אוטומטית לביטול רישום
 
+### 🌐 **דפי נחיתה (Landing Pages)**
+- **יצירה דינמית**: בניית דפי נחיתה מותאמים אישית לכל מותג
+- **ייבוא HTML**: יכולת ייבוא קוד HTML קיים והתאמתו למערכת
+- **תבניות חכמות**: ספרית תבניות מוכנות לשימוש
+- **אנליטיקס מתקדם**: מעקב צפיות, המרות ואינטראקציות
+- **טפסי לידים**: טפסים מותאמים אישית לכל קטגוריה עסקית
+- **SEO אופטימיזציה**: מטא תגים, תיאורים והגדרות SEO
+- **עיצוב רספונסיבי**: התאמה אוטומטית לכל המכשירים
+- **חיבור למערכת CRM**: יצירת לידים אוטומטית מטפסים
+
 ### 🏢 **קטגוריות עסקיות**
 1. **פיתוח אתרים (BDNHOST)**
    - שירותי פיתוח web
@@ -110,11 +120,27 @@ SMS AI Dashboard היא מערכת מתקדמת וחכמה לניהול הודע
 - **נגישות**: תמיכה בכל הדפדפנים
 - **CSS מתקדם**: משתני CSS ו-breakpoints
 
-### 🔄 **אינטגרציות**
-- **Google Sheets**: ייבוא וייצוא נתונים
-- **N8N**: אוטומציה מתקדמת של workflows
-- **Webhooks**: חיבור למערכות חיצוניות
-- **APIs**: תמיכה ב-REST APIs מרובים
+### 🔄 **אינטגרציות מתקדמות**
+- **Google Sheets**: ייבוא וייצוא נתונים, סנכרון אוטומטי
+- **N8N Automation**: 
+  - workflows אוטומטיים מתקדמים
+  - עיבוד הודעות אוטומטי
+  - אינטגרציה עם מערכות חיצוניות
+  - API endpoints מובנים
+- **Webhooks מרובים**:
+  - SMS4FREE webhook handler
+  - Standalone webhook server 
+  - Emergency webhook backup
+  - Webhook forwarder system
+- **APIs חיצוניים**: תמיכה ב-REST APIs מרובים
+- **Spreadsheet Integration**: חיבור מלא למערכות גיליונות אלקטרוניים
+
+### 🏭 **מערכות webhook מתקדמות**
+- **Standalone Webhook Server**: שרת webhook עצמאי ויציב
+- **Emergency Webhook**: מערכת גיבוי לחירום
+- **Webhook Forwarder**: העברת webhooks למערכת הראשית
+- **Webhook Supervisor**: מעקב ואיתחול אוטומטי
+- **Robust Webhook System**: מערכת webhook עמידה ואמינה
 
 ### 📈 **אנליטיקס ודוחות**
 - **דוחות בזמן אמת**: נתונים עדכניים
@@ -122,12 +148,52 @@ SMS AI Dashboard היא מערכת מתקדמת וחכמה לניהול הודע
 - **ROI tracking**: מעקב תשואה על השקעה
 - **תחזיות**: ניבוי מגמות עתידיות
 
+### 🔧 **מודולים טכניים מתקדמים**
+
+#### **ניהול הזמנות (Orders Module)**
+- **מחזור חיים מלא**: מהצעת מחיר ועד למשלוח
+- **workflow אישורים**: תהליך אישור מובנה
+- **ניהול סטטוס**: מעקב מלא אחר כל שלב
+- **התראות SMS**: עדכונים אוטומטיים ללקוח
+- **רשימת משימות**: ניהול פעולות בזמן אמת
+
+#### **מערכת חשבוניות (Invoices)**
+- **גנרציה אוטומטית**: יצירת חשבוניות מהזמנות
+- **תבניות מותאמות**: עיצוב חשבוניות לכל מותג
+- **מעקב תשלומים**: ניהול סטטוס תשלום
+- **תזכורות אוטומטיות**: שליחת תזכורות ב-SMS
+- **ארכיון דיגיטלי**: שמירה וניהול חשבוניות
+
+#### **מערכת פגישות (Appointments)**
+- **יומן מתקדם**: ניהול פגישות ואירועים
+- **שיתוף ציבורי**: קישור לקביעת פגישות
+- **התראות זמן אמת**: תזכורות אוטומטיות
+- **סנכרון לוח שנה**: אינטגרציה עם לוחות שנה חיצוניים
+- **ניהול זמינות**: קביעת שעות פנויות
+
+#### **ניהול מותגים (Brand Management)**
+- **פרופילי מותג**: מידע מפורט לכל מותג
+- **הגדרות עיצוב**: צבעים, לוגו, ונושא גרפי
+- **תבניות מותאמות**: הודעות וחומרים שיווקיים
+- **דפי נחיתה**: יצירה אוטומטית של דפי נחיתה
+- **אנליטיקס למותג**: ביצועים לכל מותג בנפרד
+
+### 🧪 **כלי בדיקה ופיתוח**
+- **System Test Dashboard**: לוח בקרה לבדיקות מערכת
+- **User Journey Testing**: בדיקת מסלולי משתמש
+- **Health Check System**: בדיקת תקינות המערכת
+- **Status Toggle Routes**: החלפת סטטוסים בזמן אמת
+- **Advanced Scraper Testing**: בדיקת מערכות גירוד
+
 ### 🛡️ **אבטחה ויציבות**
-- **authentication**: Flask-Login וAPIאמת מפתחות
+- **API Key Management**: ניהול מפתחות API מתקדם
+- **Authentication**: Flask-Login ואימות מפתחות API
+- **Session Management**: ניהול הפעלות משתמש
 - **הצפנה**: הגנה על נתונים רגישים
 - **backup אוטומטי**: גיבוי נתונים סדיר
 - **error handling**: טיפול מתקדם בשגיאות
-- **logging**: מערכת לוגים מקיפה
+- **logging מקיף**: מערכת לוגים מפורטת לכל מודול
+- **Health Monitoring**: ניטור בריאות המערכת בזמן אמת
 
 ## 🏗️ **ארכיטקטורה טכנית**
 
@@ -217,32 +283,168 @@ gunicorn --bind 0.0.0.0:5000 main:app
 python simple_working_bot.py
 ```
 
-## 📁 **מבנה הפרויקט**
+## 📁 **מבנה הפרויקט המפורט**
 
+### **קבצי ליבה**
 ```
 ├── main.py                    # נקודת כניסה ראשית
 ├── app.py                     # הגדרות Flask ו-database
-├── models.py                  # מודלי נתונים
-├── routes/                    # נתיבי API
-│   ├── routes.py             # נתיבים בסיסיים
-│   ├── routes_ai_management.py
-│   ├── routes_price_quotes.py
-│   ├── routes_telegram_settings.py
-│   └── ...
-├── services/                  # שירותים עסקיים
-│   ├── ai_provider_manager.py
-│   ├── enhanced_llm_service.py
-│   └── notification_service.py
-├── templates/                 # תבניות HTML
-│   ├── admin/
-│   ├── campaigns/
-│   └── ...
-├── static/                    # קבצים סטטיים
-│   ├── css/
-│   ├── js/
-│   └── images/
-├── simple_working_bot.py      # בוט טלגרם יציב
-└── scripts/                   # סקריפטים עזר
+├── models.py                  # מודלי נתונים ראשיים
+├── models_landing_pages.py   # מודלי דפי נחיתה
+├── forms.py                   # טפסי Flask-WTF
+├── config.py                  # הגדרות מערכת
+```
+
+### **Routes (נתיבים)**
+```
+├── routes.py                        # נתיבים בסיסיים
+├── routes_ai_management.py         # ניהול ספקי AI
+├── routes_price_quotes.py          # הצעות מחיר
+├── routes_orders.py                # ניהול הזמנות
+├── routes_invoices.py              # מערכת חשבוניות
+├── routes_landing_pages.py         # דפי נחיתה
+├── routes_telegram_settings.py     # הגדרות בוט טלגרם
+├── routes_notifications.py         # התראות בזמן אמת
+├── routes_advanced_scraper.py      # גירוד מתקדם
+├── routes_autonomous_content.py    # תוכן אוטונומי
+├── routes_sms_status.py            # סטטוס SMS
+├── routes_system_test.py           # בדיקות מערכת
+├── routes_user_journey.py          # מסלולי משתמש
+├── routes_toggle_status.py         # החלפת סטטוסים
+├── routes_n8n_integration.py       # אינטגרציית N8N
+├── routes_product_catalog.py       # קטלוג מוצרים
+├── integration_routes.py           # אינטגרציות חיצוניות
+├── integration_routes_landing.py   # אינטגרציות דפי נחיתה
+└── spreadsheet_routes.py           # אינטגרציית גיליונות
+```
+
+### **Services (שירותים)**
+```
+services/
+├── ai_provider_manager.py           # ניהול ספקי AI
+├── enhanced_llm_service.py          # שירות LLM מתקדם
+├── notification_service.py          # שירות התראות
+├── landing_page_service.py          # שירות דפי נחיתה
+├── html_import_service.py           # ייבוא HTML
+├── price_quote_service.py           # שירות הצעות מחיר
+├── order_service.py                 # שירות הזמנות
+├── invoice_service.py               # שירות חשבוניות
+├── campaign_service.py              # שירות קמפיינים
+├── customer_service.py              # שירות לקוחות
+├── lead_service.py                  # שירות לידים
+├── lead_scraper.py                  # גירוד לידים
+├── smart_lead_executor.py           # ביצוע גירוד חכם
+├── sms_service.py                   # שירות SMS
+├── sms_auto_response.py             # תגובות אוטומטיות
+├── twilio_service.py                # שירות Twilio
+├── brand_service.py                 # שירות מותגים
+├── product_service.py               # שירות מוצרים
+├── appointment_service.py           # שירות פגישות
+├── analytics_service.py             # שירות אנליטיקס
+├── template_service.py              # שירות תבניות
+├── unsubscribe_handler.py           # ביטול רישום
+├── webhook_service.py               # שירות webhooks
+├── integration_service.py           # שירות אינטגרציות
+├── session_middleware.py            # מערכת הפעלות
+├── api_key_service.py               # ניהול מפתחות API
+├── datetime_service.py              # שירות זמנים
+├── timezone_service.py              # שירות אזורי זמן
+├── log_service.py                   # שירות לוגים
+├── import_service.py                # שירות ייבוא
+├── lead_import_service.py           # ייבוא לידים
+├── drive_service.py                 # שירות Google Drive
+├── spreadsheet_integration.py      # אינטגרציית גיליונות
+├── intelligent_search_generator.py # גנרטור חיפוש חכם
+├── autonomous_content_generator.py # גנרטור תוכן אוטונומי
+├── enhanced_response_optimizer.py  # אופטימיזציית תגובות
+├── ticket_service.py               # שירות כרטיסי תמיכה
+└── llm_service.py                   # שירות LLM בסיסי
+```
+
+### **Webhook Systems**
+```
+├── sms_webhook_server.py            # שרת webhook SMS
+├── standalone_webhook.py            # webhook עצמאי
+├── webhook_api.py                   # API webhook
+├── webhook_forwarder.py             # העברת webhooks
+├── webhook_supervisor.py            # פיקוח על webhooks
+├── webhook_server_robust.py         # שרת webhook עמיד
+├── direct_webhook_solution.py       # פתרון webhook ישיר
+├── sms4free_webhook.py              # webhook SMS4FREE
+├── emergency_webhook.py             # webhook חירום
+├── sms_receiver.py                  # מקבל SMS
+└── enhanced_sms_bridge.py           # גשר SMS מתקדם
+```
+
+### **Telegram Bots**
+```
+├── simple_working_bot.py            # בוט יציב ופועל
+├── stable_telegram_bot.py           # בוט יציב מתקדם
+├── telegram_bot_final.py            # בוט סופי
+├── telegram_bot.py                  # בוט בסיסי
+├── telegram_bot_simple.py           # בוט פשוט
+├── telegram_bot_working.py          # בוט עובד
+├── telegram_bot_webhook.py          # בוט עם webhook
+├── telegram_bot_fixed.py            # בוט מתוקן
+└── telegram_bot_status.py           # סטטוס בוט
+```
+
+### **Templates & Static**
+```
+templates/
+├── admin/                           # תבניות ניהול
+├── landing_pages/                   # תבניות דפי נחיתה  
+├── campaigns/                       # תבניות קמפיינים
+├── orders/                          # תבניות הזמנות
+├── invoices/                        # תבניות חשבוניות
+├── products/                        # תבניות מוצרים
+├── partials/                        # רכיבים חוזרים
+├── errors/                          # דפי שגיאה
+└── examples/                        # דוגמאות
+
+static/
+├── css/                             # קבצי CSS
+├── js/                              # קבצי JavaScript
+├── images/                          # תמונות
+├── sounds/                          # קבצי אודיו
+└── templates/                       # תבניות סטטיות
+```
+
+### **Scripts & Tools**
+```
+scripts/
+├── db_tools.py                      # כלי מסד נתונים
+├── send_custom_sms.py               # שליחת SMS מותאם
+├── test_*.py                        # קבצי בדיקה שונים
+└── integration tests/               # בדיקות אינטגרציה
+
+tools/
+├── migrate_*.py                     # סקריפטים להעברה
+├── check_*.py                       # סקריפטי בדיקה
+├── fix_*.py                         # סקריפטי תיקון
+├── create_*.py                      # סקריפטי יצירה
+├── update_*.py                      # סקריפטי עדכון
+├── test_*.py                        # סקריפטי בדיקה
+└── demo_*.py                        # סקריפטי הדגמה
+```
+
+### **Logs & Data**
+```
+logs/
+├── app.log                          # לוגים כלליים
+├── standalone_webhook.log           # לוג webhook
+├── message_processor.log            # לוג עיבוד הודעות
+├── sms.log                          # לוג SMS
+├── webhook_*.log                    # לוגי webhook שונים
+└── bot_activity.log                 # פעילות בוט
+
+instance/
+├── sms_dashboard.db                 # מסד נתונים SQLite
+└── config files/                   # קבצי הגדרה
+
+migrations/
+├── versions/                        # גרסאות migration
+└── alembic files/                   # קבצי Alembic
 ```
 
 ## 🔧 **הגדרות מתקדמות**
@@ -265,10 +467,17 @@ python simple_working_bot.py
 
 ## 📊 **ניטור וביצועים**
 
-### לוגים
-- `logs/standalone_webhook.log` - webhooks
-- `logs/message_processor.log` - עיבוד הודעות
+### לוגים מפורטים
+- `logs/standalone_webhook.log` - פעילות webhooks
+- `logs/message_processor.log` - עיבוד הודעות נכנסות
+- `logs/sms.log` - פעילות SMS ושליחות
+- `logs/app.log` - לוגים כלליים של האפליקציה
+- `logs/webhook_api.log` - API של webhooks
+- `logs/webhook_forwarder.log` - העברת webhooks
+- `logs/sms4free_to_sheets.log` - סנכרון Google Sheets
 - `bot_activity.log` - פעילות בוט טלגרם
+- `telegram_bot_activity.log` - פעילות מפורטת של הבוט
+- מעקב PID files לכל התהליכים
 
 ### מדדי ביצועים
 - זמן תגובה ממוצע: < 1 שנייה
@@ -322,6 +531,60 @@ python check_db_columns.py
 3. הוסף tests
 4. עדכן documentation
 
+## 📋 **רשימת מודולים מלאה**
+
+### **מודולי ליבה (Core Modules)**
+1. ✅ Message Management - ניהול הודעות SMS
+2. ✅ Campaign Management - ניהול קמפיינים  
+3. ✅ Customer Relationship Management (CRM)
+4. ✅ Lead Management System
+5. ✅ AI Provider Management - ניהול ספקי AI
+6. ✅ Enhanced LLM Service - שירות AI מתקדם
+7. ✅ Notification System - מערכת התראות
+8. ✅ Authentication & Security - אבטחה ואימות
+
+### **מודולי עסק (Business Modules)**
+9. ✅ Landing Pages System - מערכת דפי נחיתה
+10. ✅ HTML Import Service - ייבוא HTML מתקדם
+11. ✅ Price Quote Management - ניהול הצעות מחיר
+12. ✅ Orders Management - ניהול הזמנות
+13. ✅ Invoice System - מערכת חשבוניות
+14. ✅ Product Catalog - קטלוג מוצרים
+15. ✅ Brand Management - ניהול מותגים
+16. ✅ Appointment System - מערכת פגישות
+
+### **מודולי אינטגרציה (Integration Modules)**
+17. ✅ Webhook System - מערכת webhooks מתקדמת
+18. ✅ SMS4FREE Integration - אינטגרציית SMS4FREE
+19. ✅ Twilio Integration - אינטגרציית Twilio  
+20. ✅ Google Sheets Integration - אינטגרציית גיליונות
+21. ✅ N8N Automation - אוטומציה מתקדמת
+22. ✅ Telegram Bot Integration - בוט טלגרם מלא
+
+### **מודולי AI ותוכן (AI & Content Modules)**
+23. ✅ Advanced Lead Scraping - גירוד לידים מתקדם
+24. ✅ Intelligent Search Generator - חיפוש חכם
+25. ✅ Autonomous Content Generator - יצירת תוכן אוטונומי
+26. ✅ SMS Auto Response - תגובות אוטומטיות
+27. ✅ Enhanced Response Optimizer - אופטימיזציית תגובות
+
+### **מודולי תמיכה (Support Modules)**
+28. ✅ System Testing Dashboard - לוח בקרה לבדיקות
+29. ✅ User Journey Testing - בדיקת מסלולי משתמש
+30. ✅ Health Check System - בדיקת בריאות מערכת
+31. ✅ Status Toggle System - החלפת סטטוסים
+32. ✅ Advanced Analytics - אנליטיקס מתקדם
+33. ✅ Log Management - ניהול לוגים
+34. ✅ Session Management - ניהול הפעלות
+
+### **כלי פיתוח ותחזוקה (Development Tools)**
+35. ✅ Database Migration Tools - כלי העברת מסד נתונים
+36. ✅ API Key Management - ניהול מפתחות API
+37. ✅ Template Service - שירות תבניות
+38. ✅ Import/Export Services - שירותי ייבוא/ייצוא
+39. ✅ Timezone Management - ניהול אזורי זמן
+40. ✅ Unsubscribe Handler - מערכת ביטול רישום
+
 ## 📅 **היסטוריית גרסאות**
 
 ### v2.5.0 (ינואר 2025)
@@ -329,16 +592,20 @@ python check_db_columns.py
 - ✅ מערכת Glass Morphism חדשה
 - ✅ שיפורי AI ומודלים מרובים
 - ✅ מערכת לידים מתקדמת
+- ✅ דפי נחיתה עם ייבוא HTML
+- ✅ מערכת webhook מרובת שכבות
 
 ### v2.4.0 (דצמבר 2024)
 - ✅ מערכת הצעות מחיר AI
 - ✅ קטלוג מוצרים מתקדם
 - ✅ תמיכה בתשלומים
+- ✅ מערכת הזמנות וחשבוניות
 
 ### v2.3.0 (נובמבר 2024)
 - ✅ web scraping מתקדם
 - ✅ אינטגרציית N8N
 - ✅ מערכת notifications
+- ✅ מערכת פגישות ולוח שנה
 
 ## 📞 **יצירת קשר**
 
