@@ -35,12 +35,18 @@ class TelegramBot:
     
     def send_message(self, chat_id, text, reply_markup=None):
         try:
-            data = {'chat_id': chat_id, 'text': text}
+            data = {'chat_id': chat_id, 'text': text, 'parse_mode': 'Markdown'}
             if reply_markup:
                 data['reply_markup'] = json.dumps(reply_markup)
             
             response = requests.post(f"{self.api_url}/sendMessage", json=data, timeout=10)
-            return response.status_code == 200
+            
+            if response.status_code == 200:
+                print(f"✅ Message sent to {chat_id}")
+                return True
+            else:
+                print(f"❌ Send failed: {response.status_code} - {response.text}")
+                return False
         except Exception as e:
             print(f"❌ Send error: {e}")
             return False
@@ -64,7 +70,12 @@ class TelegramBot:
         text = message.get('text', '')
         user = message.get('from', {})
         
-        print(f"📩 {user.get('username', 'Unknown')}: {text}")
+        username = user.get('username', user.get('first_name', 'Unknown'))
+        print(f"📩 {username}: {text}")
+        
+        # Log to file as well
+        with open('telegram_bot_activity.log', 'a', encoding='utf-8') as f:
+            f.write(f"{time.strftime('%H:%M:%S')} - {username}: {text}\n")
         
         if text == '/start':
             keyboard = {
