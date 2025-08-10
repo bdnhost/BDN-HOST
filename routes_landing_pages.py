@@ -561,22 +561,33 @@ def submit_landing_page_form(page_id):
                     db.session.add(phone_record)
                     db.session.flush()
             
-            # Create lead
-            lead = Lead(
-                phone_number_id=phone_record.id if phone_record else None,
-                name=name,
-                email=email,
-                business_category=page.brand.category if page.brand else 'general',
-                message_content=f"פנייה מדף נחיתה: {page.title}\n\n{message}",
-                source='landing_page',
-                status='new',
-                priority=1
-            )
-            
-            db.session.add(lead)
+            # Create lead only if we have a phone number
+            if phone_record:
+                # Get business category as string
+                business_cat = 'general'
+                if page.brand and hasattr(page.brand, 'category'):
+                    business_cat = str(page.brand.category) if page.brand.category else 'general'
+                
+                lead = Lead(
+                    phone_number_id=phone_record.id,
+                    name=name,
+                    email=email,
+                    business_category=business_cat,
+                    notes=f"פנייה מדף נחיתה: {page.title}\n\n{message}",
+                    source='landing_page',
+                    status='new',
+                    interest_level=1
+                )
+                
+                db.session.add(lead)
+                logger.info(f"Created lead for landing page submission: {name} ({email})")
+            else:
+                logger.warning(f"No phone number provided for lead creation: {name} ({email})")
             
         except Exception as lead_error:
             logger.warning(f"Could not create lead from landing page submission: {str(lead_error)}")
+            import traceback
+            logger.error(traceback.format_exc())
         
         # Commit all changes
         db.session.commit()

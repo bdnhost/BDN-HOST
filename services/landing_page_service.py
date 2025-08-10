@@ -447,32 +447,55 @@ class LandingPageService:
     def _create_or_update_lead(submission, landing_page):
         """Create or update lead from submission"""
         try:
+            from models import PhoneNumber
+            
             # Check if lead already exists
             lead = Lead.query.filter_by(email=submission.email).first()
+            
+            # Handle phone number
+            phone_record = None
+            if submission.phone:
+                phone_record = PhoneNumber.query.filter_by(number=submission.phone).first()
+                if not phone_record:
+                    phone_record = PhoneNumber(number=submission.phone)
+                    db.session.add(phone_record)
+                    db.session.flush()
             
             if lead:
                 # Update existing lead
                 lead.name = submission.name
-                if submission.phone:
-                    lead.phone_number = submission.phone
+                if phone_record:
+                    lead.phone_number_id = phone_record.id
                 lead.notes = f"Landing page submission: {submission.message}"
                 from services.timezone_service import get_current_local_time
                 lead.updated_at = get_current_local_time()
             else:
-                # Create new lead
-                lead = Lead(
-                    name=submission.name,
-                    email=submission.email,
-                    phone_number=submission.phone,
-                    business_category=landing_page.brand.name if landing_page.brand else 'general',
-                    notes=f"Landing page submission: {submission.message}",
-                    status='new',
-                    source='landing_page'
-                )
-                db.session.add(lead)
+                # Create new lead - only if we have a phone number
+                if phone_record:
+                    # Get business category as string
+                    business_cat = 'general'
+                    if landing_page.brand and hasattr(landing_page.brand, 'name'):
+                        business_cat = str(landing_page.brand.name) if landing_page.brand.name else 'general'
+                    
+                    lead = Lead(
+                        phone_number_id=phone_record.id,
+                        name=submission.name,
+                        email=submission.email,
+                        business_category=business_cat,
+                        notes=f"Landing page submission: {submission.message}",
+                        status='new',
+                        source='landing_page',
+                        interest_level=1
+                    )
+                    db.session.add(lead)
+                else:
+                    logger.warning(f"No phone number provided for lead creation from submission: {submission.email}")
+                    return None
             
             return lead
             
         except Exception as e:
             logger.error(f"Error creating/updating lead: {str(e)}")
+            import traceback
+            logger.error(traceback.format_exc())
             return None
