@@ -340,15 +340,26 @@ class StableTelegramBot:
         try:
             chat_id = callback['message']['chat']['id']
             data = callback['data']
+            callback_id = callback['id']
+            user = callback.get('from', {})
+            username = user.get('first_name', user.get('username', 'Unknown'))
             
-            # Answer callback query
+            self.log_activity(f"🔘 {username} clicked: {data}")
+            print(f"🔘 {username} clicked: {data}")
+            
+            # Answer callback query first
             try:
-                requests.post(f"{self.api_url}/answerCallbackQuery", 
-                             json={'callback_query_id': callback['id']}, timeout=5)
-            except:
-                pass
-            
-            self.log_activity(f"🔘 Callback: {data}")
+                answer_response = requests.post(f"{self.api_url}/answerCallbackQuery", 
+                                              json={
+                                                  'callback_query_id': callback_id,
+                                                  'text': f'מעבד {data}...'
+                                              }, timeout=5)
+                if answer_response.status_code == 200:
+                    self.log_activity(f"✅ Answered callback {callback_id}")
+                else:
+                    self.log_activity(f"❌ Failed to answer callback: {answer_response.status_code}")
+            except Exception as e:
+                self.log_activity(f"❌ Callback answer error: {str(e)}")
             
             if data == 'main_menu':
                 # Resend main menu
@@ -438,10 +449,23 @@ class StableTelegramBot:
                     'from': {}
                 }
                 self.handle_message(fake_message)
+            
+            else:
+                # Handle unknown callback
+                self.log_activity(f"❓ Unknown callback: {data}")
+                error_text = f"❓ פקודה לא מזוהה: {data}\n\nנסה שוב או השתמש ב-/start"
+                self.send_message(chat_id, error_text, self.get_main_menu())
                 
         except Exception as e:
             self.log_activity(f"❌ Callback error: {str(e)}")
             print(f"❌ Callback error: {str(e)}")
+            
+            # Send error message to user
+            try:
+                error_text = "❌ שגיאה בעיבוד הכפתור. נסה שוב או השתמש ב-/start"
+                self.send_message(chat_id, error_text)
+            except:
+                pass
     
     def get_updates(self):
         """Get updates from Telegram"""
@@ -475,10 +499,15 @@ class StableTelegramBot:
                 for update in updates:
                     self.offset = update['update_id'] + 1
                     
+                    print(f"🔄 Processing update {update['update_id']}: {list(update.keys())}")
+                    
                     if 'message' in update:
                         self.handle_message(update['message'])
                     elif 'callback_query' in update:
+                        print(f"🔘 Found callback query: {update['callback_query'].get('data', 'NO_DATA')}")
                         self.handle_callback(update['callback_query'])
+                    else:
+                        print(f"❓ Unknown update type: {list(update.keys())}")
                 
                 # Reset error count on successful iteration
                 error_count = 0
