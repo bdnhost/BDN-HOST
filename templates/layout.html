@@ -629,6 +629,83 @@
             visibility: visible !important;
             transform: translateX(-50%) translateY(-8px) !important;
         }
+
+        /* Navigation icons with labels styling */
+        .nav-icon-with-label {
+            color: rgba(255, 255, 255, 0.7) !important;
+            text-decoration: none !important;
+            padding: 8px 6px 4px 6px !important;
+            border-radius: 12px !important;
+            transition: all 0.3s ease !important;
+            position: relative !important;
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: center !important;
+            justify-content: center !important;
+            backdrop-filter: blur(10px) !important;
+            background: rgba(255, 255, 255, 0.1) !important;
+            margin: 0 3px !important;
+            min-width: 50px !important;
+            height: 56px !important;
+        }
+        
+        .nav-icon-with-label:hover {
+            color: rgba(255, 255, 255, 0.95) !important;
+            background: rgba(255, 255, 255, 0.2) !important;
+            transform: translateY(-2px) !important;
+            text-decoration: none !important;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15) !important;
+        }
+        
+        .nav-icon-with-label.active {
+            color: #4ECDC4 !important;
+            background: rgba(78, 205, 196, 0.2) !important;
+            box-shadow: 0 0 20px rgba(78, 205, 196, 0.3) !important;
+        }
+        
+        .nav-icon-with-label i {
+            font-size: 18px !important;
+            margin-bottom: 2px !important;
+        }
+
+        .nav-label {
+            font-size: 9px !important;
+            font-weight: 500 !important;
+            opacity: 0.8 !important;
+            text-align: center !important;
+            line-height: 1 !important;
+            white-space: nowrap !important;
+            max-width: 48px !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
+            margin-top: 1px !important;
+        }
+
+        .nav-icon-with-label:hover .nav-label {
+            opacity: 1 !important;
+        }
+
+        .nav-icon-with-label.active .nav-label {
+            opacity: 1 !important;
+            color: #4ECDC4 !important;
+        }
+
+        /* Responsive adjustments for labeled icons */
+        @media (max-width: 768px) {
+            .nav-icon-with-label {
+                min-width: 45px !important;
+                height: 52px !important;
+                margin: 0 2px !important;
+            }
+            
+            .nav-icon-with-label i {
+                font-size: 16px !important;
+            }
+            
+            .nav-label {
+                font-size: 8px !important;
+            }
+        }
     </style>
 
     <!-- Tooltip Enforcement Script -->
@@ -690,70 +767,88 @@
                     <i class="fas fa-robot"></i> SMS AI
                 </a>
                 
-                <!-- Navigation Icons -->
+                <!-- Navigation Icons with Labels -->
                 <div class="nav-icons">
-                    <a href="{{ url_for('index') }}" class="nav-icon {% if request.endpoint == 'index' %}active{% endif %}" data-tooltip="לוח בקרה">
+                    <a href="{{ url_for('index') }}" class="nav-icon-with-label {% if request.endpoint == 'index' %}active{% endif %}" data-tooltip="לוח בקרה">
                         <i class="fas fa-home"></i>
+                        <span class="nav-label">בקרה</span>
                     </a>
-                    <a href="{{ url_for('messages') }}" class="nav-icon {% if request.endpoint == 'messages' %}active{% endif %}" data-tooltip="הודעות SMS">
+                    <a href="{{ url_for('messages') }}" class="nav-icon-with-label {% if request.endpoint == 'messages' %}active{% endif %}" data-tooltip="הודעות SMS">
                         <i class="fas fa-comments"></i>
+                        <span class="nav-label">הודעות</span>
                         {% if unread_messages and unread_messages > 0 %}
                             <span class="notification-badge">{{ unread_messages }}</span>
                         {% endif %}
                     </a>
-                    <a href="{{ url_for('leads_page') }}" class="nav-icon {% if request.endpoint == 'leads_page' %}active{% endif %}" data-tooltip="לידים">
+                    <a href="{{ url_for('leads_page') }}" class="nav-icon-with-label {% if request.endpoint == 'leads_page' %}active{% endif %}" data-tooltip="לידים">
                         <i class="fas fa-user"></i>
+                        <span class="nav-label">לידים</span>
                     </a>
-                    <a href="{{ url_for('customers_page') }}" class="nav-icon {% if request.endpoint == 'customers_page' %}active{% endif %}" data-tooltip="לקוחות">
+                    <a href="{{ url_for('customers_page') }}" class="nav-icon-with-label {% if request.endpoint == 'customers_page' %}active{% endif %}" data-tooltip="לקוחות">
                         <i class="fas fa-users"></i>
+                        <span class="nav-label">לקוחות</span>
                     </a>
-                    <a href="/demo/smart-lead-generator" class="nav-icon" data-tooltip="יוצר לידים חכם">
+                    <a href="/demo/smart-lead-generator" class="nav-icon-with-label" data-tooltip="יוצר לידים חכם">
                         <i class="fas fa-magic"></i>
+                        <span class="nav-label">יצירה</span>
                     </a>
                     
                     <!-- קבוצת מכירות -->
-                    <a href="{{ url_for('quotes_page') }}" class="nav-icon {% if request.endpoint == 'quotes_page' %}active{% endif %}" data-tooltip="הצעות מחיר">
+                    <a href="{{ url_for('quotes_page') }}" class="nav-icon-with-label {% if request.endpoint == 'quotes_page' %}active{% endif %}" data-tooltip="הצעות מחיר">
                         <i class="fas fa-file-text"></i>
+                        <span class="nav-label">הצעות</span>
                     </a>
-                    <a href="{{ url_for('orders_page') }}" class="nav-icon {% if request.endpoint == 'orders_page' %}active{% endif %}" data-tooltip="הזמנות">
+                    <a href="{{ url_for('orders_page') }}" class="nav-icon-with-label {% if request.endpoint == 'orders_page' %}active{% endif %}" data-tooltip="הזמנות">
                         <i class="fas fa-shopping-cart"></i>
+                        <span class="nav-label">הזמנות</span>
                     </a>
-                    <a href="/invoices" class="nav-icon {% if 'invoices' in request.endpoint %}active{% endif %}" data-tooltip="חשבוניות">
+                    <a href="/invoices" class="nav-icon-with-label {% if 'invoices' in request.endpoint %}active{% endif %}" data-tooltip="חשבוניות">
                         <i class="fas fa-file-invoice"></i>
+                        <span class="nav-label">חשבוניות</span>
                     </a>
-                    <a href="{{ url_for('appointments_page') }}" class="nav-icon {% if request.endpoint == 'appointments_page' %}active{% endif %}" data-tooltip="תורים">
+                    <a href="{{ url_for('appointments_page') }}" class="nav-icon-with-label {% if request.endpoint == 'appointments_page' %}active{% endif %}" data-tooltip="תורים">
                         <i class="fas fa-calendar"></i>
+                        <span class="nav-label">תורים</span>
                     </a>
-                    <a href="{{ url_for('products_page') }}" class="nav-icon {% if request.endpoint == 'products_page' %}active{% endif %}" data-tooltip="מוצרים ושירותים">
+                    <a href="{{ url_for('products_page') }}" class="nav-icon-with-label {% if request.endpoint == 'products_page' %}active{% endif %}" data-tooltip="מוצרים ושירותים">
                         <i class="fas fa-package"></i>
+                        <span class="nav-label">מוצרים</span>
                     </a>
-                    <a href="{{ url_for('manage_brands') }}" class="nav-icon {% if request.endpoint == 'manage_brands' %}active{% endif %}" data-tooltip="ניהול מותגים">
+                    <a href="{{ url_for('manage_brands') }}" class="nav-icon-with-label {% if request.endpoint == 'manage_brands' %}active{% endif %}" data-tooltip="ניהול מותגים">
                         <i class="fas fa-award"></i>
+                        <span class="nav-label">מותגים</span>
                     </a>
                     
                     <!-- קבוצת שיווק -->
-                    <a href="{{ url_for('campaigns_page') }}" class="nav-icon {% if request.endpoint == 'campaigns_page' %}active{% endif %}" data-tooltip="קמפיינים">
+                    <a href="{{ url_for('campaigns_page') }}" class="nav-icon-with-label {% if request.endpoint == 'campaigns_page' %}active{% endif %}" data-tooltip="קמפיינים">
                         <i class="fas fa-send"></i>
+                        <span class="nav-label">קמפיינים</span>
                     </a>
-                    <a href="{{ url_for('templates') }}" class="nav-icon {% if request.endpoint == 'templates' %}active{% endif %}" data-tooltip="תבניות">
+                    <a href="{{ url_for('templates') }}" class="nav-icon-with-label {% if request.endpoint == 'templates' %}active{% endif %}" data-tooltip="תבניות">
                         <i class="fas fa-file-text"></i>
+                        <span class="nav-label">תבניות</span>
                     </a>
-                    <a href="/landing-pages" class="nav-icon {% if 'landing' in request.endpoint %}active{% endif %}" data-tooltip="דפי נחיתה">
+                    <a href="/landing-pages" class="nav-icon-with-label {% if 'landing' in request.endpoint %}active{% endif %}" data-tooltip="דפי נחיתה">
                         <i class="fas fa-desktop"></i>
+                        <span class="nav-label">נחיתה</span>
                     </a>
                     
                     <!-- קבוצת כלים -->
-                    <a href="/admin/autonomous-content" class="nav-icon {% if 'autonomous' in request.endpoint %}active{% endif %}" data-tooltip="AI אוטונומי">
+                    <a href="/admin/autonomous-content" class="nav-icon-with-label {% if 'autonomous' in request.endpoint %}active{% endif %}" data-tooltip="AI אוטונומי">
                         <i class="fas fa-brain"></i>
+                        <span class="nav-label">AI</span>
                     </a>
-                    <a href="/admin/advanced-scraper" class="nav-icon {% if 'scraper' in request.endpoint %}active{% endif %}" data-tooltip="גירוד לידים">
+                    <a href="/admin/advanced-scraper" class="nav-icon-with-label {% if 'scraper' in request.endpoint %}active{% endif %}" data-tooltip="גירוד לידים">
                         <i class="fas fa-search"></i>
+                        <span class="nav-label">גירוד</span>
                     </a>
-                    <a href="/admin/ai-settings" class="nav-icon {% if 'ai-settings' in request.endpoint %}active{% endif %}" data-tooltip="הגדרות AI">
+                    <a href="/admin/ai-settings" class="nav-icon-with-label {% if 'ai-settings' in request.endpoint %}active{% endif %}" data-tooltip="הגדרות AI">
                         <i class="fas fa-cog"></i>
+                        <span class="nav-label">הגדרות</span>
                     </a>
-                    <a href="{{ url_for('integrations') }}" class="nav-icon {% if request.endpoint == 'integrations' %}active{% endif %}" data-tooltip="הגדרות והתחברויות">
+                    <a href="{{ url_for('integrations') }}" class="nav-icon-with-label {% if request.endpoint == 'integrations' %}active{% endif %}" data-tooltip="הגדרות והתחברויות">
                         <i class="fas fa-cog"></i>
+                        <span class="nav-label">חיבורים</span>
                     </a>
                 </div>
                 
