@@ -324,7 +324,7 @@ class AdvancedLeadScraper:
             if scraper_type == 'beautifulsoup':
                 crawler = BeautifulSoupCrawler(
                     max_requests_per_crawl=len(urls),
-                    request_handler_timeout=30,
+                    request_handler_timeout=timedelta(seconds=30),
                 )
                 
                 @crawler.router.default_handler
@@ -380,7 +380,7 @@ class AdvancedLeadScraper:
                 # גירוד מתקדם עם Playwright לאתרים דינמיים
                 crawler = PlaywrightCrawler(
                     max_requests_per_crawl=len(urls),
-                    request_handler_timeout=60,
+                    request_handler_timeout=timedelta(seconds=60),
                     browser_type='chromium',
                     headless=True
                 )
