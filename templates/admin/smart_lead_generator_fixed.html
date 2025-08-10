@@ -414,6 +414,9 @@
 
             <div class="form-group">
                 <label class="form-label">שאילתות חיפוש נוספות</label>
+                <div style="background: rgba(78, 205, 196, 0.1); border: 1px solid rgba(78, 205, 196, 0.3); border-radius: 12px; padding: 15px; margin-bottom: 15px; color: rgba(255, 255, 255, 0.9);">
+                    <strong>🤖 AI חכם:</strong> המערכת יוצרת אוטומטית שאילתות חיפוש מבוססות על המותגים והמוצרים הקיימים במערכת. השאילתות הנוספות כאן יתווספו לשאילתות החכמות.
+                </div>
                 <textarea id="additionalQueries" class="form-control" rows="4" 
                     placeholder="הכנס שאילתות נוספות (שורה לכל שאילתה)&#10;דוגמה:&#10;סטארטאפ טכנולוגיה&#10;חברת הייטק חדשה&#10;פיתוח אפליקציות"></textarea>
             </div>
@@ -527,8 +530,33 @@
             selectedMethod = card.dataset.method;
         }
 
+        // Generate smart search queries
+        async function generateSmartQueries() {
+            try {
+                const response = await fetch('/api/generate-smart-search-queries', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        categories: selectedCategories
+                    })
+                });
+                
+                if (!response.ok) {
+                    throw new Error('Failed to generate smart queries');
+                }
+                
+                const data = await response.json();
+                return data.queries || [];
+            } catch (error) {
+                console.error('Error generating smart queries:', error);
+                return [];
+            }
+        }
+
         // Start lead generation
-        function startLeadGeneration() {
+        async function startLeadGeneration() {
             const additionalQueries = document.getElementById('additionalQueries').value.trim();
             const maxResults = parseInt(document.getElementById('maxResults').value) || 25;
 
@@ -541,32 +569,47 @@
             document.getElementById('progressContainer').style.display = 'block';
             document.getElementById('resultsContainer').style.display = 'none';
             
+            // Update progress
+            const progressFill = document.getElementById('progressFill');
+            const statusText = document.getElementById('statusText');
+            
+            statusText.textContent = 'יוצר שאילתות חיפוש חכמות מבוססות מותגים ומוצרים במערכת...';
+            progressFill.style.width = '15%';
+            
+            // Generate smart queries based on system data
+            const smartQueries = await generateSmartQueries();
+            
             // Build search queries
             const queries = [];
             
-            // Add category-based queries
-            if (selectedCategories.includes('web_development')) {
-                queries.push('חברות מחפשות פיתוח אתר אינטרנט');
-                queries.push('סטארטאפ זקוק לאתר מקצועי');
-                queries.push('חברות מחפשות אתר אינטרנט מקצועי');
-            }
+            // Add smart queries from system
+            queries.push(...smartQueries);
             
-            if (selectedCategories.includes('real_estate')) {
-                queries.push('משקיעי נדל"ן');
-                queries.push('מתווכי נכסים');
-                queries.push('קבוצות השקעה נדל"ן');
-            }
-            
-            if (selectedCategories.includes('education')) {
-                queries.push('חברות מחפשות הדרכות');
-                queries.push('הכשרות עובדים');
-                queries.push('קורסים מקצועיים');
-            }
-            
-            if (selectedCategories.includes('marketing')) {
-                queries.push('שיווק דיגיטלי');
-                queries.push('קידום אתרים');
-                queries.push('פרסום ברשתות חברתיות');
+            // Add fallback category-based queries if smart queries failed
+            if (smartQueries.length === 0) {
+                if (selectedCategories.includes('web_development')) {
+                    queries.push('חברות מחפשות פיתוח אתר אינטרנט');
+                    queries.push('סטארטאפ זקוק לאתר מקצועי');
+                    queries.push('חברות מחפשות אתר אינטרנט מקצועי');
+                }
+                
+                if (selectedCategories.includes('real_estate')) {
+                    queries.push('משקיעי נדל"ן');
+                    queries.push('מתווכי נכסים');
+                    queries.push('קבוצות השקעה נדל"ן');
+                }
+                
+                if (selectedCategories.includes('education')) {
+                    queries.push('חברות מחפשות הדרכות');
+                    queries.push('הכשרות עובדים');
+                    queries.push('קורסים מקצועיים');
+                }
+                
+                if (selectedCategories.includes('marketing')) {
+                    queries.push('שיווק דיגיטלי');
+                    queries.push('קידום אתרים');
+                    queries.push('פרסום ברשתות חברתיות');
+                }
             }
             
             // Add additional queries
@@ -584,12 +627,12 @@
             progressFill.style.width = '10%';
             
             setTimeout(() => {
-                statusText.textContent = 'מחפש אתרים רלוונטיים...';
+                statusText.textContent = `מחפש אתרים רלוונטיים עם ${queries.length} שאילתות חכמות...`;
                 progressFill.style.width = '30%';
             }, 1000);
 
             setTimeout(() => {
-                statusText.textContent = 'גורד מידע מהאתרים...';
+                statusText.textContent = 'גורד מידע מהאתרים עם שיטות אנטי-זיהוי...';
                 progressFill.style.width = '60%';
             }, 2000);
 
@@ -639,6 +682,9 @@
                     <div class="result-details">
                         נמצאו <strong>${data.leads.length}</strong> לידים איכותיים<br>
                         שיטת גירוד: <strong>${selectedMethod}</strong><br>
+                        שאילתות חכמות: <strong>${data.total_smart_queries || 'N/A'}</strong><br>
+                        מותגים במערכת: <strong>${data.total_brands || 'N/A'}</strong><br>
+                        מוצרים במערכת: <strong>${data.total_products || 'N/A'}</strong><br>
                         זמן חיפוש: <strong>${data.execution_time || 'לא זמין'}</strong>
                     </div>
                 </div>`;

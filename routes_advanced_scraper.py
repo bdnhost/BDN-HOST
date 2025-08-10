@@ -11,7 +11,7 @@ from datetime import datetime
 from typing import List, Dict, Any
 
 from services.lead_scraper import AdvancedLeadScraper, LeadData
-from models import Lead, db
+from models import Lead, db, Brand, Product
 
 logger = logging.getLogger(__name__)
 
@@ -351,6 +351,109 @@ def smart_lead_generator_page():
 def smart_lead_generator_demo():
     """יוצר לידים חכם עם נתונים אמיתיים"""
     return render_template('admin/smart_lead_generator_fixed.html')
+
+@advanced_scraper_bp.route('/api/generate-smart-search-queries', methods=['POST'])
+def generate_smart_search_queries():
+    """יוצר שאילתות חיפוש חכמות מבוססות מותגים ומוצרים במערכת"""
+    try:
+        data = request.get_json()
+        categories = data.get('categories', [])
+        
+        logger.info(f"Generating smart queries for categories: {categories}")
+        
+        queries = []
+        
+        # שאילתות מבוססות מותגים במערכת
+        brands = Brand.query.filter_by(is_active=True).all()
+        for brand in brands:
+            if brand.specialties:
+                # יצירת שאילתות מהתמחויות המותג
+                for specialty in brand.specialties:
+                    queries.append(f"חברות זקוקות ל{specialty}")
+                    queries.append(f"מחפשים שירותי {specialty}")
+            
+            if brand.target_audience:
+                # שאילתות מקהל היעד
+                queries.append(f"עסקים זקוקים לשירותים עבור {brand.target_audience}")
+            
+            if brand.keywords:
+                # שאילתות ממילות המפתח
+                for keyword in brand.keywords:
+                    queries.append(f"חברות מחפשות {keyword}")
+        
+        # שאילתות מבוססות מוצרים במערכת
+        products = Product.query.filter_by(is_active=True).all()
+        for product in products:
+            if product.name:
+                queries.append(f"חברות מחפשות {product.name}")
+                queries.append(f"זקוקים ל{product.name}")
+            
+            if product.tags:
+                for tag in product.tags:
+                    queries.append(f"עסקים זקוקים ל{tag}")
+            
+            if product.keywords:
+                for keyword in product.keywords:
+                    queries.append(f"מחפשים {keyword}")
+        
+        # שאילתות ספציפיות לקטגוריות
+        category_queries = {
+            'web_development': [
+                'חברות מחפשות פיתוח אתר אינטרנט',
+                'סטארטאפ זקוק לאתר מקצועי',
+                'חברות מחפשות חנות וירטואלית',
+                'עסקים זקוקים לאתר נגיש',
+                'מחפשים מפתח אתרים מקצועי'
+            ],
+            'real_estate': [
+                'משקיעי נדל"ן',
+                'מתווכי נכסים', 
+                'קבוצות השקעה נדל"ן',
+                'חברות פיתוח נדל"ן',
+                'יזמי נדל"ן'
+            ],
+            'education': [
+                'חברות מחפשות הדרכות',
+                'הכשרות עובדים',
+                'קורסים מקצועיים',
+                'אימוני צוות',
+                'פיתוח מקצועי'
+            ],
+            'marketing': [
+                'שיווק דיגיטלי',
+                'קידום אתרים',
+                'פרסום ברשתות חברתיות',
+                'ניהול תוכן דיגיטלי',
+                'אסטרטגיית שיווק'
+            ]
+        }
+        
+        # הוספת שאילתות לפי קטגוריות שנבחרו
+        for category in categories:
+            if category in category_queries:
+                queries.extend(category_queries[category])
+        
+        # הסרת כפילויות ושמירה על מקסימום 20 שאילתות
+        unique_queries = list(set(queries))
+        final_queries = unique_queries[:20]
+        
+        logger.info(f"Generated {len(final_queries)} unique smart search queries")
+        
+        return jsonify({
+            'success': True,
+            'queries': final_queries,
+            'total_brands': len(brands),
+            'total_products': len(products),
+            'categories_processed': categories
+        })
+        
+    except Exception as e:
+        logger.error(f"Error generating smart search queries: {str(e)}")
+        return jsonify({
+            'success': False,
+            'error': str(e),
+            'queries': []
+        }), 500
 
 # API for smart search suggestions
 @advanced_scraper_bp.route('/api/smart-search-suggestions', methods=['POST'])
