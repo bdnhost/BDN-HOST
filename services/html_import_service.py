@@ -51,8 +51,8 @@ class HTMLImportService:
                 subtitle=page_data.get('subtitle') or extracted_data.get('subtitle'),
                 description=page_data.get('description') or extracted_data.get('description'),
                 
-                # שמירת HTML המלא עם השיפורים
-                custom_html=str(enhanced_html),
+                # שמירת HTML המלא עם שיפורים ונתוני מותג
+                custom_html=HTMLImportService._inject_brand_data(str(enhanced_html), brand_id),
                 
                 # חילוץ אלמנטי CTA
                 cta_text=extracted_data.get('cta_text', 'שלח SMS וקבל מענה מיידי'),
@@ -186,6 +186,32 @@ class HTMLImportService:
         
         if theme_config:
             metadata['theme_config'] = theme_config
+    
+    @staticmethod
+    def _inject_brand_data(html_content: str, brand_id: int) -> str:
+        """מחדיר נתוני מותג ל-HTML"""
+        try:
+            brand = Brand.query.get(brand_id)
+            if not brand:
+                return html_content
+            
+            # החלפת מספרי טלפון דיפולטיביים במספר המותג
+            processed_html = html_content
+            brand_phone = getattr(brand, 'contact_phone', None) or getattr(brand, 'phone', None)
+            if brand_phone:
+                processed_html = processed_html.replace('0532062346', brand_phone)
+                processed_html = processed_html.replace('0544995151', brand_phone)
+            
+            # החלפת שם החברה
+            if brand.name:
+                processed_html = processed_html.replace('BDNHOST', brand.name)
+                processed_html = processed_html.replace('החברה שלנו', brand.name)
+            
+            return processed_html
+            
+        except Exception as e:
+            logger.error(f"Error injecting brand data: {str(e)}")
+            return html_content
     
     @staticmethod
     def _inject_system_elements(soup: BeautifulSoup, brand_id: int) -> BeautifulSoup:

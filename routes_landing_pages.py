@@ -342,6 +342,36 @@ def delete_landing_page(page_id):
 def public_landing_page(slug):
     """Public landing page view"""
     try:
+        page = LandingPage.query.filter_by(slug=slug, status=LandingPageStatus.PUBLISHED).first()
+        if not page:
+            return render_template('errors/404.html'), 404
+        
+        # Increment view count
+        page.views_count += 1
+        db.session.commit()
+        
+        # If page has custom HTML, use it directly with real-time brand data injection
+        if page.custom_html and page.custom_html.strip():
+            custom_html = page.custom_html
+            
+            # Real-time brand data injection
+            if page.brand:
+                brand_phone = getattr(page.brand, 'contact_phone', None) or getattr(page.brand, 'phone', None)
+                if brand_phone:
+                    # Replace all phone number instances
+                    custom_html = custom_html.replace('0532062346', brand_phone)
+                    custom_html = custom_html.replace('0544995151', brand_phone)
+                    if page.cta_phone and page.cta_phone != brand_phone:
+                        custom_html = custom_html.replace(page.cta_phone, brand_phone)
+                
+                if page.brand.name:
+                    # Replace company name instances
+                    custom_html = custom_html.replace('BDNHOST', page.brand.name)
+                    custom_html = custom_html.replace('החברה שלנו', page.brand.name)
+            
+            return custom_html
+        
+        # Otherwise use standard template
         rendered_html = LandingPageService.render_landing_page(slug)
         if rendered_html:
             return rendered_html
