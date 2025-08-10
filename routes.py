@@ -4946,6 +4946,15 @@ https://sms4bizz.top/quote/{quote.quote_number}/reject
     @app.route('/api/messages/recent', methods=['GET'])
     def get_recent_messages():
         """Get recent messages for notification polling"""
+        # Check if user is authenticated first
+        from flask_login import current_user
+        if not current_user.is_authenticated:
+            return jsonify({
+                'success': False,
+                'not_authenticated': True,
+                'messages': []
+            }), 200
+        
         try:
             minutes = request.args.get('minutes', 10, type=int)
             

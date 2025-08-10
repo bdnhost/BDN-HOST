@@ -119,8 +119,21 @@ class NotificationIndicator {
     pollForNotifications() {
         // Check for new messages by polling the database directly
         fetch('/api/messages/recent?minutes=10')
-            .then(response => response.json())
+            .then(response => {
+                // Check if we're redirected to login (unauthenticated)
+                if (response.url.includes('/login')) {
+                    console.log('NotificationIndicator: User not authenticated, stopping polling');
+                    return { success: false, not_authenticated: true };
+                }
+                return response.json();
+            })
             .then(data => {
+                // Stop polling if user is not authenticated
+                if (data.not_authenticated) {
+                    console.log('NotificationIndicator: User not authenticated, stopping further requests');
+                    return;
+                }
+                
                 if (data.success && data.messages && data.messages.length > 0) {
                     console.log('NotificationIndicator: Messages found via polling', data.messages.length, 'messages');
                     
@@ -158,7 +171,12 @@ class NotificationIndicator {
                         console.log('NotificationIndicator: All message IDs are <= lastId:', lastId);
                     }
                 } else {
-                    console.log('NotificationIndicator: No messages returned from API');
+                    // Check if we have a not_authenticated flag
+                    if (!data.not_authenticated) {
+                        // Only log when we're authenticated but have no messages
+                        // This reduces console noise when not logged in
+                        console.log('NotificationIndicator: No messages returned from authenticated API call');
+                    }
                 }
             })
             .catch(error => {
