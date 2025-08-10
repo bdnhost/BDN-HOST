@@ -499,6 +499,12 @@
                     </a>
                 </li>
                 <li class="nav-item">
+                    <a class="nav-link {% if request.path.startswith('/admin/advanced-scraper/smart-lead-generator') %}active{% endif %}" href="/admin/advanced-scraper/smart-lead-generator">
+                        <i data-feather="search"></i>
+                        <span>יוצר לידים חכם</span>
+                    </a>
+                </li>
+                <li class="nav-item">
                     <a class="nav-link {% if request.path.startswith('/customers') %}active{% endif %}" href="{{ url_for('customers_page') }}">
                         <i data-feather="users"></i>
                         <span>לקוחות</span>
@@ -634,6 +640,8 @@
                         הודעות
                     {% elif request.path.startswith('/leads') %}
                         לידים
+                    {% elif request.path.startswith('/admin/advanced-scraper/smart-lead-generator') %}
+                        יוצר לידים חכם
                     {% elif request.path.startswith('/customers') %}
                         לקוחות
                     {% elif request.path.startswith('/quotes') %}
@@ -686,6 +694,9 @@
                             </a></li>
                             <li><a class="dropdown-item" href="{{ url_for('leads_page') }}">
                                 <i data-feather="users" class="me-1"></i> ניהול לידים
+                            </a></li>
+                            <li><a class="dropdown-item" href="/admin/advanced-scraper/smart-lead-generator">
+                                <i data-feather="search" class="me-1"></i> יוצר לידים חכם
                             </a></li>
                             <li><hr class="dropdown-divider"></li>
                             <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#llmSettingsModal">
