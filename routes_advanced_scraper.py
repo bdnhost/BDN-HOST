@@ -346,6 +346,12 @@ def smart_lead_generator_page():
     """יוצר לידים חכם המתבסס על המערכת הקיימת"""
     return render_template('admin/smart_lead_generator_v2.html')
 
+# Demo page without authentication for testing design
+@advanced_scraper_bp.route('/demo/smart-lead-generator')
+def smart_lead_generator_demo():
+    """דמו של יוצר הלידים החכם בלי אימות"""
+    return render_template('admin/test_lead_generator.html')
+
 @advanced_scraper_bp.route('/admin/advanced-scraper/smart-generator', methods=['POST'])
 @login_required
 def intelligent_lead_generation():
