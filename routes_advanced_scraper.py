@@ -384,6 +384,81 @@ def get_smart_search_suggestions():
             'error': f'שגיאה ביצירת הצעות חיפוש: {str(e)}'
         }), 500
 
+# API for executing smart lead generation
+@advanced_scraper_bp.route('/api/execute-smart-lead-generation', methods=['POST'])
+@login_required
+def execute_smart_lead_generation():
+    """API לביצוע יצירת לידים חכמה בפועל"""
+    try:
+        from services.smart_lead_executor import SmartLeadExecutor
+        
+        data = request.get_json()
+        categories = data.get('categories', [])
+        max_results = data.get('max_results', 25)
+        scraping_method = data.get('scraping_method', 'httpx')
+        
+        if not categories:
+            return jsonify({
+                'success': False,
+                'error': 'לא נבחרו קטגוריות'
+            }), 400
+        
+        # ביצוע יצירת לידים חכמה (סינכרוני לדמו)
+        executor = SmartLeadExecutor()
+        result = executor.execute_smart_lead_generation_sync(
+            categories=categories,
+            max_results_per_category=max_results,
+            scraping_method=scraping_method
+        )
+        
+        return jsonify(result)
+        
+    except Exception as e:
+        logger.error(f"Error executing smart lead generation: {str(e)}")
+        return jsonify({
+            'success': False,
+            'error': f'שגיאה בביצוע יצירת לידים: {str(e)}'
+        }), 500
+
+# Demo API for testing without authentication  
+@advanced_scraper_bp.route('/api/demo-execute-smart-lead-generation', methods=['POST'])
+def demo_execute_smart_lead_generation():
+    """API דמו לביצוע יצירת לידים חכמה בלי אימות"""
+    try:
+        from services.smart_lead_executor import SmartLeadExecutor
+        
+        data = request.get_json()
+        categories = data.get('categories', [])
+        max_results = min(data.get('max_results', 10), 10)  # הגבלה לדמו
+        scraping_method = 'demo'  # במצב דמו
+        
+        if not categories:
+            return jsonify({
+                'success': False,
+                'error': 'לא נבחרו קטגוריות'
+            }), 400
+        
+        # ביצוע דמו של יצירת לידים
+        executor = SmartLeadExecutor()
+        result = executor.execute_smart_lead_generation_sync(
+            categories=categories,
+            max_results_per_category=max_results,
+            scraping_method=scraping_method
+        )
+        
+        # הוספת הודעה שזה דמו
+        result['demo_mode'] = True
+        result['demo_message'] = 'זוהי הדגמה. בגרסה המלאה יתבצע חיפוש אמיתי במקורות נתונים חיצוניים.'
+        
+        return jsonify(result)
+        
+    except Exception as e:
+        logger.error(f"Error in demo lead generation: {str(e)}")
+        return jsonify({
+            'success': False,
+            'error': f'שגיאה בדמו יצירת לידים: {str(e)}'
+        }), 500
+
 @advanced_scraper_bp.route('/admin/advanced-scraper/smart-generator', methods=['POST'])
 @login_required
 def intelligent_lead_generation():

@@ -620,15 +620,178 @@
             card.classList.add('active');
         }
 
-        function demo() {
+        async function demo() {
             const selectedCategories = getSelectedCategories();
             
             if (selectedCategories.length === 0) {
-                alert('בחר לפחות קטגוריה אחת כדי לראות את הקסם! המערכת תיצור אוטומטית שאילתות חיפוש מותאמות בהתאם למותגים והמוצרים שלך.');
+                alert('בחר לפחות קטגוריה אחת כדי להתחיל!');
                 return;
             }
             
-            alert(`מעולה! המערכת זיהתה ${selectedCategories.length} קטגוריות ויצרה שאילתות חיפוש חכמות!\n\n🎯 שילוב אוטומטי של המותגים והמוצרים שלך\n🎯 יצירה דינמית של שאילתות מותאמות\n🎯 ניתוח קהל יעד חכם\n🎯 שאילתות טרנדיות מעודכנות\n\nזה הוא העיצוב החדש הדרמטי עם פונקציונליות חכמה!`);
+            // הצגת חיווי טעינה
+            const demoButton = document.querySelector('.action-button');
+            const originalText = demoButton.innerHTML;
+            demoButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> מבצע חיפוש חכם...';
+            demoButton.disabled = true;
+            
+            try {
+                // קריאה ל-API
+                const response = await fetch('/api/demo-execute-smart-lead-generation', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        categories: selectedCategories,
+                        max_results: 10,
+                        scraping_method: 'demo'
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showLeadResults(result);
+                } else {
+                    alert(`שגיאה: ${result.error}`);
+                }
+                
+            } catch (error) {
+                console.error('Error:', error);
+                alert('שגיאה בביצוע החיפוש');
+            } finally {
+                // החזרת כפתור למצב רגיל
+                demoButton.innerHTML = originalText;
+                demoButton.disabled = false;
+            }
+        }
+
+        function showLeadResults(result) {
+            const modalHtml = `
+                <div class="modal fade" id="leadsModal" tabindex="-1">
+                    <div class="modal-dialog modal-lg">
+                        <div class="modal-content" style="border-radius: 20px;">
+                            <div class="modal-header" style="background: linear-gradient(135deg, #667eea, #764ba2); color: white; border-radius: 20px 20px 0 0;">
+                                <h5 class="modal-title">
+                                    <i class="fas fa-star"></i> 
+                                    תוצאות חיפוש לידים חכם
+                                </h5>
+                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body" style="padding: 30px;">
+                                <div class="alert alert-success">
+                                    <i class="fas fa-check-circle"></i>
+                                    <strong>הצלחה!</strong> נמצאו ${result.leads_found} לידים איכותיים
+                                </div>
+                                
+                                <div class="row mb-3">
+                                    <div class="col-md-4">
+                                        <div class="stat-card">
+                                            <i class="fas fa-search"></i>
+                                            <div class="stat-number">${result.queries_generated}</div>
+                                            <div class="stat-label">שאילתות נוצרו</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="stat-card">
+                                            <i class="fas fa-users"></i>
+                                            <div class="stat-number">${result.leads_found}</div>
+                                            <div class="stat-label">לידים נמצאו</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="stat-card">
+                                            <i class="fas fa-database"></i>
+                                            <div class="stat-number">${result.leads_saved}</div>
+                                            <div class="stat-label">לידים נשמרו</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <h6><i class="fas fa-list"></i> דוגמאות לידים:</h6>
+                                <div class="leads-sample">
+                                    ${result.leads_sample ? result.leads_sample.map(lead => `
+                                        <div class="lead-card">
+                                            <div class="lead-name">${lead.name}</div>
+                                            <div class="lead-details">
+                                                <span class="lead-phone"><i class="fas fa-phone"></i> ${lead.phone}</span>
+                                                <span class="lead-email"><i class="fas fa-envelope"></i> ${lead.email}</span>
+                                                <span class="lead-category">${lead.business_category}</span>
+                                            </div>
+                                            <div class="lead-score">ציון איכות: <strong>${lead.lead_score}%</strong></div>
+                                        </div>
+                                    `).join('') : 'אין דוגמאות זמינות'}
+                                </div>
+                                
+                                <div class="alert alert-info mt-3">
+                                    <i class="fas fa-info-circle"></i>
+                                    ${result.demo_message || 'מצב דמו - בגרסה המלאה יתבצע חיפוש אמיתי'}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <style>
+                .stat-card {
+                    background: #f8fafc;
+                    border: 1px solid #e5e7eb;
+                    border-radius: 12px;
+                    padding: 20px;
+                    text-align: center;
+                    margin-bottom: 15px;
+                }
+                .stat-number {
+                    font-size: 2rem;
+                    font-weight: bold;
+                    color: #667eea;
+                }
+                .stat-label {
+                    color: #6b7280;
+                    margin-top: 5px;
+                }
+                .leads-sample {
+                    max-height: 300px;
+                    overflow-y: auto;
+                }
+                .lead-card {
+                    background: #f9fafb;
+                    border: 1px solid #e5e7eb;
+                    border-radius: 10px;
+                    padding: 15px;
+                    margin-bottom: 10px;
+                }
+                .lead-name {
+                    font-weight: bold;
+                    color: #1f2937;
+                    margin-bottom: 8px;
+                }
+                .lead-details span {
+                    display: inline-block;
+                    margin-left: 15px;
+                    color: #6b7280;
+                    font-size: 0.9rem;
+                }
+                .lead-score {
+                    text-align: left;
+                    color: #059669;
+                    font-size: 0.9rem;
+                    margin-top: 8px;
+                }
+                </style>
+            `;
+            
+            // הוספת המודל לדף
+            const existingModal = document.getElementById('leadsModal');
+            if (existingModal) {
+                existingModal.remove();
+            }
+            
+            document.body.insertAdjacentHTML('beforeend', modalHtml);
+            
+            // הצגת המודל
+            const modal = new bootstrap.Modal(document.getElementById('leadsModal'));
+            modal.show();
         }
 
         // אתחול
