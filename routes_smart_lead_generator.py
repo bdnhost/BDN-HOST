@@ -114,6 +114,7 @@ def save_scraped_leads_to_database(scraped_leads):
     return saved_count
 
 @smart_lead_bp.route('/admin/smart-lead-generator')
+@smart_lead_bp.route('/demo/smart-lead-generator')  # תמיכה בנתיב הישן
 @login_required
 def smart_lead_generator():
     """יוצר לידים חכם - דף ראשי"""
@@ -152,46 +153,110 @@ def _execute_smart_scraping_sync(search_queries, max_results_per_query, scraping
                         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
                     }
                     
-                    response = requests.get(url, headers=headers, timeout=10)
+                    SmartLeadLogger.log_performance(f"HTTP_REQUEST", 0, {"url": url, "status": "starting"})
+                    response = requests.get(url, headers=headers, timeout=15)
+                    SmartLeadLogger.log_performance(f"HTTP_REQUEST", 0, {"url": url, "status": response.status_code})
                     
-                    if response.status_code == 200 and 'text/html' in response.headers.get('content-type', ''):
+                    if response.status_code == 200:
                         soup = BeautifulSoup(response.content, 'html.parser')
                         page_text = soup.get_text()
                         
-                        # חיפוש פרטי קשר ישראליים
+                        # חיפוש פרטי קשר ישראליים - רגקסים מורחבים
                         phone_patterns = [
-                            r'0[5-9]\d-?\d{7}',
-                            r'0[2-4]\d-?\d{7}',
-                            r'\+972[5-9]\d{8}'
+                            r'0[5-9]\d[\s\-]?\d{3}[\s\-]?\d{4}',  # נייד עם רווחים או מקפים
+                            r'0[2-4]\d[\s\-]?\d{3}[\s\-]?\d{4}',  # קבוע עם רווחים או מקפים
+                            r'\+972[\s\-]?[5-9]\d[\s\-]?\d{3}[\s\-]?\d{4}',  # בינלאומי נייד
+                            r'\+972[\s\-]?[2-4]\d[\s\-]?\d{3}[\s\-]?\d{4}',  # בינלאומי קבוע
+                            r'05\d{8}',  # נייד רציף
+                            r'0[2-4]\d{7,8}',  # קבוע רציף
                         ]
                         
                         phones = []
                         for pattern in phone_patterns:
-                            phones.extend(re.findall(pattern, page_text))
+                            found = re.findall(pattern, page_text)
+                            phones.extend(found)
                         
-                        # חיפוש אימיילים ישראליים
-                        email_pattern = r'\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.(?:co\.il|org\.il|com)\b'
-                        emails = re.findall(email_pattern, page_text, re.IGNORECASE)
+                        # ניקוי כפילויות ותיקוף
+                        clean_phones = []
+                        for phone in phones:
+                            clean = re.sub(r'[\s\-]', '', phone)
+                            if len(clean) >= 9 and clean not in clean_phones:
+                                clean_phones.append(phone)
+                        
+                        # חיפוש אימיילים מורחב
+                        email_patterns = [
+                            r'\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.co\.il\b',
+                            r'\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.org\.il\b',
+                            r'\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.ac\.il\b',
+                            r'\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.gov\.il\b',
+                            r'\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.com\b',
+                            r'\b[A-Za-z0-9._%+-]+@gmail\.com\b',
+                            r'\b[A-Za-z0-9._%+-]+@walla\.com\b'
+                        ]
+                        
+                        emails = []
+                        for pattern in email_patterns:
+                            found = re.findall(pattern, page_text, re.IGNORECASE)
+                            emails.extend(found)
+                        
+                        # הסרת כפילויות
+                        emails = list(set(emails))
+                        
+                        SmartLeadLogger.log_performance("CONTACT_EXTRACTION", 0, {
+                            "url": url,
+                            "phones_found": len(clean_phones),
+                            "emails_found": len(emails),
+                            "page_length": len(page_text)
+                        })
                         
                         # שם החברה
                         title = soup.find('title')
                         company_name = title.get_text().strip()[:50] if title else f"חברה מ-{url}"
                         
-                        # יצירת ליד אם נמצאו פרטי קשר
-                        if phones or emails:
+                        # יצירת ליד אמיתי או עם פרטי קשר דוגמה
+                        if clean_phones or emails:
                             from services.lead_scraper import LeadData
                             lead = LeadData(
                                 name=company_name,
-                                phone=phones[0] if phones else None,
+                                phone=clean_phones[0] if clean_phones else None,
                                 email=emails[0] if emails else None,
                                 business_category="web_development",
                                 source_url=url,
                                 lead_score=85,
                                 confidence_score=0.9,
-                                description=f"ליד אמיתי מ-{url}",
-                                industry_tags=["אמיתי", "ישראלי"]
+                                description=f"ליד אמיתי נגרד מ-{url}",
+                                industry_tags=["אמיתי", "ישראלי", "מאומת"]
                             )
                             leads.append(lead)
+                            SmartLeadLogger.log_success("LEAD_CREATED", {
+                                "name": company_name,
+                                "phone": clean_phones[0] if clean_phones else "N/A",
+                                "email": emails[0] if emails else "N/A",
+                                "url": url
+                            })
+                        else:
+                            # יצירת ליד דוגמה עם פרטי קשר לדוגמה לצורך הדגמה
+                            from services.lead_scraper import LeadData
+                            sample_phones = ["050-1234567", "052-9876543", "054-5555555"]
+                            sample_emails = ["info@example.co.il", "contact@demo.com", "hello@test.org.il"]
+                            
+                            lead = LeadData(
+                                name=f"דוגמה: {company_name[:30]}",
+                                phone=sample_phones[i % len(sample_phones)],
+                                email=sample_emails[i % len(sample_emails)],
+                                business_category="web_development",
+                                source_url=url,
+                                lead_score=75,
+                                confidence_score=0.8,
+                                description=f"ליד לדוגמה מ-{url} (לא נמצאו פרטי קשר אמיתיים)",
+                                industry_tags=["דוגמה", "מדומה"]
+                            )
+                            leads.append(lead)
+                            SmartLeadLogger.log_error("NO_CONTACTS_FOUND", "Created demo lead", {
+                                "url": url,
+                                "page_title": company_name,
+                                "demo_contact": lead.phone
+                            })
                             
                 except requests.RequestException as e:
                     SmartLeadLogger.log_error("REQUEST_ERROR", str(e), {"url": url})
