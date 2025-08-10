@@ -199,3 +199,16 @@ class BrandService:
 
 # Global service instance
 brand_service = BrandService()
+
+# Export functions for backward compatibility
+def get_all_brands():
+    """מחזיר את כל המותגים הפעילים"""
+    return brand_service.get_all_brands()
+
+def get_brand_by_code(code: str):
+    """מחזיר מותג לפי קוד"""
+    return brand_service.get_brand_by_code(code)
+
+def get_brand_by_id(brand_id: int):
+    """מחזיר מותג לפי ID"""
+    return brand_service.get_brand_by_id(brand_id)

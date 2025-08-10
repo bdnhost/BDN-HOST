@@ -33,7 +33,7 @@ def test_database():
         
         # בדיקת שלמות נתונים
         messages_with_threads = Message.query.filter(Message.thread_id.isnot(None)).count()
-        customers_with_phones = Customer.query.filter(Customer.phone.isnot(None)).count()
+        customers_with_phones = Customer.query.filter(Customer.phone_number_id != None).count()
         
         return jsonify({
             'status': 'success',
@@ -92,11 +92,11 @@ def test_brands():
         brand_count = len(brands)
         
         # בדיקת מותגים פעילים
-        active_brands = [b for b in brands if b.get('is_active', True)]
+        active_brands = [b for b in brands if getattr(b, 'is_active', True)]
         
         # בדיקת שדות חיוניים
-        brands_with_codes = [b for b in brands if b.get('code')]
-        brands_with_names = [b for b in brands if b.get('name')]
+        brands_with_codes = [b for b in brands if getattr(b, 'code', None)]
+        brands_with_names = [b for b in brands if getattr(b, 'name', None)]
         
         return jsonify({
             'status': 'success' if brand_count > 0 else 'warning',
@@ -106,9 +106,9 @@ def test_brands():
             'brands_with_names': len(brands_with_names),
             'sample_brands': [
                 {
-                    'code': b.get('code', 'N/A'),
-                    'name': b.get('name', 'N/A'),
-                    'is_active': b.get('is_active', False)
+                    'code': getattr(b, 'code', 'N/A'),
+                    'name': getattr(b, 'name', 'N/A'),
+                    'is_active': getattr(b, 'is_active', False)
                 } for b in brands[:3]
             ]
         })
