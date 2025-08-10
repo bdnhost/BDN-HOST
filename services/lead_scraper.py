@@ -1091,68 +1091,118 @@ class AdvancedLeadScraper:
     async def httpx_parallel_scraper(self, urls: List[str]) -> List[LeadData]:
         """גירוד מקבילי עם HTTPX - גירוד אמיתי של אתרים"""
         leads = []
+        logger.info(f"🌐 Starting HTTPX scraping for {len(urls)} URLs")
         
         try:
-            async with httpx.AsyncClient(timeout=30.0) as client:
-                for url in urls[:5]:  # מגביל ל-5 URLs
+            # הגדרות מתקדמות לHTTPX
+            headers = {
+                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+                'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+                'Accept-Language': 'he-IL,he;q=0.9,en;q=0.8',
+                'Accept-Encoding': 'gzip, deflate',
+                'Connection': 'keep-alive',
+            }
+            
+            async with httpx.AsyncClient(
+                timeout=httpx.Timeout(30.0),
+                headers=headers,
+                follow_redirects=True,
+                limits=httpx.Limits(max_keepalive_connections=5, max_connections=10)
+            ) as client:
+                for i, url in enumerate(urls[:3]):  # מגביל ל-3 URLs לביטחון
                     try:
-                        response = await client.get(url, follow_redirects=True)
+                        logger.info(f"📡 Scraping URL {i+1}/{min(len(urls), 3)}: {url}")
+                        
+                        # המתנה קצרה בין בקשות
+                        if i > 0:
+                            await asyncio.sleep(2)
+                        
+                        response = await client.get(url)
+                        logger.info(f"📊 Response status for {url}: {response.status_code}")
+                        
                         if response.status_code == 200:
                             # בדיקת תוכן התגובה
                             if not response.content:
-                                logger.warning(f"Empty response from {url}")
+                                logger.warning(f"⚠️ Empty response from {url}")
                                 continue
+                                
+                            content_type = response.headers.get('content-type', '')
+                            if 'text/html' not in content_type:
+                                logger.warning(f"⚠️ Non-HTML content from {url}: {content_type}")
+                                continue
+                                
                             soup = BeautifulSoup(response.content, 'html.parser')
                             
                             # חיפוש מידע אמיתי באתר
                             page_text = soup.get_text()
                             
-                            # חיפוש מספרי טלפון אמיתיים
+                            # חיפוש מספרי טלפון ישראליים בלבד
                             phone_patterns = [
-                                r'0[5-9]\d{1}-?\d{7}',  # מספרי נייד ישראליים
-                                r'0[2-4]\d{1}-?\d{7}',  # מספרי קו קבוע
-                                r'\+972[5-9]\d{8}',     # בפורמט בינלאומי
+                                r'0[5-9]\d-?\d{7}',      # נייד ישראלי
+                                r'0[2-4]\d-?\d{7}',      # קבוע ישראלי
+                                r'\+972-?[5-9]\d{8}',   # בינלאומי נייד
+                                r'\+972-?[2-4]\d{8}'    # בינלאומי קבוע
                             ]
                             
                             phones = []
                             for pattern in phone_patterns:
-                                phones.extend(re.findall(pattern, page_text))
+                                found_phones = re.findall(pattern, page_text)
+                                phones.extend(found_phones)
                             
-                            # חיפוש כתובות מייל אמיתיות
-                            email_pattern = r'\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b'
-                            emails = re.findall(email_pattern, page_text)
+                            # ניקוי ווולידציה של מספרי טלפון
+                            valid_phones = []
+                            for phone in phones:
+                                clean_phone = re.sub(r'[^\d+]', '', phone)
+                                if len(clean_phone) >= 9 and (clean_phone.startswith('0') or clean_phone.startswith('+972')):
+                                    valid_phones.append(phone)
                             
-                            # חיפוש שם החברה
+                            # חיפוש כתובות מייל ישראליות
+                            email_pattern = r'\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.(?:co\.il|org\.il|ac\.il|gov\.il|net\.il|com)\b'
+                            emails = re.findall(email_pattern, page_text, re.IGNORECASE)
+                            
+                            # חיפוש שם החברה מהכותרת
                             title = soup.find('title')
-                            company_name = title.get_text() if title else url.split('//')[1].split('.')[0]
+                            company_name = title.get_text().strip() if title else f"חברה מ-{url.split('//')[1].split('/')[0]}"
                             
-                            # יצירת ליד רק אם נמצאו פרטי קשר אמיתיים
-                            if phones or emails:
+                            logger.info(f"🔍 Found on {url}: {len(valid_phones)} phones, {len(emails)} emails")
+                            
+                            # יצירת ליד רק אם נמצאו פרטי קשר ישראליים אמיתיים
+                            if valid_phones or emails:
                                 try:
                                     lead = LeadData(
                                         name=company_name[:50] if company_name else "חברה ללא שם",
-                                        phone=phones[0] if phones else None,
+                                        phone=valid_phones[0] if valid_phones else None,
                                         email=emails[0] if emails else None,
                                         business_category="web_development",
                                         source_url=url,
                                         lead_score=85,
                                         confidence_score=0.9,
-                                        description=f"ליד אמיתי נגרד מהאתר {url}"
+                                        description=f"ליד אמיתי נגרד מהאתר {url}",
+                                        industry_tags=["אמיתי", "ישראלי"],
+                                        languages=["עברית"]
                                     )
-                                    if lead.phone or lead.email:  # רק אם יש פרטי קשר
+                                    if lead.phone or lead.email:
                                         leads.append(lead)
-                                        logger.info(f"Found authentic lead from {url}: {lead.name} - {lead.phone or lead.email}")
+                                        logger.info(f"✅ Created authentic Israeli lead: {lead.name} - {lead.phone or lead.email}")
                                 except Exception as lead_error:
-                                    logger.warning(f"Failed to create lead from {url}: {str(lead_error)}")
+                                    logger.warning(f"❌ Failed to create lead from {url}: {str(lead_error)}")
+                        else:
+                            logger.warning(f"❌ Failed to access {url}: HTTP {response.status_code}")
                                     
+                    except httpx.TimeoutException:
+                        logger.warning(f"⏰ Timeout scraping {url}")
+                        continue
+                    except httpx.HTTPStatusError as e:
+                        logger.warning(f"❌ HTTP error scraping {url}: {e.response.status_code}")
+                        continue
                     except Exception as e:
-                        logger.warning(f"Failed to scrape {url}: {str(e)}")
+                        logger.warning(f"❌ General error scraping {url}: {str(e)}")
                         continue
                         
         except Exception as e:
-            logger.error(f"HTTPX scraping failed: {str(e)}")
+            logger.error(f"❌ HTTPX client failed: {str(e)}")
         
-        logger.info(f"Real scraping completed: {len(leads)} authentic leads found from {len(urls)} URLs")
+        logger.info(f"🏁 Real scraping completed: {len(leads)} authentic Israeli leads found from {min(len(urls), 3)} URLs")
         return leads
     
     async def anti_detection_scraper(self, urls: List[str]) -> List[LeadData]:
