@@ -325,7 +325,7 @@ function toggleProvider(providerName) {
 function testProvider(providerName) {
     showLoadingToast('בודק ספק...');
     
-    fetch('/api/ai/test-model', {
+    fetch('/api/ai/provider/' + providerName + '/test', {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json'
@@ -339,6 +339,7 @@ function testProvider(providerName) {
     .then(data => {
         if (data.success) {
             showSuccessToast(`ספק ${providerName} עובד תקין`);
+            displayTestResults(data);
         } else {
             showErrorToast(`שגיאה בספק ${providerName}: ${data.error}`);
         }

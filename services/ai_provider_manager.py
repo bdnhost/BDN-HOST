@@ -140,18 +140,18 @@ class AIProviderManager:
             )
             logger.info("DeepSeek provider initialized")
         
-        # OpenRouter Provider
-        openrouter_key = os.environ.get("OPENROUTER_API_KEY")
-        if openrouter_key:
-            self.providers[ProviderType.OPENROUTER] = ProviderConfig(
-                provider_type=ProviderType.OPENROUTER,
-                api_key=openrouter_key,
-                api_url=os.environ.get("OPENROUTER_API_URL", "https://openrouter.ai/api/v1/chat/completions"),
-                default_model="anthropic/claude-3.5-sonnet",
-                available_models=self._get_openrouter_models(),
-                fallback_order=2
-            )
-            logger.info("OpenRouter provider initialized")
+        # OpenRouter Provider - יצירה גם אם אין מפתח API
+        openrouter_key = os.environ.get("OPENROUTER_API_KEY", "")
+        self.providers[ProviderType.OPENROUTER] = ProviderConfig(
+            provider_type=ProviderType.OPENROUTER,
+            api_key=openrouter_key,
+            api_url=os.environ.get("OPENROUTER_API_URL", "https://openrouter.ai/api/v1/chat/completions"),
+            default_model="anthropic/claude-3.5-sonnet",
+            available_models=self._get_openrouter_models(),
+            fallback_order=2,
+            is_enabled=bool(openrouter_key)  # זמין רק אם יש מפתח
+        )
+        logger.info(f"OpenRouter provider initialized (enabled: {bool(openrouter_key)})")
     
     def _get_openrouter_models(self) -> List[ModelConfig]:
         """רשימת מודלים זמינים ב-OpenRouter"""
@@ -310,6 +310,20 @@ class AIProviderManager:
                 if provider_config.available_models:
                     return provider_config.available_models[0]
         return None
+    
+    def enable_provider(self, provider_type: ProviderType, enabled: bool) -> bool:
+        """הפעלה/כיבוי ספק AI"""
+        try:
+            if provider_type in self.providers:
+                self.providers[provider_type].is_enabled = enabled
+                logger.info(f"Provider {provider_type.value} {'enabled' if enabled else 'disabled'}")
+                return True
+            else:
+                logger.warning(f"Provider {provider_type.value} not found")
+                return False
+        except Exception as e:
+            logger.error(f"Error enabling/disabling provider: {str(e)}")
+            return False
     
     def call_ai_api(self, prompt: str, model_config: ModelConfig = None,
                    system_prompt: str = None, **kwargs) -> Optional[Dict]:

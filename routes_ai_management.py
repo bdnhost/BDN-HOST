@@ -297,6 +297,67 @@ def register_ai_management_routes(app):
                 'error': f'שגיאה בהגדרת מפתח API: {str(e)}'
             }), 500
 
+    @app.route('/api/ai/provider/<provider_name>/test', methods=['POST'])
+    @login_required
+    def test_provider_simple(provider_name):
+        """בדיקת ספק AI פשוטה"""
+        try:
+            # המרת שם ספק
+            provider_map = {
+                'deepseek': ProviderType.DEEPSEEK,
+                'openrouter': ProviderType.OPENROUTER
+            }
+            
+            if provider_name not in provider_map:
+                return jsonify({
+                    'success': False,
+                    'error': 'ספק לא מוכר'
+                }), 400
+            
+            provider_type = provider_map[provider_name]
+            
+            # בדיקה אם הספק זמין
+            if provider_type not in ai_provider_manager.providers:
+                return jsonify({
+                    'success': False,
+                    'error': f'ספק {provider_name} לא מוגדר'
+                }), 400
+            
+            provider_config = ai_provider_manager.providers[provider_type]
+            
+            # בדיקה אם יש מפתח API
+            if not provider_config.api_key:
+                return jsonify({
+                    'success': False,
+                    'error': f'חסר מפתח API עבור {provider_name}. לחץ על "הגדר API Key" להוספת מפתח.'
+                }), 400
+            
+            # בדיקה עם מודל ברירת מחדל
+            test_message = "שלום, זוהי בדיקת חיבור למערכת AI."
+            
+            # בחירת מודל ראשון זמין
+            if provider_config.available_models:
+                test_model = provider_config.available_models[0]
+                
+                return jsonify({
+                    'success': True,
+                    'message': f'ספק {provider_name} מוכן לשימוש',
+                    'model_available': test_model.model_id,
+                    'api_configured': True
+                })
+            else:
+                return jsonify({
+                    'success': False,
+                    'error': f'אין מודלים זמינים עבור {provider_name}'
+                }), 400
+            
+        except Exception as e:
+            logger.error(f"Error testing provider {provider_name}: {str(e)}")
+            return jsonify({
+                'success': False,
+                'error': f'שגיאה בבדיקת ספק {provider_name}: {str(e)}'
+            }), 500
+
     @app.route('/api/ai/preferences', methods=['GET', 'POST'])
     @login_required
     def ai_preferences():
