@@ -24,12 +24,20 @@ def register_notification_routes(app):
     """
     
     @app.route('/api/notifications/poll', methods=['GET'])
-    @login_required
     def poll_notifications():
         """
         Long polling endpoint for notifications
         This is a more robust alternative to SSE for Replit environment
         """
+        # Check if user is authenticated
+        from flask_login import current_user
+        if not current_user.is_authenticated:
+            return jsonify({
+                'status': 'not_authenticated',
+                'message': 'User not logged in',
+                'notifications': []
+            }), 200
+        
         # Get last seen notification ID from request
         last_id = request.args.get('last_id', '0')
         try:

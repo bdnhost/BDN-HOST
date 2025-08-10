@@ -54,6 +54,13 @@ function pollForNotifications() {
             // Reset reconnect attempts on successful poll
             reconnectAttempts = 0;
             
+            // Handle not authenticated status
+            if (data.status === 'not_authenticated') {
+                console.log('NotificationIndicator: User not authenticated, stopping polling');
+                pollingActive = false;
+                return;
+            }
+            
             // Process received data
             if (data.status === 'success') {
                 // Store client ID if we don't have one yet
