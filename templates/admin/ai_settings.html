@@ -410,7 +410,10 @@
                                             </option>
                                         {% endif %}
                                     {% endfor %}
-                                    <option value="custom" style="color: #007bff; font-weight: bold;">➕ מודל מותאם אישית</option>
+                                    <!-- Always show custom option -->
+                                    <option value="custom" style="color: #007bff; font-weight: bold; background-color: #f8f9fa;">
+                                        ➕ מודל מותאם אישית - הכנס מודל חדש
+                                    </option>
                                 </optgroup>
                                 <optgroup label="DeepSeek Models">
                                     {% for model in models %}
