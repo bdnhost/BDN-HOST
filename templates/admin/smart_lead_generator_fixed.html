@@ -416,6 +416,7 @@
                 <label class="form-label">שאילתות חיפוש נוספות</label>
                 <div style="background: rgba(78, 205, 196, 0.1); border: 1px solid rgba(78, 205, 196, 0.3); border-radius: 12px; padding: 15px; margin-bottom: 15px; color: rgba(255, 255, 255, 0.9);">
                     <strong>🤖 AI חכם:</strong> המערכת יוצרת אוטומטית שאילתות חיפוש מבוססות על המותגים והמוצרים הקיימים במערכת. השאילתות הנוספות כאן יתווספו לשאילתות החכמות.
+                    <div id="smartQueriesPreview" style="margin-top: 10px; font-size: 0.9em; opacity: 0.8; font-style: italic;"></div>
                 </div>
                 <textarea id="additionalQueries" class="form-control" rows="4" 
                     placeholder="הכנס שאילתות נוספות (שורה לכל שאילתה)&#10;דוגמה:&#10;סטארטאפ טכנולוגיה&#10;חברת הייטק חדשה&#10;פיתוח אפליקציות"></textarea>
@@ -502,6 +503,11 @@
     <script>
         let selectedMethod = 'httpx';
         let selectedCategories = ['web_development'];
+        
+        // Initialize smart queries preview on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            updateSmartQueriesPreview();
+        });
 
         // Category selection - supports both string and element parameter
         function toggleCategory(param) {
@@ -537,6 +543,9 @@
             // Update selectedCategories array from all checked inputs
             selectedCategories = Array.from(document.querySelectorAll('.category-card input:checked'))
                 .map(input => input.parentElement.dataset.category);
+            
+            // Update smart queries preview
+            updateSmartQueriesPreview();
         }
 
         // Method selection
@@ -571,6 +580,21 @@
             }
         }
 
+        // Preview smart queries when categories change
+        async function updateSmartQueriesPreview() {
+            if (selectedCategories.length > 0) {
+                const queries = await generateSmartQueries();
+                const preview = document.getElementById('smartQueriesPreview');
+                if (queries.length > 0) {
+                    preview.innerHTML = `תיווצר ${queries.length} שאילתות חכמות כמו: "${queries.slice(0, 3).join('", "')}"${queries.length > 3 ? '...' : ''}`;
+                } else {
+                    preview.innerHTML = 'לא נמצאו שאילתות חכמות - ישתמש בשאילתות ברירת מחדל';
+                }
+            } else {
+                document.getElementById('smartQueriesPreview').innerHTML = 'בחר קטגוריה כדי לראות את השאילתות החכמות';
+            }
+        }
+
         // Start lead generation
         async function startLeadGeneration() {
             const additionalQueries = document.getElementById('additionalQueries').value.trim();
@@ -594,6 +618,12 @@
             
             // Generate smart queries based on system data
             const smartQueries = await generateSmartQueries();
+            
+            // Show generated smart queries to user
+            if (smartQueries.length > 0) {
+                statusText.innerHTML = `נוצרו ${smartQueries.length} שאילתות חכמות:<br><small style="font-size: 0.9em; opacity: 0.8;">${smartQueries.slice(0, 3).join(', ')}${smartQueries.length > 3 ? '...' : ''}</small>`;
+                progressFill.style.width = '25%';
+            }
             
             // Build search queries
             const queries = [];
@@ -694,6 +724,7 @@
                         נמצאו <strong>${data.leads.length}</strong> לידים איכותיים<br>
                         שיטת גירוד: <strong>${selectedMethod}</strong><br>
                         שאילתות חכמות: <strong>${smartQueries.length}</strong><br>
+                        דוגמאות שאילתות: <em style="font-size: 0.9em;">${smartQueries.slice(0, 2).join(', ')}</em><br>
                         מותגים במערכת: <strong>${data.total_brands || 'N/A'}</strong><br>
                         מוצרים במערכת: <strong>${data.total_products || 'N/A'}</strong><br>
                         זמן חיפוש: <strong>${data.execution_time || 'לא זמין'}</strong>
