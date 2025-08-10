@@ -18,7 +18,7 @@ from services.integration_service import forward_event_to_webhook
 from services.lead_service import process_incoming_message as process_lead
 # Import moved to function level to avoid circular import
 from services.ticket_service import extract_ticket_ids, get_ticket_info, create_followup_response
-from services.datetime_service import get_local_time, format_timestamp
+from services.datetime_service import get_local_time, format_timestamp, now as israel_now
 from services.lead_import_service import LeadImportService
 from services.timezone_service import get_current_local_time
 
@@ -92,7 +92,7 @@ def register_routes(app):
                 login_user(user, remember=form.remember.data)
                 
                 # Update last login timestamp
-                user.last_login = datetime.utcnow()
+                user.last_login = israel_now()
                 db.session.commit()
                 
                 # Redirect to the requested page or dashboard
@@ -150,7 +150,7 @@ def register_routes(app):
                 message.status = 'read'
             elif status == 'unread':
                 message.status = 'received'
-            message.updated_at = datetime.utcnow()
+            message.updated_at = israel_now()
             
             db.session.commit()
             
@@ -512,7 +512,7 @@ def register_routes(app):
             template.content = request.form.get('content')
             template.category = request.form.get('category')
             template.is_active = 'is_active' in request.form
-            template.updated_at = datetime.utcnow()
+            template.updated_at = israel_now()
             
             # Extract variables from form
             variables = {}
@@ -598,7 +598,7 @@ def register_routes(app):
                 return jsonify({
                     'status': 'success',
                     'message': 'SMS webhook endpoint is valid and accessible',
-                    'timestamp': datetime.utcnow().isoformat()
+                    'timestamp': israel_now().isoformat()
                 })
             
             # Log detailed information about the incoming request
@@ -728,7 +728,7 @@ def register_routes(app):
             db.session.commit()
             
             # Update the thread's last activity time
-            thread.updated_at = datetime.utcnow()
+            thread.updated_at = israel_now()
             db.session.commit()
             
             # IMPORTANT: Immediately create or update lead for this phone number
@@ -889,7 +889,7 @@ def register_routes(app):
                 
                 if sms_result and sms_result.get('success'):
                     response.status = 'sent'
-                    response.sent_at = datetime.utcnow()
+                    response.sent_at = israel_now()
                     response.external_id = sms_result.get('id')
                     db.session.commit()
                     
@@ -1017,14 +1017,14 @@ def register_routes(app):
                 method=method,
                 template_id=template_id if template_id else None,
                 status='sent',
-                sent_at=datetime.utcnow(),
+                sent_at=israel_now(),
                 external_id=sms_result.get('id')
             )
             db.session.add(response)
             db.session.commit()
             
             # Update thread timestamp
-            thread.updated_at = datetime.utcnow()
+            thread.updated_at = israel_now()
             db.session.commit()
             
             # Send notification for outgoing message
@@ -1045,7 +1045,7 @@ def register_routes(app):
                 'message': final_message,
                 'direction': 'outbound',
                 'status': 'sent',
-                'sent_at': datetime.utcnow().isoformat(),
+                'sent_at': israel_now().isoformat(),
                 'template_id': template_id if template_id else None,
                 'template_name': template.name if template else None,
                 'message_type': method,
@@ -1526,7 +1526,7 @@ def register_routes(app):
                 customer.notes = data.get('notes')
             
             # Update timestamp
-            customer.updated_at = datetime.utcnow()
+            customer.updated_at = israel_now()
             
             db.session.commit()
             return jsonify({'status': 'success', 'message': 'הלקוח עודכן בהצלחה'})
@@ -1576,7 +1576,7 @@ def register_routes(app):
                             customer.phone_number.number = phone_number
                     
                     # עדכון זמן השינוי
-                    customer.updated_at = datetime.utcnow()
+                    customer.updated_at = israel_now()
                     
                     # שמירת השינויים
                     db.session.commit()
@@ -2132,7 +2132,7 @@ def register_routes(app):
                     lead.phone_number.number = new_phone
             
             # Update the timestamp
-            lead.updated_at = datetime.utcnow()
+            lead.updated_at = israel_now()
             
             db.session.commit()
             
@@ -2177,7 +2177,7 @@ def register_routes(app):
             customer.customer_type = request.form.get('customer_type', 'individual')
             customer.company_name = request.form.get('company_name')
             customer.address = request.form.get('address')
-            customer.created_at = datetime.utcnow()
+            customer.created_at = israel_now()
             
             # טיפול נכון בערך מספרי (lifetime_value)
             lifetime_value = request.form.get('lifetime_value', '0')
@@ -2254,7 +2254,7 @@ def register_routes(app):
                 status='draft',
                 template_id=request.form.get('template_id'),
                 sender_number=request.form.get('sender_number', Config.DEFAULT_SENDER_NUMBER),
-                created_at=datetime.utcnow()
+                created_at=israel_now()
             )
             
             # Initialize tracking data
@@ -3024,9 +3024,9 @@ def register_routes(app):
             if isinstance(quote.valid_until, dt.date) and not isinstance(quote.valid_until, dt.datetime):
                 # Convert date to datetime for comparison
                 quote_datetime = dt.datetime.combine(quote.valid_until, dt.time.max)
-                is_expired = quote_datetime < dt.datetime.utcnow()
+                is_expired = quote_datetime < dt.israel_now()
             else:
-                is_expired = quote.valid_until < dt.datetime.utcnow()
+                is_expired = quote.valid_until < dt.israel_now()
         
         return render_template('quote_view.html', 
                              quote=quote, 
@@ -3098,9 +3098,9 @@ def register_routes(app):
             if isinstance(quote.valid_until, dt.date) and not isinstance(quote.valid_until, dt.datetime):
                 # Convert date to datetime for comparison
                 quote_datetime = dt.datetime.combine(quote.valid_until, dt.time.max)
-                is_expired = quote_datetime < dt.datetime.utcnow()
+                is_expired = quote_datetime < dt.israel_now()
             else:
-                is_expired = quote.valid_until < dt.datetime.utcnow()
+                is_expired = quote.valid_until < dt.israel_now()
         
         return render_template('quote_view.html', 
                              quote=quote, 
@@ -3487,7 +3487,7 @@ https://sms4bizz.top/quote/{quote.quote_number}/reject
             
             quote.status = new_status
             if new_status == 'sent':
-                quote.sent_at = datetime.utcnow()
+                quote.sent_at = israel_now()
             
             db.session.commit()
             return jsonify({'success': True, 'message': 'סטטוס הצעת מחיר עודכן בהצלחה'})
@@ -3785,7 +3785,7 @@ https://sms4bizz.top/quote/{quote.quote_number}/reject
                 if notes:
                     appointment.notes = notes
                 
-                appointment.updated_at = datetime.utcnow()
+                appointment.updated_at = israel_now()
                 db.session.commit()
                 
                 flash('פגישה עודכנה בהצלחה', 'success')
@@ -3974,7 +3974,7 @@ https://sms4bizz.top/quote/{quote.quote_number}/reject
                 except (json.JSONDecodeError, ValueError):
                     pass  # Keep existing value if parsing fails
                 brand.is_active = request.form.get('is_active') == 'on'
-                brand.updated_at = datetime.utcnow()
+                brand.updated_at = israel_now()
                 
                 db.session.commit()
                 flash(f'מותג "{brand.name}" עודכן בהצלחה', 'success')
@@ -4220,7 +4220,7 @@ https://sms4bizz.top/quote/{quote.quote_number}/reject
                         if 'ai_instructions' in brand_data:
                             existing_brand.ai_instructions = brand_data['ai_instructions']
                         
-                        existing_brand.updated_at = datetime.utcnow()
+                        existing_brand.updated_at = israel_now()
                         
                         db.session.commit()
                         return jsonify({'success': True, 'message': 'Brand updated successfully', 'brand_id': existing_brand.id})
@@ -4545,7 +4545,7 @@ https://sms4bizz.top/quote/{quote.quote_number}/reject
                 return jsonify({'success': False, 'error': 'סטטוס לא תקין'})
             
             order.status = status
-            order.updated_at = datetime.utcnow()
+            order.updated_at = israel_now()
             db.session.commit()
             
             return jsonify({'success': True})
@@ -4565,7 +4565,7 @@ https://sms4bizz.top/quote/{quote.quote_number}/reject
                 return jsonify({'success': False, 'error': 'סטטוס תשלום לא תקין'})
             
             order.payment_status = payment_status
-            order.updated_at = datetime.utcnow()
+            order.updated_at = israel_now()
             db.session.commit()
             
             return jsonify({'success': True})
@@ -4593,7 +4593,7 @@ https://sms4bizz.top/quote/{quote.quote_number}/reject
                     order.payment_status = payment_status
                     order.shipping_address = shipping_address
                     order.notes = notes
-                    order.updated_at = datetime.utcnow()
+                    order.updated_at = israel_now()
                     
                     db.session.commit()
                     flash('הזמנה עודכנה בהצלחה', 'success')
@@ -4875,7 +4875,7 @@ https://sms4bizz.top/quote/{quote.quote_number}/reject
             else:
                 product.cost = None
 
-            product.updated_at = datetime.utcnow()
+            product.updated_at = israel_now()
 
             db.session.commit()
             flash('מוצר עודכן בהצלחה', 'success')
@@ -5089,7 +5089,7 @@ https://sms4bizz.top/quote/{quote.quote_number}/reject
             
             # Get messages from the last N minutes
             from datetime import datetime, timedelta
-            cutoff_time = datetime.utcnow() - timedelta(minutes=minutes)
+            cutoff_time = israel_now() - timedelta(minutes=minutes)
             
             # Get recent messages with sender information
             messages = db.session.query(Message).join(PhoneNumber).filter(

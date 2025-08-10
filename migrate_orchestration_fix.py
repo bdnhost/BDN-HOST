@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+from services.datetime_service import now as israel_now
 """
 🎼 Bach's Data Orchestration Migration
 תיקון התיזמור המושלם של הנתונים
@@ -63,7 +64,7 @@ def fix_customer_relationships():
                         name=lead.name or f"לקוח מליד {lead.id}",
                         email=lead.email,
                         business_category=lead.business_category or 'general',
-                        created_at=datetime.utcnow(),
+                        created_at=israel_now(),
                         notes=f"הומר מליד {lead.id} במסגרת מיגרציית הצעות מחיר"
                     )
                     db.session.add(customer)
@@ -84,7 +85,7 @@ def fix_customer_relationships():
                         phone_number_id=pq.phone_number_id,
                         name=phone.name or f"לקוח {phone.number}",
                         business_category=pq.business_category or 'general',
-                        created_at=datetime.utcnow(),
+                        created_at=israel_now(),
                         notes=f"נוצר ממספר טלפון {phone.number} במסגרת מיגרציית הצעות מחיר"
                     )
                     db.session.add(customer)
@@ -102,7 +103,7 @@ def fix_customer_relationships():
                             phone_number_id=message.sender_id,
                             name=message.sender.name or f"לקוח {message.sender.number}",
                             business_category=message.business_category or 'general',
-                            created_at=datetime.utcnow(),
+                            created_at=israel_now(),
                             notes=f"נוצר מהודעה {message.id} במסגרת מיגרציית הצעות מחיר"
                         )
                         db.session.add(customer)

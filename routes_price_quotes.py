@@ -10,6 +10,7 @@ Routes for Price Quote Management - נתיבי ניהול הצעות מחיר
 
 from flask import render_template, request, redirect, url_for, flash, jsonify, abort
 from datetime import datetime
+from services.datetime_service import now as israel_now
 import logging
 
 from models import PriceQuote, SMSQuoteItem, db
@@ -93,12 +94,12 @@ def register_price_quote_routes(app):
                     is_expired = False
                     if hasattr(manual_quote, 'valid_until') and manual_quote.valid_until:
                         from datetime import date
-                        current_date = datetime.now().date()
+                        current_date = israel_now().date()
                         valid_until = manual_quote.valid_until
                         if isinstance(valid_until, date):
                             is_expired = current_date > valid_until
                         else:
-                            is_expired = datetime.now() > valid_until
+                            is_expired = israel_now() > valid_until
                     
                     return render_template('quote_view.html', 
                                          quote=manual_quote, 
@@ -112,7 +113,7 @@ def register_price_quote_routes(app):
                 return jsonify({
                     'status': 'not_found',
                     'message': f'Path quote/{quote_id} not found',
-                    'timestamp': datetime.utcnow().isoformat()
+                    'timestamp': israel_now().isoformat()
                 }), 404
             
             # סימון הצעת המחיר כנצפתה
@@ -201,7 +202,7 @@ def register_price_quote_routes(app):
             return jsonify({
                 'status': 'error',
                 'message': f'Error loading quote: {str(e)}',
-                'timestamp': datetime.utcnow().isoformat()
+                'timestamp': israel_now().isoformat()
             }), 500
     
     @app.route('/quote/<quote_id>/accept', methods=['GET', 'POST'])

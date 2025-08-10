@@ -1,12 +1,13 @@
 import datetime
 from datetime import datetime as dt, timedelta
 from typing import Optional, Union
+import pytz
 from config import Config
 
 
 def get_israel_timezone():
     """Get the Israel timezone info"""
-    return Config.TIMEZONE
+    return pytz.timezone('Asia/Jerusalem')
 
 
 def get_local_time(utc_time: Optional[Union[dt, str]] = None) -> dt:
@@ -19,8 +20,11 @@ def get_local_time(utc_time: Optional[Union[dt, str]] = None) -> dt:
     Returns:
         datetime: The local time (Israel time)
     """
+    israel_tz = get_israel_timezone()
+    
     if utc_time is None:
-        utc_time = dt.utcnow()
+        # Get current time in Israel timezone directly
+        return dt.now(israel_tz).replace(tzinfo=None)
     
     # Handle string input
     if isinstance(utc_time, str):
@@ -30,10 +34,14 @@ def get_local_time(utc_time: Optional[Union[dt, str]] = None) -> dt:
             try:
                 utc_time = dt.strptime(utc_time, '%Y-%m-%d %H:%M:%S')
             except ValueError:
-                utc_time = dt.utcnow()
+                return dt.now(israel_tz).replace(tzinfo=None)
     
-    # Add offset for Israel time (UTC+3)
-    return utc_time + timedelta(hours=Config.TIMEZONE_OFFSET)
+    # If utc_time is naive, assume it's UTC
+    if utc_time.tzinfo is None:
+        utc_time = pytz.UTC.localize(utc_time)
+    
+    # Convert to Israel timezone and remove timezone info for consistency
+    return utc_time.astimezone(israel_tz).replace(tzinfo=None)
 
 
 def get_utc_time(local_time: Optional[dt] = None) -> dt:
@@ -46,12 +54,19 @@ def get_utc_time(local_time: Optional[dt] = None) -> dt:
     Returns:
         datetime: The UTC time
     """
-    if local_time is None:
-        # Get current time in local timezone and convert back to UTC
-        local_time = get_local_time()
+    israel_tz = get_israel_timezone()
     
-    # Subtract offset for Israel time (UTC+3)
-    return local_time - timedelta(hours=Config.TIMEZONE_OFFSET)
+    if local_time is None:
+        # Get current time in Israel timezone and convert to UTC
+        local_time = dt.now(israel_tz)
+        return local_time.astimezone(pytz.UTC).replace(tzinfo=None)
+    
+    # If local_time is naive, assume it's Israel time
+    if local_time.tzinfo is None:
+        local_time = israel_tz.localize(local_time)
+    
+    # Convert to UTC and remove timezone info
+    return local_time.astimezone(pytz.UTC).replace(tzinfo=None)
 
 
 def format_timestamp(timestamp: Union[dt, str], format_str: str = "%Y-%m-%d %H:%M") -> str:
@@ -85,7 +100,8 @@ def now() -> dt:
     Returns:
         datetime: Current time in Israel timezone
     """
-    return get_local_time()
+    israel_tz = get_israel_timezone()
+    return dt.now(israel_tz).replace(tzinfo=None)
 
 
 def today() -> datetime.date:

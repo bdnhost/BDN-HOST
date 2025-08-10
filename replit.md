@@ -10,14 +10,17 @@ Preferred communication style: Simple, everyday language.
 
 ## Recent Changes
 
-### Quote Management System Enhancement (August 10, 2025)
-- Fixed customer-facing quote approval/rejection links to display professional response pages instead of raw JSON
-- Added support for multiple quote viewing routes: `/quote/<id>`, `/quotes/quote/<id>`, and `/admin/quote/<id>`
-- Resolved brand mapping issues by implementing proper category-to-brand-code mapping
-- Fixed Customer model field references and datetime comparison errors
-- Enhanced CRM experience with professional quote response templates
-- Quote approval/rejection now shows branded response pages with customer names and proper styling
-- Corrected website domain from `bdnhost.com` to `bdnhost.net` across all brand configurations and database records
+### Timezone Standardization and Quote Management Enhancement (August 10, 2025)
+- **Timezone Fix**: Standardized entire application to use Jerusalem timezone (Asia/Jerusalem) exclusively
+- **Timezone Service**: Enhanced datetime service with proper pytz integration and DST handling
+- **UTC Replacement**: Replaced all `datetime.utcnow()` usage with `israel_now()` across the codebase
+- **Time Display**: Fixed inconsistent time formatting issues shown in dashboard
+- **Quote Management**: Fixed customer-facing quote approval/rejection links to display professional response pages instead of raw JSON
+- **Multi-Route Support**: Added support for multiple quote viewing routes: `/quote/<id>`, `/quotes/quote/<id>`, and `/admin/quote/<id>`
+- **Brand Mapping**: Resolved brand mapping issues by implementing proper category-to-brand-code mapping
+- **Field References**: Fixed Customer model field references and datetime comparison errors
+- **CRM Enhancement**: Enhanced CRM experience with professional quote response templates
+- **Domain Correction**: Corrected website domain from `bdnhost.com` to `bdnhost.net` across all brand configurations and database records
 
 ### Bach-Inspired Data Orchestration Migration Completed (August 10, 2025)
 - Successfully completed comprehensive data orchestration migration using Bach-inspired systematic analysis
