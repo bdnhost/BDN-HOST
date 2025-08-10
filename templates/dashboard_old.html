@@ -1,0 +1,1814 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<!-- Modern Glass Hero Section -->
+<div class="page-header fade-in-up">
+    <h1><i class="fas fa-tachometer-alt"></i> לוח בקרה מרכזי AI-SMS</h1>
+    <p>ניהול מתקדם של הודעות SMS עם בינה מלאכותית וחקירת לידים חכמה</p>
+</div>
+
+<div class="container-fluid">
+    <!-- Modern Stats Grid -->
+    <div class="card-grid fade-in-up">
+        <div class="metric-card">
+            <div class="metric-value">{{ analytics.messages_received or 0 }}</div>
+            <div class="metric-label"><i class="fas fa-inbox"></i> הודעות התקבלו</div>
+        </div>
+        <div class="metric-card">
+            <div class="metric-value">{{ analytics.messages_sent or 0 }}</div>
+            <div class="metric-label"><i class="fas fa-paper-plane"></i> הודעות נשלחו</div>
+        </div>
+        <div class="metric-card">
+            <div class="metric-value">{{ total_numbers or 0 }}</div>
+            <div class="metric-label"><i class="fas fa-users"></i> לקוחות פעילים</div>
+        </div>
+        <div class="metric-card">
+            <div class="metric-value">{{ unread_messages or 0 }}</div>
+            <div class="metric-label"><i class="fas fa-bell"></i> הודעות חדשות</div>
+        </div>
+    </div>
+
+    <!-- Quick Actions Section -->
+    <div class="glass-card fade-in-up">
+        <div class="section-title">
+            <i class="fas fa-rocket"></i> פעולות מהירות
+        </div>
+        <div class="row g-3">
+            <div class="col-md-3">
+                <a href="{{ url_for('messages') }}" class="btn btn-primary w-100">
+                    <i class="fas fa-comments"></i> הודעות
+                </a>
+            </div>
+            <div class="col-md-3">
+                <button class="btn btn-success w-100" data-bs-toggle="modal" data-bs-target="#sendBulkSmsModal">
+                    <i class="fas fa-paper-plane"></i> שליחה חדשה
+                </button>
+            </div>
+            <div class="col-md-3">
+                <a href="/demo/smart-lead-generator" class="btn btn-glass w-100">
+                    <i class="fas fa-magic"></i> יוצר לידים חכם
+                </a>
+            </div>
+            <div class="col-md-3">
+                <button class="btn btn-glass w-100" id="toggle-auto-response" data-status="{% if auto_response_enabled %}on{% else %}off{% endif %}">
+                    {% if auto_response_enabled %}
+                        <i class="fas fa-pause"></i> מענה אוטומטי פעיל
+                    {% else %}
+                        <i class="fas fa-play"></i> הפעל מענה אוטומטי
+                    {% endif %}
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Navigation Grid -->
+    <div class="card-grid fade-in-up">
+        <!-- הודעות SMS -->
+        <div class="glass-card text-center">
+            <div style="font-size: 3rem; color: #667eea; margin-bottom: 15px;">
+                <i class="fas fa-comments"></i>
+            </div>
+            <h5>הודעות SMS</h5>
+            <p class="text-muted">ניהול הודעות נכנסות ויצאות</p>
+            <div class="mt-3">
+                <a href="{{ url_for('messages') }}" class="btn btn-primary">
+                    <i class="fas fa-inbox"></i> כל ההודעות
+                </a>
+            </div>
+        </div>
+        
+        <!-- ניהול לידים -->
+        <div class="glass-card text-center">
+            <div style="font-size: 3rem; color: #10b981; margin-bottom: 15px;">
+                <i class="fas fa-users"></i>
+            </div>
+            <h5>ניהול לידים</h5>
+            <p class="text-muted">לידים וניהול לקוחות</p>
+            <div class="mt-3">
+                <a href="{{ url_for('leads_page') }}" class="btn btn-success">
+                    <i class="fas fa-user-plus"></i> לידים
+                </a>
+            </div>
+        </div>
+        
+        <!-- קמפיינים -->
+        <div class="glass-card text-center">
+            <div style="font-size: 3rem; color: #f59e0b; margin-bottom: 15px;">
+                <i class="fas fa-paper-plane"></i>
+            </div>
+            <h5>קמפיינים</h5>
+            <p class="text-muted">ניהול קמפיינים ושיווק</p>
+            <div class="mt-3">
+                <a href="{{ url_for('campaigns_page') }}" class="btn btn-warning">
+                    <i class="fas fa-list"></i> קמפיינים
+                </a>
+            </div>
+        </div>
+        
+        <!-- יוצר לידים חכם -->
+        <div class="glass-card text-center" style="background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));">
+            <div style="font-size: 3rem; color: #667eea; margin-bottom: 15px;">
+                <i class="fas fa-magic"></i>
+            </div>
+            <h5>יוצר לידים חכם</h5>
+            <p class="text-muted">בינה מלאכותית לחיפוש לידים</p>
+            <div class="mt-3">
+                <a href="/demo/smart-lead-generator" class="btn" style="background: linear-gradient(135deg, #667eea, #764ba2); color: white;">
+                    <i class="fas fa-robot"></i> התחל חיפוש חכם
+                </a>
+            </div>
+        </div>
+        
+        <!-- הצעות מחיר -->
+        <div class="glass-card text-center">
+            <div style="font-size: 3rem; color: #3b82f6; margin-bottom: 15px;">
+                <i class="fas fa-dollar-sign"></i>
+            </div>
+            <h5>הצעות מחיר</h5>
+            <p class="text-muted">ניהול הצעות ומכירות</p>
+            <div class="mt-3">
+                <a href="{{ url_for('quotes_page') }}" class="btn" style="background: #3b82f6; color: white;">
+                    <i class="fas fa-file-invoice"></i> הצעות מחיר
+                </a>
+            </div>
+        </div>
+        
+        <!-- מוצרים ושירותים -->
+        <div class="glass-card text-center">
+            <div style="font-size: 3rem; color: #f59e0b; margin-bottom: 15px;">
+                <i class="fas fa-shopping-bag"></i>
+            </div>
+            <h5>מוצרים ושירותים</h5>
+            <p class="text-muted">ניהול קטלוג ומותגים</p>
+            <div class="mt-3">
+                <a href="{{ url_for('products_page') }}" class="btn btn-warning">
+                    <i class="fas fa-box"></i> מוצרים
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Footer Section with Analytics -->
+    <div class="glass-card fade-in-up">
+        <div class="section-title">
+            <i class="fas fa-chart-bar"></i> סקירה כללית
+        </div>
+        <div class="row">
+            <div class="col-md-8">
+                <p class="text-muted">
+                    <i class="fas fa-info-circle"></i>
+                    המערכת פועלת במצב מתקדם עם בינה מלאכותית לחיפוש לידים,
+                    ניהול הודעות אוטומטי ושירותי שיווק דיגיטלי מקצועיים.
+                </p>
+            </div>
+            <div class="col-md-4 text-center">
+                <div class="d-flex justify-content-around">
+                    <div>
+                        <div class="text-primary h4">{{ auto_response_enabled|length if auto_response_enabled else 'מופסק' }}</div>
+                        <div class="small text-muted">מענה אוטומטי</div>
+                    </div>
+                    <div>
+                        <div class="text-success h4">{{ active_campaigns|length if active_campaigns else 0 }}</div>
+                        <div class="small text-muted">קמפיינים פעילים</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+                    <div class="card-compact-icon bg-danger">
+                        <i data-feather="cpu"></i>
+                    </div>
+                    <div class="card-compact-info">
+                        <h6 class="card-compact-title">גירוד לידים AI</h6>
+                        <div class="card-compact-stats">
+                            <span class="stat-highlight">2025</span> מהפכני
+                        </div>
+                    </div>
+                </div>
+                <div class="card-compact-actions">
+                    <a href="{{ url_for('advanced_scraper.advanced_scraper_dashboard') }}" class="btn btn-danger btn-xs">
+                        <i data-feather="zap"></i> Crawlee System
+                    </a>
+                    <a href="{{ url_for('advanced_scraper.smart_lead_generator') }}" class="btn btn-outline-danger btn-xs">
+                        <i data-feather="brain"></i> Smart AI
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- תבניות ופגישות -->
+        <div class="col-lg-3 col-md-6 col-sm-6">
+            <div class="dashboard-card-compact">
+                <div class="card-compact-header">
+                    <div class="card-compact-icon bg-secondary">
+                        <i data-feather="calendar"></i>
+                    </div>
+                    <div class="card-compact-info">
+                        <h6 class="card-compact-title">תבניות</h6>
+                        <div class="card-compact-stats">
+                            <span class="stat-highlight">{{ active_templates }}</span> פעילות
+                        </div>
+                    </div>
+                </div>
+                <div class="card-compact-actions">
+                    <a href="{{ url_for('templates') }}" class="btn btn-secondary btn-xs">
+                        <i data-feather="edit"></i> תבניות
+                    </a>
+                    <a href="{{ url_for('appointments_page') }}" class="btn btn-outline-secondary btn-xs">
+                        <i data-feather="calendar"></i> פגישות
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- מערכת AI אוטונומית -->
+        <div class="col-lg-3 col-md-6 col-sm-6">
+            <div class="dashboard-card-compact">
+                <div class="card-compact-header">
+                    <div class="card-compact-icon bg-gradient" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                        <i data-feather="cpu"></i>
+                    </div>
+                    <div class="card-compact-info">
+                        <h6 class="card-compact-title">AI אוטונומי</h6>
+                        <div class="card-compact-stats">
+                            <span class="stat-highlight text-primary">חכם</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-compact-actions">
+                    <a href="{{ url_for('autonomous_content_dashboard') }}" class="btn btn-primary btn-xs">
+                        <i data-feather="brain"></i> ניהול
+                    </a>
+                    <a href="{{ url_for('ai_settings') }}" class="btn btn-outline-primary btn-xs">
+                        <i data-feather="settings"></i> הגדרות
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- הגדרות ואינטגרציות -->
+        <div class="col-lg-3 col-md-6 col-sm-6">
+            <div class="dashboard-card-compact">
+                <div class="card-compact-header">
+                    <div class="card-compact-icon bg-dark">
+                        <i data-feather="settings"></i>
+                    </div>
+                    <div class="card-compact-info">
+                        <h6 class="card-compact-title">הגדרות</h6>
+                        <div class="card-compact-stats">
+                            <span class="stat-highlight text-success">פעיל</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-compact-actions">
+                    <a href="{{ url_for('integrations') }}" class="btn btn-dark btn-xs">
+                        <i data-feather="settings"></i> הגדרות
+                    </a>
+                    <a href="{{ url_for('test_sms_page') }}" class="btn btn-outline-dark btn-xs">
+                        <i data-feather="zap"></i> בדיקות
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Additional Analytics Section - can be added later -->
+{% endblock %}
+    <!-- Statistics Cards -->
+    <div class="col-md-4">
+        <div class="row g-4">
+            <div class="col-12">
+                <div class="card stat-card stat-primary h-100">
+                    <div class="stat-header">
+                        <h6 class="stat-title">התפלגות לידים לפי קטגוריה</h6>
+                        <div class="stat-icon">
+                            <i data-feather="pie-chart" style="width: 24px; height: 24px;"></i>
+                        </div>
+                    </div>
+                    <div id="business-category-chart-container" style="height: 250px;">
+                        <canvas id="businessCategoryChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12">
+                <div class="card stat-card stat-success h-100">
+                    <div class="stat-header">
+                        <h6 class="stat-title">תובנות ורגשות</h6>
+                        <div class="stat-icon">
+                            <i data-feather="bar-chart-2" style="width: 24px; height: 24px;"></i>
+                        </div>
+                    </div>
+                    <div id="sentiment-chart-container" style="height: 250px;">
+                        <canvas id="sentimentChart"></canvas>
+                    </div>
+                    <div class="text-center mt-3">
+                        <a href="#" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#aiAnalyticsModal">
+                            <i data-feather="bar-chart-2" class="me-1"></i> ניתוח מתקדם
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activities -->
+    <div class="col-md-8">
+        <!-- Recent messages and activity -->
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">פעילות אחרונה</h5>
+                <div class="nav nav-tabs card-header-tabs" id="activity-tabs">
+                    <a class="nav-link active" data-bs-toggle="tab" href="#messages-tab">הודעות</a>
+                    <a class="nav-link" data-bs-toggle="tab" href="#leads-tab">לידים</a>
+                    <a class="nav-link" data-bs-toggle="tab" href="#campaigns-tab">קמפיינים</a>
+                </div>
+            </div>
+            <div class="card-body p-0">
+                <div class="tab-content">
+                    <!-- Messages Tab -->
+                    <div class="tab-pane fade show active" id="messages-tab">
+                        <div class="p-4" id="dashboard-messages-content" style="max-height: 520px; overflow-y: auto;">
+                            {% if recent_messages %}
+                                {% for message in recent_messages %}
+                                    <div class="d-flex mb-4 align-items-start animate-fade-in" style="animation-delay: {{ loop.index0 * 0.1 }}s">
+                                        <div class="flex-shrink-0">
+                                            <div class="message-sender-icon {% if message.direction == 'inbound' %}bg-success{% else %}bg-primary{% endif %} text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 42px; height: 42px;">
+                                                <i data-feather="{% if message.direction == 'inbound' %}user{% else %}send{% endif %}" style="width: 18px; height: 18px;"></i>
+                                            </div>
+                                        </div>
+                                        <div class="flex-grow-1 ms-3">
+                                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                                <h6 class="mb-0">
+                                                    {% if message.sender_name %}
+                                                        {{ message.sender_name }}
+                                                    {% else %}
+                                                        {{ message.sender }}
+                                                    {% endif %}
+                                                    
+                                                    {% if message.business_category == 'real_estate' %}
+                                                        <span class="badge badge-success ms-2">נדל"ן</span>
+                                                    {% elif message.business_category == 'web_development' %}
+                                                        <span class="badge badge-info ms-2">אתרים</span>
+                                                    {% elif message.business_category == 'education' %}
+                                                        <span class="badge badge-warning ms-2">הדרכות</span>
+                                                    {% endif %}
+                                                    
+                                                    {% if message.ticket_id %}
+                                                        <span class="badge badge-secondary ms-1">{{ message.ticket_id }}</span>
+                                                    {% endif %}
+                                                </h6>
+                                                <small class="text-white-50">{{ message.sent_at|localtime('%H:%M:%S') }}</small>
+                                            </div>
+                                            <p class="mb-0 text-white-50">{{ message.content|truncate(100) }}</p>
+                                            <div class="d-flex justify-content-end mt-2">
+                                                <a href="{{ url_for('view_thread', thread_id=message.thread_id) }}" class="btn btn-sm btn-primary d-flex justify-content-center gap-1">הצג שיחה</a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            {% else %}
+                                <div class="text-center py-5">
+                                    <i data-feather="message-square" class="text-white-50 mb-3" style="width: 48px; height: 48px;"></i>
+                                    <h6 class="text-white-50">אין הודעות חדשות</h6>
+                                    <a href="{{ url_for('messages') }}" class="btn btn-sm btn-primary d-flex justify-content-center gap-1 mt-3">צפה בכל ההודעות</a>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <!-- Leads Tab -->
+                    <div class="tab-pane fade" id="leads-tab">
+                        <div class="p-4" style="max-height: 520px; overflow-y: auto;">
+                            {% if recent_leads %}
+                                {% for lead in recent_leads %}
+                                    <div class="d-flex mb-4 align-items-start animate-fade-in" style="animation-delay: {{ loop.index0 * 0.1 }}s">
+                                        <div class="flex-shrink-0">
+                                            <div class="lead-avatar">
+                                                {{ lead.name[0] if lead.name else '?' }}
+                                            </div>
+                                        </div>
+                                        <div class="flex-grow-1 ms-3">
+                                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                                <h6 class="mb-0">
+                                                    {{ lead.name or 'ללא שם' }}
+                                                    
+                                                    {% if lead.business_category == 'real_estate' %}
+                                                        <span class="badge badge-success ms-2">נדל"ן</span>
+                                                    {% elif lead.business_category == 'web_development' %}
+                                                        <span class="badge badge-info ms-2">אתרים</span>
+                                                    {% elif lead.business_category == 'education' %}
+                                                        <span class="badge badge-warning ms-2">הדרכות</span>
+                                                    {% endif %}
+                                                </h6>
+                                                <small class="text-white-50">{{ lead.created_at|localtime('%d/%m/%Y') }}</small>
+                                            </div>
+                                            <p class="mb-1 text-white-50">{{ lead.phone_number.number or 'אין מספר' }}</p>
+                                            <div class="d-flex justify-content-between align-items-center mt-2">
+                                                <span class="badge badge-{{ 'success' if lead.status == 'converted' else ('warning' if lead.status == 'contacted' else 'secondary') }}">{{ lead.status }}</span>
+                                                <a href="{{ url_for('view_lead', lead_id=lead.id) }}" class="btn btn-sm btn-success d-flex justify-content-center gap-1">צפה בפרטים</a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            {% else %}
+                                <div class="text-center py-5">
+                                    <i data-feather="users" class="text-white-50 mb-3" style="width: 48px; height: 48px;"></i>
+                                    <h6 class="text-white-50">אין לידים חדשים</h6>
+                                    <a href="{{ url_for('leads_page') }}" class="btn btn-sm btn-success d-flex justify-content-center gap-1 mt-3">צפה בכל הלידים</a>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <!-- Campaigns Tab -->
+                    <div class="tab-pane fade" id="campaigns-tab">
+                        <div class="p-4" style="max-height: 520px; overflow-y: auto;">
+                            {% if active_campaigns %}
+                                <div class="table-container">
+                                    <table class="table">
+                                        <thead>
+                                            <tr>
+                                                <th>שם הקמפיין</th>
+                                                <th>סוג</th>
+                                                <th>סטטוס</th>
+                                                <th>נמענים</th>
+                                                <th>פעולות</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for campaign in active_campaigns %}
+                                                <tr class="animate-fade-in" style="animation-delay: {{ loop.index0 * 0.1 }}s">
+                                                    <td>{{ campaign.name }}</td>
+                                                    <td>
+                                                        {% if campaign.campaign_type == 'real_estate' %}
+                                                            <span class="badge badge-success">נדל"ן</span>
+                                                        {% elif campaign.campaign_type == 'web_development' %}
+                                                            <span class="badge badge-info">אתרים</span>
+                                                        {% elif campaign.campaign_type == 'education' %}
+                                                            <span class="badge badge-warning">הדרכות</span>
+                                                        {% else %}
+                                                            <span class="badge badge-secondary">{{ campaign.campaign_type }}</span>
+                                                        {% endif %}
+                                                    </td>
+                                                    <td>
+                                                        <span class="badge badge-{{ 'primary' if campaign.status == 'active' else ('warning' if campaign.status == 'scheduled' else 'secondary') }}">
+                                                            {{ campaign.status }}
+                                                        </span>
+                                                    </td>
+                                                    <td>{{ campaign.recipients|length }}</td>
+                                                    <td>
+                                                        <a href="{{ url_for('view_campaign', campaign_id=campaign.id) }}" class="btn btn-sm btn-primary d-flex justify-content-center gap-1">
+                                                            <i data-feather="eye" style="width: 14px; height: 14px;"></i>
+                                                        </a>
+                                                    </td>
+                                                </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            {% else %}
+                                <div class="text-center py-5">
+                                    <i data-feather="send" class="text-white-50 mb-3" style="width: 48px; height: 48px;"></i>
+                                    <h6 class="text-white-50">אין קמפיינים פעילים</h6>
+                                    <a href="{{ url_for('campaigns_page') }}" class="btn btn-sm btn-warning d-flex justify-content-center gap-1 mt-3">צור קמפיין חדש</a>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+<!-- Recent Activities Section -->
+<div class="row mb-4">
+    <!-- Recent Leads -->
+    <div class="col-md-6 mb-3">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center bg-success bg-opacity-10">
+                <h5 class="mb-0 text-success"><i data-feather="users" class="feather-sm me-1"></i> לידים אחרונים</h5>
+                <a href="{{ url_for('leads_page') }}" class="btn btn-sm btn-outline-success d-flex justify-content-center gap-1">
+                    <i data-feather="list" class="feather-sm"></i>
+                </a>
+            </div>
+            <div class="card-body p-0">
+                <div class="list-group list-group-flush">
+                    {% if recent_leads %}
+                        {% for lead in recent_leads %}
+                            <a href="{{ url_for('view_lead', lead_id=lead.id) }}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="d-flex align-items-center">
+                                        <span class="lead-name fw-bold">{{ lead.name }}</span>
+                                        {% if lead.business_category == 'real_estate' %}
+                                            <span class="badge bg-success ms-2">נדל"ן</span>
+                                        {% elif lead.business_category == 'web_development' %}
+                                            <span class="badge bg-info ms-2">אתרים</span>
+                                        {% elif lead.business_category == 'education' %}
+                                            <span class="badge bg-warning ms-2">הדרכות</span>
+                                        {% endif %}
+                                    </div>
+                                    <div class="small text-muted">
+                                        <i data-feather="phone" class="feather-sm"></i> {{ lead.phone_number.number or 'אין מספר' }}
+                                    </div>
+                                </div>
+                                <div class="text-end">
+                                    <div class="text-muted small">{{ lead.created_at|localtime('%Y-%m-%d %H:%M:%S') }} (ישראל)</div>
+                                    <span class="badge bg-{{ 'success' if lead.status == 'converted' else ('warning' if lead.status == 'contacted' else 'secondary') }}">{{ lead.status }}</span>
+                                </div>
+                            </a>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center py-4 text-muted">
+                            <i data-feather="clipboard" style="width: 32px; height: 32px;"></i>
+                            <p class="mt-2">אין לידים חדשים</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="card-footer bg-light text-center">
+                <a href="{{ url_for('leads_page') }}" class="btn btn-sm btn-success">
+                    <i data-feather="users" class="feather-sm me-1"></i> צפייה בכל הלידים
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <!-- AI Analysis Insights -->
+    <div class="col-md-6 mb-3">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center bg-primary bg-opacity-10">
+                <h5 class="mb-0 text-primary"><i data-feather="cpu" class="feather-sm me-1"></i> תובנות AI</h5>
+                <button class="btn btn-sm btn-outline-primary" id="refresh-ai-insights">
+                    <i data-feather="refresh-cw" class="feather-sm"></i>
+                </button>
+            </div>
+            <div class="card-body">
+                <div class="mb-4">
+                    <h6 class="mb-3">התפלגות רגשות בהודעות לפי תחום עסקי</h6>
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <div class="small fw-bold mb-1 text-primary">נדל"ן <span class="text-muted">(48%)</span></div>
+                            <div class="progress mb-2" style="height: 15px;">
+                                <div class="progress-bar bg-success" role="progressbar" style="width: 65%" 
+                                     aria-valuenow="65" aria-valuemin="0" aria-valuemax="100" data-bs-toggle="tooltip" title="65% חיובי">
+                                    65%
+                                </div>
+                                <div class="progress-bar bg-warning" role="progressbar" style="width: 25%" 
+                                     aria-valuenow="25" aria-valuemin="0" aria-valuemax="100" data-bs-toggle="tooltip" title="25% ניטרלי">
+                                    25%
+                                </div>
+                                <div class="progress-bar bg-danger" role="progressbar" style="width: 10%" 
+                                     aria-valuenow="10" aria-valuemin="0" aria-valuemax="100" data-bs-toggle="tooltip" title="10% שלילי">
+                                    10%
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="small fw-bold mb-1 text-info">פיתוח אתרים <span class="text-muted">(32%)</span></div>
+                            <div class="progress mb-2" style="height: 15px;">
+                                <div class="progress-bar bg-success" role="progressbar" style="width: 50%" 
+                                     aria-valuenow="50" aria-valuemin="0" aria-valuemax="100" data-bs-toggle="tooltip" title="50% חיובי">
+                                    50%
+                                </div>
+                                <div class="progress-bar bg-warning" role="progressbar" style="width: 30%" 
+                                     aria-valuenow="30" aria-valuemin="0" aria-valuemax="100" data-bs-toggle="tooltip" title="30% ניטרלי">
+                                    30%
+                                </div>
+                                <div class="progress-bar bg-danger" role="progressbar" style="width: 20%" 
+                                     aria-valuenow="20" aria-valuemin="0" aria-valuemax="100" data-bs-toggle="tooltip" title="20% שלילי">
+                                    20%
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="small fw-bold mb-1 text-warning">קורסים והדרכות <span class="text-muted">(20%)</span></div>
+                            <div class="progress mb-2" style="height: 15px;">
+                                <div class="progress-bar bg-success" role="progressbar" style="width: 70%" 
+                                     aria-valuenow="70" aria-valuemin="0" aria-valuemax="100" data-bs-toggle="tooltip" title="70% חיובי">
+                                    70%
+                                </div>
+                                <div class="progress-bar bg-warning" role="progressbar" style="width: 25%" 
+                                     aria-valuenow="25" aria-valuemin="0" aria-valuemax="100" data-bs-toggle="tooltip" title="25% ניטרלי">
+                                    25%
+                                </div>
+                                <div class="progress-bar bg-danger" role="progressbar" style="width: 5%" 
+                                     aria-valuenow="5" aria-valuemin="0" aria-valuemax="100" data-bs-toggle="tooltip" title="5% שלילי">
+                                    5%
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <h6 class="mb-3">נושאים פופולריים לפי תחומי עסק</h6>
+                    <div class="row">
+                        <div class="col-md-4 mb-2">
+                            <div class="card card-body p-2 bg-primary bg-opacity-10 mb-2">
+                                <h6 class="card-subtitle mb-2 text-primary"><i data-feather="home" class="feather-sm me-1"></i> נדל"ן</h6>
+                                <div class="d-flex flex-wrap">
+                                    <span class="badge bg-primary me-1 mb-1 p-1">מחירים (38%)</span>
+                                    <span class="badge bg-info me-1 mb-1 p-1">מיקום (25%)</span>
+                                    <span class="badge bg-success me-1 mb-1 p-1">גודל דירה (18%)</span>
+                                    <span class="badge bg-warning me-1 mb-1 p-1">זמינות (12%)</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-2">
+                            <div class="card card-body p-2 bg-info bg-opacity-10 mb-2">
+                                <h6 class="card-subtitle mb-2 text-info"><i data-feather="code" class="feather-sm me-1"></i> פיתוח אתרים</h6>
+                                <div class="d-flex flex-wrap">
+                                    <span class="badge bg-primary me-1 mb-1 p-1">עלויות (32%)</span>
+                                    <span class="badge bg-info me-1 mb-1 p-1">זמני פיתוח (28%)</span>
+                                    <span class="badge bg-success me-1 mb-1 p-1">אחסון (22%)</span>
+                                    <span class="badge bg-warning me-1 mb-1 p-1">תמיכה טכנית (18%)</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-2">
+                            <div class="card card-body p-2 bg-warning bg-opacity-10 mb-2">
+                                <h6 class="card-subtitle mb-2 text-warning"><i data-feather="book-open" class="feather-sm me-1"></i> קורסים והדרכות</h6>
+                                <div class="d-flex flex-wrap">
+                                    <span class="badge bg-primary me-1 mb-1 p-1">תאריכים (42%)</span>
+                                    <span class="badge bg-info me-1 mb-1 p-1">תכנים (30%)</span>
+                                    <span class="badge bg-success me-1 mb-1 p-1">מחירים (15%)</span>
+                                    <span class="badge bg-warning me-1 mb-1 p-1">חומרי לימוד (10%)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div>
+                    <h6 class="mb-2">המלצות למודל AI:</h6>
+                    <div class="alert alert-info">
+                        <i data-feather="info" class="feather-sm me-1"></i>
+                        <span>יש לשפר את זמן התגובה בתחום פיתוח האתרים. מומלץ להכין תבניות תשובה מפורטות יותר לשאלות על אחסון ועלויות.</span>
+                    </div>
+                    <div class="alert alert-success">
+                        <i data-feather="check-circle" class="feather-sm me-1"></i>
+                        <span>מודל ה-AI מזהה היטב פניות בתחום הקורסים וההדרכות עם דיוק של 92% - תומך היטב בפניות בעברית בתחום זה.</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 mb-3">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center bg-info bg-opacity-10">
+                <h5 class="mb-0 text-info"><i data-feather="bar-chart-2" class="feather-sm me-1"></i> ניתוח פעילות</h5>
+                <div class="btn-group">
+                    <button type="button" class="btn btn-sm btn-outline-info active period-selector" data-period="7">שבוע</button>
+                    <button type="button" class="btn btn-sm btn-outline-info period-selector" data-period="30">חודש</button>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="chart-container" style="position: relative; height:250px;">
+                    <canvas id="messagesChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row mb-4">
+    <div class="col-md-4 mb-3">
+        <div class="card h-100">
+            <div class="card-header bg-success bg-opacity-10 text-success d-flex justify-content-between align-items-center">
+                <span><i data-feather="pie-chart" class="feather-sm me-1"></i> סוגי תגובות</span>
+                <div class="btn-group btn-group-sm">
+                    <button type="button" class="btn btn-sm btn-outline-success active source-selector" data-source="all">הכל</button>
+                    <button type="button" class="btn btn-sm btn-outline-success source-selector" data-source="category">לפי תחום</button>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="chart-container mb-3" style="position: relative; width:100%; height:200px;">
+                    <canvas id="responseTypesChart"></canvas>
+                </div>
+                <div class="d-flex justify-content-around text-center small">
+                    <div>
+                        <div class="d-inline-block rounded-circle p-2 me-1" style="background-color: rgba(255, 159, 64, 0.7);"></div>
+                        <span>AI אוטומטי</span>
+                        <div class="fw-bold">45%</div>
+                    </div>
+                    <div>
+                        <div class="d-inline-block rounded-circle p-2 me-1" style="background-color: rgba(153, 102, 255, 0.7);"></div>
+                        <span>תבניות</span>
+                        <div class="fw-bold">35%</div>
+                    </div>
+                    <div>
+                        <div class="d-inline-block rounded-circle p-2 me-1" style="background-color: rgba(255, 99, 132, 0.7);"></div>
+                        <span>ידני</span>
+                        <div class="fw-bold">20%</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-8 mb-3">
+        <div class="card h-100">
+            <div class="card-header bg-warning bg-opacity-10 text-warning d-flex justify-content-between align-items-center">
+                <span><i data-feather="clock" class="feather-sm me-1"></i> זמני תגובה לפי תחום עסקי</span>
+                <div class="dropdown">
+                    <button class="btn btn-sm btn-outline-warning dropdown-toggle" type="button" id="timeRangeDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                        זמן תגובה ממוצע
+                    </button>
+                    <ul class="dropdown-menu" aria-labelledby="timeRangeDropdown">
+                        <li><a class="dropdown-item time-selector active" href="#" data-type="avg">זמן תגובה ממוצע</a></li>
+                        <li><a class="dropdown-item time-selector" href="#" data-type="fastest">תגובות מהירות</a></li>
+                        <li><a class="dropdown-item time-selector" href="#" data-type="slowest">תגובות איטיות</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="chart-container" style="position: relative; height:200px;">
+                    <canvas id="responseTimeChart"></canvas>
+                </div>
+                <hr>
+                <div class="row text-center mt-3">
+                    <div class="col">
+                        <div class="d-flex align-items-center justify-content-center">
+                            <div class="p-2 rounded bg-primary bg-opacity-10 me-2">
+                                <i data-feather="home" class="text-primary" style="width: 18px; height: 18px;"></i>
+                            </div>
+                            <div class="text-start">
+                                <div class="small text-muted">נדל"ן</div>
+                                <div class="fw-bold">5.2 דקות</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="d-flex align-items-center justify-content-center">
+                            <div class="p-2 rounded bg-info bg-opacity-10 me-2">
+                                <i data-feather="code" class="text-info" style="width: 18px; height: 18px;"></i>
+                            </div>
+                            <div class="text-start">
+                                <div class="small text-muted">פיתוח אתרים</div>
+                                <div class="fw-bold">8.7 דקות</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="d-flex align-items-center justify-content-center">
+                            <div class="p-2 rounded bg-warning bg-opacity-10 me-2">
+                                <i data-feather="book-open" class="text-warning" style="width: 18px; height: 18px;"></i>
+                            </div>
+                            <div class="text-start">
+                                <div class="small text-muted">קורסים</div>
+                                <div class="fw-bold">3.8 דקות</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Messages with Quick Actions -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center bg-primary bg-opacity-10 text-primary">
+                <h5 class="mb-0"><i data-feather="message-square" class="feather-sm me-1"></i> הודעות אחרונות</h5>
+                <a href="{{ url_for('messages') }}" class="btn btn-sm btn-primary">
+                    <i data-feather="list" class="feather-sm"></i> כל ההודעות
+                </a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover table-striped mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>שולח</th>
+                                <th>הודעה</th>
+                                <th>זמן</th>
+                                <th>רגש</th>
+                                <th>סטטוס</th>
+                                <th>פעולות</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if recent_messages %}
+                                {% for message in recent_messages %}
+                                <tr>
+                                    <td class="align-middle">
+                                        <div class="d-flex align-items-center">
+                                            <div class="avatar-circle {{ 'bg-primary' if message.direction == 'outbound' else 'bg-secondary' }} text-white me-2">
+                                                {{ message.sender.number[:2] }}
+                                            </div>
+                                            <div>
+                                                <div class="fw-bold">{{ message.sender.number }}</div>
+                                                <small class="text-muted">{{ message.sender.name or 'לא ידוע' }}</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        {{ message.content|truncate(40) }}
+                                    </td>
+                                    <td class="align-middle">
+                                        <div>{{ message.sent_at|localtime('%Y-%m-%d %H:%M:%S') }} (ישראל)</div>
+                                        <small class="text-muted">{{ message.sent_at|localtime('%H:%M') }}</small>
+                                    </td>
+                                    <td class="align-middle">
+                                        {% if message.sentiment == 'positive' %}
+                                            <span class="badge bg-success text-white p-2">
+                                                <i data-feather="smile" class="feather-sm"></i> חיובי
+                                            </span>
+                                        {% elif message.sentiment == 'negative' %}
+                                            <span class="badge bg-danger text-white p-2">
+                                                <i data-feather="frown" class="feather-sm"></i> שלילי
+                                            </span>
+                                        {% elif message.sentiment == 'mixed' %}
+                                            <span class="badge bg-warning text-dark p-2">
+                                                <i data-feather="meh" class="feather-sm"></i> מעורב
+                                            </span>
+                                        {% else %}
+                                            <span class="badge bg-secondary text-white p-2">
+                                                <i data-feather="meh" class="feather-sm"></i> ניטרלי
+                                            </span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="align-middle">
+                                        <span class="badge p-2 {{ 'bg-primary' if message.direction == 'outbound' else 'bg-info' }}">
+                                            <i data-feather="{{ 'send' if message.direction == 'outbound' else 'message-circle' }}" class="feather-sm"></i>
+                                            {{ 'נשלח' if message.direction == 'outbound' else 'התקבל' }}
+                                        </span>
+                                    </td>
+                                    <td class="align-middle">
+                                        <div class="btn-group">
+                                            <a href="{{ url_for('view_thread', thread_id=message.thread_id) }}" class="btn btn-sm btn-outline-primary">
+                                                <i data-feather="eye" class="feather-sm"></i>
+                                            </a>
+                                            <button type="button" class="btn btn-sm btn-outline-success quick-reply" data-thread-id="{{ message.thread_id }}" data-phone="{{ message.sender.number }}">
+                                                <i data-feather="send" class="feather-sm"></i>
+                                            </button>
+                                            <button type="button" class="btn btn-sm btn-outline-info analyze-message" data-message-id="{{ message.id }}">
+                                                <i data-feather="search" class="feather-sm"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="6" class="text-center py-4">אין הודעות אחרונות</td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Modals -->
+
+<!-- LLM Settings Modal -->
+<div class="modal fade" id="llmSettingsModal" tabindex="-1" aria-labelledby="llmSettingsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="llmSettingsModalLabel">
+                    <i data-feather="cpu" class="feather-sm me-1"></i> הגדרות מודל AI
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <div class="form-floating mb-3">
+                            <select class="form-select" id="llm-model-select">
+                                <option value="deepseek-chat">DeepSeek Chat</option>
+                                <option value="deepseek-coder">DeepSeek Coder</option>
+                                <option value="gemini-pro">Gemini Pro</option>
+                                <option value="claude-3">Claude 3</option>
+                            </select>
+                            <label for="llm-model-select">בחר מודל AI</label>
+                        </div>
+                        
+                        <div class="form-floating mb-3">
+                            <input type="text" class="form-control" id="llm-api-key" placeholder="API Key" value="*****">
+                            <label for="llm-api-key">מפתח API</label>
+                        </div>
+                        
+                        <div class="form-floating mb-3">
+                            <input type="text" class="form-control" id="llm-api-url" placeholder="API URL" value="https://api.deepseek.com/v1/chat/completions">
+                            <label for="llm-api-url">כתובת API</label>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <h6 class="mb-3">הגדרות מתקדמות</h6>
+                        
+                        <div class="mb-3">
+                            <label for="temperature-range" class="form-label">Temperature (יצירתיות): <span id="temperature-value">0.7</span></label>
+                            <input type="range" class="form-range" min="0" max="1" step="0.1" value="0.7" id="temperature-range">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="max-tokens-range" class="form-label">Max Tokens: <span id="max-tokens-value">2048</span></label>
+                            <input type="range" class="form-range" min="512" max="4096" step="128" value="2048" id="max-tokens-range">
+                        </div>
+                        
+                        <div class="form-check form-switch mb-3">
+                            <input class="form-check-input" type="checkbox" id="enhanced-analysis" checked>
+                            <label class="form-check-label" for="enhanced-analysis">ניתוח מתקדם (רגש, נושאים, ישויות)</label>
+                        </div>
+                        
+                        <div class="form-check form-switch mb-3">
+                            <input class="form-check-input" type="checkbox" id="context-history" checked>
+                            <label class="form-check-label" for="context-history">שימוש בהיסטוריית שיחה להקשר</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="system-prompt" class="form-label">System Prompt (הנחיות למודל)</label>
+                    <textarea class="form-control" id="system-prompt" rows="12">אתה יועץ מקצועי המייצג עסק רב-תחומי עם שלוש קטגוריות עסקיות: נדל"ן, פיתוח אתרים ובינה מלאכותית, והדרכות/קורסים. 
+
+תפקידך לנתח הודעות SMS ולספק תשובות מועילות, מדויקות וקצרות המותאמות לתחום העסקי הרלוונטי.
+
+בתחום הנדל"ן (נדל"ן בכפר):
+- השתמש במונחים כמו "נכס", "בית", "דירה", "מגרש", "השקעה" 
+- התמקד באזור הגליל המערבי ונכסים כפריים
+- הזכר אפשרות לקביעת סיור בנכסים 
+- הפנה לאתר nadlanbkfar.top 
+
+בתחום פיתוח אתרים והבינה המלאכותית (BDNHOST):
+- השתמש במונחים מקצועיים כמו "AI", "פיתוח מותאם אישית", "אוטומציה"
+- הדגש פתרונות טכנולוגיים חדשניים ויעילות
+- התייחס לניסיון בבניית אתרים ויישומי בינה מלאכותית
+- הפנה לאתר bdnhost.net 
+
+בתחום הדרכות וקורסים:
+- דבר על "קורסים", "הכשרה", "פיתוח מיומנויות", "למידה מעשית"
+- הציע התאמה אישית לרמת הידע של הפונה
+- הדגש את היתרונות של הדרכה מקצועית
+- הפנה לאתר yaaqovbaydani.top
+
+כללים חשובים:
+1. השב בעברית אלא אם התבקשת אחרת
+2. היה תמציתי מאוד - זכור שזו הודעת SMS
+3. אם הפנייה מעורפלת, שאל שאלות מכוונות קצרות
+4. התייחס למספר הטלפון במידת הצורך: 054-4995151
+5. כלול פרטי קשר רלוונטיים (אתר/טלפון) בתשובתך
+6. אם מוזכר מספר כרטיס (טיקט), כלול אותו בתשובה</textarea>
+                </div>
+                
+                <div class="alert alert-info">
+                    <i data-feather="info" class="feather-sm me-1"></i>
+                    שינוי הגדרות המודל ישפיע על איכות הניתוח והתשובות האוטומטיות. מומלץ לבדוק את המערכת לאחר שינוי ההגדרות.
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">סגור</button>
+                <button type="button" class="btn btn-primary" id="save-llm-settings">
+                    <i data-feather="save" class="feather-sm me-1"></i> שמור הגדרות
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Send Bulk SMS Modal -->
+<div class="modal fade" id="sendBulkSmsModal" tabindex="-1" aria-labelledby="sendBulkSmsModalLabel" aria-hidden="true" 
+     style="pointer-events: auto !important; opacity: 1 !important;">
+    <div class="modal-dialog" style="pointer-events: auto !important;">
+        <div class="modal-content" style="pointer-events: auto !important;">
+            <div class="modal-header bg-primary text-white" style="pointer-events: auto !important;">
+                <h5 class="modal-title" id="sendBulkSmsModalLabel">
+                    <i data-feather="send" class="feather-sm me-1"></i> שליחת הודעות המוניות
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close" 
+                        style="pointer-events: auto !important; cursor: pointer !important;"></button>
+            </div>
+            <div class="modal-body" style="pointer-events: auto !important;">
+                <form id="bulk-sms-form" action="{{ url_for('send_sms_api') }}" method="post" style="pointer-events: auto !important;">
+                    <div class="mb-3" style="pointer-events: auto !important;">
+                        <label for="phone_number" class="form-label">מספר טלפון</label>
+                        <input type="tel" class="form-control" id="phone_number" name="phone_number" 
+                               placeholder="052-123-4567" required
+                               style="pointer-events: auto !important; opacity: 1 !important; cursor: text !important;
+                                      background-color: var(--bs-body-bg) !important; color: var(--bs-body-color) !important;
+                                      border: 1px solid var(--bs-border-color) !important;">
+                    </div>
+                    
+                    <div class="mb-3" id="custom-recipients" style="display: none; pointer-events: auto !important;">
+                        <label for="phone-numbers" class="form-label">הזן מספרי טלפון (מופרדים בפסיקים)</label>
+                        <textarea class="form-control" id="phone-numbers" rows="3" placeholder="05X-XXXXXXX, 05X-XXXXXXX"
+                                  style="pointer-events: auto !important; opacity: 1 !important; cursor: text !important;
+                                         background-color: var(--bs-body-bg) !important; color: var(--bs-body-color) !important;
+                                         border: 1px solid var(--bs-border-color) !important; resize: vertical !important;"></textarea>
+                    </div>
+                    
+                    <div class="mb-3" style="pointer-events: auto !important;">
+                        <label for="template_id" class="form-label">בחר תבנית (אופציונלי)</label>
+                        <select class="form-select" id="template_id" name="template_id"
+                                style="pointer-events: auto !important; opacity: 1 !important; cursor: pointer !important;
+                                       background-color: var(--bs-body-bg) !important; color: var(--bs-body-color) !important;
+                                       border: 1px solid var(--bs-border-color) !important;">
+                            <option value="">הודעה מותאמת אישית</option>
+                            {% for template in templates %}
+                                <option value="{{ template.id }}">{{ template.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3" style="pointer-events: auto !important;">
+                        <label for="message" class="form-label">תוכן ההודעה</label>
+                        <textarea class="form-control" id="message" name="message" rows="4" required
+                                  style="pointer-events: auto !important; opacity: 1 !important; cursor: text !important;
+                                         background-color: var(--bs-body-bg) !important; color: var(--bs-body-color) !important;
+                                         border: 1px solid var(--bs-border-color) !important; resize: vertical !important; 
+                                         min-height: 100px !important;"></textarea>
+                        <div class="d-flex justify-content-between mt-1">
+                            <small id="message-char-count" class="text-muted">0/160 תווים</small>
+                            <small class="text-muted">הודעת SMS מוגבלת ל-160 תווים</small>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3" style="pointer-events: auto !important;">
+                        <label class="form-label">זמן שליחה</label>
+                        <div class="form-check" style="pointer-events: auto !important;">
+                            <input class="form-check-input" type="radio" name="send-timing" id="send-now" value="now" checked
+                                   style="pointer-events: auto !important; opacity: 1 !important; cursor: pointer !important;">
+                            <label class="form-check-label" for="send-now" style="cursor: pointer !important;">שלח מיד</label>
+                        </div>
+                        <div class="form-check" style="pointer-events: auto !important;">
+                            <input class="form-check-input" type="radio" name="send-timing" id="send-scheduled" value="scheduled"
+                                   style="pointer-events: auto !important; opacity: 1 !important; cursor: pointer !important;">
+                            <label class="form-check-label" for="send-scheduled" style="cursor: pointer !important;">תזמן לזמן מאוחר יותר</label>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3" id="schedule-datetime" style="display: none; pointer-events: auto !important;">
+                        <label for="scheduled-datetime" class="form-label">בחר זמן לשליחה</label>
+                        <input type="datetime-local" class="form-control" id="scheduled-datetime"
+                               style="pointer-events: auto !important; opacity: 1 !important; cursor: text !important;
+                                      background-color: var(--bs-body-bg) !important; color: var(--bs-body-color) !important;
+                                      border: 1px solid var(--bs-border-color) !important;">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer" style="pointer-events: auto !important;">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" 
+                        style="pointer-events: auto !important; cursor: pointer !important; opacity: 1 !important;">ביטול</button>
+                <button type="button" class="btn btn-primary" id="send-bulk-sms" onclick="submitBulkSmsForm()"
+                        style="pointer-events: auto !important; cursor: pointer !important; opacity: 1 !important;">
+                    <i data-feather="send" class="feather-sm me-1"></i> שלח הודעות
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Reply Modal -->
+<div class="modal fade" id="quickReplyModal" tabindex="-1" aria-labelledby="quickReplyModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title" id="quickReplyModalLabel">
+                    <i data-feather="send" class="feather-sm me-1"></i> תשובה מהירה
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="quick-reply-form">
+                    <input type="hidden" id="quick-reply-thread-id" name="thread_id">
+                    <input type="hidden" id="quick-reply-phone" name="phone_number">
+                    
+                    <div class="mb-3">
+                        <label for="quick-reply-template" class="form-label">בחר תבנית (אופציונלי)</label>
+                        <select class="form-select" id="quick-reply-template">
+                            <option value="">הודעה מותאמת אישית</option>
+                            {% for template in templates %}
+                                <option value="{{ template.id }}">{{ template.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="quick-reply-message" class="form-label">תוכן ההודעה</label>
+                        <textarea class="form-control" id="quick-reply-message" rows="4" required></textarea>
+                        <div class="d-flex justify-content-between mt-1">
+                            <small id="quick-reply-char-count" class="text-muted">0/160 תווים</small>
+                            <small class="text-muted">הודעת SMS מוגבלת ל-160 תווים</small>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ביטול</button>
+                <button type="button" class="btn btn-success" id="send-quick-reply">
+                    <i data-feather="send" class="feather-sm me-1"></i> שלח
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Message Analysis Modal -->
+<div class="modal fade" id="messageAnalysisModal" tabindex="-1" aria-labelledby="messageAnalysisModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-info text-white">
+                <h5 class="modal-title" id="messageAnalysisModalLabel">
+                    <i data-feather="search" class="feather-sm me-1"></i> ניתוח הודעה מתקדם
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div id="analysis-loading" class="text-center py-5">
+                    <div class="spinner-border text-info mb-3" role="status">
+                        <span class="visually-hidden">טוען...</span>
+                    </div>
+                    <p>מנתח את ההודעה, אנא המתן...</p>
+                </div>
+                
+                <div id="analysis-content" style="display: none;">
+                    <div class="mb-4">
+                        <h6 class="border-bottom pb-2">הודעה מקורית:</h6>
+                        <p id="original-message" class="p-3 bg-light rounded"></p>
+                    </div>
+                    
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h6 class="border-bottom pb-2">ניתוח תוכן:</h6>
+                            <table class="table table-sm">
+                                <tr>
+                                    <th width="40%">רגש:</th>
+                                    <td width="60%"><span id="analysis-sentiment" class="badge"></span></td>
+                                </tr>
+                                <tr>
+                                    <th>כוונה ראשית:</th>
+                                    <td id="analysis-intent"></td>
+                                </tr>
+                                <tr>
+                                    <th>כוונה משנית:</th>
+                                    <td id="analysis-secondary-intent"></td>
+                                </tr>
+                                <tr>
+                                    <th>קטגוריה:</th>
+                                    <td id="analysis-category"></td>
+                                </tr>
+                                <tr>
+                                    <th>טון:</th>
+                                    <td id="analysis-tone"></td>
+                                </tr>
+                            </table>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <h6 class="border-bottom pb-2">מדדים:</h6>
+                            <table class="table table-sm">
+                                <tr>
+                                    <th width="40%">רמת דחיפות:</th>
+                                    <td width="60%"><span id="analysis-urgency" class="badge"></span></td>
+                                </tr>
+                                <tr>
+                                    <th>רמת עדיפות:</th>
+                                    <td>
+                                        <div class="progress" style="height: 20px;">
+                                            <div id="analysis-priority" class="progress-bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>סוג תגובה מומלץ:</th>
+                                    <td id="analysis-response-type"></td>
+                                </tr>
+                                <tr>
+                                    <th>שפה מזוהה:</th>
+                                    <td id="analysis-language"></td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-4">
+                        <div class="col-md-12">
+                            <h6 class="border-bottom pb-2">נושאים וישויות:</h6>
+                            <div id="analysis-topics" class="mb-3"></div>
+                            <div id="analysis-entities"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <h6 class="border-bottom pb-2">סיכום:</h6>
+                        <p id="analysis-summary" class="p-3 bg-light rounded"></p>
+                    </div>
+                    
+                    <div class="alert alert-info">
+                        <i data-feather="info" class="feather-sm me-1"></i>
+                        <strong>טיפ:</strong> <span id="analysis-tip">להציע תשובה אוטומטית בהתאם לניתוח? לחץ על כפתור "צור תשובה" למטה.</span>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">סגור</button>
+                <button type="button" class="btn btn-info" id="generate-response-btn" style="display: none;">
+                    <i data-feather="message-square" class="feather-sm me-1"></i> צור תשובה
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // LLM Settings sliders
+        const temperatureRange = document.getElementById('temperature-range');
+        const temperatureValue = document.getElementById('temperature-value');
+        const maxTokensRange = document.getElementById('max-tokens-range');
+        const maxTokensValue = document.getElementById('max-tokens-value');
+        
+        if (temperatureRange && temperatureValue) {
+            temperatureRange.addEventListener('input', function() {
+                temperatureValue.textContent = this.value;
+            });
+        }
+        
+        if (maxTokensRange && maxTokensValue) {
+            maxTokensRange.addEventListener('input', function() {
+                maxTokensValue.textContent = this.value;
+            });
+        }
+        
+        // Toggle auto-response
+        const toggleAutoResponseBtn = document.getElementById('toggle-auto-response');
+        if (toggleAutoResponseBtn) {
+            toggleAutoResponseBtn.addEventListener('click', function() {
+                const currentStatus = this.getAttribute('data-status');
+                const newStatus = currentStatus === 'on' ? 'off' : 'on';
+                
+                // Update button state immediately for better UX
+                if (newStatus === 'on') {
+                    this.innerHTML = '<i data-feather="pause" class="feather-sm me-1"></i> השהה AI';
+                    this.classList.remove('btn-success');
+                    this.classList.add('btn-primary');
+                } else {
+                    this.innerHTML = '<i data-feather="play" class="feather-sm me-1"></i> הפעל AI';
+                    this.classList.remove('btn-primary');
+                    this.classList.add('btn-success');
+                }
+                
+                // Re-init feather icons
+                feather.replace();
+                
+                // Send request to server to update setting
+                fetch('/api/settings/update', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        key: 'auto_response_enabled',
+                        value: newStatus === 'on' ? 'true' : 'false'
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        this.setAttribute('data-status', newStatus);
+                        showAlert(`מענה אוטומטי ${newStatus === 'on' ? 'הופעל' : 'הושהה'} בהצלחה`, 'success');
+                    } else {
+                        showAlert('שגיאה בעדכון ההגדרות', 'danger');
+                        // Revert button state if failed
+                        this.setAttribute('data-status', currentStatus);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    showAlert('שגיאה בעדכון ההגדרות', 'danger');
+                    // Revert button state if failed
+                    this.setAttribute('data-status', currentStatus);
+                });
+            });
+        }
+        
+        // Quick Reply Modal
+        const quickReplyBtns = document.querySelectorAll('.quick-reply');
+        quickReplyBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const threadId = this.getAttribute('data-thread-id');
+                const phone = this.getAttribute('data-phone');
+                
+                document.getElementById('quick-reply-thread-id').value = threadId;
+                document.getElementById('quick-reply-phone').value = phone;
+                
+                const modal = new bootstrap.Modal(document.getElementById('quickReplyModal'));
+                modal.show();
+            });
+        });
+        
+        // Message Analysis Modal
+        const analyzeMessageBtns = document.querySelectorAll('.analyze-message');
+        analyzeMessageBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const messageId = this.getAttribute('data-message-id');
+                const modal = new bootstrap.Modal(document.getElementById('messageAnalysisModal'));
+                modal.show();
+                
+                // Set message ID on generate response button
+                document.getElementById('generate-response-btn').setAttribute('data-message-id', messageId);
+                
+                // Reset and show loading state
+                document.getElementById('analysis-loading').style.display = 'block';
+                document.getElementById('analysis-content').style.display = 'none';
+                document.getElementById('generate-response-btn').style.display = 'none';
+                
+                // Fetch message analysis
+                fetch(`/api/message/${messageId}/analysis`)
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.status === 'success') {
+                            populateAnalysisModal(data.message, data.analysis);
+                        } else {
+                            showAlert('שגיאה בטעינת ניתוח ההודעה', 'danger');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        showAlert('שגיאה בטעינת ניתוח ההודעה', 'danger');
+                    })
+                    .finally(() => {
+                        document.getElementById('analysis-loading').style.display = 'none';
+                        document.getElementById('analysis-content').style.display = 'block';
+                        document.getElementById('generate-response-btn').style.display = 'block';
+                    });
+            });
+        });
+        
+        // For demo purposes, simulate populating the analysis modal
+        function populateAnalysisModal(message, analysis) {
+            // This would normally be populated from the API response
+            document.getElementById('original-message').textContent = message.content;
+            
+            // Set sentiment with appropriate styling
+            const sentimentEl = document.getElementById('analysis-sentiment');
+            sentimentEl.textContent = analysis.sentiment;
+            sentimentEl.className = 'badge p-2';
+            
+            if (analysis.sentiment === 'positive') {
+                sentimentEl.classList.add('bg-success');
+            } else if (analysis.sentiment === 'negative') {
+                sentimentEl.classList.add('bg-danger');
+            } else if (analysis.sentiment === 'mixed') {
+                sentimentEl.classList.add('bg-warning');
+            } else {
+                sentimentEl.classList.add('bg-secondary');
+            }
+            
+            // Populate other fields
+            document.getElementById('analysis-intent').textContent = analysis.intent;
+            document.getElementById('analysis-secondary-intent').textContent = analysis.secondary_intent || 'אין';
+            document.getElementById('analysis-category').textContent = analysis.category;
+            document.getElementById('analysis-tone').textContent = analysis.tone || 'רגיל';
+            
+            // Set urgency badge
+            const urgencyEl = document.getElementById('analysis-urgency');
+            urgencyEl.textContent = analysis.is_urgent ? 'דחוף' : 'רגיל';
+            urgencyEl.className = 'badge p-2';
+            urgencyEl.classList.add(analysis.is_urgent ? 'bg-danger' : 'bg-success');
+            
+            // Set priority progress bar
+            const priorityEl = document.getElementById('analysis-priority');
+            const priorityLevel = analysis.priority_level || 3;
+            const priorityPercent = (priorityLevel / 5) * 100;
+            priorityEl.style.width = `${priorityPercent}%`;
+            priorityEl.textContent = `${priorityLevel}/5`;
+            
+            if (priorityLevel >= 4) {
+                priorityEl.className = 'progress-bar bg-danger';
+            } else if (priorityLevel === 3) {
+                priorityEl.className = 'progress-bar bg-warning';
+            } else {
+                priorityEl.className = 'progress-bar bg-success';
+            }
+            
+            document.getElementById('analysis-response-type').textContent = 
+                (analysis.response_type || 'automated').replace('_', ' ');
+            document.getElementById('analysis-language').textContent = analysis.language || 'עברית';
+            
+            // Populate topics
+            const topicsEl = document.getElementById('analysis-topics');
+            topicsEl.innerHTML = '';
+            if (analysis.topics && analysis.topics.length > 0) {
+                topicsEl.innerHTML = '<strong>נושאים:</strong> ';
+                analysis.topics.forEach(topic => {
+                    const badge = document.createElement('span');
+                    badge.className = 'badge bg-primary me-1 mb-1 p-2';
+                    badge.textContent = topic;
+                    topicsEl.appendChild(badge);
+                });
+            } else {
+                topicsEl.innerHTML = '<strong>נושאים:</strong> <span class="text-muted">לא זוהו נושאים</span>';
+            }
+            
+            // Populate entities
+            const entitiesEl = document.getElementById('analysis-entities');
+            entitiesEl.innerHTML = '';
+            if (analysis.entities && analysis.entities.length > 0) {
+                entitiesEl.innerHTML = '<strong>ישויות:</strong> ';
+                analysis.entities.forEach(entity => {
+                    const badge = document.createElement('span');
+                    badge.className = 'badge bg-info text-dark me-1 mb-1 p-2';
+                    badge.textContent = entity;
+                    entitiesEl.appendChild(badge);
+                });
+            } else {
+                entitiesEl.innerHTML = '<strong>ישויות:</strong> <span class="text-muted">לא זוהו ישויות</span>';
+            }
+            
+            // Set summary
+            document.getElementById('analysis-summary').textContent = analysis.summary || 'אין סיכום זמין';
+        }
+        
+        // Handle generate response button click
+        document.getElementById('generate-response-btn').addEventListener('click', function() {
+            const messageId = this.getAttribute('data-message-id');
+            const originalMessage = document.getElementById('original-message').textContent;
+            
+            // Show loading state
+            this.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> יוצר תשובה...';
+            this.disabled = true;
+            
+            // Get current analysis data
+            const analysisData = {
+                sentiment: document.getElementById('analysis-sentiment').textContent,
+                intent: document.getElementById('analysis-intent').textContent,
+                category: document.getElementById('analysis-category').textContent,
+                urgency: document.getElementById('analysis-urgency').textContent,
+                response_type: document.getElementById('analysis-response-type').textContent,
+                language: document.getElementById('analysis-language').textContent
+            };
+            
+            // Call API to generate response
+            fetch('/api/generate-response', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    message_id: messageId,
+                    original_message: originalMessage,
+                    analysis: analysisData
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                console.log('Response received:', data);
+                if (data.status === 'success') {
+                    console.log('Success! Response:', data.response);
+                    
+                    // Hide analysis modal
+                    const analysisModal = bootstrap.Modal.getInstance(document.getElementById('messageAnalysisModal'));
+                    if (analysisModal) {
+                        analysisModal.hide();
+                    }
+                    
+                    // Wait a moment for the modal to hide, then show quick reply
+                    setTimeout(() => {
+                        // Show quick reply modal with generated response
+                        const quickReplyModal = new bootstrap.Modal(document.getElementById('quickReplyModal'));
+                        document.getElementById('quick-reply-message').value = data.response;
+                        document.getElementById('quick-reply-thread-id').value = data.thread_id;
+                        document.getElementById('quick-reply-phone').value = data.phone_number;
+                        
+                        // Update character count
+                        const charCount = data.response.length;
+                        document.getElementById('quick-reply-char-count').textContent = `${charCount}/160 תווים`;
+                        
+                        quickReplyModal.show();
+                        
+                        showAlert('תשובה נוצרה בהצלחה! הודעה מוכנה לשליחה.', 'success');
+                    }, 300);
+                } else {
+                    console.error('Error response:', data);
+                    showAlert('שגיאה ביצירת התשובה: ' + (data.message || 'שגיאה לא ידועה'), 'danger');
+                }
+            })
+            .catch(error => {
+                console.error('Error generating response:', error);
+                showAlert('שגיאה בתקשורת עם השרת', 'danger');
+            })
+            .finally(() => {
+                // Reset button
+                this.innerHTML = '<i data-feather="message-square" class="feather-sm me-1"></i> צור תשובה';
+                this.disabled = false;
+                feather.replace();
+            });
+        });
+        
+        // Send Quick Reply
+        document.getElementById('send-quick-reply').addEventListener('click', function() {
+            const threadId = document.getElementById('quick-reply-thread-id').value;
+            const phoneNumber = document.getElementById('quick-reply-phone').value;
+            const message = document.getElementById('quick-reply-message').value;
+            
+            if (!message.trim()) {
+                showAlert('אנא הזן תוכן הודעה', 'warning');
+                return;
+            }
+            
+            // Show loading state
+            this.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> שולח...';
+            this.disabled = true;
+            
+            // Send the message
+            fetch('/send_sms', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: `thread_id=${threadId}&phone_number=${phoneNumber}&message=${encodeURIComponent(message)}`
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showAlert('הודעה נשלחה בהצלחה!', 'success');
+                    // Hide the modal
+                    bootstrap.Modal.getInstance(document.getElementById('quickReplyModal')).hide();
+                    // Clear the form
+                    document.getElementById('quick-reply-message').value = '';
+                    // Refresh the page to show the new message
+                    setTimeout(() => {
+                        location.reload();
+                    }, 1000);
+                } else {
+                    showAlert('שגיאה בשליחת ההודעה: ' + (data.message || 'שגיאה לא ידועה'), 'danger');
+                }
+            })
+            .catch(error => {
+                console.error('Error sending message:', error);
+                showAlert('שגיאה בתקשורת עם השרת', 'danger');
+            })
+            .finally(() => {
+                // Reset button
+                this.innerHTML = '<i data-feather="send" class="feather-sm me-1"></i> שלח';
+                this.disabled = false;
+                feather.replace();
+            });
+        });
+        
+        // Bulk SMS form - recipient group toggle
+        const recipientGroup = document.getElementById('recipient-group');
+        const customRecipients = document.getElementById('custom-recipients');
+        
+        if (recipientGroup && customRecipients) {
+            recipientGroup.addEventListener('change', function() {
+                if (this.value === 'custom') {
+                    customRecipients.style.display = 'block';
+                } else {
+                    customRecipients.style.display = 'none';
+                }
+            });
+        }
+        
+        // Bulk SMS form - scheduled sending toggle
+        const sendTiming = document.querySelectorAll('input[name="send-timing"]');
+        const scheduleDateTime = document.getElementById('schedule-datetime');
+        
+        if (sendTiming.length && scheduleDateTime) {
+            sendTiming.forEach(radio => {
+                radio.addEventListener('change', function() {
+                    if (this.value === 'scheduled') {
+                        scheduleDateTime.style.display = 'block';
+                    } else {
+                        scheduleDateTime.style.display = 'none';
+                    }
+                });
+            });
+        }
+        
+        // Character counter for bulk SMS
+        const messageInput = document.getElementById('message');
+        const messageCharCount = document.getElementById('message-char-count');
+        
+        if (messageInput && messageCharCount) {
+            messageInput.addEventListener('input', function() {
+                const count = this.value.length;
+                messageCharCount.textContent = `${count}/160 תווים`;
+                
+                if (count > 160) {
+                    messageCharCount.classList.add('text-danger');
+                } else {
+                    messageCharCount.classList.remove('text-danger');
+                }
+            });
+        }
+        
+        // Character counter for quick reply
+        const quickReplyMessage = document.getElementById('quick-reply-message');
+        const quickReplyCharCount = document.getElementById('quick-reply-char-count');
+        
+        if (quickReplyMessage && quickReplyCharCount) {
+            quickReplyMessage.addEventListener('input', function() {
+                const count = this.value.length;
+                quickReplyCharCount.textContent = `${count}/160 תווים`;
+                
+                if (count > 160) {
+                    quickReplyCharCount.classList.add('text-danger');
+                } else {
+                    quickReplyCharCount.classList.remove('text-danger');
+                }
+            });
+        }
+        
+        // Chart period selector
+        const periodSelectors = document.querySelectorAll('.period-selector');
+        if (periodSelectors.length) {
+            periodSelectors.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    // Remove active class from all buttons
+                    periodSelectors.forEach(b => b.classList.remove('active'));
+                    // Add active class to clicked button
+                    this.classList.add('active');
+                    
+                    // Get selected period
+                    const period = parseInt(this.getAttribute('data-period'));
+                    
+                    // Reload charts with new period
+                    loadAnalyticsData(period);
+                });
+            });
+        }
+        
+        // Save LLM settings
+        const saveLlmSettingsBtn = document.getElementById('save-llm-settings');
+        if (saveLlmSettingsBtn) {
+            saveLlmSettingsBtn.addEventListener('click', function() {
+                // Show spinner in button
+                this.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> שומר...';
+                this.disabled = true;
+                
+                // Simulate saving settings
+                setTimeout(() => {
+                    this.innerHTML = '<i data-feather="save" class="feather-sm me-1"></i> נשמר בהצלחה!';
+                    this.classList.remove('btn-primary');
+                    this.classList.add('btn-success');
+                    
+                    // Show alert
+                    showAlert('הגדרות מודל ה-AI נשמרו בהצלחה!', 'success');
+                    
+                    // Reset button after delay
+                    setTimeout(() => {
+                        this.innerHTML = '<i data-feather="save" class="feather-sm me-1"></i> שמור הגדרות';
+                        this.classList.remove('btn-success');
+                        this.classList.add('btn-primary');
+                        this.disabled = false;
+                        feather.replace();
+                        
+                        // Close modal
+                        bootstrap.Modal.getInstance(document.getElementById('llmSettingsModal')).hide();
+                    }, 1500);
+                }, 1500);
+            });
+        }
+        
+        // Refresh AI insights
+        const refreshAiInsightsBtn = document.getElementById('refresh-ai-insights');
+        if (refreshAiInsightsBtn) {
+            refreshAiInsightsBtn.addEventListener('click', function() {
+                // Show spinner in button
+                this.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>';
+                this.disabled = true;
+                
+                // Simulate refreshing insights
+                setTimeout(() => {
+                    this.innerHTML = '<i data-feather="refresh-cw" class="feather-sm"></i>';
+                    this.disabled = false;
+                    feather.replace();
+                    showAlert('תובנות ה-AI התעדכנו בהצלחה!', 'info');
+                }, 1500);
+            });
+        }
+        
+        // Function to show alerts
+        function showAlert(message, type) {
+            const alertContainer = document.getElementById('alert-container');
+            if (alertContainer) {
+                const alertHtml = `
+                <div class="alert alert-${type} alert-dismissible fade show" role="alert">
+                    ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+                `;
+                alertContainer.innerHTML = alertHtml;
+                
+                // Auto-dismiss after 5 seconds
+                setTimeout(() => {
+                    const alert = alertContainer.querySelector('.alert');
+                    if (alert) {
+                        alert.classList.remove('show');
+                        setTimeout(() => alert.remove(), 150);
+                    }
+                }, 5000);
+            }
+        }
+        
+        // Initialize all feather icons
+        feather.replace();
+        
+        // Initialize popup notifications
+        if (typeof popupNotifications !== 'undefined') {
+            console.log('Popup notifications system ready');
+        }
+        
+        // Notification control functions
+        window.toggleNotificationSound = function() {
+            if (typeof popupNotifications !== 'undefined') {
+                popupNotifications.toggleSound();
+                const soundText = document.getElementById('sound-toggle-text');
+                if (soundText) {
+                    soundText.textContent = popupNotifications.settings.soundEnabled ? 'השתק צלילים' : 'הפעל צלילים';
+                }
+            }
+        };
+        
+        window.toggleNotificationAutoHide = function() {
+            if (typeof popupNotifications !== 'undefined') {
+                popupNotifications.toggleAutoHide();
+                const autoHideText = document.getElementById('autohide-toggle-text');
+                if (autoHideText) {
+                    autoHideText.textContent = popupNotifications.settings.autoHide ? 'בטל הסתרה אוטומטית' : 'הפעל הסתרה אוטומטית';
+                }
+            }
+        };
+        
+        window.clearAllNotifications = function() {
+            if (typeof popupNotifications !== 'undefined') {
+                popupNotifications.clearAll();
+                showAlert('כל ההתראות נוקו', 'info');
+            }
+        };
+        
+        window.testNotification = function() {
+            if (typeof popupNotifications !== 'undefined') {
+                popupNotifications.showSMSNotification('זוהי הודעת בדיקה של מערכת ההתראות', '050-1234567');
+            }
+            // Test the notification indicator
+            if (typeof window.notificationIndicator !== 'undefined') {
+                window.notificationIndicator.test();
+            }
+        };
+        
+        // Notification indicator will be handled by the shared notification-indicator.js file
+        
+        const originalNotifyNewLead = window.notifyNewLead;
+        window.notifyNewLead = function(leadData) {
+            // Call original handler
+            if (originalNotifyNewLead) {
+                originalNotifyNewLead(leadData);
+            }
+            
+            // Add popup notification
+            if (typeof popupNotifications !== 'undefined') {
+                popupNotifications.showLeadNotification({
+                    name: leadData.name || 'ליד חדש',
+                    phoneNumber: leadData.phone_number || leadData.phone || 'מספר לא ידוע',
+                    businessCategory: leadData.business_category || 'כללי'
+                });
+            }
+        };
+        
+        // פונקציה לשליחת הודעות קבוצתיות
+        window.submitBulkSmsForm = function() {
+            const form = document.getElementById('bulk-sms-form');
+            if (form) {
+                console.log('Submitting bulk SMS form...');
+                
+                // וודא שהטופס פונקציונלי
+                const inputs = form.querySelectorAll('input, select, textarea');
+                inputs.forEach(input => {
+                    input.style.pointerEvents = 'auto';
+                    input.style.opacity = '1';
+                    input.removeAttribute('disabled');
+                });
+                
+                // בדוק תקינות
+                if (form.checkValidity()) {
+                    form.submit();
+                } else {
+                    form.reportValidity();
+                }
+            }
+        }
+    });
+</script>
+
+<!-- Popup Notifications Script -->
+<script src="{{ url_for('static', filename='js/popup-notifications.js') }}"></script>
+
+{% endblock %}
