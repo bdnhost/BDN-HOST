@@ -224,10 +224,37 @@ input:focus, textarea:focus, select:focus {
     transition: all 0.3s ease !important;
 }
 
+/* Top Navigation Icons Section */
+.top-navigation-section {
+    margin-bottom: 2rem !important;
+    padding: 1.5rem 0 !important;
+}
+
+.nav-icons-container {
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    gap: 1rem !important;
+    flex-wrap: wrap !important;
+    padding: 1.5rem !important;
+    background: var(--glass-light) !important;
+    backdrop-filter: blur(20px) !important;
+    border-radius: var(--radius-lg) !important;
+    border: 2px solid rgba(255, 255, 255, 0.3) !important;
+    box-shadow: var(--shadow-card) !important;
+}
+
+.nav-icons-container .nav-icon {
+    width: 60px !important;
+    height: 60px !important;
+    font-size: 1.4rem !important;
+    margin: 0 !important;
+}
+
 /* Card grid layout */
 .card-grid {
     display: grid !important;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)) !important;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)) !important;
     gap: 1.5rem !important;
     margin-bottom: 2rem !important;
 }
@@ -259,8 +286,97 @@ input:focus, textarea:focus, select:focus {
     }
 }
 
+/* Activity and Status Lists */
+.activity-list, .status-list {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 0.75rem !important;
+}
+
+.activity-item, .status-item {
+    display: flex !important;
+    align-items: center !important;
+    gap: 0.75rem !important;
+    padding: 0.5rem !important;
+    border-radius: var(--radius-sm) !important;
+    background: rgba(255, 255, 255, 0.1) !important;
+    transition: all 0.3s ease !important;
+}
+
+.activity-item:hover, .status-item:hover {
+    background: rgba(255, 255, 255, 0.2) !important;
+    transform: translateX(5px) !important;
+}
+
+.activity-content {
+    flex: 1 !important;
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+}
+
+.activity-title {
+    color: #1a202c !important;
+    font-weight: 600 !important;
+}
+
+.activity-time {
+    color: #4a5568 !important;
+    font-size: 0.85rem !important;
+}
+
+/* Quick Actions Grid */
+.quick-actions-grid {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 1rem !important;
+}
+
+.quick-action-btn {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 0.5rem !important;
+    padding: 1rem !important;
+    background: var(--glass-medium) !important;
+    border: 2px solid rgba(255, 255, 255, 0.3) !important;
+    border-radius: var(--radius-md) !important;
+    color: #1a202c !important;
+    text-decoration: none !important;
+    transition: all 0.3s ease !important;
+    cursor: pointer !important;
+}
+
+.quick-action-btn:hover {
+    background: var(--glass-white) !important;
+    border-color: rgba(102, 126, 234, 0.5) !important;
+    transform: translateY(-2px) !important;
+    box-shadow: var(--shadow-glass) !important;
+}
+
+.quick-action-btn i {
+    font-size: 1.5rem !important;
+    color: #667eea !important;
+}
+
+.quick-action-btn span {
+    font-size: 0.9rem !important;
+    font-weight: 600 !important;
+}
+
 /* Responsive design */
 @media (max-width: 768px) {
+    .nav-icons-container {
+        gap: 0.5rem !important;
+        padding: 1rem !important;
+    }
+    
+    .nav-icons-container .nav-icon {
+        width: 50px !important;
+        height: 50px !important;
+        font-size: 1.2rem !important;
+    }
+    
     .card-grid {
         grid-template-columns: 1fr !important;
         gap: 1rem !important;
@@ -272,6 +388,10 @@ input:focus, textarea:focus, select:focus {
     
     .metric-value {
         font-size: 2rem !important;
+    }
+    
+    .quick-actions-grid {
+        grid-template-columns: 1fr !important;
     }
 }
 

@@ -2,8 +2,43 @@
 
 {% block content %}
 
-
 <div class="container-fluid">
+    <!-- Top Navigation Icons Section -->
+    <div class="top-navigation-section fade-in-up">
+        <div class="nav-icons-container">
+            <a href="{{ url_for('messages') }}" class="nav-icon" data-tooltip="הודעות SMS">
+                <i class="fas fa-comments"></i>
+            </a>
+            <a href="{{ url_for('leads_page') }}" class="nav-icon" data-tooltip="ניהול לידים">
+                <i class="fas fa-users"></i>
+            </a>
+            <a href="{{ url_for('campaigns_page') }}" class="nav-icon" data-tooltip="קמפיינים">
+                <i class="fas fa-paper-plane"></i>
+            </a>
+            <a href="/demo/smart-lead-generator" class="nav-icon" data-tooltip="יוצר לידים חכם">
+                <i class="fas fa-magic"></i>
+            </a>
+            <a href="{{ url_for('quotes_list') }}" class="nav-icon" data-tooltip="הצעות מחיר">
+                <i class="fas fa-dollar-sign"></i>
+            </a>
+            <a href="{{ url_for('orders_list') }}" class="nav-icon" data-tooltip="הזמנות">
+                <i class="fas fa-shopping-cart"></i>
+            </a>
+            <a href="{{ url_for('invoices_list') }}" class="nav-icon" data-tooltip="חשבוניות">
+                <i class="fas fa-file-invoice"></i>
+            </a>
+            <a href="{{ url_for('customers_page') }}" class="nav-icon" data-tooltip="לקוחות">
+                <i class="fas fa-address-book"></i>
+            </a>
+            <a href="{{ url_for('integrations') }}" class="nav-icon" data-tooltip="אינטגרציות">
+                <i class="fas fa-plug"></i>
+            </a>
+            <a href="{{ url_for('settings') }}" class="nav-icon" data-tooltip="הגדרות">
+                <i class="fas fa-cog"></i>
+            </a>
+        </div>
+    </div>
+
     <!-- Modern Stats Grid -->
     <div class="card-grid fade-in-up">
         <div class="metric-card">
@@ -57,72 +92,182 @@
         </div>
     </div>
 
-    <!-- Main Navigation Grid -->
+    <!-- System Status and Activities -->
     <div class="card-grid fade-in-up">
-        <!-- הודעות SMS -->
-        <div class="glass-card text-center">
-            <div style="font-size: 3rem; color: #667eea; margin-bottom: 15px;">
-                <i class="fas fa-comments"></i>
+        <!-- Recent Activities -->
+        <div class="glass-card">
+            <div class="section-title">
+                <i class="fas fa-clock"></i> פעילות אחרונה
             </div>
-            <h5>הודעות SMS</h5>
-            <p class="text-muted">ניהול הודעות נכנסות ויצאות</p>
-            <div class="mt-3">
-                <a href="{{ url_for('messages') }}" class="btn btn-primary">
-                    <i class="fas fa-inbox"></i> כל ההודעות
-                </a>
-            </div>
-        </div>
-        
-        <!-- ניהול לידים -->
-        <div class="glass-card text-center">
-            <div style="font-size: 3rem; color: #10b981; margin-bottom: 15px;">
-                <i class="fas fa-users"></i>
-            </div>
-            <h5>ניהול לידים</h5>
-            <p class="text-muted">לידים וניהול לקוחות</p>
-            <div class="mt-3">
-                <a href="{{ url_for('leads_page') }}" class="btn btn-success">
-                    <i class="fas fa-user-plus"></i> לידים
-                </a>
+            <div class="activity-list">
+                {% if recent_messages %}
+                    {% for message in recent_messages[:5] %}
+                    <div class="activity-item">
+                        <i class="fas fa-comment text-primary"></i>
+                        <div class="activity-content">
+                            <div class="activity-title">הודעה מ-{{ message.phone_number }}</div>
+                            <div class="activity-time">{{ message.created_at.strftime('%H:%M') }}</div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-muted text-center">אין פעילות אחרונה</div>
+                {% endif %}
             </div>
         </div>
         
-        <!-- קמפיינים -->
-        <div class="glass-card text-center">
-            <div style="font-size: 3rem; color: #f59e0b; margin-bottom: 15px;">
-                <i class="fas fa-paper-plane"></i>
+        <!-- System Status -->
+        <div class="glass-card">
+            <div class="section-title">
+                <i class="fas fa-heartbeat"></i> סטטוס מערכת
             </div>
-            <h5>קמפיינים</h5>
-            <p class="text-muted">ניהול קמפיינים ושיווק</p>
-            <div class="mt-3">
-                <a href="{{ url_for('campaigns_page') }}" class="btn btn-warning">
-                    <i class="fas fa-list"></i> קמפיינים
-                </a>
-            </div>
-        </div>
-        
-        <!-- יוצר לידים חכם -->
-        <div class="glass-card text-center" style="background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));">
-            <div style="font-size: 3rem; color: #667eea; margin-bottom: 15px;">
-                <i class="fas fa-magic"></i>
-            </div>
-            <h5>יוצר לידים חכם</h5>
-            <p class="text-muted">בינה מלאכותית לחיפוש לידים</p>
-            <div class="mt-3">
-                <a href="/demo/smart-lead-generator" class="btn" style="background: linear-gradient(135deg, #667eea, #764ba2); color: white;">
-                    <i class="fas fa-robot"></i> התחל חיפוש חכם
-                </a>
+            <div class="status-list">
+                <div class="status-item">
+                    <i class="fas fa-circle text-success"></i>
+                    <span>שירות SMS - פעיל</span>
+                </div>
+                <div class="status-item">
+                    <i class="fas fa-circle text-success"></i>
+                    <span>בינה מלאכותית - פעילה</span>
+                </div>
+                <div class="status-item">
+                    <i class="fas fa-circle text-success"></i>
+                    <span>מסד נתונים - פעיל</span>
+                </div>
+                <div class="status-item">
+                    <i class="fas fa-circle text-warning"></i>
+                    <span>בוט טלגרם - בהמתנה</span>
+                </div>
             </div>
         </div>
         
-        <!-- הצעות מחיר -->
-        <div class="glass-card text-center">
-            <div style="font-size: 3rem; color: #3b82f6; margin-bottom: 15px;">
-                <i class="fas fa-dollar-sign"></i>
+        <!-- Quick Actions Card -->
+        <div class="glass-card">
+            <div class="section-title">
+                <i class="fas fa-rocket"></i> פעולות מהירות
             </div>
-            <h5>הצעות מחיר</h5>
-            <p class="text-muted">ניהול הצעות ומכירות</p>
-            <div class="mt-3">
+            <div class="quick-actions-grid">
+                <button class="quick-action-btn" data-bs-toggle="modal" data-bs-target="#sendBulkSmsModal">
+                    <i class="fas fa-paper-plane"></i>
+                    <span>שליחה חדשה</span>
+                </button>
+                <button class="quick-action-btn" id="toggle-auto-response" data-status="{% if auto_response_enabled %}on{% else %}off{% endif %}">
+                    {% if auto_response_enabled %}
+                        <i class="fas fa-pause"></i>
+                        <span>השהה מענה</span>
+                    {% else %}
+                        <i class="fas fa-play"></i>
+                        <span>הפעל מענה</span>
+                    {% endif %}
+                </button>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Send Bulk SMS Modal -->
+<div class="modal fade" id="sendBulkSmsModal" tabindex="-1" aria-labelledby="sendBulkSmsModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="sendBulkSmsModalLabel">שליחת הודעה חדשה</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="bulkSmsForm">
+                    <div class="mb-3">
+                        <label for="phoneNumbers" class="form-label">מספרי טלפון (מופרדים בפסיק)</label>
+                        <textarea class="form-control" id="phoneNumbers" name="phone_numbers" rows="3" placeholder="0501234567, 0502345678"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="messageText" class="form-label">תוכן ההודעה</label>
+                        <textarea class="form-control" id="messageText" name="message_text" rows="4" placeholder="כתוב את ההודעה כאן..."></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ביטול</button>
+                <button type="button" class="btn btn-primary" onclick="sendBulkSms()">שלח הודעה</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+async function sendBulkSms() {
+    const phoneNumbers = document.getElementById('phoneNumbers').value;
+    const messageText = document.getElementById('messageText').value;
+    
+    if (!phoneNumbers || !messageText) {
+        alert('אנא מלא את כל השדות');
+        return;
+    }
+    
+    try {
+        const response = await fetch('/send-bulk-sms', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                phone_numbers: phoneNumbers,
+                message_text: messageText
+            })
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            alert('ההודעה נשלחה בהצלחה!');
+            document.getElementById('bulkSmsForm').reset();
+            var modal = bootstrap.Modal.getInstance(document.getElementById('sendBulkSmsModal'));
+            modal.hide();
+        } else {
+            alert('שגיאה בשליחה: ' + result.error);
+        }
+    } catch (error) {
+        alert('שגיאה בשליחה: ' + error.message);
+    }
+}
+
+// Auto-response toggle functionality
+document.addEventListener('DOMContentLoaded', function() {
+    const toggleBtn = document.getElementById('toggle-auto-response');
+    if (toggleBtn) {
+        toggleBtn.addEventListener('click', async function() {
+            try {
+                const response = await fetch('/toggle-auto-response', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    location.reload(); // Refresh to update the button state
+                } else {
+                    alert('שגיאה: ' + result.error);
+                }
+            } catch (error) {
+                alert('שגיאה: ' + error.message);
+            }
+        });
+    }
+});
+</script>
+
+{% endblock %}
+                        <span>השהה מענה</span>
+                    {% else %}
+                        <i class="fas fa-play"></i>
+                        <span>הפעל מענה</span>
+                    {% endif %}
+                </button>
+            </div>
+        </div>
                 <a href="{{ url_for('quotes_page') }}" class="btn" style="background: #3b82f6; color: white;">
                     <i class="fas fa-file-invoice"></i> הצעות מחיר
                 </a>
