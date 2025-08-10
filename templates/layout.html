@@ -17,7 +17,13 @@
     <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     
-    <!-- Custom CSS -->
+    <!-- Font Awesome Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <!-- Modern Glass Theme - NEW! -->
+    <link href="{{ url_for('static', filename='css/modern-glass-theme.css') }}" rel="stylesheet">
+    
+    <!-- Legacy CSS (for compatibility) -->
     <link href="{{ url_for('static', filename='css/modern-style.css') }}" rel="stylesheet">
     <link href="{{ url_for('static', filename='css/input-fix.css') }}" rel="stylesheet">
     <link href="{{ url_for('static', filename='css/responsive-fix.css') }}" rel="stylesheet">
@@ -30,12 +36,16 @@
     <!-- Notification Indicator System -->
     <script src="{{ url_for('static', filename='js/notification-indicator.js') }}"></script>
     
+    <!-- Modern Interactions - NEW! -->
+    <script src="{{ url_for('static', filename='js/modern-interactions.js') }}"></script>
+    
     <style>
+        /* Modern Glass Theme Override */
         body {
-            font-family: 'Heebo', sans-serif;
+            font-family: 'Inter', 'Heebo', sans-serif !important;
         }
         
-        /* תיקון נוסף לטפסים קפואים */
+        /* Enhanced Form Fixes for Glass Theme */
         input, textarea, select, button,
         .form-control, .form-select, .form-check-input {
             pointer-events: auto !important;
@@ -43,6 +53,10 @@
             cursor: text !important;
             -webkit-user-select: text !important;
             user-select: text !important;
+            background: var(--glass-light) !important;
+            border: 2px solid rgba(255, 255, 255, 0.3) !important;
+            border-radius: 16px !important;
+            backdrop-filter: blur(10px) !important;
         }
         
         button, .btn, input[type="submit"], input[type="button"] {
@@ -53,26 +67,56 @@
             pointer-events: auto !important;
             opacity: 1 !important;
             cursor: text !important;
-            background-color: var(--bs-body-bg) !important;
-            color: var(--bs-body-color) !important;
+            background: var(--glass-white) !important;
+            color: var(--text-primary) !important;
         }
         
-        /* תיקון לכלים שעלולים לחסום */
+        /* Container Enhancements */
         .container, .container-fluid, .row, .col, [class*="col-"] {
             pointer-events: auto !important;
         }
         
-        /* תיקון רספונסיבי לנבר */
+        /* Legacy Bootstrap Override for Glass Theme */
+        .card {
+            background: var(--glass-white) !important;
+            backdrop-filter: blur(20px) !important;
+            border-radius: 24px !important;
+            border: 1px solid rgba(255, 255, 255, 0.2) !important;
+            box-shadow: var(--shadow-glass) !important;
+        }
+        
+        /* Table Improvements */
+        .table {
+            color: var(--text-primary) !important;
+        }
+        
+        .table th {
+            background: var(--primary-gradient) !important;
+            color: var(--text-white) !important;
+        }
+        
+        /* Modern Navigation */
         .navbar {
-            padding: 0.5rem 1rem;
+            background: var(--glass-light) !important;
+            backdrop-filter: blur(20px) !important;
+            border: none !important;
+            box-shadow: var(--shadow-card) !important;
+            padding: 15px 0 !important;
         }
         
         .navbar-brand {
-            font-size: 1.1rem;
+            font-size: 1.5rem !important;
+            font-weight: 700 !important;
+            color: var(--text-primary) !important;
         }
         
         .navbar-nav .nav-link {
-            padding: 0.5rem 0.75rem;
+            padding: 10px 20px !important;
+            margin: 0 5px !important;
+            border-radius: 8px !important;
+            font-weight: 500 !important;
+            color: var(--text-primary) !important;
+            transition: all 0.3s ease !important;
             font-size: 0.9rem;
         }
         
