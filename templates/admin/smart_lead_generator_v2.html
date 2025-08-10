@@ -392,6 +392,43 @@ body,
 .floating-notification.error {
     border-left-color: #ef4444;
 }
+
+.smart-queries-preview {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 16px;
+    padding: 25px;
+    margin-top: 20px;
+}
+
+.smart-query-item {
+    background: rgba(78, 205, 196, 0.1);
+    border: 1px solid rgba(78, 205, 196, 0.3);
+    border-radius: 12px;
+    padding: 15px 20px;
+    margin: 10px 0;
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 1rem;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    transition: all 0.3s ease;
+}
+
+.smart-query-item:hover {
+    background: rgba(78, 205, 196, 0.2);
+    transform: translateX(-5px);
+}
+
+.smart-query-item i {
+    color: #4ECDC4;
+}
+
+.loading-text {
+    text-align: center;
+    color: rgba(255, 255, 255, 0.7);
+    font-style: italic;
+}
 </style>
 {% endblock %}
 
@@ -439,6 +476,17 @@ body,
                 <div class="category-title">שיווק דיגיטלי</div>
                 <div class="category-desc">עסקים רוצים לגדול ברשת</div>
             </div>
+        </div>
+    </div>
+
+    <!-- Smart Queries Preview -->
+    <div class="glass-card" id="smartQueriesCard" style="display: none;">
+        <div class="section-title">
+            <i class="fas fa-brain"></i>
+            שאילתות חכמות נוצרו
+        </div>
+        <div id="smartQueriesPreview" class="smart-queries-preview">
+            <div class="loading-text">יוצר שאילתות חכמות...</div>
         </div>
     </div>
 
@@ -555,6 +603,57 @@ function toggleCategory(card) {
     // Update selectedCategories array
     selectedCategories = Array.from(document.querySelectorAll('.category-card input:checked'))
         .map(input => input.parentElement.dataset.category);
+        
+    // Generate smart queries when categories change
+    generateSmartQueries();
+}
+
+// Generate smart queries based on selected categories
+function generateSmartQueries() {
+    if (selectedCategories.length === 0) {
+        document.getElementById('smartQueriesCard').style.display = 'none';
+        return;
+    }
+    
+    document.getElementById('smartQueriesCard').style.display = 'block';
+    document.getElementById('smartQueriesPreview').innerHTML = '<div class="loading-text">יוצר שאילתות חכמות...</div>';
+    
+    fetch('/api/smart-queries/generate', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            categories: selectedCategories
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success && data.queries) {
+            let html = '';
+            data.queries.slice(0, 10).forEach((query, index) => {
+                html += `<div class="smart-query-item">
+                    <i class="fas fa-search"></i>
+                    <span>"${query}"</span>
+                </div>`;
+            });
+            
+            if (data.queries.length > 10) {
+                html += `<div class="smart-query-item" style="opacity: 0.7;">
+                    <i class="fas fa-plus"></i>
+                    <span>ועוד ${data.queries.length - 10} שאילתות נוספות...</span>
+                </div>`;
+            }
+            
+            document.getElementById('smartQueriesPreview').innerHTML = html;
+        } else {
+            document.getElementById('smartQueriesPreview').innerHTML = '<div class="loading-text">שגיאה ביצירת שאילתות חכמות</div>';
+        }
+    })
+    .catch(error => {
+        console.error('Error generating queries:', error);
+        document.getElementById('smartQueriesPreview').innerHTML = '<div class="loading-text">שגיאה ביצירת שאילתות חכמות</div>';
+    });
 }
 
 // Method selection
@@ -631,7 +730,7 @@ function startLeadGeneration() {
     }, 2000);
 
     // Make API call
-    fetch('/api/demo-execute-smart-lead-generation', {
+    fetch('/api/demo-smart-lead-generation', {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json'
@@ -733,6 +832,8 @@ function showNotification(message, type = 'success') {
 document.addEventListener('DOMContentLoaded', function() {
     // Set initial state
     document.querySelector('[data-category="web_development"]').classList.add('selected');
+    // Generate initial smart queries
+    generateSmartQueries();
 });
 </script>
 </div>
