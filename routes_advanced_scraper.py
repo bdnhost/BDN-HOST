@@ -261,7 +261,7 @@ def smart_lead_generator():
                 'error': f'שגיאה ביוצר הלידים החכם: {str(e)}'
             }), 500
     
-    return render_template('admin/smart_lead_generator.html')
+    return render_template('admin/smart_lead_generator_v2.html')
 
 @advanced_scraper_bp.route('/admin/advanced-scraper/performance-test', methods=['GET', 'POST'])
 @login_required
@@ -344,7 +344,7 @@ def _get_performance_recommendation(results: Dict[str, Any]) -> str:
 @login_required 
 def smart_lead_generator_page():
     """יוצר לידים חכם המתבסס על המערכת הקיימת"""
-    return render_template('admin/smart_lead_generator.html')
+    return render_template('admin/smart_lead_generator_v2.html')
 
 @advanced_scraper_bp.route('/admin/advanced-scraper/smart-generator', methods=['POST'])
 @login_required

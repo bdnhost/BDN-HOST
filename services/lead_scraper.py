@@ -21,7 +21,8 @@ try:
     from crawlee import Request
     CRAWLEE_AVAILABLE = True
 except ImportError:
-    logger.warning("Crawlee not available - falling back to basic scraping")
+    import logging
+    logging.getLogger(__name__).warning("Crawlee not available - falling back to basic scraping")
     CRAWLEE_AVAILABLE = False
     BeautifulSoupCrawler = None
     PlaywrightCrawler = None
