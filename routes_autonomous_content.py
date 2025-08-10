@@ -105,17 +105,7 @@ def register_autonomous_content_routes(app):
                 'identified_at': israel_now().isoformat()
             })
             
-            # המרה לפורמט JSON
-            gaps_data = []
-            for gap in all_gaps:
-                gaps_data.append({
-                    'content_type': gap.content_type.value,
-                    'topic': gap.topic,
-                    'business_category': gap.business_category,
-                    'customer_request': gap.customer_request,
-                    'priority': gap.priority,
-                    'identified_at': gap.identified_at.isoformat()
-                })
+            # אין צורך בהמרה - all_gaps כבר במבנה נכון
             
             return jsonify({
                 'success': True,
@@ -243,7 +233,7 @@ def register_autonomous_content_routes(app):
             # סטטיסטיקות הודעות
             total_messages = Message.query.count()
             recent_messages = Message.query.filter(
-                Message.created_at >= israel_now() - timedelta(hours=24)
+                Message.sent_at >= israel_now() - timedelta(hours=24)
             ).count()
             
             # סטטיסטיקות תוכן אוטומטי - פשוט כרגע
