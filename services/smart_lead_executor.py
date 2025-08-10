@@ -57,15 +57,14 @@ class SmartLeadExecutor:
             
             self.logger.info(f"Generated {len(all_queries)} search queries")
             
-            # שלב 3: ביצוע חיפוש לידים (במצב דמו)
-            if scraping_method == 'demo':
-                leads = self._execute_demo_search(all_queries, max_results_per_category)
-            elif scraping_method == 'httpx':
+            # שלב 3: ביצוע חיפוש לידים אמיתי
+            if scraping_method == 'httpx':
                 leads = self._execute_httpx_search_sync(all_queries, max_results_per_category)
             elif scraping_method == 'crawlee':
                 leads = self._execute_crawlee_search_sync(all_queries, max_results_per_category)
             else:
-                leads = self._execute_demo_search(all_queries, max_results_per_category)
+                # ברירת מחדל - חיפוש HTTPX
+                leads = self._execute_httpx_search_sync(all_queries, max_results_per_category)
             
             # שלב 4: שמירה במסד נתונים
             saved_count = self._save_leads_to_db_sync(leads, categories)
@@ -197,9 +196,27 @@ class SmartLeadExecutor:
         saved_count = 0
         
         try:
-            # במצב דמו - לא שומרים למסד נתונים אמיתי
-            self.logger.info(f"Demo mode: Would save {len(leads)} leads to database")
-            saved_count = len(leads)  # מחזירים את המספר כאילו נשמרו
+            for lead_data in leads:
+                try:
+                    # יצירת ליד חדש במסד הנתונים
+                    lead = Lead()
+                    lead.name = getattr(lead_data, 'name', '') or getattr(lead_data, 'company', 'חברה לא ידועה')
+                    lead.phone = getattr(lead_data, 'phone', '')
+                    lead.email = getattr(lead_data, 'email', '')
+                    lead.business_category = getattr(lead_data, 'business_category', categories[0] if categories else 'general')
+                    lead.source = 'Smart Lead Generator'
+                    lead.notes = f"Lead Score: {getattr(lead_data, 'lead_score', 0):.1f}, Contact Methods: {', '.join(getattr(lead_data, 'contact_methods', []))}"
+                    lead.created_at = datetime.utcnow()
+                    
+                    db.session.add(lead)
+                    saved_count += 1
+                    
+                except Exception as e:
+                    self.logger.error(f"Error saving individual lead: {str(e)}")
+                    continue
+            
+            db.session.commit()
+            self.logger.info(f"Successfully saved {saved_count} leads to database")
             
         except Exception as e:
             self.logger.error(f"Error saving leads to database: {str(e)}")
@@ -208,12 +225,50 @@ class SmartLeadExecutor:
         return saved_count
     
     def _execute_httpx_search_sync(self, queries: List[str], max_results: int) -> List:
-        """גרסה סינכרונית לחיפוש HTTPX"""
-        return self._execute_demo_search(queries, max_results)
+        """גרסה סינכרונית לחיפוש HTTPX אמיתי"""
+        try:
+            # יצירת URLs עסקיים אמיתיים לחיפוש
+            search_urls = []
+            for query in queries[:10]:  # הגבל ל10 שאילתות
+                # הוסף URLs אמיתיים של ספקי עסקים
+                search_urls.extend([
+                    f"https://www.goldenpages.co.il/search/{query.replace(' ', '-')}",
+                    f"https://www.dun100.co.il/search?q={query}",
+                    f"https://www.yellowpages.co.il/search/{query}",
+                    f"https://www.bizportal.co.il/companies?search={query}"
+                ])
+            
+            # הגבל למספר סביר של URLs
+            search_urls = search_urls[:max_results]
+            self.logger.info(f"Executing real HTTPX search on {len(search_urls)} URLs")
+            
+            # הפעל את הגירוד בפועל
+            return asyncio.run(self.lead_scraper.scrape_with_httpx_parallel(search_urls))
+            
+        except Exception as e:
+            self.logger.error(f"Error in real HTTPX search: {str(e)}")
+            return []
     
     def _execute_crawlee_search_sync(self, queries: List[str], max_results: int) -> List:
-        """גרסה סינכרונית לחיפוש Crawlee"""
-        return self._execute_demo_search(queries, max_results)
+        """גרסה סינכרונית לחיפוש Crawlee אמיתי"""
+        try:
+            # יצירת URLs לחיפוש עם Crawlee
+            search_urls = []
+            for query in queries[:5]:  # Crawlee יותר איטי, הגבל לפחות URLs
+                search_urls.extend([
+                    f"https://www.goldenpages.co.il/search/{query.replace(' ', '-')}",
+                    f"https://www.dun100.co.il/search?q={query}"
+                ])
+            
+            search_urls = search_urls[:max_results // 2]  # פחות URLs בגלל האיטיות
+            self.logger.info(f"Executing real Crawlee search on {len(search_urls)} URLs")
+            
+            # הפעל Crawlee בפועל
+            return asyncio.run(self.lead_scraper.advanced_crawlee_scraper(search_urls, 'beautifulsoup'))
+            
+        except Exception as e:
+            self.logger.error(f"Error in real Crawlee search: {str(e)}")
+            return []
     
     def _lead_to_dict(self, lead_data) -> Dict[str, Any]:
         """המרת ליד למילון להצגה"""

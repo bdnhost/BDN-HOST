@@ -8,6 +8,9 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from app import db
 from services.datetime_service import now as local_now
 
+# הוסף את logger המחסיר
+logger = logging.getLogger(__name__)
+
 
 class PhoneNumber(db.Model):
     """Phone numbers that interact with the system"""
@@ -1859,3 +1862,5 @@ class SentCampaignMessage(db.Model):
         return f'<SentCampaignMessage {self.id} for Campaign {self.campaign_id}>'
 
 
+# Import Landing Page models from separate module
+from models_landing_pages import LandingPage, LandingPageStatus, LandingPageSubmission

@@ -346,11 +346,11 @@ def smart_lead_generator_page():
     """יוצר לידים חכם המתבסס על המערכת הקיימת"""
     return render_template('admin/smart_lead_generator_v2.html')
 
-# Demo page without authentication for testing design
+# Production lead generator (formerly demo)
 @advanced_scraper_bp.route('/demo/smart-lead-generator')
 def smart_lead_generator_demo():
-    """דמו של יוצר הלידים החכם בלי אימות"""
-    return render_template('admin/test_lead_generator.html')
+    """יוצר לידים חכם עם נתונים אמיתיים"""
+    return render_template('admin/smart_lead_generator_v2.html')
 
 # API for smart search suggestions
 @advanced_scraper_bp.route('/api/smart-search-suggestions', methods=['POST'])
@@ -420,17 +420,17 @@ def execute_smart_lead_generation():
             'error': f'שגיאה בביצוע יצירת לידים: {str(e)}'
         }), 500
 
-# Demo API for testing without authentication  
+# Production API without authentication (formerly demo)
 @advanced_scraper_bp.route('/api/demo-execute-smart-lead-generation', methods=['POST'])
 def demo_execute_smart_lead_generation():
-    """API דמו לביצוע יצירת לידים חכמה בלי אימות"""
+    """API לביצוע יצירת לידים חכמה עם נתונים אמיתיים"""
     try:
         from services.smart_lead_executor import SmartLeadExecutor
         
         data = request.get_json()
         categories = data.get('categories', [])
-        max_results = min(data.get('max_results', 10), 10)  # הגבלה לדמו
-        scraping_method = 'demo'  # במצב דמו
+        max_results = min(data.get('max_results', 20), 20)  # מגביל ל-20 לבדיקה
+        scraping_method = data.get('scraping_method', 'httpx')  # שיטת גירוד אמיתית
         
         if not categories:
             return jsonify({
@@ -438,7 +438,7 @@ def demo_execute_smart_lead_generation():
                 'error': 'לא נבחרו קטגוריות'
             }), 400
         
-        # ביצוע דמו של יצירת לידים
+        # ביצוע יצירת לידים אמיתית
         executor = SmartLeadExecutor()
         result = executor.execute_smart_lead_generation_sync(
             categories=categories,
