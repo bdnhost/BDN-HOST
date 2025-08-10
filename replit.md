@@ -41,7 +41,7 @@ The system is built on a multi-tenant architecture supporting various business c
 - **Quote Management System**: Unified AI-driven quote management with dynamic product selection, tax calculation, and approval workflows.
 - **Orders Module**: Full lifecycle management for orders, including SMS notifications and approval workflows.
 - **Payment Processing**: System for invoices, supporting PayPal and bank transfers.
-- **Advanced Lead Scraping System (2025)**: Revolutionary lead generation system using Crawlee, HTTPX, anti-detection techniques, and modern web scraping technologies with AI-powered lead scoring.
+- **Advanced Lead Scraping System (2025)**: Revolutionary AI-powered lead generation system using Crawlee, HTTPX, anti-detection techniques, and modern web scraping technologies with intelligent targeting based on existing system data (brands, products, landing pages) and AI-powered lead scoring with automated campaign suggestions.
 
 ### Data Flow
 - **Incoming Messages**: Received via webhooks, stored, AI-analyzed, generating leads and auto-responses, and triggering notifications.

@@ -82,6 +82,9 @@ class AdvancedLeadScraper:
         self.ua = UserAgent()
         self.scraped_leads = []
         
+        # טעינת נתונים חכמים מהמערכת
+        self._load_system_intelligence()
+        
         # Initialize HTTPX client with modern configuration
         self.http_client = httpx.AsyncClient(
             timeout=30.0,
@@ -89,8 +92,8 @@ class AdvancedLeadScraper:
             headers={'User-Agent': self.ua.random}
         )
         
-        # מילות מפתח משופרות לזיהוי עסקים פוטנציאליים - 2025
-        self.business_keywords = {
+        # מילות מפתח בסיסיות - יועשרו מהמערכת
+        self.base_keywords = {
             'web_development': [
                 'אתר אינטרנט', 'פיתוח אתר', 'בניית אתר', 'עיצוב אתר',
                 'דיגיטל', 'קידום אתרים', 'SEO', 'שיווק דיגיטלי',
@@ -121,6 +124,130 @@ class AdvancedLeadScraper:
                 'פיתוח עסקי', 'בעל עסק', 'מנכ"ל', 'מייסד'
             ]
         }
+        
+        # מילות המפתח הסופיות יעשרו מהמערכת
+        self.business_keywords = self.base_keywords.copy()
+
+    def _load_system_intelligence(self):
+        """טעינת נתונים חכמים מהמערכת - מותגים, מוצרים ודפי נחיתה"""
+        try:
+            from models import Brand, Product, LandingPage
+            from app import db
+            
+            # טעינת מותגים קיימים
+            self.system_brands = []
+            try:
+                brands = db.session.query(Brand).all()
+                self.system_brands = [brand.name for brand in brands if brand.name]
+                logger.info(f"Loaded {len(self.system_brands)} brands for intelligent scraping")
+            except Exception as e:
+                logger.warning(f"Could not load brands: {e}")
+                self.system_brands = []
+            
+            # טעינת מוצרים ושירותים
+            self.system_products = []
+            self.system_services = []
+            try:
+                products = db.session.query(Product).all()
+                for product in products:
+                    if product.name:
+                        if product.category == 'service':
+                            self.system_services.append({
+                                'name': product.name,
+                                'description': product.description or '',
+                                'category': product.business_category or 'general',
+                                'price': float(product.price) if product.price else 0
+                            })
+                        else:
+                            self.system_products.append({
+                                'name': product.name,
+                                'description': product.description or '',
+                                'category': product.business_category or 'general',
+                                'price': float(product.price) if product.price else 0
+                            })
+                logger.info(f"Loaded {len(self.system_products)} products and {len(self.system_services)} services")
+            except Exception as e:
+                logger.warning(f"Could not load products/services: {e}")
+                self.system_products = []
+                self.system_services = []
+            
+            # טעינת דפי נחיתה לזיהוי תבניות תוכן
+            self.system_landing_patterns = []
+            try:
+                landing_pages = db.session.query(LandingPage).all()
+                for page in landing_pages:
+                    if page.title and page.content:
+                        self.system_landing_patterns.append({
+                            'title': page.title,
+                            'business_category': page.business_category or 'general',
+                            'keywords': self._extract_keywords_from_content(page.content),
+                            'target_audience': page.target_audience or 'general'
+                        })
+                logger.info(f"Loaded {len(self.system_landing_patterns)} landing page patterns")
+            except Exception as e:
+                logger.warning(f"Could not load landing pages: {e}")
+                self.system_landing_patterns = []
+            
+            # העשרת מילות מפתח על בסיס המערכת
+            self._enrich_keywords_from_system()
+            
+        except Exception as e:
+            logger.error(f"Error loading system intelligence: {e}")
+            # נתיב fallback - עובד עם מילות מפתח בסיסיות
+            self.system_brands = ['BDNHOST', 'נדל"ן בכפר']
+            self.system_products = []
+            self.system_services = []
+            self.system_landing_patterns = []
+
+    def _extract_keywords_from_content(self, content: str) -> List[str]:
+        """חילוץ מילות מפתח מתוכן דף נחיתה"""
+        if not content:
+            return []
+        
+        # הסרת HTML tags
+        clean_content = BeautifulSoup(content, 'html.parser').get_text()
+        
+        # חילוץ מילים מעניינות
+        words = clean_content.split()
+        keywords = []
+        
+        for word in words:
+            if len(word) > 3 and word not in ['שהוא', 'אותו', 'עבור', 'אחר', 'כאן', 'הרבה', 'יותר']:
+                keywords.append(word.strip('.,!?'))
+        
+        return list(set(keywords))[:10]
+
+    def _enrich_keywords_from_system(self):
+        """העשרת מילות מפתח על בסיס המערכת"""
+        
+        # הוספת מותגים כמילות מפתח
+        for brand in self.system_brands:
+            if 'BDNHOST' in brand or 'בי.די.אן' in brand:
+                self.business_keywords['web_development'].extend([brand, 'BDNHOST', 'בי.די.אן הוסט'])
+            elif 'נדל"ן' in brand:
+                self.business_keywords['real_estate'].append(brand)
+            else:
+                self.business_keywords['general'].append(brand)
+        
+        # הוספת מוצרים ושירותים כמילות מפתח
+        for product in self.system_products + self.system_services:
+            category = product.get('category', 'general')
+            product_name = product['name']
+            
+            if category in self.business_keywords:
+                self.business_keywords[category].append(product_name)
+            else:
+                self.business_keywords['general'].append(product_name)
+        
+        # הוספת תבניות מדפי נחיתה
+        for pattern in self.system_landing_patterns:
+            category = pattern.get('business_category', 'general')
+            keywords = pattern.get('keywords', [])
+            
+            if category in self.business_keywords:
+                self.business_keywords[category].extend(keywords)
+        
+        logger.info(f"Enhanced keywords with system data: {sum(len(v) for v in self.business_keywords.values())} total keywords")
         
         # ביטויים רגולריים משופרים לזיהוי פרטי קשר
         self.phone_regex = re.compile(r'0\d{1,2}-?\d{7}|0\d{9}|\+972-?\d{1,2}-?\d{7}')

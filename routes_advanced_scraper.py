@@ -191,7 +191,7 @@ def anti_detection_scraper():
     
     return render_template('admin/anti_detection_scraper.html')
 
-@advanced_scraper_bp.route('/admin/advanced-scraper/smart-generator', methods=['GET', 'POST'])
+@advanced_scraper_bp.route('/admin/advanced-scraper/smart-ai-generator', methods=['POST'])
 @login_required
 def smart_lead_generator():
     """יוצר לידים חכם"""
@@ -338,6 +338,118 @@ def _get_performance_recommendation(results: Dict[str, Any]) -> str:
             best_method = method
     
     return f"מומלץ להשתמש ב-{best_method} - ציון ביצועים: {best_score:.2f}"
+
+# Smart Lead Generator מבוסס המערכת הקיימת
+@advanced_scraper_bp.route('/admin/advanced-scraper/smart-lead-generator')
+@login_required 
+def smart_lead_generator_page():
+    """יוצר לידים חכם המתבסס על המערכת הקיימת"""
+    return render_template('admin/smart_lead_generator.html')
+
+@advanced_scraper_bp.route('/admin/advanced-scraper/smart-generator', methods=['POST'])
+@login_required
+def intelligent_lead_generation():
+    """API ליוצר לידים חכם מבוסס הנתונים הקיימים במערכת"""
+    try:
+        data = request.get_json()
+        search_queries = data.get('search_queries', [])
+        max_results_per_query = data.get('max_results_per_query', 25)
+        scraping_method = data.get('scraping_method', 'httpx')
+        
+        if not search_queries:
+            return jsonify({
+                'success': False,
+                'error': 'לא צוינו שאילתות חיפוש'
+            }), 400
+        
+        # יצירת מערכת גירוד חכמה
+        scraper = AdvancedLeadScraper()
+        
+        # הפעלת יוצר הלידים החכם
+        intelligent_urls = asyncio.run(scraper.intelligent_lead_search(search_queries))
+        leads = []
+        
+        # גירוד חכם על בסיס המערכת
+        if intelligent_urls:
+            if scraping_method == 'httpx':
+                leads = asyncio.run(scraper.httpx_parallel_scraper(intelligent_urls))
+            elif scraping_method == 'crawlee_beautifulsoup':
+                leads = asyncio.run(scraper.advanced_crawlee_scraper(intelligent_urls, 'beautifulsoup'))
+            elif scraping_method == 'crawlee_playwright':
+                leads = asyncio.run(scraper.advanced_crawlee_scraper(intelligent_urls, 'playwright'))
+            elif scraping_method == 'anti_detection':
+                leads = asyncio.run(scraper.anti_detection_scraper(intelligent_urls))
+            else:
+                # Default fallback
+                leads = asyncio.run(scraper.httpx_parallel_scraper(intelligent_urls))
+            
+            # ניתוח חכם של הלידים המבוסס על המערכת
+            for lead in leads:
+                lead = asyncio.run(scraper.smart_categorize_lead(lead, ""))
+        
+        # שמירת הלידים החכמים למסד הנתונים
+        saved_count = 0
+        for lead_data in leads:
+            try:
+                lead = Lead()
+                lead.name = lead_data.name or 'לליד לא מזוהה'
+                lead.phone = lead_data.phone
+                lead.email = lead_data.email
+                lead.business_category = lead_data.business_category or 'general'
+                lead.source = f'Smart-AI-{scraping_method}'
+                lead.interest_level = 'high' if lead_data.lead_score > 70 else 'medium' if lead_data.lead_score > 40 else 'low'
+                lead.notes = f"""Lead Score: {lead_data.lead_score:.1f}/100
+Data Quality: {lead_data.data_quality}
+Keywords Found: {', '.join(lead_data.keywords_found[:5])}
+Contact Methods: {', '.join(lead_data.contact_methods)}
+Estimated Company Size: {lead_data.estimated_company_size or 'unknown'}
+Industry Tags: {', '.join(lead_data.industry_tags)}
+Scraped: {lead_data.scraped_at}"""
+                
+                db.session.add(lead)
+                saved_count += 1
+            except Exception as e:
+                logger.error(f"Error saving smart lead {lead_data.name}: {str(e)}")
+        
+        db.session.commit()
+        
+        # יצירת קמפיינים ממוקדים על בסיס הלידים שנמצאו
+        campaign_suggestions = asyncio.run(scraper.generate_targeted_campaigns(leads))
+        
+        return jsonify({
+            'success': True,
+            'message': f'יוצר הלידים החכם הושלם! נמצאו {len(leads)} לידים מתוקדים',
+            'leads_found': len(leads),
+            'leads_saved': saved_count,
+            'method_used': f'Smart-AI-{scraping_method}',
+            'queries_processed': len(search_queries),
+            'leads': [
+                {
+                    'name': lead.name,
+                    'phone': lead.phone,
+                    'email': lead.email,
+                    'business_category': lead.business_category,
+                    'lead_score': lead.lead_score,
+                    'data_quality': lead.data_quality,
+                    'keywords_found': lead.keywords_found[:3],
+                    'website': lead.website
+                } for lead in leads[:20]  # החזרת 20 הראשונים לתצוגה
+            ],
+            'campaign_suggestions': campaign_suggestions,
+            'system_enhancement': {
+                'brands_used': len(scraper.system_brands),
+                'products_analyzed': len(scraper.system_products),
+                'services_analyzed': len(scraper.system_services),
+                'landing_patterns_used': len(scraper.system_landing_patterns)
+            }
+        })
+        
+    except Exception as e:
+        logger.error(f"Error in smart lead generation: {str(e)}")
+        return jsonify({
+            'success': False,
+            'error': f'שגיאה ביוצר הלידים החכם: {str(e)}'
+        }), 500
 
 # רישום ה-Blueprint
 def register_advanced_scraper_routes(app):
