@@ -14,90 +14,229 @@
         </div>
     </div>
 
-    <!-- Provider Status Cards -->
-    <div class="row mb-4">
-        <div class="col-md-6 mb-3">
-            <div class="card border-primary">
-                <div class="card-header bg-primary text-white">
-                    <h5 class="mb-0">
-                        <i class="fas fa-brain"></i> DeepSeek
-                        <span class="badge {% if providers.deepseek and providers.deepseek.enabled %}badge-success{% else %}badge-secondary{% endif %} float-end">
-                            {% if providers.deepseek and providers.deepseek.enabled %}פעיל{% else %}כבוי{% endif %}
-                        </span>
-                    </h5>
-                </div>
-                <div class="card-body">
-                    <p class="card-text">ספק AI ראשי עם תמיכה בעברית ויכולות מתקדמות</p>
-                    <div class="row">
-                        <div class="col-6">
-                            <small class="text-muted">מודלים זמינים:</small>
-                            <div class="h6">{{ providers.deepseek.models_count if providers.deepseek else 0 }}</div>
+    <!-- DeepSeek Provider Configuration -->
+    <div class="card mb-4">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">
+                <i class="fas fa-brain"></i> DeepSeek - ספק AI ראשי
+                <span class="badge {% if providers.deepseek and providers.deepseek.enabled %}badge-success{% else %}badge-light{% endif %} float-end">
+                    {% if providers.deepseek and providers.deepseek.enabled %}פעיל{% else %}כבוי{% endif %}
+                </span>
+            </h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <!-- Provider Status and Controls -->
+                <div class="col-md-4">
+                    <h6 class="text-primary">סטטוס ספק</h6>
+                    <div class="mb-2">
+                        <small class="text-muted">חיבור API:</small>
+                        <div>
+                            {% if providers.deepseek and providers.deepseek.api_configured %}
+                                <span class="text-success"><i class="fas fa-check-circle"></i> מחובר</span>
+                            {% else %}
+                                <span class="text-danger"><i class="fas fa-times-circle"></i> לא מחובר</span>
+                            {% endif %}
                         </div>
-                        <div class="col-6">
-                            <small class="text-muted">סטטוס API:</small>
-                            <div class="h6">
-                                {% if providers.deepseek and providers.deepseek.api_configured %}
-                                    <span class="text-success"><i class="fas fa-check-circle"></i> מוגדר</span>
-                                {% else %}
-                                    <span class="text-danger"><i class="fas fa-times-circle"></i> חסר מפתח API</span>
-                                {% endif %}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <small class="text-muted">מודלים זמינים:</small>
+                        <div class="h6 text-primary">{{ providers.deepseek.models_count if providers.deepseek else 0 }}</div>
+                    </div>
+                    
+                    <div class="btn-group-vertical w-100">
+                        <button class="btn btn-sm {% if providers.deepseek and providers.deepseek.enabled %}btn-warning{% else %}btn-success{% endif %}" 
+                                onclick="toggleProvider('deepseek')">
+                            <i class="fas {% if providers.deepseek and providers.deepseek.enabled %}fa-pause{% else %}fa-play{% endif %}"></i>
+                            {% if providers.deepseek and providers.deepseek.enabled %}השבת ספק{% else %}הפעל ספק{% endif %}
+                        </button>
+                        <button class="btn btn-sm btn-outline-secondary" onclick="testProvider('deepseek')">
+                            <i class="fas fa-vial"></i> בדוק חיבור
+                        </button>
+                        <button class="btn btn-sm btn-outline-info" onclick="configureApiKey('deepseek')">
+                            <i class="fas fa-key"></i> הגדר מפתח API
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Model Configuration -->
+                <div class="col-md-8">
+                    <h6 class="text-primary">הגדרות מודל</h6>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="deepseek-default-model" class="form-label">מודל ברירת מחדל:</label>
+                                <select class="form-control form-control-sm" id="deepseek-default-model" 
+                                        onchange="updateProviderModel('deepseek', this.value)">
+                                    {% for model in models_by_provider.deepseek %}
+                                    <option value="{{ model.model_id }}" 
+                                            {% if providers.deepseek and providers.deepseek.default_model == model.model_id %}selected{% endif %}>
+                                        {{ model.display_name }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="deepseek-temperature" class="form-label">רמת יצירתיות (Temperature):</label>
+                                <input type="range" class="form-range" id="deepseek-temperature" 
+                                       min="0" max="1" step="0.1" value="0.7"
+                                       oninput="updateProviderParameter('deepseek', 'temperature', this.value)">
+                                <small class="form-text text-muted">נוכחי: <span id="deepseek-temp-value">0.7</span></small>
                             </div>
                         </div>
                     </div>
-                    <div class="mt-3">
-                        <button class="btn btn-sm btn-outline-primary" onclick="toggleProvider('deepseek')">
-                            {% if providers.deepseek and providers.deepseek.enabled %}השבת{% else %}הפעל{% endif %}
-                        </button>
-                        <button class="btn btn-sm btn-outline-secondary" onclick="testProvider('deepseek')">
-                            בדיקה
-                        </button>
-                        <button class="btn btn-sm btn-outline-warning" onclick="configureApiKey('deepseek')">
-                            הגדר API Key
-                        </button>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="deepseek-max-tokens" class="form-label">אורך מקסימלי (Tokens):</label>
+                                <input type="number" class="form-control form-control-sm" id="deepseek-max-tokens" 
+                                       value="2048" min="100" max="8192" step="100"
+                                       onchange="updateProviderParameter('deepseek', 'max_tokens', this.value)">
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label">עדיפויות:</label>
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="deepseek-hebrew-priority" checked>
+                                    <label class="form-check-label" for="deepseek-hebrew-priority">
+                                        עדיפות לעברית
+                                    </label>
+                                </div>
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="deepseek-speed-priority">
+                                    <label class="form-check-label" for="deepseek-speed-priority">
+                                        עדיפות למהירות
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
+    </div>
 
-        <div class="col-md-6 mb-3">
-            <div class="card border-info">
-                <div class="card-header bg-info text-white">
-                    <h5 class="mb-0">
-                        <i class="fas fa-network-wired"></i> OpenRouter
-                        <span class="badge {% if providers.openrouter and providers.openrouter.enabled %}badge-success{% else %}badge-secondary{% endif %} float-end">
-                            {% if providers.openrouter and providers.openrouter.enabled %}פעיל{% else %}כבוי{% endif %}
-                        </span>
-                    </h5>
-                </div>
-                <div class="card-body">
-                    <p class="card-text">גישה למגוון רחב של מודלים מתקדמים (Claude, GPT, Gemini)</p>
-                    <div class="row">
-                        <div class="col-6">
-                            <small class="text-muted">מודלים זמינים:</small>
-                            <div class="h6">{{ providers.openrouter.models_count if providers.openrouter else 0 }}</div>
+    <!-- OpenRouter Provider Configuration -->
+    <div class="card mb-4">
+        <div class="card-header bg-info text-white">
+            <h5 class="mb-0">
+                <i class="fas fa-network-wired"></i> OpenRouter - מודלים מתקדמים
+                <span class="badge {% if providers.openrouter and providers.openrouter.enabled %}badge-success{% else %}badge-light{% endif %} float-end">
+                    {% if providers.openrouter and providers.openrouter.enabled %}פעיל{% else %}כבוי{% endif %}
+                </span>
+            </h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <!-- Provider Status and Controls -->
+                <div class="col-md-4">
+                    <h6 class="text-info">סטטוס ספק</h6>
+                    <div class="mb-2">
+                        <small class="text-muted">חיבור API:</small>
+                        <div>
+                            {% if providers.openrouter and providers.openrouter.api_configured %}
+                                <span class="text-success"><i class="fas fa-check-circle"></i> מחובר</span>
+                            {% else %}
+                                <span class="text-danger"><i class="fas fa-times-circle"></i> לא מחובר</span>
+                            {% endif %}
                         </div>
-                        <div class="col-6">
-                            <small class="text-muted">סטטוס API:</small>
-                            <div class="h6">
-                                {% if providers.openrouter and providers.openrouter.api_configured %}
-                                    <span class="text-success"><i class="fas fa-check-circle"></i> מוגדר</span>
-                                {% else %}
-                                    <span class="text-danger"><i class="fas fa-times-circle"></i> חסר מפתח API</span>
-                                {% endif %}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <small class="text-muted">מודלים זמינים:</small>
+                        <div class="h6 text-info">{{ providers.openrouter.models_count if providers.openrouter else 0 }}</div>
+                    </div>
+                    
+                    <div class="btn-group-vertical w-100">
+                        <button class="btn btn-sm {% if providers.openrouter and providers.openrouter.enabled %}btn-warning{% else %}btn-info{% endif %}" 
+                                onclick="toggleProvider('openrouter')">
+                            <i class="fas {% if providers.openrouter and providers.openrouter.enabled %}fa-pause{% else %}fa-play{% endif %}"></i>
+                            {% if providers.openrouter and providers.openrouter.enabled %}השבת ספק{% else %}הפעל ספק{% endif %}
+                        </button>
+                        <button class="btn btn-sm btn-outline-secondary" onclick="testProvider('openrouter')">
+                            <i class="fas fa-vial"></i> בדוק חיבור
+                        </button>
+                        <button class="btn btn-sm btn-outline-info" onclick="configureApiKey('openrouter')">
+                            <i class="fas fa-key"></i> הגדר מפתח API
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Model Configuration -->
+                <div class="col-md-8">
+                    <h6 class="text-info">הגדרות מודל</h6>
+                    
+                    {% if models_by_provider.openrouter %}
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="openrouter-default-model" class="form-label">מודל ברירת מחדל:</label>
+                                <select class="form-control form-control-sm" id="openrouter-default-model" 
+                                        onchange="updateProviderModel('openrouter', this.value)">
+                                    {% for model in models_by_provider.openrouter %}
+                                    <option value="{{ model.model_id }}" 
+                                            {% if providers.openrouter and providers.openrouter.default_model == model.model_id %}selected{% endif %}>
+                                        {{ model.display_name }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="openrouter-temperature" class="form-label">רמת יצירתיות (Temperature):</label>
+                                <input type="range" class="form-range" id="openrouter-temperature" 
+                                       min="0" max="1" step="0.1" value="0.7"
+                                       oninput="updateProviderParameter('openrouter', 'temperature', this.value)">
+                                <small class="form-text text-muted">נוכחי: <span id="openrouter-temp-value">0.7</span></small>
                             </div>
                         </div>
                     </div>
-                    <div class="mt-3">
-                        <button class="btn btn-sm btn-outline-info" onclick="toggleProvider('openrouter')">
-                            {% if providers.openrouter and providers.openrouter.enabled %}השבת{% else %}הפעל{% endif %}
-                        </button>
-                        <button class="btn btn-sm btn-outline-secondary" onclick="testProvider('openrouter')">
-                            בדיקה
-                        </button>
-                        <button class="btn btn-sm btn-outline-warning" onclick="configureApiKey('openrouter')">
-                            הגדר API Key
-                        </button>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="openrouter-max-tokens" class="form-label">אורך מקסימלי (Tokens):</label>
+                                <input type="number" class="form-control form-control-sm" id="openrouter-max-tokens" 
+                                       value="4096" min="100" max="32000" step="100"
+                                       onchange="updateProviderParameter('openrouter', 'max_tokens', this.value)">
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label">עדיפויות:</label>
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="openrouter-quality-priority" checked>
+                                    <label class="form-check-label" for="openrouter-quality-priority">
+                                        עדיפות לאיכות
+                                    </label>
+                                </div>
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="openrouter-cost-priority">
+                                    <label class="form-check-label" for="openrouter-cost-priority">
+                                        עדיפות לעלות נמוכה
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
                     </div>
+                    {% else %}
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle"></i> 
+                        <strong>נדרש הגדרת מפתח API</strong> - הגדר מפתח API ולחץ על "הפעל ספק" כדי לראות את המודלים הזמינים.
+                        <br><small>OpenRouter מספק גישה למודלים של Claude 3.5, GPT-4, Gemini Pro ועוד.</small>
+                    </div>
+                    {% endif %}
                 </div>
             </div>
         </div>
@@ -348,27 +487,110 @@ function refreshStats() {
 }
 
 function toggleProvider(providerName) {
+    // קבלת הסטטוס הנוכחי מהממשק
+    const providerCard = document.querySelector(`[onclick="toggleProvider('${providerName}')"]`);
+    const badgeElement = providerCard.closest('.card').querySelector('.badge');
+    const currentEnabled = badgeElement && badgeElement.textContent.trim() === 'פעיל';
+    const newStatus = !currentEnabled;
+    
+    showLoadingToast(`${newStatus ? 'מפעיל' : 'משבית'} ספק ${providerName}...`);
+    
     fetch(`/api/ai/provider/${providerName}/toggle`, {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json'
         },
         body: JSON.stringify({
-            enabled: !isProviderEnabled(providerName)
+            enabled: newStatus
         })
     })
     .then(response => response.json())
     .then(data => {
         if (data.success) {
             showSuccessToast(data.message);
-            setTimeout(() => location.reload(), 1000);
+            // עדכון מיידי של הממשק
+            updateProviderUI(providerName, newStatus);
         } else {
-            showErrorToast(data.error);
+            showErrorToast(`שגיאה: ${data.error}`);
         }
     })
     .catch(error => {
         console.error('Error toggling provider:', error);
         showErrorToast('שגיאה בשינוי סטטוס ספק');
+    });
+}
+
+function updateProviderUI(providerName, enabled) {
+    // עדכון הבאדג'
+    const providerCard = document.querySelector(`[onclick="toggleProvider('${providerName}')"]`).closest('.card');
+    const badgeElement = providerCard.querySelector('.badge');
+    const buttonElement = providerCard.querySelector(`[onclick="toggleProvider('${providerName}')"]`);
+    
+    if (badgeElement) {
+        badgeElement.className = enabled ? 'badge badge-success float-end' : 'badge badge-light float-end';
+        badgeElement.textContent = enabled ? 'פעיל' : 'כבוי';
+    }
+    
+    if (buttonElement) {
+        buttonElement.className = enabled ? 'btn btn-sm btn-warning' : `btn btn-sm btn-${providerName === 'deepseek' ? 'success' : 'info'}`;
+        buttonElement.innerHTML = enabled ? '<i class="fas fa-pause"></i> השבת ספק' : '<i class="fas fa-play"></i> הפעל ספק';
+    }
+}
+
+function updateProviderModel(providerName, modelId) {
+    showLoadingToast(`מעדכן מודל ברירת מחדל עבור ${providerName}...`);
+    
+    fetch(`/api/ai/provider/${providerName}/configure`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            default_model: modelId
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showSuccessToast(`מודל ברירת מחדל עודכן עבור ${providerName}`);
+        } else {
+            showErrorToast(`שגיאה: ${data.error}`);
+        }
+    })
+    .catch(error => {
+        console.error('Error updating default model:', error);
+        showErrorToast('שגיאה בעדכון מודל ברירת מחדל');
+    });
+}
+
+function updateProviderParameter(providerName, paramName, paramValue) {
+    // עדכון התצוגה המיידית
+    if (paramName === 'temperature') {
+        const valueDisplay = document.getElementById(`${providerName}-temp-value`);
+        if (valueDisplay) {
+            valueDisplay.textContent = paramValue;
+        }
+    }
+    
+    // שמירת הפרמטר
+    const configData = {};
+    configData[paramName] = parseFloat(paramValue) || paramValue;
+    
+    fetch(`/api/ai/provider/${providerName}/configure`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(configData)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (!data.success) {
+            console.error('Error updating parameter:', data.error);
+        }
+    })
+    .catch(error => {
+        console.error('Error updating parameter:', error);
     });
 }
 

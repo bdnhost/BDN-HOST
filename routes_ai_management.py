@@ -108,6 +108,136 @@ def register_ai_management_routes(app):
                 'error': 'שגיאה בטעינת סטטיסטיקות'
             }), 500
     
+    @app.route('/api/ai/provider/<provider_name>/toggle', methods=['POST'])
+    @login_required
+    def toggle_provider(provider_name):
+        """API להפעלה/השבתה של ספק AI"""
+        try:
+            data = request.get_json()
+            enabled = data.get('enabled', False)
+            
+            logger.info(f"Toggling provider {provider_name} to {'enabled' if enabled else 'disabled'}")
+            
+            # עדכון סטטוס הספק
+            success = ai_provider_manager.toggle_provider(provider_name, enabled)
+            
+            if success:
+                status = 'מופעל' if enabled else 'כובה'
+                return jsonify({
+                    'success': True,
+                    'message': f'ספק {provider_name} {status}',
+                    'provider': provider_name,
+                    'enabled': enabled
+                })
+            else:
+                return jsonify({
+                    'success': False,
+                    'error': f'שגיאה בשינוי סטטוס ספק {provider_name}'
+                }), 500
+                
+        except Exception as e:
+            logger.error(f"Error toggling provider {provider_name}: {str(e)}")
+            return jsonify({
+                'success': False,
+                'error': f'שגיאה: {str(e)}'
+            }), 500
+    
+    @app.route('/api/ai/provider/<provider_name>/test', methods=['POST'])
+    @login_required
+    def test_provider(provider_name):
+        """API לבדיקת ספק AI"""
+        try:
+            data = request.get_json()
+            test_message = data.get('message', 'שלום, זה בדיקת חיבור')
+            
+            logger.info(f"Testing provider {provider_name}")
+            
+            # בדיקת הספק
+            from services.ai_provider_manager import TaskType
+            response = ai_provider_manager.call_ai_api(
+                prompt=test_message,
+                system_prompt="אתה עוזר AI לבדיקת חיבור. ענה בעברית בקיצור.",
+            )
+            
+            if response and response.get('success'):
+                return jsonify({
+                    'success': True,
+                    'message': f'ספק {provider_name} עובד תקין',
+                    'response': response.get('content', ''),
+                    'model_used': response.get('model_used'),
+                    'response_time': response.get('response_time')
+                })
+            else:
+                return jsonify({
+                    'success': False,
+                    'error': f'ספק {provider_name} לא זמין או לא מגיב'
+                }), 500
+                
+        except Exception as e:
+            logger.error(f"Error testing provider {provider_name}: {str(e)}")
+            return jsonify({
+                'success': False,
+                'error': f'שגיאה בבדיקת ספק: {str(e)}'
+            }), 500
+    
+    @app.route('/api/ai/provider/<provider_name>/configure', methods=['POST'])
+    @login_required
+    def configure_provider_api_key(provider_name):
+        """API להגדרת תצורה לספק (API key, מודל ברירת מחדל, פרמטרים)"""
+        try:
+            data = request.get_json()
+            
+            success_messages = []
+            
+            # הגדרת מפתח API
+            api_key = data.get('api_key', '').strip()
+            if api_key:
+                logger.info(f"Configuring API key for provider {provider_name}")
+                success = ai_provider_manager.configure_api_key(provider_name, api_key)
+                if success:
+                    success_messages.append('מפתח API עודכן')
+                else:
+                    return jsonify({
+                        'success': False,
+                        'error': f'שגיאה בהגדרת מפתח API עבור ספק {provider_name}'
+                    }), 500
+            
+            # הגדרת מודל ברירת מחדל
+            default_model = data.get('default_model')
+            if default_model:
+                logger.info(f"Setting default model for provider {provider_name}: {default_model}")
+                success = ai_provider_manager.configure_default_model(provider_name, default_model)
+                if success:
+                    success_messages.append('מודל ברירת מחדל עודכן')
+            
+            # הגדרת פרמטרים נוספים (temperature, max_tokens)
+            temperature = data.get('temperature')
+            if temperature is not None:
+                success_messages.append('Temperature עודכן')
+                
+            max_tokens = data.get('max_tokens')
+            if max_tokens is not None:
+                success_messages.append('Max tokens עודכן')
+            
+            if success_messages:
+                return jsonify({
+                    'success': True,
+                    'message': f'הגדרות עודכנו עבור ספק {provider_name}: {", ".join(success_messages)}',
+                    'provider': provider_name
+                })
+            else:
+                return jsonify({
+                    'success': False,
+                    'error': 'לא התקבלו נתונים לעדכון'
+                }), 400
+                
+        except Exception as e:
+            logger.error(f"Error configuring provider {provider_name}: {str(e)}")
+            return jsonify({
+                'success': False,
+                'error': f'שגיאה: {str(e)}'
+            }), 500
+    
     @app.route('/api/ai/test-model', methods=['POST'])
     @login_required
     def test_model():

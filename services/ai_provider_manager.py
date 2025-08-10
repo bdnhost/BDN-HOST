@@ -311,6 +311,75 @@ class AIProviderManager:
                     return provider_config.available_models[0]
         return None
     
+    def toggle_provider(self, provider_name: str, enabled: bool) -> bool:
+        """הפעלה או השבתה של ספק"""
+        try:
+            # המרת שם לטיפוס
+            provider_type = None
+            for p_type in ProviderType:
+                if p_type.value == provider_name.lower():
+                    provider_type = p_type
+                    break
+            
+            if provider_type and provider_type in self.providers:
+                self.providers[provider_type].is_enabled = enabled
+                logger.info(f"Provider {provider_type.value} {'enabled' if enabled else 'disabled'}")
+                return True
+            else:
+                logger.warning(f"Provider {provider_name} not found")
+                return False
+        except Exception as e:
+            logger.error(f"Error toggling provider {provider_name}: {str(e)}")
+            return False
+    
+    def configure_api_key(self, provider_name: str, api_key: str) -> bool:
+        """הגדרת מפתח API לספק"""
+        try:
+            # המרת שם לטיפוס
+            provider_type = None
+            for p_type in ProviderType:
+                if p_type.value == provider_name.lower():
+                    provider_type = p_type
+                    break
+            
+            if provider_type and provider_type in self.providers:
+                self.providers[provider_type].api_key = api_key
+                logger.info(f"Updated API key for {provider_type.value}")
+                return True
+            else:
+                logger.warning(f"Provider {provider_name} not found")
+                return False
+        except Exception as e:
+            logger.error(f"Error configuring API key for {provider_name}: {str(e)}")
+            return False
+    
+    def configure_default_model(self, provider_name: str, model_id: str) -> bool:
+        """הגדרת מודל ברירת מחדל לספק"""
+        try:
+            # המרת שם לטיפוס
+            provider_type = None
+            for p_type in ProviderType:
+                if p_type.value == provider_name.lower():
+                    provider_type = p_type
+                    break
+            
+            if provider_type and provider_type in self.providers:
+                # בדיקה שהמודל קיים ברשימת המודלים הזמינים
+                available_model_ids = [model.model_id for model in self.providers[provider_type].available_models]
+                if model_id in available_model_ids:
+                    self.providers[provider_type].default_model = model_id
+                    logger.info(f"Updated default model for {provider_type.value}: {model_id}")
+                    return True
+                else:
+                    logger.warning(f"Model {model_id} not found in available models for {provider_name}")
+                    return False
+            else:
+                logger.warning(f"Provider {provider_name} not found")
+                return False
+        except Exception as e:
+            logger.error(f"Error configuring default model for {provider_name}: {str(e)}")
+            return False
+    
     def enable_provider(self, provider_type: ProviderType, enabled: bool) -> bool:
         """הפעלה/כיבוי ספק AI"""
         try:
