@@ -8,6 +8,17 @@ The SMS AI Dashboard is a comprehensive system designed to manage SMS messaging,
 
 Preferred communication style: Simple, everyday language.
 
+## Recent Changes
+
+### Application Startup Fix (August 10, 2025)
+- Fixed LoginForm missing 'remember' field error that was causing application crashes
+- Updated notification polling system to handle unauthenticated users gracefully
+- Resolved notification API endpoints to return proper responses for non-authenticated users
+- Reduced console noise from notification polling when user not logged in
+- Application now runs stably on port 5000 with proper login system
+- Webhook system operational on port 5555
+- User successfully logged in and system fully operational
+
 ## System Architecture
 
 ### Core Design
