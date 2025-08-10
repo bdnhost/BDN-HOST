@@ -5,6 +5,7 @@ The SMS AI Dashboard is a comprehensive system designed to manage SMS messaging,
 
 ## User Preferences
 Preferred communication style: Simple, everyday language.
+Design preference: Modern, dramatic UI changes preferred when user experience is poor. Implemented Glass Morphism design with gradient backgrounds, interactive animations, and 180-degree design overhauls when requested.
 
 ## System Architecture
 
