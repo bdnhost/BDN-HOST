@@ -72,8 +72,8 @@
                     <div class="activity-item">
                         <i class="fas fa-comment text-primary"></i>
                         <div class="activity-content">
-                            <div class="activity-title">הודעה מ-{{ message.phone_number }}</div>
-                            <div class="activity-time">{{ message.created_at.strftime('%H:%M') }}</div>
+                            <div class="activity-title">הודעה מ-{{ message.sender.number if message.sender else 'לא ידוע' }}</div>
+                            <div class="activity-time">{{ message.sent_at.strftime('%H:%M') if message.sent_at else 'לא ידוע' }}</div>
                         </div>
                     </div>
                     {% endfor %}
