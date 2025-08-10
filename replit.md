@@ -17,6 +17,7 @@ Preferred communication style: Simple, everyday language.
 - Fixed Customer model field references and datetime comparison errors
 - Enhanced CRM experience with professional quote response templates
 - Quote approval/rejection now shows branded response pages with customer names and proper styling
+- Corrected website domain from `bdnhost.com` to `bdnhost.net` across all brand configurations and database records
 
 ### Bach-Inspired Data Orchestration Migration Completed (August 10, 2025)
 - Successfully completed comprehensive data orchestration migration using Bach-inspired systematic analysis

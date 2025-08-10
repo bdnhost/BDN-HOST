@@ -34,9 +34,9 @@ class BrandService:
                     'description': 'פיתוח אתרים ואפליקציות בינה מלאכותית',
                     'primary_color': '#1e3a8a',
                     'secondary_color': '#3b82f6',
-                    'contact_email': 'info@bdnhost.com',
+                    'contact_email': 'info@bdnhost.net',
                     'contact_phone': '0532062346',
-                    'website_url': 'https://bdnhost.com'
+                    'website_url': 'https://bdnhost.net'
                 },
                 {
                     'name': 'הדרכות',
