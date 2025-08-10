@@ -41,7 +41,15 @@ def create_landing_page():
     if request.method == 'GET':
         brands = Brand.query.all()
         templates = LandingPageTemplate.query.filter_by(is_active=True).all()
+        # Check if this is an HTML import request
+        if request.args.get('import_html') == 'true':
+            return render_template('landing_pages/create_html.html', brands=brands)
+        
         return render_template('landing_pages/create.html', brands=brands, templates=templates)
+    
+    # Handle HTML import
+    if 'html_content' in request.form:
+        return handle_html_import()
     
     try:
         brand_id = request.form.get('brand_id')
@@ -69,6 +77,67 @@ def create_landing_page():
     except Exception as e:
         logger.error(f"Error creating landing page: {str(e)}")
         flash('שגיאה ביצירת דף הנחיתה', 'error')
+        return redirect(url_for('landing_pages_admin.create_landing_page'))
+
+
+def handle_html_import():
+    """Handle HTML import for creative landing pages"""
+    try:
+        html_content = request.form.get('html_content')
+        brand_id = request.form.get('brand_id')
+        title = request.form.get('title', 'דף נחיתה מיובא')
+        slug = request.form.get('slug')
+        
+        if not html_content or not brand_id:
+            flash('נדרש תוכן HTML ובחירת מותג', 'error')
+            return redirect(url_for('landing_pages_admin.create_landing_page'))
+        
+        # Validate HTML
+        validation_result = HTMLImportService.validate_html_import(html_content)
+        
+        if not validation_result['valid']:
+            for warning in validation_result['warnings']:
+                flash(warning, 'warning')
+            return redirect(url_for('landing_pages_admin.create_landing_page'))
+        
+        # Generate unique slug if not provided
+        if not slug:
+            slug = title.lower().replace(' ', '-').replace('ם', 'm').replace('ן', 'n')
+            # Ensure uniqueness
+            counter = 1
+            original_slug = slug
+            while LandingPage.query.filter_by(slug=slug).first():
+                slug = f"{original_slug}-{counter}"
+                counter += 1
+        
+        # Import HTML
+        page_data = {
+            'title': title,
+            'slug': slug,
+            'subtitle': request.form.get('subtitle'),
+            'description': request.form.get('description')
+        }
+        
+        landing_page = HTMLImportService.parse_and_import_html(
+            html_content=html_content,
+            brand_id=int(brand_id),
+            page_data=page_data
+        )
+        
+        if landing_page:
+            # Show validation suggestions as info messages
+            for suggestion in validation_result['suggestions']:
+                flash(suggestion, 'info')
+            
+            flash(f'דף נחיתה יצירתי "{title}" יובא בהצלחה!', 'success')
+            return redirect(url_for('landing_pages_admin.edit_landing_page', page_id=landing_page.id))
+        else:
+            flash('שגיאה ביבוא דף הנחיתה', 'error')
+            return redirect(url_for('landing_pages_admin.create_landing_page'))
+        
+    except Exception as e:
+        logger.error(f"Error in HTML import: {str(e)}")
+        flash('שגיאה ביבוא HTML', 'error')
         return redirect(url_for('landing_pages_admin.create_landing_page'))
 
 
@@ -166,6 +235,45 @@ def unpublish_landing_page(page_id):
         logger.error(f"Error unpublishing landing page {page_id}: {str(e)}")
         flash('שגיאה בהסרת פרסום דף הנחיתה', 'error')
         return redirect(url_for('landing_pages_admin.view_landing_page', page_id=page_id))
+
+
+@landing_pages_bp.route('/landing-pages/import-html', methods=['POST'])
+@login_required
+def import_html_landing_page():
+    """Handle HTML import for creative landing pages"""
+    return handle_html_import()
+
+
+@landing_pages_bp.route('/landing-pages/validate-html', methods=['POST'])
+@login_required
+def validate_html():
+    """Validate HTML content before import"""
+    try:
+        html_content = request.get_json().get('html_content', '')
+        
+        if not html_content:
+            return jsonify({'valid': False, 'message': 'תוכן HTML ריק'})
+        
+        validation_result = HTMLImportService.validate_html_import(html_content)
+        
+        return jsonify(validation_result)
+        
+    except Exception as e:
+        logger.error(f"Error validating HTML: {str(e)}")
+        return jsonify({'valid': False, 'message': f'שגיאה בבדיקת HTML: {str(e)}'})
+
+
+@landing_pages_bp.route('/landing-pages/template-suggestions/<int:brand_id>')
+@login_required  
+def get_template_suggestions(brand_id):
+    """Get HTML template suggestions for a brand"""
+    try:
+        suggestions = HTMLImportService.generate_template_suggestions(brand_id)
+        return jsonify({'success': True, 'suggestions': suggestions})
+        
+    except Exception as e:
+        logger.error(f"Error getting template suggestions: {str(e)}")
+        return jsonify({'success': False, 'message': 'שגיאה בטעינת הצעות התבניות'})
 
 
 @landing_pages_bp.route('/landing-pages/<int:page_id>/auto-generate', methods=['POST'])

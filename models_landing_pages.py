@@ -45,6 +45,7 @@ class LandingPage(db.Model):
     theme_config = db.Column(JSON)  # Colors, fonts, layout settings
     custom_css = db.Column(Text)
     custom_js = db.Column(Text)
+    custom_html = db.Column(Text)  # Full HTML import capability
     
     # SEO Configuration
     meta_description = db.Column(db.String(160))

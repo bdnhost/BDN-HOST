@@ -1,0 +1,289 @@
+{% extends "layout.html" %}
+
+{% block title %}יצירת דף נחיתה יצירתי - יבוא HTML{% endblock %}
+
+{% block content %}
+<div class="container-fluid" dir="rtl">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="mb-0">יצירת דף נחיתה יצירתי - יבוא HTML</h1>
+                <a href="{{ url_for('landing_pages_admin.landing_pages_list') }}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-right me-2"></i>חזרה לרשימה
+                </a>
+            </div>
+
+            <!-- התראות -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <div class="row">
+                <!-- טופס יבוא HTML -->
+                <div class="col-lg-8">
+                    <div class="card">
+                        <div class="card-header bg-primary text-white">
+                            <h4 class="card-title mb-0">
+                                <i class="bi bi-code-slash me-2"></i>
+                                יבוא HTML יצירתי
+                            </h4>
+                        </div>
+                        <div class="card-body">
+                            <form id="html-import-form" action="{{ url_for('landing_pages_admin.import_html_landing_page') }}" method="POST">
+                                <!-- בחירת מותג -->
+                                <div class="mb-3">
+                                    <label for="brand_id" class="form-label">בחירת מותג *</label>
+                                    <select class="form-select" id="brand_id" name="brand_id" required>
+                                        <option value="">-- בחר מותג --</option>
+                                        {% for brand in brands %}
+                                            <option value="{{ brand.id }}" data-industry="{{ brand.industry }}">
+                                                {{ brand.name }}
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+
+                                <!-- כותרת הדף -->
+                                <div class="mb-3">
+                                    <label for="title" class="form-label">כותרת הדף *</label>
+                                    <input type="text" class="form-control" id="title" name="title" required
+                                           placeholder="כותרת מושכת עבור דף הנחיתה">
+                                </div>
+
+                                <!-- slug -->
+                                <div class="mb-3">
+                                    <label for="slug" class="form-label">כתובת URL (slug)</label>
+                                    <input type="text" class="form-control" id="slug" name="slug"
+                                           placeholder="יוצר אוטומטית מהכותרת">
+                                    <div class="form-text">כתובת ידידותית לכתובת הדף (לא חובה)</div>
+                                </div>
+
+                                <!-- תוכן HTML -->
+                                <div class="mb-3">
+                                    <label for="html_content" class="form-label">תוכן HTML מלא *</label>
+                                    <textarea class="form-control" id="html_content" name="html_content" 
+                                             rows="20" required 
+                                             placeholder="הדבק כאן את תוכן ה-HTML המלא של הדף..."></textarea>
+                                    <div class="form-text">
+                                        <strong>הערה:</strong> אנו נוסיף אוטומטית את האלמנטים הנדרשים לסנכרון עם המערכת
+                                    </div>
+                                </div>
+
+                                <!-- תיאור נוסף -->
+                                <div class="mb-3">
+                                    <label for="description" class="form-label">תיאור הדף</label>
+                                    <textarea class="form-control" id="description" name="description" 
+                                             rows="3" placeholder="תיאור קצר לדף הנחיתה"></textarea>
+                                </div>
+
+                                <!-- כפתורי פעולה -->
+                                <div class="d-flex gap-3">
+                                    <button type="button" id="validate-html-btn" class="btn btn-outline-info">
+                                        <i class="bi bi-check-circle me-2"></i>בדוק HTML
+                                    </button>
+                                    <button type="submit" class="btn btn-primary" id="submit-btn">
+                                        <i class="bi bi-cloud-upload me-2"></i>יבא דף נחיתה
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- חלונית צד - עזרה והצעות -->
+                <div class="col-lg-4">
+                    <!-- תוצאות בדיקת HTML -->
+                    <div class="card mb-3" id="validation-results" style="display: none;">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">תוצאות בדיקת HTML</h5>
+                        </div>
+                        <div class="card-body" id="validation-content">
+                            <!-- תוצאות הבדיקה יוצגו כאן -->
+                        </div>
+                    </div>
+
+                    <!-- הצעות תבניות -->
+                    <div class="card mb-3">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">הצעות תבניות</h5>
+                        </div>
+                        <div class="card-body" id="template-suggestions">
+                            <p class="text-muted">בחר מותג לצפייה בהצעות תבניות מותאמות</p>
+                        </div>
+                    </div>
+
+                    <!-- עצות ליבוא HTML -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">עצות ליבוא HTML מוצלח</h5>
+                        </div>
+                        <div class="card-body">
+                            <ul class="list-unstyled">
+                                <li class="mb-2">
+                                    <i class="bi bi-check-circle text-success me-2"></i>
+                                    ודא שה-HTML תקין ועובד במקומו המקורי
+                                </li>
+                                <li class="mb-2">
+                                    <i class="bi bi-check-circle text-success me-2"></i>
+                                    כלול תגי <code>&lt;html&gt;</code>, <code>&lt;head&gt;</code> ו-<code>&lt;body&gt;</code>
+                                </li>
+                                <li class="mb-2">
+                                    <i class="bi bi-check-circle text-success me-2"></i>
+                                    הוסף טפסי יצירת קשר לשיפור ההמרות
+                                </li>
+                                <li class="mb-2">
+                                    <i class="bi bi-check-circle text-success me-2"></i>
+                                    השתמש בכפתורי Call-to-Action ברורים
+                                </li>
+                                <li class="mb-2">
+                                    <i class="bi bi-check-circle text-success me-2"></i>
+                                    ודא שהעיצוב רספונסיבי למובייל
+                                </li>
+                                <li class="mb-2">
+                                    <i class="bi bi-info-circle text-info me-2"></i>
+                                    המערכת תוסיף אוטומטית טיפול בטפסים
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- JavaScript -->
+<script>
+$(document).ready(function() {
+    // Auto-generate slug from title
+    $('#title').on('input', function() {
+        const title = $(this).val();
+        const slug = title.toLowerCase()
+            .replace(/\s+/g, '-')
+            .replace(/[^\w\-]+/g, '')
+            .replace(/\-\-+/g, '-')
+            .replace(/^-+/, '')
+            .replace(/-+$/, '');
+        $('#slug').val(slug);
+    });
+
+    // Brand selection change
+    $('#brand_id').on('change', function() {
+        const brandId = $(this).val();
+        if (brandId) {
+            loadTemplateSuggestions(brandId);
+        } else {
+            $('#template-suggestions').html('<p class="text-muted">בחר מותג לצפייה בהצעות תבניות מותאמות</p>');
+        }
+    });
+
+    // HTML validation
+    $('#validate-html-btn').on('click', function() {
+        validateHTML();
+    });
+
+    // Form submission
+    $('#html-import-form').on('submit', function(e) {
+        const submitBtn = $('#submit-btn');
+        submitBtn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-2"></span>מיבא...');
+    });
+
+    // Load template suggestions
+    function loadTemplateSuggestions(brandId) {
+        $.get(`/landing-pages/template-suggestions/${brandId}`)
+            .done(function(response) {
+                if (response.success && response.suggestions.length > 0) {
+                    let html = '';
+                    response.suggestions.forEach(function(suggestion) {
+                        html += `
+                            <div class="border rounded p-3 mb-2">
+                                <h6>${suggestion.name}</h6>
+                                <p class="small text-muted mb-0">${suggestion.description}</p>
+                            </div>
+                        `;
+                    });
+                    $('#template-suggestions').html(html);
+                } else {
+                    $('#template-suggestions').html('<p class="text-muted">אין הצעות תבניות זמינות</p>');
+                }
+            })
+            .fail(function() {
+                $('#template-suggestions').html('<p class="text-danger">שגיאה בטעינת הצעות התבניות</p>');
+            });
+    }
+
+    // Validate HTML
+    function validateHTML() {
+        const htmlContent = $('#html_content').val();
+        
+        if (!htmlContent.trim()) {
+            showValidationResults({
+                valid: false,
+                warnings: ['תוכן HTML ריק'],
+                suggestions: []
+            });
+            return;
+        }
+
+        $('#validate-html-btn').prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-2"></span>בודק...');
+
+        $.ajax({
+            url: '/landing-pages/validate-html',
+            method: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify({ html_content: htmlContent }),
+            success: function(response) {
+                showValidationResults(response);
+            },
+            error: function() {
+                showValidationResults({
+                    valid: false,
+                    warnings: ['שגיאה בחיבור לשרת'],
+                    suggestions: []
+                });
+            },
+            complete: function() {
+                $('#validate-html-btn').prop('disabled', false).html('<i class="bi bi-check-circle me-2"></i>בדוק HTML');
+            }
+        });
+    }
+
+    // Show validation results
+    function showValidationResults(results) {
+        let html = '';
+        
+        if (results.valid) {
+            html += '<div class="alert alert-success"><i class="bi bi-check-circle me-2"></i>HTML תקין!</div>';
+        } else {
+            html += '<div class="alert alert-danger"><i class="bi bi-exclamation-triangle me-2"></i>נמצאו בעיות ב-HTML</div>';
+        }
+
+        if (results.warnings && results.warnings.length > 0) {
+            html += '<h6>אזהרות:</h6><ul class="list-unstyled">';
+            results.warnings.forEach(function(warning) {
+                html += `<li class="text-warning mb-1"><i class="bi bi-exclamation-triangle me-2"></i>${warning}</li>`;
+            });
+            html += '</ul>';
+        }
+
+        if (results.suggestions && results.suggestions.length > 0) {
+            html += '<h6>הצעות לשיפור:</h6><ul class="list-unstyled">';
+            results.suggestions.forEach(function(suggestion) {
+                html += `<li class="text-info mb-1"><i class="bi bi-lightbulb me-2"></i>${suggestion}</li>`;
+            });
+            html += '</ul>';
+        }
+
+        $('#validation-content').html(html);
+        $('#validation-results').show();
+    }
+});
+</script>
+{% endblock %}
