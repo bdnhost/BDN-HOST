@@ -1,0 +1,498 @@
+{% extends "base.html" %}
+
+{% block title %}מערכת יצירת תוכן אוטונומית{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="page-header mb-4">
+                <h1><i class="fas fa-robot"></i> מערכת יצירת תוכן אוטונומית</h1>
+                <p class="text-muted">מערכת אוטונומית שמנתחת הודעות ויוצרת תוכן חסר לשיפור תשובות עתידיות</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- סטטיסטיקות -->
+    <div class="row mb-4">
+        <div class="col-lg-3 col-md-6">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h5 class="card-title">הודעות אחרונות</h5>
+                            <h2 class="mb-0" id="recent-messages">{{ stats.recent_messages }}</h2>
+                        </div>
+                        <i class="fas fa-comments fa-2x opacity-75"></i>
+                    </div>
+                    <small>24 שעות אחרונות</small>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h5 class="card-title">תוכן שנוצר</h5>
+                            <h2 class="mb-0" id="generated-content">{{ stats.auto_generated_content }}</h2>
+                        </div>
+                        <i class="fas fa-magic fa-2x opacity-75"></i>
+                    </div>
+                    <small>קורסים, מוצרים ושירותים</small>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h5 class="card-title">ניתוח אחרון</h5>
+                            <h6 class="mb-0" id="last-analysis">{{ stats.last_analysis }}</h6>
+                        </div>
+                        <i class="fas fa-search fa-2x opacity-75"></i>
+                    </div>
+                    <small>זמן ניתוח פערים</small>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6">
+            <div class="card bg-{{ 'success' if stats.active else 'danger' }} text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h5 class="card-title">סטטוס מערכת</h5>
+                            <h6 class="mb-0">{{ 'פעילה' if stats.active else 'לא פעילה' }}</h6>
+                        </div>
+                        <i class="fas fa-{{ 'check-circle' if stats.active else 'times-circle' }} fa-2x opacity-75"></i>
+                    </div>
+                    <small>מערכת אוטונומית</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- כלי בקרה -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-cogs"></i> כלי בקרה
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <button class="btn btn-primary btn-block" onclick="analyzeContent()">
+                                <i class="fas fa-search"></i> נתח הודעות אחרונות
+                            </button>
+                        </div>
+                        <div class="col-md-4">
+                            <button class="btn btn-info btn-block" onclick="viewGaps()">
+                                <i class="fas fa-exclamation-triangle"></i> הצג פערי תוכן
+                            </button>
+                        </div>
+                        <div class="col-md-4">
+                            <button class="btn btn-success btn-block" onclick="viewGeneratedContent()">
+                                <i class="fas fa-magic"></i> הצג תוכן שנוצר
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="row mt-3">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="analysis-hours">טווח זמן לניתוח (שעות):</label>
+                                <select class="form-control" id="analysis-hours">
+                                    <option value="6">6 שעות</option>
+                                    <option value="12">12 שעות</option>
+                                    <option value="24" selected>24 שעות</option>
+                                    <option value="48">48 שעות</option>
+                                    <option value="168">שבוע</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="auto-run">ריצה אוטומטית:</label>
+                                <div class="custom-control custom-switch">
+                                    <input type="checkbox" class="custom-control-input" id="auto-run" checked>
+                                    <label class="custom-control-label" for="auto-run">הפעל מדי יום</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- יצירת תוכן ידנית -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-plus"></i> יצירת תוכן ידנית
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form id="manual-content-form">
+                        <div class="row">
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <label for="content-type">סוג תוכן:</label>
+                                    <select class="form-control" id="content-type" required>
+                                        <option value="">בחר סוג תוכן</option>
+                                        <option value="course">קורס/הדרכה</option>
+                                        <option value="product">מוצר</option>
+                                        <option value="service">שירות</option>
+                                        <option value="faq">שאלות נפוצות</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <label for="content-topic">נושא:</label>
+                                    <input type="text" class="form-control" id="content-topic" placeholder="למשל: קורס AI לעסקים" required>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <label for="business-category">קטגוריה עסקית:</label>
+                                    <select class="form-control" id="business-category">
+                                        <option value="web_development">פיתוח אתרים</option>
+                                        <option value="ai_training">הדרכות AI</option>
+                                        <option value="real_estate">נדלן</option>
+                                        <option value="digital_marketing">שיווק דיגיטלי</option>
+                                        <option value="general">כללי</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <button type="submit" class="btn btn-primary" style="margin-top: 32px;">
+                                    <i class="fas fa-magic"></i> צור תוכן
+                                </button>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="form-group">
+                                    <label for="customer-request">בקשת לקוח (אופציונלי):</label>
+                                    <textarea class="form-control" id="customer-request" rows="2" placeholder="למשל: הלקוח שאל על קורס AI מעשי לעסקים קטנים"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- תוצאות -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-bar"></i> תוצאות ומידע
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div id="results-container">
+                        <div class="text-center text-muted py-4">
+                            <i class="fas fa-info-circle fa-3x mb-3"></i>
+                            <p>הפעל ניתוח או צור תוכן כדי לראות תוצאות</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- מודל מידע -->
+<div class="modal fade" id="contentModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="contentModalTitle">פרטי תוכן</h5>
+                <button type="button" class="close" data-dismiss="modal">
+                    <span>&times;</span>
+                </button>
+            </div>
+            <div class="modal-body" id="contentModalBody">
+                <!-- תוכן דינמי -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">סגור</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// פונקציות JavaScript למערכת
+function analyzeContent() {
+    const hours = document.getElementById('analysis-hours').value;
+    
+    showLoadingToast('מנתח הודעות...');
+    
+    fetch('/api/autonomous-content/analyze', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ hours: parseInt(hours) })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showSuccessToast('ניתוח הושלם בהצלחה!');
+            displayAnalysisResults(data.result);
+            updateStats();
+        } else {
+            showErrorToast('שגיאה בניתוח: ' + data.error);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showErrorToast('שגיאת רשת בניתוח');
+    });
+}
+
+function viewGaps() {
+    const hours = document.getElementById('analysis-hours').value;
+    
+    showLoadingToast('מביא פערי תוכן...');
+    
+    fetch(`/api/autonomous-content/gaps?hours=${hours}`)
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            displayContentGaps(data.gaps);
+            if (data.gaps.length === 0) {
+                showInfoToast('לא נמצאו פערי תוכן');
+            } else {
+                showSuccessToast(`נמצאו ${data.gaps.length} פערי תוכן`);
+            }
+        } else {
+            showErrorToast('שגיאה בקבלת פערים: ' + data.error);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showErrorToast('שגיאת רשת');
+    });
+}
+
+function viewGeneratedContent() {
+    showLoadingToast('מביא תוכן שנוצר...');
+    
+    fetch('/api/autonomous-content/generated')
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            displayGeneratedContent(data.content);
+            if (data.content.length === 0) {
+                showInfoToast('אין תוכן שנוצר אוטומטית');
+            } else {
+                showSuccessToast(`נמצאו ${data.content.length} פריטי תוכן`);
+            }
+        } else {
+            showErrorToast('שגיאה בקבלת תוכן: ' + data.error);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showErrorToast('שגיאת רשת');
+    });
+}
+
+function displayAnalysisResults(result) {
+    const container = document.getElementById('results-container');
+    
+    container.innerHTML = `
+        <div class="alert alert-info">
+            <h6><i class="fas fa-chart-line"></i> תוצאות הניתוח</h6>
+            <div class="row">
+                <div class="col-md-3">
+                    <strong>הודעות נותחו:</strong> ${result.analyzed_messages}
+                </div>
+                <div class="col-md-3">
+                    <strong>שיחות:</strong> ${result.conversations}
+                </div>
+                <div class="col-md-3">
+                    <strong>פערים זוהו:</strong> ${result.identified_gaps}
+                </div>
+                <div class="col-md-3">
+                    <strong>תוכן נוצר:</strong> ${result.processed_gaps}
+                </div>
+            </div>
+            <small class="text-muted">זמן ריצה: ${new Date(result.timestamp).toLocaleString('he-IL')}</small>
+        </div>
+    `;
+}
+
+function displayContentGaps(gaps) {
+    const container = document.getElementById('results-container');
+    
+    if (gaps.length === 0) {
+        container.innerHTML = '<div class="alert alert-success">לא נמצאו פערי תוכן - המערכת מספקת מידע מלא!</div>';
+        return;
+    }
+    
+    let html = '<div class="table-responsive"><table class="table table-striped">';
+    html += '<thead><tr><th>סוג</th><th>נושא</th><th>קטגוריה</th><th>עדיפות</th><th>זמן זיהוי</th></tr></thead><tbody>';
+    
+    gaps.forEach(gap => {
+        const priorityClass = gap.priority >= 8 ? 'badge-danger' : gap.priority >= 6 ? 'badge-warning' : 'badge-secondary';
+        html += `
+            <tr>
+                <td><span class="badge badge-primary">${gap.content_type}</span></td>
+                <td>${gap.topic}</td>
+                <td>${gap.business_category}</td>
+                <td><span class="badge ${priorityClass}">${gap.priority}</span></td>
+                <td>${new Date(gap.identified_at).toLocaleString('he-IL')}</td>
+            </tr>
+        `;
+    });
+    
+    html += '</tbody></table></div>';
+    container.innerHTML = html;
+}
+
+function displayGeneratedContent(content) {
+    const container = document.getElementById('results-container');
+    
+    if (content.length === 0) {
+        container.innerHTML = '<div class="alert alert-info">אין תוכן שנוצר אוטומטית עדיין</div>';
+        return;
+    }
+    
+    let html = '<div class="table-responsive"><table class="table table-striped">';
+    html += '<thead><tr><th>שם</th><th>סוג</th><th>קטגוריה</th><th>מחיר</th><th>נוצר בתאריך</th><th>פעולות</th></tr></thead><tbody>';
+    
+    content.forEach(item => {
+        const typeClass = item.content_type === 'course' ? 'badge-success' : 'badge-info';
+        html += `
+            <tr>
+                <td>${item.name}</td>
+                <td><span class="badge ${typeClass}">${item.content_type}</span></td>
+                <td>${item.business_category}</td>
+                <td>${item.price ? '₪' + item.price : 'חינם'}</td>
+                <td>${new Date(item.created_at).toLocaleString('he-IL')}</td>
+                <td>
+                    <button class="btn btn-sm btn-outline-primary" onclick="viewContentDetails(${item.id})">
+                        <i class="fas fa-eye"></i> הצג
+                    </button>
+                </td>
+            </tr>
+        `;
+    });
+    
+    html += '</tbody></table></div>';
+    container.innerHTML = html;
+}
+
+function updateStats() {
+    fetch('/api/autonomous-content/stats')
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            document.getElementById('recent-messages').textContent = data.stats.messages.recent_24h;
+            document.getElementById('generated-content').textContent = data.stats.generated_content.total;
+            document.getElementById('last-analysis').textContent = new Date().toLocaleTimeString('he-IL');
+        }
+    })
+    .catch(error => console.error('Error updating stats:', error));
+}
+
+// טופס יצירת תוכן ידנית
+document.getElementById('manual-content-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const formData = {
+        content_type: document.getElementById('content-type').value,
+        topic: document.getElementById('content-topic').value,
+        business_category: document.getElementById('business-category').value,
+        customer_request: document.getElementById('customer-request').value
+    };
+    
+    showLoadingToast('יוצר תוכן...');
+    
+    fetch('/api/autonomous-content/generate', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(formData)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showSuccessToast('תוכן נוצר בהצלחה!');
+            document.getElementById('manual-content-form').reset();
+            updateStats();
+            
+            // הצגת התוכן שנוצר
+            if (data.content) {
+                showContentDetails(data.content);
+            }
+        } else {
+            showErrorToast('שגיאה ביצירת תוכן: ' + data.error);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showErrorToast('שגיאת רשת');
+    });
+});
+
+function showContentDetails(content) {
+    document.getElementById('contentModalTitle').textContent = content.title || content.name || 'תוכן שנוצר';
+    
+    let bodyHtml = '<div class="row">';
+    
+    Object.keys(content).forEach(key => {
+        if (key !== 'generated_at' && key !== 'generated_by') {
+            const value = typeof content[key] === 'object' ? JSON.stringify(content[key], null, 2) : content[key];
+            bodyHtml += `<div class="col-md-6 mb-2"><strong>${key}:</strong> ${value}</div>`;
+        }
+    });
+    
+    bodyHtml += '</div>';
+    
+    document.getElementById('contentModalBody').innerHTML = bodyHtml;
+    $('#contentModal').modal('show');
+}
+
+// Toast functions
+function showSuccessToast(message) {
+    // Implementation depends on your toast system
+    console.log('Success:', message);
+}
+
+function showErrorToast(message) {
+    console.error('Error:', message);
+}
+
+function showLoadingToast(message) {
+    console.log('Loading:', message);
+}
+
+function showInfoToast(message) {
+    console.log('Info:', message);
+}
+
+// טעינה ראשונית
+document.addEventListener('DOMContentLoaded', function() {
+    updateStats();
+});
+</script>
+{% endblock %}

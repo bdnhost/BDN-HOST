@@ -31,6 +31,15 @@ def get_current_local_time():
     """
     return datetime.datetime.now(local_tz)
 
+def israel_now():
+    """
+    Get the current time in Israel timezone (Asia/Jerusalem).
+    
+    Returns:
+        datetime: Current time in Israel timezone
+    """
+    return datetime.datetime.now(local_tz)
+
 
 def get_current_utc_time():
     """

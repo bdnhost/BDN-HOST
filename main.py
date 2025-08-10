@@ -2,6 +2,14 @@ import os
 import sys
 import logging
 from app import app
+
+# רישום נתיבי המערכת האוטונומית
+try:
+    from routes_autonomous_content import register_autonomous_content_routes
+    register_autonomous_content_routes(app)
+    logging.info("Autonomous content routes registered successfully")
+except Exception as e:
+    logging.error(f"Could not register autonomous content routes: {e}")
 # Webhook registration happens in app.py
 from flask import request, jsonify, Blueprint
 from datetime import datetime

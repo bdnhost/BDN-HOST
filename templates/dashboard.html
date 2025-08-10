@@ -261,6 +261,31 @@
             </div>
         </div>
         
+        <!-- מערכת AI אוטונומית -->
+        <div class="col-lg-3 col-md-6 col-sm-6">
+            <div class="dashboard-card-compact">
+                <div class="card-compact-header">
+                    <div class="card-compact-icon bg-gradient" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                        <i data-feather="cpu"></i>
+                    </div>
+                    <div class="card-compact-info">
+                        <h6 class="card-compact-title">AI אוטונומי</h6>
+                        <div class="card-compact-stats">
+                            <span class="stat-highlight text-primary">חכם</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-compact-actions">
+                    <a href="{{ url_for('autonomous_content_dashboard') }}" class="btn btn-primary btn-xs">
+                        <i data-feather="brain"></i> ניהול
+                    </a>
+                    <a href="{{ url_for('ai_settings_admin') }}" class="btn btn-outline-primary btn-xs">
+                        <i data-feather="settings"></i> הגדרות
+                    </a>
+                </div>
+            </div>
+        </div>
+        
         <!-- הגדרות ואינטגרציות -->
         <div class="col-lg-3 col-md-6 col-sm-6">
             <div class="dashboard-card-compact">
