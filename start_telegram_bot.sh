@@ -15,8 +15,8 @@ fi
 echo "✅ Bot token found"
 echo "🚀 Launching Telegram bot..."
 
-# Run the fixed bot (stable version)
-echo "🚀 Starting fixed Telegram bot..."
-python3 telegram_bot_fixed.py
+# Run the working bot (tested and stable)
+echo "🚀 Starting working Telegram bot..."
+python3 telegram_bot_working.py
 
 echo "🛑 Telegram bot stopped"
