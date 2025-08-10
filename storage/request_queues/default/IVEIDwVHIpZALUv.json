@@ -2,7 +2,7 @@
   "id": "IVEIDwVHIpZALUv",
   "unique_key": "https://www.bezeq.co.il",
   "order_no": null,
-  "handled_at": "2025-08-10 15:38:17.178862+00:00",
+  "handled_at": "2025-08-10 15:44:16.073777+00:00",
   "request": {
     "url": "https://www.bezeq.co.il",
     "method": "GET",
@@ -16,7 +16,7 @@
     "retry_count": 0,
     "no_retry": false,
     "loaded_url": "https://www.bezeq.co.il",
-    "handled_at": "2025-08-10 15:38:17.178862+00:00",
+    "handled_at": "2025-08-10 15:44:16.073777+00:00",
     "unique_key": "https://www.bezeq.co.il",
     "id": "IVEIDwVHIpZALUv"
   }

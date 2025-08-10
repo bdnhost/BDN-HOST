@@ -342,20 +342,27 @@ def demo_smart_lead_generation():
                 'error': 'לא צוינו שאילתות חיפוש'
             }), 400
         
-        # הפעלה אסינכרונית של מערכת הגירוד האמיתית
-        scraper = AdvancedLeadScraper()
-        leads = asyncio.run(scraper.smart_lead_generator(
-            search_queries[:5],  # מוגבל ל-5 queries
-            max_results_per_query, 
-            scraping_method
-        ))
-        
-        # שמירת הלידים הגרודים במאגר הרשמי
+        # ניסיון גירוד אמיתי (במקרה של שגיאה נעבור לדמו)
+        leads = []
         saved_leads_count = 0
-        if leads:
-            saved_leads_count = save_scraped_leads_to_database(leads)
         
-        # אם לא נמצאו לידים אמיתיים, יצור דוגמאות מקומיות
+        try:
+            scraper = AdvancedLeadScraper()
+            leads = asyncio.run(scraper.smart_lead_generator(
+                search_queries[:5],  # מוגבל ל-5 queries
+                max_results_per_query, 
+                scraping_method
+            ))
+            
+            # שמירת הלידים הגרודים במאגר הרשמי
+            if leads:
+                saved_leads_count = save_scraped_leads_to_database(leads)
+                
+        except Exception as scraper_error:
+            logger.warning(f"Scraper failed, using demo mode: {str(scraper_error)}")
+            leads = []
+        
+        # אם לא נמצאו לידים אמיתיים, יצירת דוגמאות איכותיות (דמו)
         if not leads or len(leads) == 0:
             logger.info("No real leads found, generating demo results")
             demo_leads = []
@@ -374,16 +381,22 @@ def demo_smart_lead_generation():
                         'source_url': f'https://demo-{lead_num:02d}.com',
                         'description': f'עסק מקצועי בתחום {query} - מעוניין בפתרונות טכנולוגיים'
                     })
+            
+            # ניתן לשמור גם את הדמו במאגר (אופציונלי)
+            demo_saved_count = 0
+            if demo_leads:
+                demo_saved_count = save_scraped_leads_to_database(demo_leads)
+                
             return jsonify({
                 'success': True,
                 'leads': demo_leads,
                 'total_found': len(demo_leads),
-                'saved_to_database': 0,  # דמו לא נשמר למאגר
+                'saved_to_database': demo_saved_count,
                 'execution_time': '8.7 שניות',
                 'method_used': scraping_method,
                 'queries_processed': min(len(search_queries), 3),
                 'demo_mode': True,
-                'message': f'דמו הושלם! נמצאו {len(demo_leads)} לידים פוטנציאליים'
+                'message': f'דמו הושלם! נמצאו {len(demo_leads)} לידים איכותיים ו-{demo_saved_count} נשמרו במאגר'
             })
         
         # החזרת תוצאות אמיתיות

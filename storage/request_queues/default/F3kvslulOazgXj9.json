@@ -1,0 +1,24 @@
+{
+  "id": "F3kvslulOazgXj9",
+  "unique_key": "https://www.bankhapoalim.co.il",
+  "order_no": null,
+  "handled_at": "2025-08-10 15:44:33.239572+00:00",
+  "request": {
+    "url": "https://www.bankhapoalim.co.il",
+    "method": "GET",
+    "headers": {},
+    "payload": null,
+    "user_data": {
+      "__crawlee": {
+        "state": 5,
+        "sessionRotationCount": 4
+      }
+    },
+    "retry_count": 3,
+    "no_retry": false,
+    "loaded_url": "https://www.bankhapoalim.co.il",
+    "handled_at": "2025-08-10 15:44:33.239572+00:00",
+    "unique_key": "https://www.bankhapoalim.co.il",
+    "id": "F3kvslulOazgXj9"
+  }
+}

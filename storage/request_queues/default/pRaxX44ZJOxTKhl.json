@@ -1,0 +1,23 @@
+{
+  "id": "pRaxX44ZJOxTKhl",
+  "unique_key": "https://www.osher-ad.co.il",
+  "order_no": null,
+  "handled_at": "2025-08-10 15:44:22.052350+00:00",
+  "request": {
+    "url": "https://www.osher-ad.co.il",
+    "method": "GET",
+    "headers": {},
+    "payload": null,
+    "user_data": {
+      "__crawlee": {
+        "state": 5
+      }
+    },
+    "retry_count": 3,
+    "no_retry": false,
+    "loaded_url": null,
+    "handled_at": "2025-08-10 15:44:22.052350+00:00",
+    "unique_key": "https://www.osher-ad.co.il",
+    "id": "pRaxX44ZJOxTKhl"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "GjHdKMg5yeWirnW",
+  "unique_key": "https://www.clal.co.il",
+  "order_no": null,
+  "handled_at": "2025-08-10 15:44:18.440248+00:00",
+  "request": {
+    "url": "https://www.clal.co.il",
+    "method": "GET",
+    "headers": {},
+    "payload": null,
+    "user_data": {
+      "__crawlee": {
+        "state": 5
+      }
+    },
+    "retry_count": 3,
+    "no_retry": false,
+    "loaded_url": null,
+    "handled_at": "2025-08-10 15:44:18.440248+00:00",
+    "unique_key": "https://www.clal.co.il",
+    "id": "GjHdKMg5yeWirnW"
+  }
+}

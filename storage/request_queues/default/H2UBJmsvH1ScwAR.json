@@ -1,0 +1,23 @@
+{
+  "id": "H2UBJmsvH1ScwAR",
+  "unique_key": "https://www.fundbox.com",
+  "order_no": null,
+  "handled_at": "2025-08-10 15:44:11.955039+00:00",
+  "request": {
+    "url": "https://www.fundbox.com",
+    "method": "GET",
+    "headers": {},
+    "payload": null,
+    "user_data": {
+      "__crawlee": {
+        "state": 3
+      }
+    },
+    "retry_count": 0,
+    "no_retry": false,
+    "loaded_url": "https://fundbox.com",
+    "handled_at": "2025-08-10 15:44:11.955039+00:00",
+    "unique_key": "https://www.fundbox.com",
+    "id": "H2UBJmsvH1ScwAR"
+  }
+}

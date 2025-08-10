@@ -1,0 +1,24 @@
+{
+  "id": "mYkv8Ic4a8MdT16",
+  "unique_key": "https://www.rami-levy.co.il",
+  "order_no": null,
+  "handled_at": "2025-08-10 15:44:12.482233+00:00",
+  "request": {
+    "url": "https://www.rami-levy.co.il",
+    "method": "GET",
+    "headers": {},
+    "payload": null,
+    "user_data": {
+      "__crawlee": {
+        "state": 3,
+        "sessionRotationCount": 9
+      }
+    },
+    "retry_count": 0,
+    "no_retry": false,
+    "loaded_url": "https://www.rami-levy.co.il",
+    "handled_at": "2025-08-10 15:44:12.482233+00:00",
+    "unique_key": "https://www.rami-levy.co.il",
+    "id": "mYkv8Ic4a8MdT16"
+  }
+}

@@ -1,14 +1,14 @@
 {
   "id": "default",
   "name": null,
-  "accessed_at": "2025-08-10 15:38:25.922242+00:00",
-  "created_at": "2025-08-10 15:38:15.567872+00:00",
-  "modified_at": "2025-08-10 15:38:23.723554+00:00",
+  "accessed_at": "2025-08-10 15:44:33.242524+00:00",
+  "created_at": "2025-08-10 15:44:10.679230+00:00",
+  "modified_at": "2025-08-10 15:44:33.239665+00:00",
   "had_multiple_clients": false,
-  "handled_request_count": 12,
+  "handled_request_count": 17,
   "pending_request_count": 0,
   "stats": {},
-  "total_request_count": 12,
+  "total_request_count": 17,
   "user_id": "1",
   "resource_directory": "./storage/request_queues/default"
 }

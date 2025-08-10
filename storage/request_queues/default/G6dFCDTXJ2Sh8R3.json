@@ -2,7 +2,7 @@
   "id": "G6dFCDTXJ2Sh8R3",
   "unique_key": "https://www.yad2.co.il",
   "order_no": null,
-  "handled_at": "2025-08-10 15:38:19.008766+00:00",
+  "handled_at": "2025-08-10 15:44:12.081170+00:00",
   "request": {
     "url": "https://www.yad2.co.il",
     "method": "GET",
@@ -15,8 +15,8 @@
     },
     "retry_count": 0,
     "no_retry": false,
-    "loaded_url": "https://validate.perfdrive.com/ccb4768f5e2ea98586d13473d71efc83/?ssa=5876d8f1-9207-43e1-a0d3-2a6614976a3d&ssb=55216290679&ssc=https%3A%2F%2Fwww.yad2.co.il%2F&ssi=403ed29c-bhcz-41a1-bfb8-a82f6fae72fd&ssk=support@shieldsquare.com&ssm=36181808859939681108298857679673&ssn=5b3249ca1414a97e5adaece21319be2471467939ea2f-13e7-48b3-a97b50&sso=fbd42e55-90f66ff1fbdea67447a11073ae1f3aa68da066e8931d7386&ssp=62390950371754855639175485676834078&ssq=81208674029836553614040298680923145296371&ssr=MzQuNTMuNTEuMTc=&sst=Mozilla/5.0%20(Windows%20NT%2010.0;%20Win64;%20x64)%20AppleWebKit/537.36%20(KHTML,%20like%20Gecko)%20Chrome/137.0.0.0%20Safari/537.36&ssu=&ssv=&ssw=&ssx=eyJyZCI6InlhZDIuY28uaWwiLCJfX3V6bWYiOiI3ZjkwMDA3OTM5ZWEyZi0xM2U3LTQ4YjMtYWU1NS05MGY2NmZmMWZiZGUxLTE3NTQ4NDAyOTg2OTgwLTAwMDY1YzM1Y2U1NWQ5OTExOGMxMCIsInV6bXgiOiI3ZjkwMDAzMmU3OTFmZS0zZTIyLTQyZjQtYjQ4ZC0zYzY5ZWUyMjgwOGMxLTE3NTQ4NDAyOTg2OTgwLWM1NjJkYTMwYmIxYWVjMjUxMCJ9",
-    "handled_at": "2025-08-10 15:38:19.008766+00:00",
+    "loaded_url": "https://validate.perfdrive.com/ccb4768f5e2ea98586d13473d71efc83/?ssa=ea118dbd-12b9-4891-97e7-c3c6bac95a39&ssb=20936229779&ssc=https%3A%2F%2Fwww.yad2.co.il%2F&ssi=03a44b9e-bhcz-4810-bf21-f28583bc2701&ssk=support@shieldsquare.com&ssm=54333271072085503108910265187580&ssn=226657b26987459e7721a380bb276226d308a0a4a61a-1efc-4620-b21e23&sso=e917d137-dc12c7033df6eb8d8069f17d92d2032538d9992ed7080fb4&ssp=69995178911754824792175489559051585&ssq=96246754065173175466440651528092283028062&ssr=MzQuNTMuNTEuMTc=&sst=Mozilla/5.0%20(Windows%20NT%2010.0;%20Win64;%20x64)%20AppleWebKit/537.36%20(KHTML,%20like%20Gecko)%20Chrome/136.0.0.0%20Safari/537.36&ssu=&ssv=&ssw=&ssx=eyJ1em14IjoiN2Y5MDAwNTEyMGUxNTAtYWM5Zi00NGZjLWJiMDAtMTFhNGYxMDE4YmQzMS0xNzU0ODQwNjUxNzc0MC1hYTUzYzQ4MTZmYTk1NmE5MTAiLCJyZCI6InlhZDIuY28uaWwiLCJfX3V6bWYiOiI3ZjkwMDBhMGE0YTYxYS0xZWZjLTQ2MjAtYjEzNy1kYzEyYzcwMzNkZjYxLTE3NTQ4NDA2NTE3NzQwLTAwMDQ0MTc2MDM3Yzg1NTgzZDExMCJ9",
+    "handled_at": "2025-08-10 15:44:12.081170+00:00",
     "unique_key": "https://www.yad2.co.il",
     "id": "G6dFCDTXJ2Sh8R3"
   }

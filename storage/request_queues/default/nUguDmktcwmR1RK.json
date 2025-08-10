@@ -2,7 +2,7 @@
   "id": "nUguDmktcwmR1RK",
   "unique_key": "https://www.nice.com",
   "order_no": null,
-  "handled_at": "2025-08-10 15:38:22.535796+00:00",
+  "handled_at": "2025-08-10 15:44:11.638319+00:00",
   "request": {
     "url": "https://www.nice.com",
     "method": "GET",
@@ -16,7 +16,7 @@
     "retry_count": 0,
     "no_retry": false,
     "loaded_url": "https://www.nice.com",
-    "handled_at": "2025-08-10 15:38:22.535796+00:00",
+    "handled_at": "2025-08-10 15:44:11.638319+00:00",
     "unique_key": "https://www.nice.com",
     "id": "nUguDmktcwmR1RK"
   }

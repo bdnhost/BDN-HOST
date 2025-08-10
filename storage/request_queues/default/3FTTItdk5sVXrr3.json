@@ -1,0 +1,23 @@
+{
+  "id": "3FTTItdk5sVXrr3",
+  "unique_key": "https://www.ayalon-ins.co.il",
+  "order_no": null,
+  "handled_at": "2025-08-10 15:44:15.642506+00:00",
+  "request": {
+    "url": "https://www.ayalon-ins.co.il",
+    "method": "GET",
+    "headers": {},
+    "payload": null,
+    "user_data": {
+      "__crawlee": {
+        "state": 3
+      }
+    },
+    "retry_count": 0,
+    "no_retry": false,
+    "loaded_url": "http://validate.perfdrive.com/9173f36d92939444046c6ccf70c6d670/?ssa=6b4155bd-1214-48fb-9efe-a36755b03d16&ssb=19825263477&ssc=https%3A%2F%2Fwww.ayalon-ins.co.il%2F&ssi=dff6e9ea-bpnz-44a9-81a9-3633588228da&ssk=support@shieldsquare.com&ssm=82510930776850156106517418529792&ssn=00751b4f60297c2dadbc8cc7e1aa2e21c37548f4ce5f-2a3f-4ecf-a58aaa&sso=dc151500-0a939aeda791ed2ece60c5de3dc1721d3d19a923b6f93e21&ssp=33491203561754868500175482654704620&ssq=22756944065454974767240654504964345236378&ssr=MzQuNTMuNTEuMTc=&sst=Mozilla/5.0%20(Macintosh;%20Intel%20Mac%20OS%20X%2010_15_7)%20AppleWebKit/537.36%20(KHTML,%20like%20Gecko)%20Chrome/136.0.0.0%20Safari/537.36&ssu=&ssv=&ssw=&ssx=eyJyZCI6ImF5YWxvbi1pbnMuY28uaWwiLCJfX3V6bWYiOiI3ZjkwMDA0OGY0Y2U1Zi0yYTNmLTRlY2YtYTUwMC0wYTkzOWFlZGE3OTExLTE3NTQ4NDA2NTU0MDQwLTAwMDZmMWZjMzkzZjk3MzRiOGQxMCIsInV6bXgiOiI3ZjkwMDBiNWU3MTA3OS1iNWUzLTQ1ODgtODJiMi1hMzA0MDhlZGNkNjcxLTE3NTQ4NDA2NTU0MDQwLTdhZmE4MjhhOWM2NTgyNGYxMCJ9",
+    "handled_at": "2025-08-10 15:44:15.642506+00:00",
+    "unique_key": "https://www.ayalon-ins.co.il",
+    "id": "3FTTItdk5sVXrr3"
+  }
+}
