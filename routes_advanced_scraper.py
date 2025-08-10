@@ -209,8 +209,7 @@ def generate_smart_queries():
                 'error': 'לא צוינו קטגוריות'
             }), 400
             
-        # שימוש במערכת הקיימת ליצירת שאילתות חכמות
-        scraper = AdvancedLeadScraper()
+        # ללא שימוש ב-scraper - נשתמש במילון מקומי
         
         # יצירת שאילתות לפי קטגוריות
         all_queries = []
@@ -225,17 +224,18 @@ def generate_smart_queries():
             if category in category_keywords:
                 keywords = category_keywords[category]
                 # יצירת שאילתות חכמות לפי מילות מפתח
-                category_queries = [
-                    f"מחפשים {keyword}",
-                    f"זקוקים ל{keyword}",
-                    f"מתעניינים ב{keyword}",
-                    f"רוצים {keyword}",
-                    f"צריכים {keyword}"
-                ]
-                all_queries.extend(category_queries[:5])  # 5 שאילתות לכל קטגוריה
+                for keyword in keywords:
+                    category_queries = [
+                        f"מחפשים {keyword}",
+                        f"זקוקים ל{keyword}",
+                        f"מתעניינים ב{keyword}",
+                        f"רוצים {keyword}",
+                        f"צריכים {keyword}"
+                    ]
+                    all_queries.extend(category_queries[:3])  # 3 שאילתות לכל מילת מפתח
         
-        # הגבלה ל-20 שאילתות
-        smart_queries = list(set(all_queries))[:20]
+        # הגבלה ל-15 שאילתות ייחודיות
+        smart_queries = list(set(all_queries))[:15]
         
         return jsonify({
             'success': True,
