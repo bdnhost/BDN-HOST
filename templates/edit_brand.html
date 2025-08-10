@@ -1,0 +1,205 @@
+{% extends "layout.html" %}
+
+{% block title %}עריכת מותג - {{ brand.name }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3">עריכת מותג: {{ brand.name }}</h1>
+                <div>
+                    <a href="{{ url_for('view_brand', brand_id=brand.id) }}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-right"></i> חזור למותג
+                    </a>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">פרטי המותג</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST">
+                        <div class="row">
+                            <!-- מידע בסיסי -->
+                            <div class="col-md-6">
+                                <h6 class="text-primary mb-3">מידע בסיסי</h6>
+                                
+                                <div class="mb-3">
+                                    <label for="name" class="form-label">שם המותג <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" id="name" name="name" value="{{ brand.name }}" required>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="code" class="form-label">קוד מותג <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" id="code" name="code" value="{{ brand.code }}" required>
+                                    <small class="form-text text-muted">קוד ייחודי למותג (באנגלית, ללא רווחים)</small>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="company_name" class="form-label">שם החברה</label>
+                                    <input type="text" class="form-control" id="company_name" name="company_name" value="{{ brand.company_name or '' }}">
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="description" class="form-label">תיאור</label>
+                                    <textarea class="form-control" id="description" name="description" rows="3">{{ brand.description or '' }}</textarea>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="slogan" class="form-label">סלוגן</label>
+                                    <input type="text" class="form-control" id="slogan" name="slogan" value="{{ brand.slogan or '' }}">
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="is_active" name="is_active" {{ 'checked' if brand.is_active else '' }}>
+                                        <label class="form-check-label" for="is_active">
+                                            מותג פעיל
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- פרטי קשר -->
+                            <div class="col-md-6">
+                                <h6 class="text-primary mb-3">פרטי קשר</h6>
+                                
+                                <div class="mb-3">
+                                    <label for="contact_phone" class="form-label">טלפון</label>
+                                    <input type="tel" class="form-control" id="contact_phone" name="contact_phone" value="{{ brand.contact_phone or '' }}">
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="contact_email" class="form-label">דוא"ל</label>
+                                    <input type="email" class="form-control" id="contact_email" name="contact_email" value="{{ brand.contact_email or '' }}">
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="website_url" class="form-label">אתר אינטרנט</label>
+                                    <input type="url" class="form-control" id="website_url" name="website_url" value="{{ brand.website_url or '' }}">
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="logo_url" class="form-label">קישור לוגו</label>
+                                    <input type="url" class="form-control" id="logo_url" name="logo_url" value="{{ brand.logo_url or '' }}">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row mt-4">
+                            <!-- כתובת -->
+                            <div class="col-md-6">
+                                <h6 class="text-primary mb-3">כתובת</h6>
+                                
+                                <div class="mb-3">
+                                    <label for="address_line1" class="form-label">כתובת</label>
+                                    <input type="text" class="form-control" id="address_line1" name="address_line1" value="{{ brand.address_line1 or '' }}">
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="city" class="form-label">עיר</label>
+                                    <input type="text" class="form-control" id="city" name="city" value="{{ brand.city or '' }}">
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="postal_code" class="form-label">מיקוד</label>
+                                    <input type="text" class="form-control" id="postal_code" name="postal_code" value="{{ brand.postal_code or '' }}">
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="country" class="form-label">מדינה</label>
+                                    <input type="text" class="form-control" id="country" name="country" value="{{ brand.country or '' }}">
+                                </div>
+                            </div>
+                            
+                            <!-- מותג ושיווק -->
+                            <div class="col-md-6">
+                                <h6 class="text-primary mb-3">מותג ושיווק</h6>
+                                
+                                <div class="mb-3">
+                                    <label for="industry" class="form-label">תעשייה</label>
+                                    <input type="text" class="form-control" id="industry" name="industry" value="{{ brand.industry or '' }}">
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="target_audience" class="form-label">קהל יעד</label>
+                                    <textarea class="form-control" id="target_audience" name="target_audience" rows="2">{{ brand.target_audience or '' }}</textarea>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="value_proposition" class="form-label">הצעת ערך</label>
+                                    <textarea class="form-control" id="value_proposition" name="value_proposition" rows="2">{{ brand.value_proposition or '' }}</textarea>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row mt-4">
+                            <!-- צבעי מותג -->
+                            <div class="col-md-12">
+                                <h6 class="text-primary mb-3">צבעי מותג</h6>
+                                
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <div class="mb-3">
+                                            <label for="primary_color" class="form-label">צבע ראשי</label>
+                                            <div class="input-group">
+                                                <input type="color" class="form-control form-control-color" id="primary_color" name="primary_color" value="{{ brand.primary_color or '#007bff' }}">
+                                                <input type="text" class="form-control" value="{{ brand.primary_color or '#007bff' }}" readonly>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="col-md-4">
+                                        <div class="mb-3">
+                                            <label for="secondary_color" class="form-label">צבע משני</label>
+                                            <div class="input-group">
+                                                <input type="color" class="form-control form-control-color" id="secondary_color" name="secondary_color" value="{{ brand.secondary_color or '#6c757d' }}">
+                                                <input type="text" class="form-control" value="{{ brand.secondary_color or '#6c757d' }}" readonly>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="col-md-4">
+                                        <div class="mb-3">
+                                            <label for="accent_color" class="form-label">צבע הדגשה</label>
+                                            <div class="input-group">
+                                                <input type="color" class="form-control form-control-color" id="accent_color" name="accent_color" value="{{ brand.accent_color or '#28a745' }}">
+                                                <input type="text" class="form-control" value="{{ brand.accent_color or '#28a745' }}" readonly>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row mt-4">
+                            <div class="col-md-12">
+                                <div class="d-flex justify-content-end gap-2">
+                                    <a href="{{ url_for('view_brand', brand_id=brand.id) }}" class="btn btn-secondary">ביטול</a>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-save"></i> שמור שינויים
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Update color input text when color picker changes
+document.querySelectorAll('input[type="color"]').forEach(colorInput => {
+    colorInput.addEventListener('change', function() {
+        const textInput = this.parentElement.querySelector('input[type="text"]');
+        if (textInput) {
+            textInput.value = this.value;
+        }
+    });
+});
+</script>
+{% endblock %}
