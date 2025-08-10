@@ -112,10 +112,13 @@
             </h5>
         </div>
         <div class="card-body">
-            <div class="row">
-                {% for model in models %}
+            <!-- DeepSeek Models -->
+            {% if models_by_provider.deepseek %}
+            <h6 class="text-primary"><i class="fas fa-brain"></i> מודלים של DeepSeek</h6>
+            <div class="row mb-4">
+                {% for model in models_by_provider.deepseek %}
                 <div class="col-md-6 col-lg-4 mb-3">
-                    <div class="card border-light h-100">
+                    <div class="card border-primary h-100">
                         <div class="card-body">
                             <h6 class="card-title">
                                 {{ model.display_name }}
@@ -123,21 +126,22 @@
                             </h6>
                             <p class="card-text">
                                 <small>
+                                    <strong>מזהה:</strong> {{ model.model_id }}<br>
                                     <strong>יכולות:</strong> {{ model.strengths|join(', ') }}<br>
-                                    <strong>עלות:</strong> ${{ "%.4f"|format(model.cost_per_1k) }}/1K טוקנים<br>
+                                    <strong>עלות:</strong> ${{ "%.4f"|format(model.cost_per_1k_tokens) }}/1K טוקנים<br>
                                     <strong>מטוקנים מקס:</strong> {{ "{:,}".format(model.max_tokens) }}
                                 </small>
                             </p>
                             <div class="mt-2">
-                                {% for task in model.best_for %}
+                                {% for task in model.best_for_tasks %}
                                 <span class="badge badge-light">{{ task }}</span>
                                 {% endfor %}
                             </div>
                             <div class="mt-3">
-                                <button class="btn btn-sm btn-outline-primary" onclick="testModel('{{ model.id }}')">
+                                <button class="btn btn-sm btn-outline-primary" onclick="testModel('{{ model.model_id }}')">
                                     בדיקה
                                 </button>
-                                <button class="btn btn-sm btn-outline-secondary" onclick="setPreferred('{{ model.id }}')">
+                                <button class="btn btn-sm btn-outline-secondary" onclick="setPreferred('{{ model.model_id }}')">
                                     העדף
                                 </button>
                             </div>
@@ -146,6 +150,52 @@
                 </div>
                 {% endfor %}
             </div>
+            {% endif %}
+            
+            <!-- OpenRouter Models -->
+            {% if models_by_provider.openrouter %}
+            <h6 class="text-info"><i class="fas fa-network-wired"></i> מודלים של OpenRouter</h6>
+            <div class="row">
+                {% for model in models_by_provider.openrouter %}
+                <div class="col-md-6 col-lg-4 mb-3">
+                    <div class="card border-info h-100">
+                        <div class="card-body">
+                            <h6 class="card-title">
+                                {{ model.display_name }}
+                                <small class="text-muted">({{ model.provider }})</small>
+                            </h6>
+                            <p class="card-text">
+                                <small>
+                                    <strong>מזהה:</strong> {{ model.model_id }}<br>
+                                    <strong>יכולות:</strong> {{ model.strengths|join(', ') }}<br>
+                                    <strong>עלות:</strong> ${{ "%.4f"|format(model.cost_per_1k_tokens) }}/1K טוקנים<br>
+                                    <strong>מטוקנים מקס:</strong> {{ "{:,}".format(model.max_tokens) }}
+                                </small>
+                            </p>
+                            <div class="mt-2">
+                                {% for task in model.best_for_tasks %}
+                                <span class="badge badge-light">{{ task }}</span>
+                                {% endfor %}
+                            </div>
+                            <div class="mt-3">
+                                <button class="btn btn-sm btn-outline-primary" onclick="testModel('{{ model.model_id }}')">
+                                    בדיקה
+                                </button>
+                                <button class="btn btn-sm btn-outline-secondary" onclick="setPreferred('{{ model.model_id }}')">
+                                    העדף
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle"></i> 
+                <strong>מודלי OpenRouter:</strong> להצגת מודלים של OpenRouter, הגדר מפתח API ולחץ על "הפעל".
+            </div>
+            {% endif %}
         </div>
     </div>
 
@@ -214,7 +264,7 @@
                             <select class="form-control" id="test-model" name="model_id">
                                 <option value="">בחירה אוטומטית</option>
                                 {% for model in models %}
-                                <option value="{{ model.id }}">{{ model.display_name }} ({{ model.provider }})</option>
+                                <option value="{{ model.model_id }}">{{ model.display_name }} ({{ model.provider }})</option>
                                 {% endfor %}
                             </select>
                         </div>

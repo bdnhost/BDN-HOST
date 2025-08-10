@@ -25,18 +25,53 @@ def register_ai_management_routes(app):
     def ai_settings():
         """עמוד הגדרות AI"""
         try:
-            # קבלת מידע על הספקים והמודלים
-            available_models = enhanced_llm_service.get_available_models()
-            performance_stats = enhanced_llm_service.get_performance_stats()
+            # קבלת נתוני ספקים ישירות מ-AI Provider Manager
+            providers_data = {}
+            all_models = []
+            
+            for provider_type, provider_config in ai_provider_manager.providers.items():
+                providers_data[provider_type.value] = {
+                    'enabled': provider_config.is_enabled,
+                    'api_configured': bool(provider_config.api_key),
+                    'models_count': len(provider_config.available_models),
+                    'default_model': provider_config.default_model
+                }
+                
+                # הוספת מודלים לרשימה הכללית
+                for model in provider_config.available_models:
+                    all_models.append({
+                        'model_id': model.model_id,
+                        'display_name': model.display_name,
+                        'provider': model.provider.value,
+                        'strengths': model.strengths,
+                        'cost_per_1k_tokens': model.cost_per_1k_tokens,
+                        'max_tokens': model.max_tokens,
+                        'best_for_tasks': [task.value for task in model.best_for_tasks],
+                        'temperature': model.temperature
+                    })
+            
+            # ארגון מודלים לפי ספק
+            models_by_provider = {
+                'deepseek': [m for m in all_models if m['provider'] == 'deepseek'],
+                'openrouter': [m for m in all_models if m['provider'] == 'openrouter']
+            }
+            
+            # סטטיסטיקות ביצועים
+            try:
+                performance_stats = enhanced_llm_service.get_performance_stats()
+            except:
+                performance_stats = {}
             
             return render_template('admin/ai_settings.html',
-                                 models=available_models,
-                                 stats=performance_stats,
-                                 providers=performance_stats.get('providers_status', {}))
+                                 providers=providers_data,
+                                 models=all_models,
+                                 models_by_provider=models_by_provider,
+                                 stats=performance_stats)
+                                 
         except Exception as e:
             logger.error(f"Error loading AI settings: {str(e)}")
             flash('שגיאה בטעינת הגדרות AI', 'error')
-            return redirect(url_for('index'))
+            return redirect(url_for('dashboard'))
     
     @app.route('/api/ai/models')
     @login_required
