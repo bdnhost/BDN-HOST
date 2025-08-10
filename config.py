@@ -23,8 +23,8 @@ class Config:
     OPENROUTER_API_URL = os.environ.get("OPENROUTER_API_URL", "https://openrouter.ai/api/v1/chat/completions")
     OPENROUTER_DEFAULT_MODEL = os.environ.get("OPENROUTER_DEFAULT_MODEL", "anthropic/claude-3.5-sonnet")
     
-    # AI Provider Settings
-    DEFAULT_AI_PROVIDER = os.environ.get("DEFAULT_AI_PROVIDER", "deepseek")  # deepseek or openrouter
+    # AI Provider Settings - OpenRouter as default
+    DEFAULT_AI_PROVIDER = os.environ.get("DEFAULT_AI_PROVIDER", "openrouter")  # openrouter as default
     AI_FALLBACK_ENABLED = os.environ.get("AI_FALLBACK_ENABLED", "true").lower() in ('true', '1', 't')
     AI_PERFORMANCE_TRACKING = os.environ.get("AI_PERFORMANCE_TRACKING", "true").lower() in ('true', '1', 't')
     

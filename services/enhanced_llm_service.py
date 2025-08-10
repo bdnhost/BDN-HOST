@@ -38,8 +38,8 @@ class EnhancedLLMService:
         self.response_cache = {}
         logger.info("Enhanced LLM Service initialized")
     
-    def analyze_message(self, message: str, context: Dict = None, 
-                       model_preferences: Dict = None) -> Dict:
+    def analyze_message(self, message: str, context: Optional[Dict] = None, 
+                       model_preferences: Optional[Dict] = None) -> Dict:
         """
         ניתוח הודעה משופר עם מספר ספקים ומודלים
         
@@ -54,7 +54,8 @@ class EnhancedLLMService:
         try:
             # שלב 1: ניתוח טריגרים מתקדם (מהיר וללא עלות)
             logger.info("Starting enhanced trigger analysis")
-            trigger_analysis = get_enhanced_analysis(message, context or {})
+            context = context or {}
+            trigger_analysis = get_enhanced_analysis(message, context)
             
             # שלב 2: בחירת מודל מתאים לניתוח
             analysis_preferences = model_preferences or {
@@ -96,9 +97,9 @@ class EnhancedLLMService:
             trigger_analysis = trigger_analysis if 'trigger_analysis' in locals() else {}
             return self._create_fallback_analysis(message, trigger_analysis)
     
-    def generate_response(self, message: str, analysis: Dict = None, 
-                         context: Dict = None, brand_context: Dict = None,
-                         model_preferences: Dict = None) -> Dict:
+    def generate_response(self, message: str, analysis: Optional[Dict] = None, 
+                         context: Optional[Dict] = None, brand_context: Optional[Dict] = None,
+                         model_preferences: Optional[Dict] = None) -> Dict:
         """
         יצירת תגובה משופרת עם מודלים מתקדמים
         
@@ -115,7 +116,7 @@ class EnhancedLLMService:
         try:
             # שלב 1: הכנת ניתוח אם לא קיים
             if not analysis:
-                analysis = self.analyze_message(message, context or {}, model_preferences)
+                analysis = self.analyze_message(message, context, model_preferences)
             
             # שלב 2: בחירת מודל לייצור תגובה
             response_preferences = model_preferences or {

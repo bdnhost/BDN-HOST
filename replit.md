@@ -68,6 +68,16 @@ Preferred communication style: Simple, everyday language.
 - **Provider Status Management**: Visual status indicators, enable/disable controls, and API key configuration modals
 - **Fixed API Key Integration**: Resolved modal functionality and API endpoint routing for secure key storage
 
+### OpenRouter as Default AI Provider (August 10, 2025)
+- **OpenRouter Set as Default**: Configured OpenRouter as the primary AI provider across the entire system
+- **Provider Priority Updated**: Changed fallback order - OpenRouter (priority 0) over DeepSeek (priority 1)  
+- **Configuration Updates**: Updated config.py DEFAULT_AI_PROVIDER to "openrouter"
+- **Model Selection Priority**: Claude 3.5 Sonnet is now the default model for all AI operations
+- **Enhanced System Integration**: All message analysis and response generation defaults to OpenRouter
+- **Complete Model Catalog**: 18 premium models accessible: Claude 3.5 Sonnet (מומלץ), GPT-4o, Gemini Pro 1.5, Llama 3.1 405B/70B/8B, Mistral Large, Perplexity Sonar, Qwen 2.5 72B
+- **Provider Cards Enhancement**: Individual configuration cards with advanced parameter control
+- **Real-time Configuration**: Immediate updates, proper API routing, comprehensive error handling
+
 ### Brand Management Enhancement (August 10, 2025)
 - Added delete brand functionality with confirmation dialog and server-side route
 - Fixed brand field consistency across all management pages (view, edit, manage)

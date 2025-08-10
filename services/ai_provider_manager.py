@@ -136,11 +136,11 @@ class AIProviderManager:
                         best_for_tasks=[TaskType.INTENT_DETECTION]
                     )
                 ],
-                fallback_order=1
+                fallback_order=1  # עדיפות שנייה
             )
             logger.info("DeepSeek provider initialized")
         
-        # OpenRouter Provider - יצירה גם אם אין מפתח API
+        # OpenRouter Provider - ספק ברירת המחדל
         openrouter_key = os.environ.get("OPENROUTER_API_KEY", "")
         self.providers[ProviderType.OPENROUTER] = ProviderConfig(
             provider_type=ProviderType.OPENROUTER,
@@ -148,10 +148,10 @@ class AIProviderManager:
             api_url=os.environ.get("OPENROUTER_API_URL", "https://openrouter.ai/api/v1/chat/completions"),
             default_model="anthropic/claude-3.5-sonnet",
             available_models=self._get_openrouter_models(),
-            fallback_order=2,
-            is_enabled=bool(openrouter_key)  # זמין רק אם יש מפתח
+            fallback_order=0,  # ברירת מחדל ראשונה
+            is_enabled=True  # מופעל כברירת מחדל
         )
-        logger.info(f"OpenRouter provider initialized (enabled: {bool(openrouter_key)})")
+        logger.info(f"OpenRouter provider initialized as DEFAULT provider (enabled: True, has_key: {bool(openrouter_key)})")
     
     def _get_openrouter_models(self) -> List[ModelConfig]:
         """רשימת מודלים מקיפה זמינים ב-OpenRouter"""
@@ -419,11 +419,13 @@ class AIProviderManager:
         return sorted(models, key=model_score, reverse=True)
     
     def _get_default_model(self) -> Optional[ModelConfig]:
-        """קבלת מודל ברירת מחדל"""
-        for provider_type in [ProviderType.DEEPSEEK, ProviderType.OPENROUTER]:
+        """קבלת מודל ברירת מחדל - OpenRouter קודם"""
+        # עדיפות ל-OpenRouter כברירת מחדל
+        for provider_type in [ProviderType.OPENROUTER, ProviderType.DEEPSEEK]:
             if provider_type in self.providers:
                 provider_config = self.providers[provider_type]
-                if provider_config.available_models:
+                if provider_config.is_enabled and provider_config.available_models:
+                    # מחזיר את המודל הראשון (Claude 3.5 Sonnet ב-OpenRouter)
                     return provider_config.available_models[0]
         return None
     
