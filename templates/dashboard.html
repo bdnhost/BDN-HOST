@@ -2,70 +2,31 @@
 
 {% block content %}
 <div class="container-fluid">
-    <!-- Hero Section -->
-    <div class="dashboard-hero animate-fade-in">
-        <div class="card">
-            <div class="card-body">
-                <div class="row align-items-center">
-                    <div class="col-md-7">
-                        <h2 class="mb-3">ברוך הבא למערכת SMS AI</h2>
-                        <p class="text-secondary mb-4">נהל את התקשורת שלך, ענה להודעות ונתח לידים חדשים בעזרת בינה מלאכותית מתקדמת.</p>
-                        
-                        <div class="d-flex flex-column flex-md-row gap-3">
-                            <a href="{{ url_for('messages') }}" class="btn btn-primary d-flex justify-content-center gap-1">
-                                <i data-feather="message-square"></i> ניהול הודעות
-                            </a>
-                            <a href="#" data-bs-toggle="modal" data-bs-target="#sendBulkSmsModal" class="btn btn-secondary d-flex justify-content-center gap-1">
-                                <i data-feather="send"></i> שליחת הודעה חדשה
-                            </a>
+    <!-- Compact Header -->
+    <div class="dashboard-compact-header animate-fade-in mb-4">
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <h3 class="mb-2">לוח בקרה SMS AI</h3>
+                <p class="text-muted mb-0 small">ניהול התקשורת והודעות בעזרת בינה מלאכותית</p>
+            </div>
+            <div class="col-md-6 mt-3 mt-md-0">
+                <div class="row g-2 text-center">
+                    <div class="col-4">
+                        <div class="stat-mini">
+                            <div class="stat-mini-value">{{ analytics.messages_received }}</div>
+                            <div class="stat-mini-label">התקבלו</div>
                         </div>
                     </div>
-                    <div class="col-md-5 mt-4 mt-md-0">
-                        <div class="dashboard-stats">
-                            <div class="row g-2 g-md-3">
-                                <div class="col-12 col-sm-4">
-                                    <div class="dashboard-stat-card text-center">
-                                        <div class="dashboard-stat-icon">
-                                            <i data-feather="message-circle"></i>
-                                        </div>
-                                        <div class="dashboard-stat-value">{{ analytics.messages_received }}</div>
-                                        <div class="dashboard-stat-label">התקבלו</div>
-                                    </div>
-                                </div>
-                                <div class="col-12 col-sm-4">
-                                    <div class="dashboard-stat-card text-center">
-                                        <div class="dashboard-stat-icon">
-                                            <i data-feather="send"></i>
-                                        </div>
-                                        <div class="dashboard-stat-value">{{ analytics.messages_sent }}</div>
-                                        <div class="dashboard-stat-label">נשלחו</div>
-                                    </div>
-                                </div>
-                                <div class="col-12 col-sm-4">
-                                    <div class="dashboard-stat-card text-center">
-                                        <div class="dashboard-stat-icon">
-                                            <i data-feather="users"></i>
-                                        </div>
-                                        <div class="dashboard-stat-value">{{ total_numbers }}</div>
-                                        <div class="dashboard-stat-label">אנשי קשר</div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="mt-4 text-center">
-                                <button class="btn btn-primary btn-sm d-flex justify-content-center gap-1" id="toggle-auto-response" data-status="{% if auto_response_enabled %}on{% else %}off{% endif %}">
-                                    {% if auto_response_enabled %}
-                                        <i data-feather="pause"></i> מענה אוטומטי פעיל
-                                    {% else %}
-                                        <i data-feather="play"></i> הפעל מענה אוטומטי
-                                    {% endif %}
-                                </button>
-                                <button class="btn btn-outline-info btn-sm d-flex justify-content-center gap-1 mt-2" onclick="testNotification()">
-                                    <i data-feather="bell"></i> בדוק התראות
-                                </button>
-                                <button class="btn btn-warning btn-sm d-flex justify-content-center gap-1 mt-2" onclick="testNotificationIndicator()">
-                                    <i data-feather="activity"></i> בדוק מחוון
-                                </button>
-                            </div>
+                    <div class="col-4">
+                        <div class="stat-mini">
+                            <div class="stat-mini-value">{{ analytics.messages_sent }}</div>
+                            <div class="stat-mini-label">נשלחו</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="stat-mini">
+                            <div class="stat-mini-value">{{ total_numbers }}</div>
+                            <div class="stat-mini-label">אנשי קשר</div>
                         </div>
                     </div>
                 </div>
@@ -73,158 +34,201 @@
         </div>
     </div>
 
-    <!-- Module Navigator Cards -->
-    <div class="dashboard-grid">
-        <!-- הודעות SMS -->
-        <div class="dashboard-card interactive-element animate-slide-in">
-            <div class="dashboard-card-icon">
-                <i data-feather="message-square"></i>
+    <!-- Quick Actions Bar -->
+    <div class="quick-actions-bar mb-4">
+        <div class="row g-2">
+            <div class="col-md-4">
+                <a href="{{ url_for('messages') }}" class="btn btn-primary w-100 btn-sm">
+                    <i data-feather="message-square" class="me-2"></i> הודעות
+                </a>
             </div>
-            <div class="dashboard-card-title">הודעות SMS</div>
-            <div class="dashboard-card-subtitle">{{ unread_messages }} הודעות לא נקראו • {{ recent_messages_count }} השבוע</div>
-            <div class="mt-3">
-                <a href="{{ url_for('messages') }}" class="btn btn-primary d-flex justify-content-center gap-1">
-                    <i data-feather="inbox"></i> כל ההודעות ({{ total_messages }})
+            <div class="col-md-4">
+                <a href="#" data-bs-toggle="modal" data-bs-target="#sendBulkSmsModal" class="btn btn-success w-100 btn-sm">
+                    <i data-feather="send" class="me-2"></i> שליחה חדשה
                 </a>
-                <a href="{{ url_for('messages') }}?status=unread" class="btn btn-secondary d-flex justify-content-center gap-1 mt-2">
-                    <i data-feather="mail"></i> לא נקראו ({{ unread_messages }})
-                </a>
+            </div>
+            <div class="col-md-4">
+                <button class="btn btn-outline-primary w-100 btn-sm" id="toggle-auto-response" data-status="{% if auto_response_enabled %}on{% else %}off{% endif %}">
+                    {% if auto_response_enabled %}
+                        <i data-feather="pause" class="me-2"></i> מענה אוטומטי פעיל
+                    {% else %}
+                        <i data-feather="play" class="me-2"></i> הפעל מענה אוטומטי
+                    {% endif %}
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Module Navigator Cards -->
+    <div class="dashboard-grid row g-3">
+        <!-- הודעות SMS -->
+        <div class="col-lg-4 col-md-6">
+            <div class="dashboard-card interactive-element animate-slide-in">
+                <div class="dashboard-card-icon">
+                    <i data-feather="message-square"></i>
+                </div>
+                <div class="dashboard-card-title">הודעות SMS</div>
+                <div class="dashboard-card-subtitle">{{ unread_messages }} לא נקראו • {{ recent_messages_count }} השבוע</div>
+                <div class="mt-3 d-grid gap-2">
+                    <a href="{{ url_for('messages') }}" class="btn btn-primary btn-sm">
+                        <i data-feather="inbox" class="me-1"></i> כל ההודעות ({{ total_messages }})
+                    </a>
+                    <a href="{{ url_for('messages') }}?status=unread" class="btn btn-outline-primary btn-sm">
+                        <i data-feather="mail" class="me-1"></i> לא נקראו ({{ unread_messages }})
+                    </a>
+                </div>
             </div>
         </div>
         
         <!-- ניהול לידים -->
-        <div class="dashboard-card interactive-element animate-slide-in">
-            <div class="dashboard-card-icon">
-                <i data-feather="users"></i>
-            </div>
-            <div class="dashboard-card-title">ניהול לידים</div>
-            <div class="dashboard-card-subtitle">{{ new_leads }} לידים חדשים • {{ recent_leads_count }} השבוע</div>
-            <div class="mt-3">
-                <a href="{{ url_for('leads_page') }}" class="btn btn-success d-flex justify-content-center gap-1">
-                    <i data-feather="user-plus"></i> לידים ({{ total_leads }})
-                </a>
-                <a href="{{ url_for('customers_page') }}" class="btn btn-secondary d-flex justify-content-center gap-1 mt-2">
-                    <i data-feather="user-check"></i> לקוחות
-                </a>
+        <div class="col-lg-4 col-md-6">
+            <div class="dashboard-card interactive-element animate-slide-in">
+                <div class="dashboard-card-icon">
+                    <i data-feather="users"></i>
+                </div>
+                <div class="dashboard-card-title">ניהול לידים</div>
+                <div class="dashboard-card-subtitle">{{ new_leads }} חדשים • {{ recent_leads_count }} השבוע</div>
+                <div class="mt-3 d-grid gap-2">
+                    <a href="{{ url_for('leads_page') }}" class="btn btn-success btn-sm">
+                        <i data-feather="user-plus" class="me-1"></i> לידים ({{ total_leads }})
+                    </a>
+                    <a href="{{ url_for('customers_page') }}" class="btn btn-outline-success btn-sm">
+                        <i data-feather="user-check" class="me-1"></i> לקוחות
+                    </a>
+                </div>
             </div>
         </div>
         
         <!-- קמפיינים -->
-        <div class="dashboard-card interactive-element animate-slide-in">
-            <div class="dashboard-card-icon">
-                <i data-feather="send"></i>
-            </div>
-            <div class="dashboard-card-title">קמפיינים</div>
-            <div class="dashboard-card-subtitle">{{ active_campaigns|length }} קמפיינים פעילים מתוך {{ total_campaigns }}</div>
-            <div class="mt-3">
-                <a href="{{ url_for('campaigns_page') }}" class="btn btn-warning d-flex justify-content-center gap-1">
-                    <i data-feather="list"></i> קמפיינים
-                </a>
-                <a href="#" data-bs-toggle="modal" data-bs-target="#createCampaignModal" class="btn btn-secondary d-flex justify-content-center gap-1 mt-2">
-                    <i data-feather="plus"></i> קמפיין חדש
-                </a>
+        <div class="col-lg-4 col-md-6">
+            <div class="dashboard-card interactive-element animate-slide-in">
+                <div class="dashboard-card-icon">
+                    <i data-feather="send"></i>
+                </div>
+                <div class="dashboard-card-title">קמפיינים</div>
+                <div class="dashboard-card-subtitle">{{ active_campaigns|length }} פעילים מתוך {{ total_campaigns }}</div>
+                <div class="mt-3 d-grid gap-2">
+                    <a href="{{ url_for('campaigns_page') }}" class="btn btn-warning btn-sm">
+                        <i data-feather="list" class="me-1"></i> קמפיינים
+                    </a>
+                    <a href="#" data-bs-toggle="modal" data-bs-target="#createCampaignModal" class="btn btn-outline-warning btn-sm">
+                        <i data-feather="plus" class="me-1"></i> קמפיין חדש
+                    </a>
+                </div>
             </div>
         </div>
         
         <!-- הצעות מחיר -->
-        <div class="dashboard-card interactive-element animate-slide-in">
-            <div class="dashboard-card-icon">
-                <i data-feather="dollar-sign"></i>
-            </div>
-            <div class="dashboard-card-title">הצעות מחיר</div>
-            <div class="dashboard-card-subtitle">{{ active_quotes }} הצעות פעילות מתוך {{ total_quotes }}</div>
-            <div class="mt-3">
-                <a href="{{ url_for('quotes_page') }}" class="btn btn-info d-flex justify-content-center gap-1">
-                    <i data-feather="file-text"></i> הצעות מחיר
-                </a>
-                <a href="{{ url_for('new_quote_page') }}" class="btn btn-secondary d-flex justify-content-center gap-1 mt-2">
-                    <i data-feather="plus-circle"></i> הצעה חדשה
-                </a>
+        <div class="col-lg-4 col-md-6">
+            <div class="dashboard-card interactive-element animate-slide-in">
+                <div class="dashboard-card-icon">
+                    <i data-feather="dollar-sign"></i>
+                </div>
+                <div class="dashboard-card-title">הצעות מחיר</div>
+                <div class="dashboard-card-subtitle">{{ active_quotes }} פעילות מתוך {{ total_quotes }}</div>
+                <div class="mt-3 d-grid gap-2">
+                    <a href="{{ url_for('quotes_page') }}" class="btn btn-info btn-sm">
+                        <i data-feather="file-text" class="me-1"></i> הצעות מחיר
+                    </a>
+                    <a href="{{ url_for('new_quote_page') }}" class="btn btn-outline-info btn-sm">
+                        <i data-feather="plus-circle" class="me-1"></i> הצעה חדשה
+                    </a>
+                </div>
             </div>
         </div>
         
         <!-- הזמנות -->
-        <div class="dashboard-card interactive-element animate-slide-in">
-            <div class="dashboard-card-icon">
-                <i data-feather="shopping-cart"></i>
-            </div>
-            <div class="dashboard-card-title">הזמנות</div>
-            <div class="dashboard-card-subtitle">{{ pending_orders }} הזמנות ממתינות מתוך {{ total_orders }}</div>
-            <div class="mt-3">
-                <a href="{{ url_for('orders_page') }}" class="btn btn-success d-flex justify-content-center gap-1">
-                    <i data-feather="package"></i> הזמנות
-                </a>
-                <a href="{{ url_for('new_order_page') }}" class="btn btn-secondary d-flex justify-content-center gap-1 mt-2">
-                    <i data-feather="plus-square"></i> הזמנה חדשה
-                </a>
+        <div class="col-lg-4 col-md-6">
+            <div class="dashboard-card interactive-element animate-slide-in">
+                <div class="dashboard-card-icon">
+                    <i data-feather="shopping-cart"></i>
+                </div>
+                <div class="dashboard-card-title">הזמנות</div>
+                <div class="dashboard-card-subtitle">{{ pending_orders }} ממתינות מתוך {{ total_orders }}</div>
+                <div class="mt-3 d-grid gap-2">
+                    <a href="{{ url_for('orders_page') }}" class="btn btn-success btn-sm">
+                        <i data-feather="package" class="me-1"></i> הזמנות
+                    </a>
+                    <a href="{{ url_for('new_order_page') }}" class="btn btn-outline-success btn-sm">
+                        <i data-feather="plus-square" class="me-1"></i> הזמנה חדשה
+                    </a>
+                </div>
             </div>
         </div>
         
         <!-- מוצרים ושירותים -->
-        <div class="dashboard-card interactive-element animate-slide-in">
-            <div class="dashboard-card-icon">
-                <i data-feather="box"></i>
-            </div>
-            <div class="dashboard-card-title">מוצרים ושירותים</div>
-            <div class="dashboard-card-subtitle">{{ total_products }} מוצרים פעילים ב-{{ total_brands }} מותגים</div>
-            <div class="mt-3">
-                <a href="{{ url_for('products_page') }}" class="btn btn-warning d-flex justify-content-center gap-1">
-                    <i data-feather="shopping-bag"></i> מוצרים
-                </a>
-                <a href="{{ url_for('manage_brands') }}" class="btn btn-secondary d-flex justify-content-center gap-1 mt-2">
-                    <i data-feather="layers"></i> מותגים
-                </a>
+        <div class="col-lg-4 col-md-6">
+            <div class="dashboard-card interactive-element animate-slide-in">
+                <div class="dashboard-card-icon">
+                    <i data-feather="box"></i>
+                </div>
+                <div class="dashboard-card-title">מוצרים ושירותים</div>
+                <div class="dashboard-card-subtitle">{{ total_products }} מוצרים ב-{{ total_brands }} מותגים</div>
+                <div class="mt-3 d-grid gap-2">
+                    <a href="{{ url_for('products_page') }}" class="btn btn-warning btn-sm">
+                        <i data-feather="shopping-bag" class="me-1"></i> מוצרים
+                    </a>
+                    <a href="{{ url_for('manage_brands') }}" class="btn btn-outline-warning btn-sm">
+                        <i data-feather="layers" class="me-1"></i> מותגים
+                    </a>
+                </div>
             </div>
         </div>
         
         <!-- דפי נחיתה -->
-        <div class="dashboard-card interactive-element animate-slide-in">
-            <div class="dashboard-card-icon">
-                <i data-feather="globe"></i>
-            </div>
-            <div class="dashboard-card-title">דפי נחיתה</div>
-            <div class="dashboard-card-subtitle">{{ total_landing_pages }} דפים פעילים ומותאמים</div>
-            <div class="mt-3">
-                <a href="{{ url_for('landing_pages_admin.landing_pages_list') }}" class="btn btn-info d-flex justify-content-center gap-1">
-                    <i data-feather="layout"></i> דפי נחיתה
-                </a>
-                <a href="{{ url_for('landing_pages_admin.create_landing_page') }}" class="btn btn-secondary d-flex justify-content-center gap-1 mt-2">
-                    <i data-feather="plus"></i> דף חדש
-                </a>
+        <div class="col-lg-4 col-md-6">
+            <div class="dashboard-card interactive-element animate-slide-in">
+                <div class="dashboard-card-icon">
+                    <i data-feather="globe"></i>
+                </div>
+                <div class="dashboard-card-title">דפי נחיתה</div>
+                <div class="dashboard-card-subtitle">{{ total_landing_pages }} דפים פעילים</div>
+                <div class="mt-3 d-grid gap-2">
+                    <a href="{{ url_for('landing_pages_admin.landing_pages_list') }}" class="btn btn-info btn-sm">
+                        <i data-feather="layout" class="me-1"></i> דפי נחיתה
+                    </a>
+                    <a href="{{ url_for('landing_pages_admin.create_landing_page') }}" class="btn btn-outline-info btn-sm">
+                        <i data-feather="plus" class="me-1"></i> דף חדש
+                    </a>
+                </div>
             </div>
         </div>
         
         <!-- תבניות ופגישות -->
-        <div class="dashboard-card interactive-element animate-slide-in">
-            <div class="dashboard-card-icon">
-                <i data-feather="calendar"></i>
-            </div>
-            <div class="dashboard-card-title">תבניות ופגישות</div>
-            <div class="dashboard-card-subtitle">{{ active_templates }} תבניות • {{ upcoming_appointments }} פגישות השבוע</div>
-            <div class="mt-3">
-                <a href="{{ url_for('templates') }}" class="btn btn-warning d-flex justify-content-center gap-1">
-                    <i data-feather="edit"></i> תבניות
-                </a>
-                <a href="{{ url_for('appointments_page') }}" class="btn btn-secondary d-flex justify-content-center gap-1 mt-2">
-                    <i data-feather="calendar"></i> פגישות
-                </a>
+        <div class="col-lg-4 col-md-6">
+            <div class="dashboard-card interactive-element animate-slide-in">
+                <div class="dashboard-card-icon">
+                    <i data-feather="calendar"></i>
+                </div>
+                <div class="dashboard-card-title">תבניות ופגישות</div>
+                <div class="dashboard-card-subtitle">{{ active_templates }} תבניות • {{ upcoming_appointments }} פגישות</div>
+                <div class="mt-3 d-grid gap-2">
+                    <a href="{{ url_for('templates') }}" class="btn btn-warning btn-sm">
+                        <i data-feather="edit" class="me-1"></i> תבניות
+                    </a>
+                    <a href="{{ url_for('appointments_page') }}" class="btn btn-outline-warning btn-sm">
+                        <i data-feather="calendar" class="me-1"></i> פגישות
+                    </a>
+                </div>
             </div>
         </div>
         
         <!-- הגדרות ואינטגרציות -->
-        <div class="dashboard-card interactive-element animate-slide-in">
-            <div class="dashboard-card-icon">
-                <i data-feather="settings"></i>
-            </div>
-            <div class="dashboard-card-title">הגדרות ואינטגרציות</div>
-            <div class="dashboard-card-subtitle">ניהול מערכת ואינטגרציות חיצוניות</div>
-            <div class="mt-3">
-                <a href="{{ url_for('integrations') }}" class="btn btn-secondary d-flex justify-content-center gap-1">
-                    <i data-feather="settings"></i> הגדרות
-                </a>
-                <a href="{{ url_for('test_sms_page') }}" class="btn btn-secondary d-flex justify-content-center gap-1 mt-2">
-                    <i data-feather="zap"></i> בדיקת הודעות
-                </a>
+        <div class="col-lg-4 col-md-6">
+            <div class="dashboard-card interactive-element animate-slide-in">
+                <div class="dashboard-card-icon">
+                    <i data-feather="settings"></i>
+                </div>
+                <div class="dashboard-card-title">הגדרות ואינטגרציות</div>
+                <div class="dashboard-card-subtitle">ניהול מערכת ואינטגרציות</div>
+                <div class="mt-3 d-grid gap-2">
+                    <a href="{{ url_for('integrations') }}" class="btn btn-secondary btn-sm">
+                        <i data-feather="settings" class="me-1"></i> הגדרות
+                    </a>
+                    <a href="{{ url_for('test_sms_page') }}" class="btn btn-outline-secondary btn-sm">
+                        <i data-feather="zap" class="me-1"></i> בדיקת הודעות
+                    </a>
+                </div>
             </div>
         </div>
     </div>
