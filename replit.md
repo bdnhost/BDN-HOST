@@ -44,6 +44,7 @@ The system is built on a multi-tenant architecture supporting various business c
 - **Orders Module**: Full lifecycle management for orders, including SMS notifications and approval workflows.
 - **Payment Processing**: System for invoices, supporting PayPal and bank transfers.
 - **Advanced Lead Scraping System (2025)**: Revolutionary AI-powered lead generation system using Crawlee, HTTPX, anti-detection techniques, and modern web scraping technologies with intelligent targeting based on existing system data (brands, products, landing pages) and AI-powered lead scoring with automated campaign suggestions.
+- **Telegram Bot Integration (January 2025)**: Complete remote control system via Telegram bot (@SMSKOBIBOT), allowing system monitoring, lead management, scraping control, and AI analysis from anywhere. Features Hebrew interface, inline keyboards, real-time system status updates, and seamless integration with the main Flask application.
 
 ### Data Flow
 - **Incoming Messages**: Received via webhooks, stored, AI-analyzed, generating leads and auto-responses, and triggering notifications.
