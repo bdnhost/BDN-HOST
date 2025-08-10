@@ -7,6 +7,7 @@ from flask_login import login_required
 import asyncio
 import logging
 import json
+import time
 from datetime import datetime
 from typing import List, Dict, Any
 
@@ -311,6 +312,12 @@ def smart_lead_generator_demo_page():
     """דמו יוצר לידים חכם - נגיש לכולם"""
     return render_template('admin/smart_lead_generator_modern.html')
 
+@advanced_scraper_bp.route('/admin/smart-lead-generator', methods=['GET'])
+@login_required
+def smart_lead_generator_production():
+    """יוצר לידים חכם - גירוד אמיתי למשתמשים מחוברים"""
+    return render_template('admin/smart_lead_generator_modern.html', production_mode=True)
+
 @advanced_scraper_bp.route('/api/smart-queries/generate', methods=['POST'])
 def generate_smart_queries():
     """יצירת שאילתות חכמות על בסיס קטגוריות"""
@@ -364,6 +371,72 @@ def generate_smart_queries():
         return jsonify({
             'success': False,
             'error': f'שגיאה ביצירת שאילתות: {str(e)}'
+        }), 500
+
+@advanced_scraper_bp.route('/api/smart-lead-generation', methods=['POST'])
+@login_required
+def production_smart_lead_generation():
+    """גירוד לידים אמיתי - רק למשתמשים מחוברים"""
+    try:
+        data = request.get_json()
+        search_queries = data.get('search_queries', [])
+        max_results_per_query = data.get('max_results_per_query', 10)
+        scraping_method = data.get('scraping_method', 'httpx')
+        
+        if not search_queries:
+            return jsonify({
+                'success': False,
+                'error': 'לא צוינו שאילתות חיפוש'
+            }), 400
+        
+        # הפעלת הגירוד האמיתי
+        leads = []
+        saved_leads_count = 0
+        execution_start = time.time()
+        
+        try:
+            scraper = AdvancedLeadScraper()
+            logger.info(f"PRODUCTION: Starting real scraping with {len(search_queries)} queries, method: {scraping_method}")
+            
+            leads = asyncio.run(scraper.smart_lead_generator(
+                search_queries[:10],  # יותר queries במצב ייצור
+                max_results_per_query, 
+                scraping_method
+            ))
+            
+            execution_time = f"{time.time() - execution_start:.1f} שניות"
+            
+            # שמירת הלידים הגרודים במאגר הרשמי
+            if leads:
+                saved_leads_count = save_scraped_leads_to_database(leads)
+                logger.info(f"PRODUCTION: Real scraping completed: {len(leads)} leads found, {saved_leads_count} saved")
+                
+                return jsonify({
+                    'success': True,
+                    'leads': [lead.__dict__ for lead in leads],
+                    'total_found': len(leads),
+                    'saved_to_database': saved_leads_count,
+                    'execution_time': execution_time,
+                    'method_used': scraping_method,
+                    'queries_processed': min(len(search_queries), 10),
+                    'production_mode': True,
+                    'message': f'גירוד ייצור הושלם! נמצאו {len(leads)} לידים איכותיים ו-{saved_leads_count} נשמרו במאגר'
+                })
+                
+        except Exception as scraper_error:
+            logger.error(f"Production scraper failed: {str(scraper_error)}")
+            return jsonify({
+                'success': False,
+                'error': f'שגיאה בגירוד הייצור: {str(scraper_error)}',
+                'production_mode': True
+            }), 500
+            
+    except Exception as e:
+        logger.error(f"Error in production smart lead generation: {str(e)}")
+        return jsonify({
+            'success': False,
+            'error': f'שגיאה כללית: {str(e)}',
+            'production_mode': True
         }), 500
 
 @advanced_scraper_bp.route('/api/demo-smart-lead-generation', methods=['POST'])

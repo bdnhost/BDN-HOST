@@ -43,6 +43,30 @@
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            justify-content: center;
+        }
+        
+        .production-badge {
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        
+        .demo-badge {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            text-transform: uppercase;
         }
 
         .header p {
@@ -367,7 +391,14 @@
 
     <div class="container">
         <div class="header">
-            <h1><i class="fas fa-robot"></i> יוצר לידים חכם</h1>
+            <h1>
+                <i class="fas fa-robot"></i> יוצר לידים חכם
+                {% if production_mode %}
+                <span class="production-badge">מצב ייצור</span>
+                {% else %}
+                <span class="demo-badge">מצב דמו</span>
+                {% endif %}
+            </h1>
             <p>מערכת AI מתקדמת לגילוי לקוחות פוטנציאליים באינטרנט</p>
         </div>
 
@@ -591,8 +622,10 @@
                 progressFill.style.width = '60%';
             }, 2000);
 
-            // Make API call
-            fetch('/api/demo-smart-lead-generation', {
+            // Make API call - detect production mode
+            const apiUrl = window.location.pathname.includes('/admin/') ? 
+                '/api/smart-lead-generation' : '/api/demo-smart-lead-generation';
+            fetch(apiUrl, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
