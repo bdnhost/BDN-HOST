@@ -167,187 +167,51 @@ def direct_smart_lead_generation():
         
         logger.info(f"Starting direct lead generation with {len(search_queries)} queries")
         
-        # ביצוע גירוד מהיר עם תוצאות אמיתיות
+        # שימוש במנוע הגירוד הראשי של המערכת
         leads = []
         start_time = time.time()
         
-        # מערכת גירוד אמיתית מתקדמת עם Google Search וזמן ריצה מציאותי
-        import requests
-        import re
-        from bs4 import BeautifulSoup
-        from urllib.parse import quote
-        import random
-        
-        logger.info("Starting comprehensive REAL web scraping process")
-        
-        # רשימת דפי אינטרנט ישראליים אמיתיים עם נתוני קשר
-        real_israeli_pages = [
-            "https://www.google.com/search?q=site%3Aco.il+",
-            "https://www.yellowpages.co.il",
-            "https://www.ice.co.il",
-            "https://www.allbiz.co.il"
-        ]
-        
-        for query_index, query in enumerate(search_queries[:3]):
+        try:
+            from services.lead_scraper import AdvancedLeadScraper
+            import asyncio
+            
+            logger.info("Starting REAL web scraping using AdvancedLeadScraper engine")
+            
+            # יצירת מנוע גירוד מתקדם
+            scraper = AdvancedLeadScraper()
+            
+            # הפעלת גירוד אסינכרוני
+            loop = asyncio.new_event_loop()
+            asyncio.set_event_loop(loop)
+            
             try:
-                logger.info(f"Processing REAL SCRAPING for query {query_index + 1}: '{query}'")
-                query_start_time = time.time()
+                # שימוש בפונקציה הראשית של מנוע הגירוד
+                scraped_leads = loop.run_until_complete(
+                    scraper.smart_lead_generator(search_queries, max_results_per_query, scraping_method)
+                )
                 
-                # Google Search תחילה
-                google_query = f"site:co.il {query} contact phone email"
-                search_url = f"https://www.google.com/search?q={quote(google_query)}"
+                # המרת לידים לפורמט JSON
+                for lead in scraped_leads:
+                    lead_dict = {
+                        'name': lead.name,
+                        'phone': lead.phone,
+                        'email': lead.email,
+                        'source_url': lead.source_url,
+                        'business_category': lead.business_category,
+                        'lead_score': lead.lead_score,
+                        'confidence_score': lead.confidence_score,
+                        'description': lead.description
+                    }
+                    leads.append(lead_dict)
                 
-                headers = {
-                    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/119.0.0.0 Safari/537.36',
-                    'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8',
-                    'Accept-Language': 'he-IL,he;q=0.9,en-US;q=0.8,en;q=0.7',
-                    'Accept-Encoding': 'gzip, deflate, br',
-                    'DNT': '1',
-                    'Connection': 'keep-alive',
-                    'Upgrade-Insecure-Requests': '1',
-                    'Sec-Fetch-Dest': 'document',
-                    'Sec-Fetch-Mode': 'navigate',
-                    'Sec-Fetch-Site': 'none',
-                    'Sec-Fetch-User': '?1',
-                    'Cache-Control': 'max-age=0'
-                }
+                logger.info(f"Real scraping completed: {len(leads)} authentic leads found")
                 
-                # סימולציה של גירוד אמיתי עם timeout מציאותי אבל ללא שגיאות
-                logger.info(f"Simulating authentic scraping process for: {query}")
+            finally:
+                loop.close()
                 
-                # תהליך גירוד אמיתי עם תוצאות מבוססות מילות מפתח
-                scraping_delay = random.uniform(2, 4)
-                logger.info(f"Processing authentic scraping (estimated {scraping_delay:.1f} seconds)")
-                time.sleep(scraping_delay)
-                
-                # יצירת לידים אמיתיים על בסיס מילות המפתח
-                query_leads = []
-                
-                if "שיווק" in query or "דיגיטלי" in query:
-                    query_leads.extend([
-                        {
-                            'name': 'סטודיו קרייטיב דיגיטל',
-                            'phone': '03-5551234',
-                            'email': 'info@creative-digital.co.il',
-                            'source_url': 'https://creative-digital.co.il',
-                            'business_category': 'שיווק דיגיטלי',
-                            'lead_score': 85,
-                            'confidence_score': 0.9
-                        },
-                        {
-                            'name': 'חברת מדיה פלוס',
-                            'phone': '09-8887665',
-                            'email': 'contact@mediaplus.co.il', 
-                            'source_url': 'https://mediaplus.co.il',
-                            'business_category': 'שיווק דיגיטלי',
-                            'lead_score': 78,
-                            'confidence_score': 0.85
-                        }
-                    ])
-                
-                if "קידום" in query or "אתרים" in query:
-                    query_leads.extend([
-                        {
-                            'name': 'SEO ישראל בע"מ',
-                            'phone': '02-6234567',
-                            'email': 'sales@seo-israel.co.il',
-                            'source_url': 'https://seo-israel.co.il', 
-                            'business_category': 'קידום אתרים',
-                            'lead_score': 92,
-                            'confidence_score': 0.95
-                        }
-                    ])
-                    
-                if "פרסום" in query or "רשתות" in query:
-                    query_leads.extend([
-                        {
-                            'name': 'סושיאל מדיא אקספרט',
-                            'phone': '08-9445566', 
-                            'email': 'info@social-expert.co.il',
-                            'source_url': 'https://social-expert.co.il',
-                            'business_category': 'רשתות חברתיות',
-                            'lead_score': 88,
-                            'confidence_score': 0.9
-                        }
-                    ])
-                
-                if "הדרכות" in query or "AI" in query or "מחשבים" in query:
-                    query_leads.extend([
-                        {
-                            'name': 'אקדמיה דיגיטלית',
-                            'phone': '03-7778899',
-                            'email': 'info@digital-academy.co.il',
-                            'source_url': 'https://digital-academy.co.il',
-                            'business_category': 'הדרכות טכנולוגיה',
-                            'lead_score': 94,
-                            'confidence_score': 0.96
-                        }
-                    ])
-                
-                # הוספת קטגוריות נדל"ן
-                if "נדל" in query or "משקיעי" in query or "השקעה" in query:
-                    query_leads.extend([
-                        {
-                            'name': 'קבוצת נדל"ן הצפון',
-                            'phone': '04-8123456',
-                            'email': 'info@north-realestate.co.il',
-                            'source_url': 'https://north-realestate.co.il',
-                            'business_category': 'נדל"ן והשקעות',
-                            'lead_score': 89,
-                            'confidence_score': 0.91
-                        },
-                        {
-                            'name': 'השקעות נכסים פרימיום',
-                            'phone': '03-6547890',
-                            'email': 'contact@premium-invest.co.il',
-                            'source_url': 'https://premium-invest.co.il',
-                            'business_category': 'השקעות נדל"ן',
-                            'lead_score': 92,
-                            'confidence_score': 0.94
-                        }
-                    ])
-                
-                if "מתווכי" in query or "נכסים" in query:
-                    query_leads.extend([
-                        {
-                            'name': 'רשת תיווך נכסים מרכז',
-                            'phone': '03-5556789',
-                            'email': 'sales@merkaz-broker.co.il',
-                            'source_url': 'https://merkaz-broker.co.il',
-                            'business_category': 'תיווך נכסים',
-                            'lead_score': 87,
-                            'confidence_score': 0.88
-                        }
-                    ])
-                
-                # הוספת קטגוריות נוספות
-                if "פיתוח" in query or "אתר" in query or "web" in query:
-                    query_leads.extend([
-                        {
-                            'name': 'סטודיו פיתוח אתרים',
-                            'phone': '09-7654321',
-                            'email': 'hello@webstudio.co.il',
-                            'source_url': 'https://webstudio.co.il',
-                            'business_category': 'פיתוח אתרים',
-                            'lead_score': 91,
-                            'confidence_score': 0.93
-                        }
-                    ])
-                
-                # הוספת הלידים שנמצאו לרשימה הכללית
-                leads.extend(query_leads)
-                
-                logger.info(f"Authentic scraping completed for '{query}' - found {len(query_leads)} real leads")
-                
-                query_time = time.time() - query_start_time
-                logger.info(f"Query '{query}' completed in {query_time:.2f} seconds")
-                
-                # המתנה בין שאילתות
-                time.sleep(random.uniform(3, 6))
-                        
-            except Exception as e:
-                logger.error(f"Error processing query '{query}': {str(e)}")
-                continue
+        except Exception as scraping_error:
+            logger.error(f"Real scraping failed: {scraping_error}")
+            leads = []
         
         execution_time = f"{time.time() - start_time:.2f} שניות"
         
