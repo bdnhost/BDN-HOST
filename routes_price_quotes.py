@@ -319,11 +319,19 @@ def register_price_quote_routes(app):
             brand_info = None
             if quote.customer and quote.customer.business_category:
                 from models import Brand
-                brand = Brand.query.filter_by(category=quote.customer.business_category).first()
+                # מיפוי קטגוריות לקודי מותג
+                category_to_brand = {
+                    'web_development': 'bdnhost',
+                    'real_estate': 'real_estate',
+                    'education': 'education',
+                    'digital_marketing': 'digital_marketing'
+                }
+                brand_code = category_to_brand.get(quote.customer.business_category, 'bdnhost')
+                brand = Brand.query.filter_by(code=brand_code).first()
                 if brand:
                     brand_info = {
                         'name': brand.name,
-                        'tagline': brand.tagline,
+                        'tagline': brand.slogan,  # תיקון שדה
                         'primary_color': brand.primary_color,
                         'secondary_color': brand.secondary_color,
                         'contact_email': brand.contact_email,
@@ -451,11 +459,19 @@ def register_price_quote_routes(app):
             brand_info = None
             if quote.customer and quote.customer.business_category:
                 from models import Brand
-                brand = Brand.query.filter_by(category=quote.customer.business_category).first()
+                # מיפוי קטגוריות לקודי מותג
+                category_to_brand = {
+                    'web_development': 'bdnhost',
+                    'real_estate': 'real_estate',
+                    'education': 'education',
+                    'digital_marketing': 'digital_marketing'
+                }
+                brand_code = category_to_brand.get(quote.customer.business_category, 'bdnhost')
+                brand = Brand.query.filter_by(code=brand_code).first()
                 if brand:
                     brand_info = {
                         'name': brand.name,
-                        'tagline': brand.tagline,
+                        'tagline': brand.slogan,  # תיקון שדה
                         'primary_color': brand.primary_color,
                         'secondary_color': brand.secondary_color,
                         'contact_email': brand.contact_email,
