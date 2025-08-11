@@ -1437,6 +1437,23 @@ class Product(db.Model):
         return f'<Product {self.name} - {self.price}>'
 
 
+class SearchQuery(db.Model):
+    """מודל לשמירת שאילתות חיפוש למערכת הלידים החכמה"""
+    id = db.Column(db.Integer, primary_key=True)
+    query = db.Column(db.String(500), nullable=False)
+    business_category = db.Column(db.String(50))
+    status = db.Column(db.String(20), default='pending')  # pending, processing, completed, failed
+    results_count = db.Column(db.Integer, default=0)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    execution_time = db.Column(db.Float)  # זמן ביצוע בשניות
+    error_message = db.Column(db.Text)
+    search_method = db.Column(db.String(50), default='google_dorks')  # google_dorks, httpx, crawlee
+    
+    def __repr__(self):
+        return f'<SearchQuery {self.query[:50]}...>'
+
+
 class CampaignStatus(str, Enum):
     """Enumeration for campaign status"""
     DRAFT = 'draft'
