@@ -5,6 +5,15 @@
 <div class="container-fluid">
     <!-- Top Navigation Icons Section -->
     <div class="top-navigation-section fade-in-up">
+        <!-- Message Notification Indicator -->
+        <div class="notification-indicator" id="messageNotificationIndicator" onclick="showNotificationPopup()">
+            <div class="indicator-text">
+                <span class="indicator-title">הודעות חדשות</span>
+                <span class="indicator-counter" id="messageCounter">{{ unread_messages or 0 }}</span>
+            </div>
+            <i class="fas fa-bell indicator-icon"></i>
+        </div>
+        
         <div class="nav-icons-container">
             <a href="{{ url_for('messages') }}" class="nav-icon" data-tooltip="הודעות SMS">
                 <i class="fas fa-comments"></i>

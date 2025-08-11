@@ -734,6 +734,106 @@
         }
     </style>
 
+    <!-- Message Notification System Script -->
+    <script>
+        // פונקציה להצגת פופאפ התראות
+        function showNotificationPopup() {
+            // יצירת פופאפ התראות
+            const popup = document.createElement('div');
+            popup.className = 'notification-popup show';
+            popup.innerHTML = `
+                <div class="popup-header">
+                    <h3 class="popup-title">הודעות חדשות</h3>
+                    <button class="popup-close" onclick="closeNotificationPopup(this)">×</button>
+                </div>
+                <div class="popup-content">
+                    <div class="notification-list" id="notificationList">
+                        <div style="text-align: center; padding: 2rem; color: #a0aec0;">
+                            <i class="fas fa-inbox" style="font-size: 2rem; margin-bottom: 1rem; opacity: 0.5;"></i>
+                            <p>אין הודעות חדשות</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="popup-footer">
+                    <button class="btn btn-sm btn-primary" onclick="window.location.href='/messages'">
+                        צפה בכל ההודעות
+                    </button>
+                    <button class="btn btn-sm btn-secondary" onclick="closeNotificationPopup(this)">
+                        סגור
+                    </button>
+                </div>
+            `;
+            
+            document.body.appendChild(popup);
+            loadRecentNotifications();
+        }
+        
+        // פונקציה לסגירת פופאפ
+        function closeNotificationPopup(element) {
+            const popup = element.closest('.notification-popup');
+            if (popup) {
+                popup.remove();
+            }
+        }
+        
+        // פונקציה לטעינת הודעות אחרונות
+        function loadRecentNotifications() {
+            fetch('/api/notifications/recent')
+                .then(response => response.json())
+                .then(data => {
+                    const notificationList = document.getElementById('notificationList');
+                    if (data.notifications && data.notifications.length > 0) {
+                        notificationList.innerHTML = '';
+                        data.notifications.forEach(notification => {
+                            const item = document.createElement('div');
+                            item.className = 'notification-item' + (notification.unread ? ' unread' : '');
+                            item.innerHTML = `
+                                <div class="notification-time">${notification.time}</div>
+                                <div class="notification-sender">${notification.sender}</div>
+                                <div class="notification-message">${notification.message}</div>
+                            `;
+                            notificationList.appendChild(item);
+                        });
+                    }
+                })
+                .catch(error => {
+                    console.log('Error loading notifications:', error);
+                });
+        }
+        
+        // עדכון מונה הודעות חדשות
+        function updateMessageCounter() {
+            fetch('/api/messages/unread-count')
+                .then(response => response.json())
+                .then(data => {
+                    const counter = document.getElementById('messageCounter');
+                    const indicator = document.getElementById('messageNotificationIndicator');
+                    
+                    if (counter) {
+                        counter.textContent = data.count || 0;
+                        counter.className = 'indicator-counter' + (data.count > 0 ? '' : ' zero');
+                    }
+                    
+                    if (indicator) {
+                        if (data.count > 0) {
+                            indicator.classList.add('active');
+                        } else {
+                            indicator.classList.remove('active');
+                        }
+                    }
+                })
+                .catch(error => {
+                    console.log('Error updating message counter:', error);
+                });
+        }
+        
+        // עדכון מחוון כל 30 שניות
+        document.addEventListener('DOMContentLoaded', function() {
+            updateMessageCounter();
+            setInterval(updateMessageCounter, 30000);
+        });
+    </script>
+
     <!-- Tooltip Enforcement Script -->
     <script>
     document.addEventListener('DOMContentLoaded', function() {

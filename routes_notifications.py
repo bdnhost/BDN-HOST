@@ -23,6 +23,76 @@ def register_notification_routes(app):
         app: The Flask application
     """
     
+    @app.route('/api/messages/unread-count', methods=['GET'])
+    def get_unread_message_count():
+        """
+        Get the count of unread messages
+        """
+        try:
+            from flask_login import current_user, login_required
+            from models import Message
+            from app import db
+            
+            if not current_user.is_authenticated:
+                return jsonify({'count': 0})
+            
+            # For now, we'll count recent messages as "unread"
+            # This can be enhanced with a proper read/unread system later
+            from datetime import datetime, timedelta
+            cutoff_time = datetime.utcnow() - timedelta(hours=24)  # Last 24 hours
+            
+            unread_count = Message.query.filter(
+                Message.sent_at >= cutoff_time,
+                Message.direction == 'inbound'  # Only incoming messages
+            ).count()
+            
+            return jsonify({'count': unread_count})
+            
+        except Exception as e:
+            logger.error(f"Error getting unread message count: {str(e)}")
+            return jsonify({'count': 0})
+    
+    @app.route('/api/notifications/recent', methods=['GET'])
+    def get_recent_notifications():
+        """
+        Get recent notifications for the notification popup
+        """
+        try:
+            from flask_login import current_user
+            from models import Message, PhoneNumber
+            from app import db
+            from datetime import datetime, timedelta
+            
+            if not current_user.is_authenticated:
+                return jsonify({'notifications': []})
+            
+            # Get recent messages from the last 2 hours
+            cutoff_time = datetime.utcnow() - timedelta(hours=2)
+            
+            messages = db.session.query(Message).join(PhoneNumber).filter(
+                Message.sent_at >= cutoff_time,
+                Message.direction == 'inbound'
+            ).order_by(Message.sent_at.desc()).limit(10).all()
+            
+            notifications = []
+            for msg in messages:
+                notifications.append({
+                    'id': msg.id,
+                    'time': msg.sent_at.strftime('%H:%M'),
+                    'sender': msg.sender.number if msg.sender else 'לא ידוע',
+                    'message': msg.content[:100] + '...' if len(msg.content) > 100 else msg.content,
+                    'unread': True  # For now, all are considered unread
+                })
+            
+            return jsonify({
+                'notifications': notifications,
+                'count': len(notifications)
+            })
+            
+        except Exception as e:
+            logger.error(f"Error getting recent notifications: {str(e)}")
+            return jsonify({'notifications': [], 'count': 0})
+    
     @app.route('/api/notifications/poll', methods=['GET'])
     def poll_notifications():
         """
