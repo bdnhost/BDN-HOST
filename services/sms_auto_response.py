@@ -73,6 +73,7 @@ def get_auto_response(message_content, analysis=None, ticket_id=None, thread_id=
     """
     # Import services
     from services.llm_service import LLMService
+    from services.conversation_memory_service import conversation_memory_service
     from services.price_quote_service import PriceQuoteService
     from trigger_mapping_system import get_suggested_response
     from services.enhanced_response_optimizer import optimize_message_response
@@ -296,6 +297,9 @@ def get_auto_response(message_content, analysis=None, ticket_id=None, thread_id=
                 if thread_id:
                     try:
                         from models import Thread
+                        from app import db
+                        from datetime import datetime
+                        
                         thread = Thread.query.get(thread_id)
                         if thread:
                             response_history = thread.response_history or []
