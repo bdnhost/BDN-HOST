@@ -1,0 +1,529 @@
+{% extends "base.html" %}
+
+{% block title %}הגדרות בוט טלגרם - SMS AI Dashboard{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/modern-glass-theme.css') }}">
+<style>
+.telegram-settings-container {
+    max-width: 900px;
+    margin: 2rem auto;
+    padding: 0 1rem;
+}
+
+.settings-card {
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
+    border: var(--glass-border);
+    border-radius: var(--border-radius-lg);
+    padding: 2rem;
+    margin-bottom: 2rem;
+    box-shadow: var(--shadow-lg);
+}
+
+.bot-status {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+    padding: 1rem;
+    background: var(--glass-bg-light);
+    border-radius: var(--border-radius);
+}
+
+.status-indicator {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+}
+
+.status-active {
+    background: var(--success-color);
+    box-shadow: 0 0 12px var(--success-color);
+    animation: pulse 2s infinite;
+}
+
+.status-inactive {
+    background: var(--error-color);
+    box-shadow: 0 0 8px var(--error-color);
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+
+.bot-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.bot-name {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--primary-color);
+}
+
+.bot-details {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+}
+
+.control-buttons {
+    display: flex;
+    gap: 1rem;
+    margin: 1.5rem 0;
+    flex-wrap: wrap;
+}
+
+.btn {
+    padding: 0.75rem 1.5rem;
+    border: none;
+    border-radius: var(--border-radius);
+    background: var(--glass-bg-light);
+    color: var(--text-color);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-weight: 500;
+    position: relative;
+    overflow: hidden;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+}
+
+.btn-primary {
+    background: var(--primary-gradient);
+    color: white;
+}
+
+.btn-success {
+    background: var(--success-gradient);
+    color: white;
+}
+
+.btn-danger {
+    background: var(--error-gradient);
+    color: white;
+}
+
+.btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.activity-log {
+    max-height: 400px;
+    overflow-y: auto;
+    background: var(--glass-bg-light);
+    padding: 1rem;
+    border-radius: var(--border-radius);
+    font-family: 'Courier New', monospace;
+    font-size: 0.9rem;
+    line-height: 1.4;
+}
+
+.activity-entry {
+    margin-bottom: 0.5rem;
+    padding: 0.25rem 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.activity-entry:last-child {
+    border-bottom: none;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin: 1.5rem 0;
+}
+
+.stat-card {
+    background: var(--glass-bg-light);
+    padding: 1rem;
+    border-radius: var(--border-radius);
+    text-align: center;
+}
+
+.stat-value {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--primary-color);
+    margin-bottom: 0.5rem;
+}
+
+.stat-label {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+}
+
+.loading {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border: 2px solid transparent;
+    border-top: 2px solid var(--primary-color);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.alert {
+    padding: 1rem;
+    border-radius: var(--border-radius);
+    margin-bottom: 1rem;
+    border-left: 4px solid;
+}
+
+.alert-success {
+    background: rgba(34, 197, 94, 0.1);
+    border-left-color: var(--success-color);
+    color: var(--success-color);
+}
+
+.alert-error {
+    background: rgba(239, 68, 68, 0.1);
+    border-left-color: var(--error-color);
+    color: var(--error-color);
+}
+
+.alert-info {
+    background: rgba(59, 130, 246, 0.1);
+    border-left-color: var(--info-color);
+    color: var(--info-color);
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="telegram-settings-container">
+    <div class="page-header">
+        <h1>🤖 הגדרות בוט טלגרם</h1>
+        <p class="page-description">ניהול וניטור בוט השליטה מרחוק</p>
+    </div>
+
+    <!-- Alert Container -->
+    <div id="alertContainer" style="display: none;"></div>
+
+    <!-- Bot Status Card -->
+    <div class="settings-card">
+        <h2>סטטוס הבוט</h2>
+        <div class="bot-status">
+            <div class="status-indicator {{ 'status-active' if bot_active else 'status-inactive' }}" id="statusIndicator"></div>
+            <div class="bot-info">
+                <div class="bot-name" id="botName">
+                    {% if bot_info %}
+                        {{ bot_info.first_name }} ({{ bot_info.username }})
+                    {% elif bot_username %}
+                        {{ bot_username }}
+                    {% else %}
+                        בוט לא מוגדר
+                    {% endif %}
+                </div>
+                <div class="bot-details">
+                    <span>מצב: </span>
+                    <span id="botStatus">{{ 'פעיל' if bot_active else 'לא פעיל' }}</span>
+                    <span> | </span>
+                    <span>API: </span>
+                    <span id="apiStatus">{{ api_status }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Control Buttons -->
+        <div class="control-buttons">
+            <button id="startBot" class="btn btn-success" {{ 'disabled' if bot_active else '' }}>
+                🚀 הפעל בוט
+            </button>
+            <button id="stopBot" class="btn btn-danger" {{ 'disabled' if not bot_active else '' }}>
+                🛑 עצור בוט
+            </button>
+            <button id="testApi" class="btn btn-primary">
+                🔧 בדוק API
+            </button>
+            <button id="refreshStatus" class="btn">
+                🔄 רענן סטטוס
+            </button>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value" id="uptimeValue">{{ bot_uptime }}</div>
+                <div class="stat-label">זמן פעילות</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="messagesValue">-</div>
+                <div class="stat-label">הודעות היום</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="lastActivityValue">-</div>
+                <div class="stat-label">פעילות אחרונה</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Activity Log Card -->
+    <div class="settings-card">
+        <h2>יומן פעילות
+            <button id="refreshActivity" class="btn" style="float: right; font-size: 0.8rem; padding: 0.5rem;">
+                🔄 רענן
+            </button>
+        </h2>
+        <div class="activity-log" id="activityLog">
+            {% for entry in recent_activity %}
+                <div class="activity-entry">{{ entry }}</div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Bot Info Card -->
+    {% if bot_info %}
+    <div class="settings-card">
+        <h2>מידע טכני</h2>
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value">{{ bot_info.id }}</div>
+                <div class="stat-label">Bot ID</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">{{ 'כן' if bot_info.can_join_groups else 'לא' }}</div>
+                <div class="stat-label">יכול להצטרף לקבוצות</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">{{ 'כן' if bot_info.can_read_all_group_messages else 'לא' }}</div>
+                <div class="stat-label">קריאת הודעות קבוצה</div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const statusIndicator = document.getElementById('statusIndicator');
+    const botStatus = document.getElementById('botStatus');
+    const startBotBtn = document.getElementById('startBot');
+    const stopBotBtn = document.getElementById('stopBot');
+    const testApiBtn = document.getElementById('testApi');
+    const refreshStatusBtn = document.getElementById('refreshStatus');
+    const refreshActivityBtn = document.getElementById('refreshActivity');
+    const activityLog = document.getElementById('activityLog');
+    const alertContainer = document.getElementById('alertContainer');
+    const uptimeValue = document.getElementById('uptimeValue');
+    const lastActivityValue = document.getElementById('lastActivityValue');
+
+    function showAlert(message, type = 'info') {
+        alertContainer.innerHTML = `
+            <div class="alert alert-${type}">
+                ${message}
+                <button onclick="this.parentElement.style.display='none'" style="float: right; background: none; border: none; font-size: 1.2rem; cursor: pointer;">&times;</button>
+            </div>
+        `;
+        alertContainer.style.display = 'block';
+        setTimeout(() => {
+            alertContainer.style.display = 'none';
+        }, 5000);
+    }
+
+    function updateBotStatus(active, uptime = null, lastActivity = null) {
+        if (active) {
+            statusIndicator.className = 'status-indicator status-active';
+            botStatus.textContent = 'פעיל';
+            startBotBtn.disabled = true;
+            stopBotBtn.disabled = false;
+        } else {
+            statusIndicator.className = 'status-indicator status-inactive';
+            botStatus.textContent = 'לא פעיל';
+            startBotBtn.disabled = false;
+            stopBotBtn.disabled = true;
+        }
+        
+        if (uptime) uptimeValue.textContent = uptime;
+        if (lastActivity) lastActivityValue.textContent = lastActivity;
+    }
+
+    function toggleButton(button, loading = false) {
+        if (loading) {
+            button.disabled = true;
+            button.innerHTML = '<span class="loading"></span> ' + button.textContent.replace('🚀 ', '').replace('🛑 ', '').replace('🔧 ', '').replace('🔄 ', '');
+        } else {
+            button.disabled = false;
+            // Restore original text based on button id
+            if (button.id === 'startBot') button.innerHTML = '🚀 הפעל בוט';
+            else if (button.id === 'stopBot') button.innerHTML = '🛑 עצור בוט';
+            else if (button.id === 'testApi') button.innerHTML = '🔧 בדוק API';
+            else if (button.id === 'refreshStatus') button.innerHTML = '🔄 רענן סטטוס';
+        }
+    }
+
+    // Start Bot
+    startBotBtn.addEventListener('click', function() {
+        toggleButton(this, true);
+        fetch('/admin/telegram-bot-settings/toggle-bot', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ action: 'start' })
+        })
+        .then(response => response.json())
+        .then(data => {
+            toggleButton(this, false);
+            if (data.success) {
+                updateBotStatus(true);
+                showAlert(data.message, 'success');
+            } else {
+                showAlert(data.message, 'error');
+            }
+        })
+        .catch(error => {
+            toggleButton(this, false);
+            showAlert('שגיאה בחיבור לשרת', 'error');
+        });
+    });
+
+    // Stop Bot
+    stopBotBtn.addEventListener('click', function() {
+        toggleButton(this, true);
+        fetch('/admin/telegram-bot-settings/toggle-bot', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ action: 'stop' })
+        })
+        .then(response => response.json())
+        .then(data => {
+            toggleButton(this, false);
+            if (data.success) {
+                updateBotStatus(false);
+                showAlert(data.message, 'success');
+            } else {
+                showAlert(data.message, 'error');
+            }
+        })
+        .catch(error => {
+            toggleButton(this, false);
+            showAlert('שגיאה בחיבור לשרת', 'error');
+        });
+    });
+
+    // Test API
+    testApiBtn.addEventListener('click', function() {
+        toggleButton(this, true);
+        fetch('/admin/telegram-bot-settings/test-api', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            toggleButton(this, false);
+            if (data.success) {
+                showAlert(`${data.message}<br>בוט: ${data.bot_info.username} (${data.bot_info.first_name})`, 'success');
+                document.getElementById('apiStatus').textContent = 'חיבור תקין';
+            } else {
+                showAlert(data.message, 'error');
+            }
+        })
+        .catch(error => {
+            toggleButton(this, false);
+            showAlert('שגיאה בחיבור לשרת', 'error');
+        });
+    });
+
+    // Refresh Status
+    refreshStatusBtn.addEventListener('click', function() {
+        toggleButton(this, true);
+        fetch('/admin/telegram-bot-settings/bot-status')
+        .then(response => response.json())
+        .then(data => {
+            toggleButton(this, false);
+            if (data.success) {
+                updateBotStatus(data.status === 'active', data.uptime, data.last_message);
+                showAlert(`סטטוס עודכן: ${data.timestamp}`, 'info');
+            } else {
+                showAlert(data.message, 'error');
+            }
+        })
+        .catch(error => {
+            toggleButton(this, false);
+            showAlert('שגיאה ברענון סטטוס', 'error');
+        });
+    });
+
+    // Refresh Activity
+    refreshActivityBtn.addEventListener('click', function() {
+        fetch('/admin/telegram-bot-settings/refresh-activity')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                activityLog.innerHTML = '';
+                data.activity.forEach(entry => {
+                    const div = document.createElement('div');
+                    div.className = 'activity-entry';
+                    div.textContent = entry;
+                    activityLog.appendChild(div);
+                });
+                activityLog.scrollTop = activityLog.scrollHeight;
+                showAlert(`פעילות עודכנה: ${data.timestamp}`, 'info');
+            } else {
+                showAlert(data.message, 'error');
+            }
+        })
+        .catch(error => {
+            showAlert('שגיאה ברענון פעילות', 'error');
+        });
+    });
+
+    // Auto refresh status every 30 seconds
+    setInterval(() => {
+        fetch('/admin/telegram-bot-settings/bot-status')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                updateBotStatus(data.status === 'active', data.uptime);
+            }
+        })
+        .catch(error => {
+            console.log('Auto refresh failed');
+        });
+    }, 30000);
+
+    // Auto refresh activity every 60 seconds
+    setInterval(() => {
+        fetch('/admin/telegram-bot-settings/refresh-activity')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                activityLog.innerHTML = '';
+                data.activity.forEach(entry => {
+                    const div = document.createElement('div');
+                    div.className = 'activity-entry';
+                    div.textContent = entry;
+                    activityLog.appendChild(div);
+                });
+                activityLog.scrollTop = activityLog.scrollHeight;
+            }
+        })
+        .catch(error => {
+            console.log('Auto activity refresh failed');
+        });
+    }, 60000);
+});
+</script>
+{% endblock %}

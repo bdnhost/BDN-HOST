@@ -280,6 +280,14 @@ with app.app_context():
     except Exception as e:
         logger.warning(f"Could not register telegram settings routes: {e}")
     
+    # Register telegram admin routes
+    try:
+        from routes_telegram_admin import register_telegram_admin_routes
+        register_telegram_admin_routes(app)
+        logger.info("Telegram admin routes registered")
+    except Exception as e:
+        logger.warning(f"Could not register telegram admin routes: {e}")
+    
     # Register spreadsheet integration routes
     from spreadsheet_routes import register_spreadsheet_routes
     register_spreadsheet_routes(app)  # רישום נתיבי API לקליטת הודעות מגיליונות
@@ -607,6 +615,17 @@ with app.app_context():
     self_ping_thread.name = "SelfPingTask"
     self_ping_thread.start()
     logger.info("Started self-ping mechanism to keep application alive")
+    
+    # Start Telegram Bot as background thread
+    try:
+        from telegram_bot_thread import start_telegram_bot_thread
+        
+        if start_telegram_bot_thread():
+            logger.info("🚀 Started Telegram Bot background thread")
+        else:
+            logger.warning("⚠️ Failed to start Telegram bot - check token")
+    except Exception as e:
+        logger.error(f"❌ Telegram bot initialization error: {str(e)}")
     
     # Start the webhook server and message processor in separate processes for better reliability
     try:
