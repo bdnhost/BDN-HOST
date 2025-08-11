@@ -867,13 +867,13 @@ def register_routes(app):
                             ai_response_text = followup_response
                         else:
                             # Fallback to standard response if we can't create a specific followup
-                            ai_response_text = get_auto_response(message_content, analysis, message.ticket_id)
+                            ai_response_text = get_auto_response(message_content, analysis, message.ticket_id, thread_id=thread.id, message_direction='inbound')
                     else:
                         # Standard response with ticket ID
-                        ai_response_text = get_auto_response(message_content, analysis, message.ticket_id)
+                        ai_response_text = get_auto_response(message_content, analysis, message.ticket_id, thread_id=thread.id, message_direction='inbound')
                 else:
-                    # Standard auto-response
-                    ai_response_text = get_auto_response(message_content, analysis, message.ticket_id)
+                    # Standard auto-response with enhanced context
+                    ai_response_text = get_auto_response(message_content, analysis, message.ticket_id, thread_id=thread.id, message_direction='inbound')
                 
                 # Save the response
                 response = Response(

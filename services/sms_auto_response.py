@@ -56,15 +56,17 @@ def get_brand_ai_context(analysis=None):
     
     return context
 
-def get_auto_response(message_content, analysis=None, ticket_id=None):
+def get_auto_response(message_content, analysis=None, ticket_id=None, thread_id=None, message_direction='inbound'):
     """
     Generate an automatic response to an SMS message based on its business category and analysis
-    Enhanced with trigger mapping system for better accuracy
+    Enhanced with conversation memory and context tracking for better accuracy
     
     Args:
         message_content (str): The content of the message to respond to
         analysis (dict): The analysis results from the LLM analysis
         ticket_id (str): Optional ticket ID to include in the response
+        thread_id (int): Thread ID for conversation context
+        message_direction (str): Direction of the message (inbound/outbound)
         
     Returns:
         str: The auto-generated response
@@ -75,6 +77,7 @@ def get_auto_response(message_content, analysis=None, ticket_id=None):
     from trigger_mapping_system import get_suggested_response
     from services.enhanced_response_optimizer import optimize_message_response
     from services.unsubscribe_handler import handle_unsubscribe_message
+    from services.conversation_memory_service import conversation_memory_service
     
     # Step 1: Check if this is an unsubscribe request
     if analysis and analysis.get('business_category') == 'unsubscribe':
@@ -214,8 +217,39 @@ def get_auto_response(message_content, analysis=None, ticket_id=None):
     except Exception as e:
         logger.error(f"שגיאה בבדיקת הצעת מחיר: {str(e)}")
     
-    # Get comprehensive brand profile for AI response
+    # STEP 1: Update conversation context if thread_id is provided
+    conversation_context = {}
+    if thread_id and message_direction == 'inbound':
+        try:
+            logger.info(f"Updating conversation context for thread {thread_id}")
+            conversation_context = conversation_memory_service.update_conversation_context(
+                thread_id, message_content, analysis or {}, message_direction
+            )
+            logger.info(f"Conversation context updated. Stage: {conversation_context.get('conversation_stage')}")
+        except Exception as e:
+            logger.error(f"Error updating conversation context: {str(e)}")
+    
+    # STEP 2: Get smart context for response generation
+    smart_context = {}
+    if thread_id:
+        try:
+            smart_context = conversation_memory_service.get_smart_context_for_response(
+                thread_id, message_content
+            )
+            logger.info(f"Smart context retrieved. Repeated question: {smart_context.get('is_repeated_question')}")
+        except Exception as e:
+            logger.error(f"Error getting smart context: {str(e)}")
+    
+    # STEP 3: Get comprehensive brand profile for AI response
     brand_context = get_brand_ai_context(analysis)
+    
+    # STEP 4: Enhanced context merging for better AI responses
+    enhanced_context = {
+        **(analysis or {}),
+        'conversation_memory': conversation_context,
+        'smart_context': smart_context,
+        'brand_context': brand_context
+    }
     
     # Check if we should use AI-generated response or template
     use_ai_response = True
@@ -223,23 +257,59 @@ def get_auto_response(message_content, analysis=None, ticket_id=None):
     # If analysis indicates complex conversation or specific intent, use AI
     if analysis:
         response_type = analysis.get('response_type', 'automated')
-        conversation_stage = analysis.get('conversation_stage', 'first_contact')
+        conversation_stage = enhanced_context.get('conversation_memory', {}).get('conversation_stage', 'first_contact')
         
         # Use AI for complex interactions
         if response_type in ['personal_follow_up'] or conversation_stage in ['follow_up', 'ongoing']:
             use_ai_response = True
     
-    # Try AI-generated response first with brand context
+    # Try AI-generated response first with enhanced context
     if use_ai_response:
         try:
             llm_service = LLMService()
+            
+            # Create enhanced context for LLM with conversation memory
+            llm_context = {
+                'conversation_summary': conversation_context.get('conversation_summary', ''),
+                'conversation_stage': conversation_context.get('conversation_stage', 'initial_contact'),
+                'customer_needs': conversation_context.get('customer_needs', []),
+                'pending_actions': conversation_context.get('pending_actions', []),
+                'is_repeated_question': smart_context.get('is_repeated_question', False),
+                'response_guidelines': smart_context.get('response_guidelines', {}),
+                'previous_messages': smart_context.get('recent_messages', [])[:5]  # Last 5 messages
+            }
+            
+            # Add conversation memory to analysis
+            enhanced_analysis = (analysis or {}).copy()
+            enhanced_analysis['conversation_memory'] = llm_context
+            
+            # Generate response with conversation context
             ai_response = llm_service.generate_response(
                 message_content, 
-                analysis, 
+                enhanced_analysis, 
                 ticket_id, 
                 brand_context=brand_context
             )
+            
             if ai_response and len(ai_response.strip()) > 0:
+                # Update response history in conversation context
+                if thread_id:
+                    try:
+                        from models import Thread
+                        thread = Thread.query.get(thread_id)
+                        if thread:
+                            response_history = thread.response_history or []
+                            response_history.append({
+                                'content': ai_response[:100],  # First 100 chars
+                                'sent_at': datetime.now().isoformat(),
+                                'strategy': smart_context.get('suggested_response_strategy', {}).get('type', 'standard')
+                            })
+                            thread.response_history = response_history[-10:]  # Keep last 10 responses
+                            db.session.commit()
+                    except Exception as e:
+                        logger.error(f"Error updating response history: {str(e)}")
+                
+                logger.info(f"AI response generated with conversation context. Length: {len(ai_response)}")
                 return ai_response
         except Exception as e:
             logger.warning(f"AI response failed, falling back to template: {str(e)}")

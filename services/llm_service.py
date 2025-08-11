@@ -324,7 +324,36 @@ class LLMService:
         try:
             # Create detailed context from analysis if available
             context = ""
+            conversation_memory_context = ""
+            
+            # Enhanced context building with conversation memory
             if analysis:
+                # Get conversation memory data
+                conversation_memory = analysis.get('conversation_memory', {})
+                
+                # Build conversation memory context
+                if conversation_memory:
+                    conversation_summary = conversation_memory.get('conversation_summary', '')
+                    conversation_stage = conversation_memory.get('conversation_stage', 'initial_contact')
+                    customer_needs = conversation_memory.get('customer_needs', [])
+                    pending_actions = conversation_memory.get('pending_actions', [])
+                    is_repeated_question = conversation_memory.get('is_repeated_question', False)
+                    
+                    conversation_memory_context = f"""
+                    CONVERSATION MEMORY CONTEXT:
+                    - Previous Conversation Summary: {conversation_summary or 'This is a new conversation'}
+                    - Conversation Stage: {conversation_stage}
+                    - Identified Customer Needs: {', '.join(customer_needs) if customer_needs else 'None identified yet'}
+                    - Pending Actions: {', '.join([a.get('type', 'Unknown') for a in pending_actions]) if pending_actions else 'None'}
+                    - Is Repeated Question: {'YES - Customer is asking again, provide more detailed/different response' if is_repeated_question else 'No'}
+                    
+                    IMPORTANT: Use this conversation context to:
+                    1. Acknowledge previous interactions if relevant
+                    2. Address pending actions the customer is waiting for
+                    3. Provide progressive responses (don't repeat same information)
+                    4. Show understanding of their identified needs
+                    """
+                
                 # Prepare topics and entities as comma-separated lists if they exist
                 topics_list = ", ".join(analysis.get('topics', [])) if isinstance(analysis.get('topics'), list) else ""
                 entities_list = ", ".join(analysis.get('entities', [])) if isinstance(analysis.get('entities'), list) else ""
@@ -428,30 +457,39 @@ class LLMService:
             response_prompt = f"""
             {business_context}
             
+            {conversation_memory_context}
+            
             {context}
             
             User SMS message: "{message}"
             {ticket_info}
             
-            Write a contextual, intelligent response to this SMS message. The response must be:
-            1. CONTEXT-AWARE - Consider the conversation history and previous messages
-            2. PERSONALIZED - Address the specific user's needs and previous interactions
-            3. BUSINESS-FOCUSED - Provide relevant information based on the business category
-            4. CONCISE - SMS has a 160 character limit, so be direct and helpful
-            5. NATURAL - Use conversational tone, not robotic or templated language
-            {'6. In Hebrew since the user messaged in Hebrew' if is_hebrew else '6. In clear, simple English'}
+            Write a contextual, intelligent response to this SMS message using the conversation memory context. The response must be:
+            1. CONVERSATION-AWARE - Use the conversation summary and stage to provide progressive responses
+            2. ACTION-ORIENTED - Address any pending actions the customer is waiting for
+            3. PERSONALIZED - Build on identified customer needs and previous interactions
+            4. BUSINESS-FOCUSED - Provide relevant information based on the business category
+            5. CONCISE - SMS has a 160 character limit, so be direct and helpful
+            6. NATURAL - Use conversational tone, not robotic or templated language
+            {'7. In Hebrew since the user messaged in Hebrew' if is_hebrew else '7. In clear, simple English'}
             
-            IMPORTANT INSTRUCTIONS:
-            - If this is a follow-up message in a conversation, acknowledge the previous interaction
-            - If the user asked a specific question, answer it directly 
-            - If they're inquiring about services, provide relevant details from the business context
-            - If they're showing interest, guide them to the next step (call, visit website, etc.)
-            - If they're unsatisfied, acknowledge their concern and offer a solution
-            - Include contact information only when relevant to their specific inquiry
-            - Never use generic phrases like "תודה על פנייתך" unless truly appropriate
+            CRITICAL CONVERSATION RULES:
+            - If customer is asking again (repeated question), provide MORE DETAILED or DIFFERENT information
+            - If there are pending actions (syllabus, quote, meeting), ADDRESS THEM specifically
+            - If conversation summary shows previous context, BUILD ON IT rather than starting fresh
+            - If customer needs are identified, reference them in your response
+            - Never repeat identical responses - each message should progress the conversation
+            - If they asked for specific information before, either provide it or explain next steps
+            
+            RESPONSE STRATEGIES BY STAGE:
+            - initial_contact: Welcome and understand their needs
+            - inquiry: Provide specific information they're seeking
+            - negotiation: Address concerns and show value
+            - closing: Guide to next concrete steps
+            - follow_up: Check satisfaction and offer additional help
             
             Format phone numbers with dashes (e.g., 054-499-5151) for better readability.
-            Aim for under 160 characters while being helpful and personal.
+            Aim for under 160 characters while being contextually relevant and progressive.
             """
             
             # Call DeepSeek API

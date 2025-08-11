@@ -38,6 +38,16 @@ class Thread(db.Model):
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     
+    # Enhanced conversation memory fields
+    conversation_summary = db.Column(db.Text)  # AI-generated summary of the conversation so far
+    conversation_stage = db.Column(db.String(50))  # initial_contact, inquiry, negotiation, closing, follow_up
+    customer_needs = db.Column(db.JSON)  # Array of identified customer needs/interests
+    pending_actions = db.Column(db.JSON)  # Array of actions customer is waiting for (syllabus, quote, etc.)
+    previous_requests = db.Column(db.JSON)  # Track what customer already asked for to avoid repetition
+    conversation_context = db.Column(db.JSON)  # Rich context data for better responses
+    last_ai_analysis = db.Column(db.JSON)  # Cache the last AI analysis for context
+    response_history = db.Column(db.JSON)  # Track what types of responses were already sent
+    
     # Dynamic property fields - not actually columns in the database
     # These are used for API compatibility but not stored directly in the database
     # Use the @property decorators to provide values from other sources
