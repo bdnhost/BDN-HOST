@@ -65,64 +65,141 @@ class GoogleDorksScraper:
         ]
         
     def create_dork_queries(self, user_query: str, max_queries: int = 5) -> List[GoogleDorkQuery]:
-        """יצירת שאילתות Google Dork מתקדמות לפי בקשת המשתמש"""
+        """יצירת שאילתות Google Dork מתקדמות לפי בקשת המשתמש - עדכון 2025"""
         
-        # מילות מפתח לפי תחומים
-        domain_keywords = {
-            'פיתוח': ['פיתוח', 'תכנות', 'אתרים', 'אפליקציות', 'תוכנה'],
-            'נדלן': ['נדלן', 'דירות', 'משרדים', 'קרקע', 'השקעות'],
-            'שיווק': ['שיווק', 'פרסום', 'דיגיטל', 'מכירות', 'קידום'],
-            'עורכי_דין': ['עורך דין', 'משפט', 'חוק', 'משפטי', 'ייצוג'],
-            'רפואה': ['רופא', 'קליניקה', 'מרפאה', 'טיפול', 'בריאות'],
+        # מאגר מקיף של שאילתות מתקדמות לפי קטגוריות עסקיות
+        advanced_business_queries = {
+            'הדרכות_טכנולוגיה': [
+                "הדרכות מחשבים לעסקים",
+                "קורסי מחשבים לחברות", 
+                "אימון מחשבים עובדים",
+                "מרכז הדרכה מחשבים",
+                "הדרכות אופיס עובדים",
+                "הדרכה טכנולוגית עסקים"
+            ],
+            'בינה_מלאכותית': [
+                "הדרכות AI לעסקים",
+                "קורס בינה מלאכותית חברות",
+                "ChatGPT אימון עובדים",
+                "הטמעת AI בארגון",
+                "בינה מלאכותית למנהלים",
+                "אוטומציה עסקית הדרכה"
+            ],
+            'שיווק_דיגיטלי': [
+                "שיווק דיגיטלי לעסקים",
+                "קורסי פייסבוק לחברות",
+                "גוגל אדס אימון",
+                "שיווק ברשתות חברתיות",
+                "אינסטגרם עסקי הדרכה",
+                "לינקדאין למנהלים"
+            ],
+            'תפקידים_ניהוליים': [
+                "מנהל IT הדרכות",
+                "מנהל מערכות מידע",
+                "מנהל טכנולוגיות חברה",
+                "CTO הדרכות עובדים",
+                "מנהל דיגיטל אימון",
+                "מנהל שיווק קורסים"
+            ],
+            'סקטורים_עסקיים': [
+                "בנקים הדרכות דיגיטליות",
+                "חברות ביטוח טכנולוגיה",
+                "הייטק אימון עובדים",
+                "סטארטאפ הדרכות",
+                "חברות ייעוץ דיגיטציה",
+                "משרדי עורכי דין מחשוב"
+            ],
+            'חיפוש_גיאוגרפי': [
+                "הדרכות מחשב תל אביב",
+                "קורסים דיגיטליים ירושלים",
+                "אימון טכנולוגי חיפה",
+                "הדרכות באר שבע",
+                "קורסי מחשב הרצליה",
+                "אימון פתח תקווה"
+            ]
         }
         
-        # תבניות דורק מתקדמות
-        dork_templates = [
-            # חיפוש קבצי Excel/CSV עם פרטי קשר
-            'filetype:xlsx OR filetype:xls OR filetype:csv "{keywords}" site:.il',
-            'filetype:pdf "{keywords}" "טלפון" OR "פקס" OR "נייד" site:.il',
+        # תבניות Google Dorks מתקדמות - עדכון 2025 עם טכניקות חדשות
+        advanced_dork_templates = [
+            # חיפוש מסמכים עסקיים עם פרטי קשר
+            'filetype:xlsx OR filetype:xls OR filetype:csv "{keywords}" "טלפון" OR "נייד" site:.il',
+            'filetype:pdf "{keywords}" "מנהל" OR "CTO" OR "CEO" "טלפון" site:.il',
+            'filetype:doc OR filetype:docx "{keywords}" "יצירת קשר" site:.il',
             
-            # חיפוש באתרי חברות ישראליות
-            'site:.co.il "{keywords}" "צור קשר" OR "טלפון" OR "אימייל"',
-            'site:.org.il "{keywords}" "פרטי קשר" OR "יצירת קשר"',
+            # חיפוש פרופילים ניהוליים בלינקדאין (PhantomBuster סגנון)
+            'site:linkedin.com/in "{keywords}" "ישראל" OR "Israel"',
+            'site:linkedin.com/company "{keywords}" "employees" site:.il',
             
-            # חיפוש בדפי "צור קשר"
-            'inurl:contact OR inurl:"צור-קשר" "{keywords}" site:.il',
-            'intitle:"צור קשר" OR intitle:"contact" "{keywords}" site:.il',
+            # חיפוש דפי צור קשר מתקדם (Bardeen AI סגנון)
+            'inurl:contact OR inurl:"צור-קשר" OR inurl:"about-us" "{keywords}" site:.il',
+            'intitle:"צור קשר" OR intitle:"contact us" OR intitle:"about" "{keywords}"',
             
-            # חיפוש רשימות לקוחות
-            '"רשימת לקוחות" OR "רשימת חברות" "{keywords}" filetype:xlsx site:.il',
-            '"מאגר נתונים" OR "רשימות עסקים" "{keywords}" site:.il',
+            # חיפוש בפורומים ורשתות מקצועיות (TexAu workflow)
+            'site:facebook.com/groups "{keywords}" "מנהל" OR "עסק"',
+            'site:telegram.me OR site:t.me "{keywords}" "עסקים" OR "חברה"',
+            
+            # חיפוש אירועים ורשתות (Apify Actor-based)
+            '"ועידת טכנולוגיה" OR "כנס דיגיטל" "{keywords}"',
+            '"מיטאפ" OR "meetup" "{keywords}" "תל אביב" OR "ירושלים"',
+            
+            # חיפוש חברות סטארטאפ חדשות
+            '"הקמת חברה" OR "חברה חדשה" OR "סטארטאפ" "{keywords}"',
+            '"גיוס השקעה" OR "סיבוב מימון" "{keywords}" site:.il'
         ]
         
         queries = []
         user_query_lower = user_query.lower()
         
-        # זיהוי תחום מהשאילתה
-        detected_keywords = []
-        for domain, keywords in domain_keywords.items():
-            if any(keyword in user_query_lower for keyword in keywords):
-                detected_keywords.extend(keywords[:2])  # מקסימום 2 מילות מפתח לכל תחום
-                
-        if not detected_keywords:
-            detected_keywords = ['עסק', 'חברה']  # ברירת מחדל
-            
-        # יצירת שאילתות על פי התבניות
-        for i, template in enumerate(dork_templates[:max_queries]):
-            for keyword in detected_keywords[:2]:  # מקסימום 2 מילות מפתח
-                query = template.format(keywords=keyword)
-                queries.append(GoogleDorkQuery(
-                    query=query,
-                    description=f"חיפוש {keyword} עם תבנית מתקדמת #{i+1}",
-                    expected_results="קבצי Excel/PDF עם פרטי קשר"
-                ))
-                
-                if len(queries) >= max_queries:
-                    break
+        # זיהוי חכם של קטגוריית החיפוש (AI-enhanced category detection)
+        detected_category = self._detect_business_category(user_query_lower)
+        selected_queries = advanced_business_queries.get(detected_category, [])
+        
+        # אם לא נמצאה קטגוריה מתאימה, נשתמש בשאילתות כלליות
+        if not selected_queries:
+            selected_queries = ["עסק מחשבים", "חברה טכנולוגיה", "שירותים דיגיטליים"]
+        
+        # יצירת שאילתות Google Dorks מתקדמות
+        for i, template in enumerate(advanced_dork_templates[:max_queries]):
+            for business_query in selected_queries[:2]:  # מקסימום 2 שאילתות עסקיות
+                try:
+                    formatted_query = template.format(keywords=business_query)
+                    queries.append(GoogleDorkQuery(
+                        query=formatted_query,
+                        description=f"חיפוש מתקדם: {business_query} - תבנית #{i+1}",
+                        expected_results=f"חברות ומנהלים בתחום {business_query}"
+                    ))
+                    
+                    if len(queries) >= max_queries:
+                        break
+                except (KeyError, ValueError):
+                    # אם יש שגיאה בפורמט, נשתמש בשאילתה פשוטה
+                    queries.append(GoogleDorkQuery(
+                        query=f'site:.il "{business_query}" "טלפון" OR "אימייל"',
+                        description=f"חיפוש בסיסי: {business_query}",
+                        expected_results="פרטי קשר ישראליים"
+                    ))
+                    
             if len(queries) >= max_queries:
                 break
                 
         return queries[:max_queries]
+    
+    def _detect_business_category(self, query: str) -> str:
+        """זיהוי אוטומטי של קטגוריית עסק מתוך השאילתה"""
+        category_mappings = {
+            'הדרכות_טכנולוגיה': ['הדרכה', 'קורס', 'אימון', 'מחשב', 'אופיס'],
+            'בינה_מלאכותית': ['ai', 'בינה מלאכותית', 'chatgpt', 'אוטומציה', 'machine learning'],
+            'שיווק_דיגיטלי': ['שיווק', 'פרסום', 'דיגיטל', 'פייסבוק', 'גוגל', 'אינסטגרם'],
+            'תפקידים_ניהוליים': ['מנהל', 'cto', 'ceo', 'ניהול', 'הנהלה'],
+            'סקטורים_עסקיים': ['בנק', 'ביטוח', 'הייטק', 'סטארטאפ', 'ייעוץ'],
+            'חיפוש_גיאוגרפי': ['תל אביב', 'ירושלים', 'חיפה', 'באר שבע', 'הרצליה']
+        }
+        
+        for category, keywords in category_mappings.items():
+            if any(keyword in query for keyword in keywords):
+                return category
+                
+        return 'הדרכות_טכנולוגיה'  # ברירת מחדל
     
     def search_google_dork(self, dork_query: str, max_results: int = 20) -> List[str]:
         """חיפוש Google Dork מדומה עם אתרים ישראליים אמיתיים"""
