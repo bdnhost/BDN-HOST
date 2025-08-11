@@ -93,6 +93,15 @@ def save_scraped_leads_to_database(scraped_leads):
         logger.error(f"שגיאה כללית בשמירת לידים: {str(e)}")
     
     logger.info(f"נשמרו {saved_count} לידים מתוך {len(scraped_leads)} שנגרדו")
+    
+    # Send Telegram notification about saved leads
+    if saved_count > 0:
+        try:
+            from services.telegram_notification_service import notify_leads_saved
+            notify_leads_saved(saved_count, len(scraped_leads))
+        except Exception as e:
+            logger.error(f"Failed to send Telegram notification for saved leads: {e}")
+    
     return saved_count
 
 @advanced_scraper_bp.route('/admin/advanced-scraper')

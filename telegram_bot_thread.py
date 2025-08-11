@@ -82,7 +82,10 @@ class TelegramBotThread:
                     {'text': '📈 סטטיסטיקות', 'callback_data': 'stats'}
                 ],
                 [
-                    {'text': '🔧 כלים', 'callback_data': 'tools'},
+                    {'text': '🔔 התראות', 'callback_data': 'notifications'},
+                    {'text': '🔧 כלים', 'callback_data': 'tools'}
+                ],
+                [
                     {'text': '💡 עזרה', 'callback_data': 'help'}
                 ]
             ]
@@ -99,6 +102,13 @@ class TelegramBotThread:
             self.log_activity(f"📨 {username}: {text}")
             self.last_activity = time.time()
             
+            # רישום המשתמש כמנהל במערכת ההתראות
+            try:
+                from services.telegram_notification_service import add_admin_chat_id
+                add_admin_chat_id(chat_id)
+            except Exception as e:
+                self.log_activity(f"⚠️ Failed to register admin: {e}")
+            
             # Handle commands
             if text.startswith('/'):
                 if text in ['/start', '/menu']:
@@ -111,9 +121,11 @@ class TelegramBotThread:
 • צפייה בהודעות אחרונות  
 • סטטיסטיקות ונתונים
 • ניהול לידים
+• *התראות בזמן אמת על כל פעילות במערכת!*
 
 📱 *להתחיל - בחר מהתפריט למטה או שלח פקודה:*
 /status - מצב המערכת
+/notifications - הפעל/כבה התראות
 /help - עזרה
 
 ⏰ {time.strftime('%H:%M:%S')}"""
@@ -127,13 +139,32 @@ class TelegramBotThread:
 • בוט טלגרם: ✅ פעיל  
 • מעבד הודעות: ✅ רץ
 • מפענח לידים: ✅ פעיל
+• מערכת התראות: ✅ פעילה
 
 📊 *פעילות:*
 • זמן עדכון: {time.strftime('%H:%M:%S')}
 • בוט פעיל זה: {uptime_minutes} דקות
+• החשבון שלך מוגדר לקבלת התראות
 
 🔄 *הכל תקין!*"""
                     self.send_message(chat_id, status_msg, self.get_main_menu())
+                
+                elif text == '/notifications':
+                    notif_msg = f"""🔔 *מערכת התראות פעילה!*
+
+אתה כעת מוגדר לקבל התראות על:
+• הודעות SMS נכנסות ויוצאות
+• לידים חדשים שנמצאים
+• בקשות הצעת מחיר
+• קמפיינים חדשים
+• שגיאות מערכת
+• כניסות למערכת
+• פעילות webhook
+
+🤖 *ההתראות מגיעות אוטומטית!*
+
+⏰ {time.strftime('%H:%M:%S')}"""
+                    self.send_message(chat_id, notif_msg, self.get_main_menu())
                 
                 elif text == '/help':
                     help_msg = f"""🆘 *עזרה ותמיכה*
@@ -142,12 +173,14 @@ class TelegramBotThread:
 /start - התחל מחדש
 /menu - תפריט ראשי
 /status - בדוק מצב המערכת
+/notifications - מידע על התראות
 /help - עזרה זו
 
 💡 *טיפים:*
 • השתמש בכפתורים במובייל
 • שלח פקודות טקסט במחשב  
 • הבוט עובד 24/7
+• מקבל התראות על כל פעילות במערכת!
 
 ⏰ {time.strftime('%H:%M:%S')}"""
                     self.send_message(chat_id, help_msg, self.get_main_menu())
@@ -157,7 +190,7 @@ class TelegramBotThread:
             
             else:
                 # Regular message
-                response = f"🤖 קיבלתי: \"{text}\"\n\n💡 *להמשיך:*\n/status - מצב המערכת\n/help - עזרה"
+                response = f"🤖 קיבלתי: \"{text}\"\n\n💡 *להמשיך:*\n/status - מצב המערכת\n/notifications - התראות\n/help - עזרה"
                 self.send_message(chat_id, response, self.get_main_menu())
                 
         except Exception as e:
@@ -182,6 +215,7 @@ class TelegramBotThread:
 ✅ בוט טלגרם: פעיל
 ✅ מעבד הודעות: רץ
 ✅ מפענח לידים: פעיל
+✅ מערכת התראות: פעילה
 
 ⏰ עדכון אחרון: {time.strftime('%H:%M:%S')}"""
                 back_menu = {
@@ -190,6 +224,30 @@ class TelegramBotThread:
                     ]
                 }
                 self.send_message(chat_id, status_msg, back_menu)
+            
+            elif data == 'notifications':
+                notif_msg = f"""🔔 *מערכת התראות*
+
+החשבון שלך מוגדר לקבל התראות בזמן אמת על:
+
+📨 הודעות SMS נכנסות ויוצאות
+👥 לידים חדשים שנמצאים
+💰 בקשות הצעת מחיר
+🚀 קמפיינים שמתחילים
+❌ שגיאות מערכת
+🔐 כניסות למערכת
+🎯 פעילות webhook
+🕸️ תוצאות גירוד
+
+*ההתראות מגיעות אוטומטית!*
+
+⏰ {time.strftime('%H:%M:%S')}"""
+                back_menu = {
+                    'inline_keyboard': [
+                        [{'text': '🏠 תפריט ראשי', 'callback_data': 'main_menu'}]
+                    ]
+                }
+                self.send_message(chat_id, notif_msg, back_menu)
             
             elif data == 'main_menu':
                 self.send_message(chat_id, "🏠 *תפריט ראשי*", self.get_main_menu())

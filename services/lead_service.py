@@ -57,6 +57,13 @@ def process_incoming_message(message, phone_number=None):
         # Create a new lead
         logger.info(f"Creating new lead for {phone_number.number}")
         lead = create_lead_from_message(message, phone_number)
+        
+        # Send Telegram notification about new lead
+        try:
+            from services.telegram_notification_service import notify_new_lead
+            notify_new_lead(phone_number.number, lead)
+        except Exception as e:
+            logger.error(f"Failed to send Telegram notification for new lead: {e}")
     
     return lead
 

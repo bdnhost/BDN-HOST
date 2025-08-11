@@ -100,12 +100,26 @@ def register_routes(app):
                 user.last_login = israel_now()
                 db.session.commit()
                 
+                # Send Telegram notification about successful login
+                try:
+                    from services.telegram_notification_service import notify_login
+                    notify_login(user.username, success=True)
+                except Exception as e:
+                    logger.error(f"Failed to send Telegram notification for login: {e}")
+                
                 # Redirect to the requested page or dashboard
                 next_page = request.args.get('next')
                 if not next_page or not next_page.startswith('/'):
                     next_page = url_for('index')
                 return redirect(next_page)
             else:
+                # Send Telegram notification about failed login attempt
+                try:
+                    from services.telegram_notification_service import notify_login
+                    notify_login(form.username.data, success=False)
+                except Exception as e:
+                    logger.error(f"Failed to send Telegram notification for failed login: {e}")
+                    
                 flash('שם משתמש או סיסמה לא נכונים', 'danger')
         
         return render_template('login.html', form=form)
@@ -756,6 +770,14 @@ def register_routes(app):
                 # Create or update lead right after message is saved
                 lead = process_lead(message, phone)
                 logger.info(f"Created/updated lead for {phone.number}: Lead #{lead.id} - {lead.status}")
+                
+                # Send Telegram notification about incoming message
+                try:
+                    from services.telegram_notification_service import notify_sms_received
+                    notify_sms_received(sender_number, message_content)
+                except Exception as e:
+                    logger.error(f"Failed to send Telegram notification for incoming SMS: {e}")
+                    
             except Exception as lead_err:
                 logger.error(f"Error creating lead from message: {str(lead_err)}", exc_info=True)
             

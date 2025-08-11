@@ -219,6 +219,13 @@ def send_sms(phone_number, message, sender=None):
                     except Exception as e:
                         logger.error(f"Failed to save outgoing SMS to database: {str(e)}")
                     
+                    # Send Telegram notification about successful SMS
+                    try:
+                        from services.telegram_notification_service import notify_sms_sent
+                        notify_sms_sent(original_number, message, success=True)
+                    except Exception as e:
+                        logger.error(f"Failed to send Telegram notification for SMS sent: {e}")
+                    
                     return {
                         'success': True,
                         'id': message_id,
@@ -243,6 +250,13 @@ def send_sms(phone_number, message, sender=None):
                         
                         # Log that this number is not supported by SMS4FREE
                         logger.warning(f"מספר {original_number} לא נתמך על ידי SMS4FREE - שמירה לטיפול ידני")
+                    
+                    # Send Telegram notification about failed SMS
+                    try:
+                        from services.telegram_notification_service import notify_sms_sent
+                        notify_sms_sent(original_number, message, success=False)
+                    except Exception as e:
+                        logger.error(f"Failed to send Telegram notification for SMS failure: {e}")
                     
                     return {
                         'success': False,
@@ -280,6 +294,13 @@ def send_sms(phone_number, message, sender=None):
                             logger.info(f"Outgoing SMS saved to database with ID: {db_message_id}")
                     except Exception as e:
                         logger.error(f"Failed to save outgoing SMS to database: {str(e)}")
+                    
+                    # Send Telegram notification about successful SMS
+                    try:
+                        from services.telegram_notification_service import notify_sms_sent
+                        notify_sms_sent(original_number, message, success=True)
+                    except Exception as e:
+                        logger.error(f"Failed to send Telegram notification for SMS sent: {e}")
                     
                     return {
                         'success': True,
