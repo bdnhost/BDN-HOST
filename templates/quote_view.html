@@ -450,7 +450,7 @@
                             {% endif %}
                             <tr class="table-active">
                                 <td colspan="4"><strong>סה"כ להצעה:</strong></td>
-                                <td><strong>{{ "{:,.0f}".format(quote.total or 0) }} ₪</strong></td>
+                                <td><strong>{{ "{:,.0f}".format(quote.total_amount or 0) }} ₪</strong></td>
                             </tr>
                         </tfoot>
                     </table>
@@ -478,7 +478,7 @@
                 </div>
                 <hr>
                 {% endif %}
-                <div class="total-amount">{{ "{:,.0f}".format(quote.total or 0) }} ILS</div>
+                <div class="total-amount">{{ "{:,.0f}".format(quote.total_amount or 0) }} ILS</div>
                 <p class="text-muted mb-0 date-section">
                     <i class="fas fa-calendar-alt"></i> 
                     תוקף עד: {{ quote.valid_until.strftime('%d/%m/%Y') if quote.valid_until else 'לא מוגבל' }}
