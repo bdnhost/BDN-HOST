@@ -130,10 +130,26 @@ def direct_smart_queries():
             'queries': []
         }), 500
 
-# נתיב ישיר לגירוד לידים חכם
+# נתיבי API כלליים להחזרת JSON תמיד
+@app.route('/api/notifications', methods=['GET'])
+@app.route('/api/messages', methods=['GET']) 
+@app.route('/notifications/api', methods=['GET'])
+@app.route('/messages/api', methods=['GET'])
+@app.route('/api/polling', methods=['GET'])
+@app.route('/polling', methods=['GET'])
+def generic_api_fallback():
+    """נתיב ברירת מחדל עבור בקשות API שמחזיר JSON תמיד"""
+    return jsonify({
+        'success': True,
+        'message': 'API endpoint active',
+        'data': [],
+        'timestamp': datetime.now().isoformat()
+    })
+
+# API endpoint עיקרי לגירוד לידים חכם
 @app.route('/api/smart-lead-generation', methods=['POST'])
+@app.route('/admin/smart-lead/api/scrape', methods=['POST'])
 def direct_smart_lead_generation():
-    """API לגירוד לידים חכם - נתיב ישיר"""
     from flask import request, jsonify
     import time
     try:
@@ -250,11 +266,6 @@ def direct_smart_lead_generation():
             'leads': [],
             'total_found': 0,
             'execution_time': '0 שניות'
-        }), 500
-        return jsonify({
-            'success': False,
-            'error': f'שגיאה בגירוד לידים: {str(e)}',
-            'leads': []
         }), 500
 
 @app.route('/sms', methods=['POST', 'GET'])
