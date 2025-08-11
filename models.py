@@ -660,8 +660,20 @@ class Brand(db.Model):
             # Check if brand with this code already exists before saving
             existing_brand = Brand.query.filter_by(code=brand.code).first()
             if existing_brand:
-                logging.warning(f"Brand with code '{brand.code}' already exists. Cannot create duplicate.")
-                return None
+                # אם יש מותג קיים, נוסיף מספר רנדומלי לקוד
+                import random
+                original_code = brand.code
+                attempts = 0
+                while existing_brand and attempts < 10:
+                    attempts += 1
+                    brand.code = f"{original_code}_{random.randint(1000, 9999)}"
+                    existing_brand = Brand.query.filter_by(code=brand.code).first()
+                
+                if existing_brand:
+                    logging.error(f"Could not find unique code for brand after {attempts} attempts")
+                    return None
+                    
+                logging.info(f"Changed brand code from '{original_code}' to '{brand.code}' to avoid duplicate")
             
             # Save the brand to database
             try:
