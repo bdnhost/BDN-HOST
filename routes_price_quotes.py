@@ -307,11 +307,18 @@ def register_price_quote_routes(app):
 יש שאלות? אנחנו כאן בשבילך! 😊"""
 
             # שליחת SMS
+            sms_sent_successfully = False
             if quote.phone_number:
                 try:
-                    send_sms(quote.phone_number.number, confirmation_message)
+                    result = send_sms(quote.phone_number.number, confirmation_message)
+                    if result and result.get('success'):
+                        sms_sent_successfully = True
+                        logger.info(f"הודעת אישור נשלחה בהצלחה ל-{quote.phone_number.number}")
+                    else:
+                        error_msg = result.get('error', 'שגיאה לא ידועה') if result else 'לא התקבלה תשובה'
+                        logger.error(f"שגיאה בשליחת הודעת אישור: {error_msg}")
                 except Exception as e:
-                    logger.error(f"Error sending acceptance SMS: {str(e)}")
+                    logger.error(f"Exception בשליחת הודעת אישור: {str(e)}")
             
             logger.info(f"הצעת מחיר {quote_id} אושרה על ידי הלקוח")
             
@@ -448,10 +455,15 @@ def register_price_quote_routes(app):
 יש לך הצעות לשיפור? אנחנו כאן בשבילך! 😊"""
                 
                 if quote.phone_number:
-                    send_sms(quote.phone_number.number, message)
+                    result = send_sms(quote.phone_number.number, message)
+                    if result and result.get('success'):
+                        logger.info(f"הודעת דחייה נשלחה בהצלחה ל-{quote.phone_number.number}")
+                    else:
+                        error_msg = result.get('error', 'שגיאה לא ידועה') if result else 'לא התקבלה תשובה'
+                        logger.error(f"שגיאה בשליחת הודעת דחייה: {error_msg}")
                     
             except Exception as e:
-                logger.error(f"Error sending rejection SMS: {str(e)}")
+                logger.error(f"Exception בשליחת הודעת דחייה: {str(e)}")
             
             logger.info(f"הצעת מחיר {quote_id} נדחתה על ידי הלקוח")
             

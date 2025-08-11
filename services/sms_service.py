@@ -241,19 +241,8 @@ def send_sms(phone_number, message, sender=None):
                     if error_code == -3:
                         logger.warning(f"SMS4FREE doesn't support number {original_number}, trying fallback methods")
                         
-                        # Try using a manual notification system as fallback
-                        try:
-                            fallback_result = send_sms_via_manual_notification(original_number, message)
-                            if fallback_result.get('success'):
-                                log_sms_event('fallback_success', {
-                                    'provider': 'manual_notification',
-                                    'recipient': phone_number,
-                                    'message_id': fallback_result.get('id')
-                                }, f"Successfully saved message for {original_number} via manual notification")
-                                
-                                return fallback_result
-                        except Exception as e:
-                            logger.error(f"Manual notification fallback failed: {str(e)}")
+                        # Log that this number is not supported by SMS4FREE
+                        logger.warning(f"מספר {original_number} לא נתמך על ידי SMS4FREE - שמירה לטיפול ידני")
                     
                     return {
                         'success': False,
