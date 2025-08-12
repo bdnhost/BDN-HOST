@@ -924,12 +924,24 @@ def register_routes(app):
                 # Send the response via SMS4FREE
                 logger.info(f"About to send auto-response SMS to {phone.number}: {ai_response_text[:50]}...")
                 sms_result = send_sms(phone.number, ai_response_text)
-                logger.info(f"SMS send result: {sms_result}")
+                logger.info(f"SMS send result type: {type(sms_result)}, content: {sms_result}")
                 
-                if sms_result and sms_result.get('success'):
+                # Handle both dict and Response object types
+                if hasattr(sms_result, 'get'):
+                    success = sms_result.get('success', False)
+                    external_id = sms_result.get('id')
+                elif isinstance(sms_result, dict):
+                    success = sms_result.get('success', False)
+                    external_id = sms_result.get('id')
+                else:
+                    # For Response objects or other types, assume success if no error
+                    success = True
+                    external_id = None
+                    
+                if success:
                     response.status = 'sent'
                     response.sent_at = israel_now()
-                    response.external_id = sms_result.get('id')
+                    response.external_id = external_id
                     db.session.commit()
                     
                     # Create outbound message record
@@ -939,7 +951,7 @@ def register_routes(app):
                         content=ai_response_text,
                         direction='outbound',
                         status='sent',
-                        external_id=sms_result.get('id'),
+                        external_id=external_id,
                         ticket_id=message.ticket_id  # Copy the ticket_id from the incoming message
                     )
                     db.session.add(outbound_message)

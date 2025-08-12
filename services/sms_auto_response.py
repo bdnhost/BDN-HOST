@@ -284,13 +284,61 @@ def get_auto_response(message_content, analysis=None, ticket_id=None, thread_id=
             enhanced_analysis = (analysis or {}).copy()
             enhanced_analysis['conversation_memory'] = llm_context
             
-            # Generate response with conversation context
-            ai_response = llm_service.generate_response(
-                message_content, 
-                enhanced_analysis, 
-                ticket_id, 
-                brand_context=brand_context
-            )
+            # Generate response with conversation context using Claude 3.5 Sonnet
+            logger.info("Generating AI response using Claude 3.5 Sonnet via OpenRouter")
+            try:
+                from services.ai_provider_manager import get_ai_response, TaskType
+                
+                # Create system prompt for Claude
+                system_prompt = f"""אתה עוזר AI מקצועי שמגיב להודעות SMS של לקוחות בעברית. 
+השב בצורה ידידותית ומקצועית. השתמש בהקשר השיחה הקודמת לתגובה מתקדמת ומותאמת אישית.
+
+עסק: {brand_context.get('name', 'כללי')}
+קטגוריה: {enhanced_analysis.get('business_category', 'כללי')}
+
+כללים:
+1. תמיד השב בעברית
+2. השב בפחות מ-160 תווים
+3. השתמש בהקשר השיחה הקודמת
+4. ספק מידע רלוונטי למקום לענות באופן כללי"""
+
+                # Create enhanced prompt
+                response_prompt = f"""הודעת הלקוח: {message_content}
+
+הקשר השיחה:
+- שלב השיחה: {llm_context.get('conversation_stage', 'ראשי')}
+- סיכום קודם: {llm_context.get('conversation_summary', 'אין')}
+- צרכים מזוהים: {', '.join(llm_context.get('customer_needs', []))}
+- פעולות ממתינות: {', '.join(llm_context.get('pending_actions', []))}
+
+ניתוח ההודעה: {enhanced_analysis}
+
+צור תגובה מקצועית, אישית ומותאמת להקשר."""
+
+                # Use the new AI Provider Manager for Claude 3.5 Sonnet
+                ai_response_data = get_ai_response(
+                    prompt=response_prompt,
+                    task_type=TaskType.RESPONSE_GENERATION,
+                    system_prompt=system_prompt,
+                    preferences={
+                        "quality": True,
+                        "hebrew_support": True,
+                        "provider": "openrouter",
+                        "model": "anthropic/claude-3.5-sonnet"
+                    }
+                )
+                
+                if ai_response_data and 'content' in ai_response_data:
+                    ai_response = ai_response_data.get('content', '')
+                    logger.info(f"Claude 3.5 Sonnet response generated successfully: {len(ai_response)} chars")
+                else:
+                    logger.warning(f"Claude response unexpected format: {ai_response_data}")
+                    raise Exception("Claude API failed")
+                    
+            except Exception as e:
+                logger.error(f"Error with Claude 3.5 Sonnet: {e}")
+                # Fallback to simple Hebrew response instead of the failing DeepSeek system
+                ai_response = f"שלום! תודה על פנייתך. אני אחזור אליך בהקדם. קוד: {ticket_id}" if ticket_id else "שלום! תודה על פנייתך. אני אחזור אליך בהקדם."
             
             if ai_response and len(ai_response.strip()) > 0:
                 # Update response history in conversation context
