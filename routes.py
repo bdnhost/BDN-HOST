@@ -922,7 +922,9 @@ def register_routes(app):
                 db.session.commit()
                 
                 # Send the response via SMS4FREE
+                logger.info(f"About to send auto-response SMS to {phone.number}: {ai_response_text[:50]}...")
                 sms_result = send_sms(phone.number, ai_response_text)
+                logger.info(f"SMS send result: {sms_result}")
                 
                 if sms_result and sms_result.get('success'):
                     response.status = 'sent'
@@ -955,6 +957,12 @@ def register_routes(app):
                     
                     # Update analytics for sent message
                     update_analytics(message_sent=True, ai_response=True)
+                    logger.info(f"Successfully sent auto-response SMS #{outbound_message.id} to {phone.number}")
+                else:
+                    logger.error(f"Failed to send auto-response SMS to {phone.number}. SMS result: {sms_result}")
+                    # Update response status to failed
+                    response.status = 'failed'
+                    db.session.commit()
             
             return jsonify({'status': 'success', 'message_id': message.id}), 200
         

@@ -48,9 +48,19 @@ def call_deepseek_api(prompt):
             "Content-Type": "application/json"
         }
         
-        # Make the API call
-        response = requests.post(api_url, headers=headers, json=payload, timeout=30)
-        response.raise_for_status()
+        # Make the API call with better error handling
+        try:
+            response = requests.post(api_url, headers=headers, json=payload, timeout=30)
+            response.raise_for_status()
+        except requests.exceptions.Timeout:
+            logger.error("DeepSeek API timeout - returning None")
+            return None
+        except requests.exceptions.ConnectionError:
+            logger.error("DeepSeek API connection error - returning None")
+            return None
+        except requests.exceptions.RequestException as e:
+            logger.error(f"DeepSeek API request error: {e} - returning None")
+            return None
         
         # Parse the response
         data = response.json()
