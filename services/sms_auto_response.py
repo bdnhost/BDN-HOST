@@ -284,6 +284,13 @@ def get_auto_response(message_content, analysis=None, ticket_id=None, thread_id=
             enhanced_analysis = (analysis or {}).copy()
             enhanced_analysis['conversation_memory'] = llm_context
             
+            # Get relevant products for this message
+            from services.product_integration_service import get_products_for_message, get_product_summary_for_sms
+            relevant_products = get_products_for_message(message_content, enhanced_analysis.get('business_category'))
+            products_summary = get_product_summary_for_sms(message_content, enhanced_analysis.get('business_category'))
+            
+            logger.info(f"Found {len(relevant_products)} relevant products for message")
+            
             # Generate response with conversation context using Claude 3.5 Sonnet
             logger.info("Generating AI response using Claude 3.5 Sonnet via OpenRouter")
             try:
@@ -292,9 +299,11 @@ def get_auto_response(message_content, analysis=None, ticket_id=None, thread_id=
                 # Create enhanced system prompt optimized for Claude 3.5 Sonnet
                 system_prompt = f"""אתה עוזר AI מקצועי ומתמחה בשירות לקוחות דרך SMS עבור {brand_context.get('name', 'BDNHOST')}.
 
-🎯 הקשר עסקי:
+🎯 הקשר עסקי מתקדם:
 - חברה: {brand_context.get('name', 'BDNHOST')}
 - תחום: {enhanced_analysis.get('business_category', 'פיתוח אתרים ושיווק דיגיטלי')}
+- מוצרים רלוונטיים: {products_summary}
+- מספר מוצרים זמינים: {len(relevant_products)}
 - סגנון: מקצועי אך חם וידידותי
 
 🧠 כישורי תקשורת מתקדמים:
@@ -330,13 +339,19 @@ def get_auto_response(message_content, analysis=None, ticket_id=None, thread_id=
 📊 אסטרטגיית תגובה:
 {_get_response_strategy(enhanced_analysis, llm_context)}
 
+💼 מוצרים רלוונטיים זמינים:
+{chr(10).join([f"• {p['name']} - ₪{p['price']}" for p in relevant_products[:3]])}
+
 🎯 המשימה שלך:
 צור תגובה SMS (מקס 160 תווים) שהיא:
-1. רלוונטית לבקשה הספציפית
+1. רלוונטית לבקשה הספציפית ומבוססת על המוצרים הזמינים
 2. מתקדמת על בסיס ההיסטוריה
-3. מכילה צעד פעולה ברור
-4. מעוררת אמון ומקצועיות
-5. נכתבת בעברית טבעית וזורמת
+3. מכילה מידע ספציפי על המוצרים/שירותים שלנו
+4. מכילה צעד פעולה ברור (טלפון/אתר)
+5. מעוררת אמון ומקצועיות
+6. נכתבת בעברית טבעית וזורמת
+
+חשוב: השתמש במידע האמיתי על המוצרים שלנו, לא בתגובות כלליות!
 
 התחל לכתוב את התגובה כעת:"""
 

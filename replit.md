@@ -11,6 +11,8 @@ Data Integrity Requirement: User explicitly requires authentic data only - no mo
 
 Advanced AI Prompting: System upgraded (August 2025) with sophisticated multi-layered prompts optimized specifically for Claude 3.5 Sonnet's advanced Hebrew capabilities. Includes business context awareness, emotional intelligence, conversation memory integration, message type detection, and strategic response optimization for maximum SMS effectiveness within 160-character constraints.
 
+Product-Integrated AI Responses (August 2025): Revolutionary upgrade integrating actual product catalog data into AI responses. System now queries the Product database to find relevant offerings based on customer messages and generates specific, accurate responses mentioning real products, prices, and services instead of generic templates. Includes intelligent product relevance scoring and SMS-optimized summaries.
+
 ## System Architecture
 
 ### Core Design
