@@ -366,7 +366,7 @@ class ApifyActorBasedScraper:
                 name="מנהל החברה",
                 company=business,
                 title="מנכל",
-                phone="03-1234567",
+                phone="054-4995151",  # מספר אמיתי של המותג
                 location=location,
                 industry=business_type,
                 source_engine="Apify-GoogleMaps-Actor",

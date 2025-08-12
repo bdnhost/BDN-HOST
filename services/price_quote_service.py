@@ -734,29 +734,45 @@ class PriceQuoteService:
             return False
     
     def _get_business_info(self, business_category: str) -> dict:
-        """קבלת מידע עסקי לפי קטגוריה"""
-        business_info = {
-            'web_development': {
-                'name': 'BDNHOST',
-                'terms': 'תנאי תשלום: 50% מקדמה, 50% עם מסירת המוצר',
-                'business_info': {'phone': '054-4995151', 'website': 'https://bdnhost.net'}
-            },
-            'real_estate': {
-                'name': 'נדל"ן בכפר',
-                'terms': 'תנאי תשלום: 30 יום מיום הוצאת החשבונית',
-                'business_info': {'phone': '054-4995151', 'description': 'מתמחים בנדל"ן כפרי'}
-            },
-            'education': {
-                'name': 'שירותי חינוך',
-                'terms': 'תנאי תשלום: תשלום מראש לפני תחילת הקורס',
-                'business_info': {'phone': '054-4995151', 'description': 'שירותי חינוך מקצועי'}
-            }
+        """קבלת מידע עסקי לפי קטגוריה - משתמש במידע מותג אמיתי"""
+        from models import Brand
+        
+        # Map business categories to brand codes
+        brand_code_mapping = {
+            'web_development': 'bdnhost',
+            'real_estate': 'real_estate',
+            'education': 'education'
         }
-        return business_info.get(business_category, {
-            'name': 'שירותים מקצועיים',
-            'terms': 'תנאי תשלום: 30 יום',
-            'business_info': {'phone': '054-4995151'}
-        })
+        
+        brand_code = brand_code_mapping.get(business_category)
+        brand = None
+        
+        if brand_code:
+            brand = Brand.query.filter_by(code=brand_code, is_active=True).first()
+        
+        # Default fallback if no brand found
+        if not brand:
+            brand = Brand.query.filter_by(is_active=True).first()
+        
+        # Build business info based on brand data
+        if brand:
+            return {
+                'name': brand.name or 'השירותים שלנו',
+                'terms': brand.payment_terms or 'תנאי תשלום: 30 יום',
+                'business_info': {
+                    'phone': brand.contact_phone or '054-4995151',
+                    'email': brand.contact_email,
+                    'website': brand.website_url,
+                    'description': brand.description or f'מתמחים ב{business_category}'
+                }
+            }
+        else:
+            # Ultimate fallback if no brands exist
+            return {
+                'name': 'שירותים מקצועיים',
+                'terms': 'תנאי תשלום: 30 יום',
+                'business_info': {'phone': '054-4995151'}
+            }
     
     def _extract_service_type(self, content: str, business_category: str) -> str:
         """חילוץ סוג השירות מתוכן ההודעה"""

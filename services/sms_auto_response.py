@@ -51,7 +51,9 @@ def get_brand_ai_context(analysis=None):
         'guidelines': brand.content_guidelines or {},
         'social_strategy': brand.social_media_strategy or {},
         'templates': brand.content_templates or [],
-        'website': brand.website_url  # Add website URL to context
+        'website_url': brand.website_url,  # Website URL for contact
+        'contact_phone': brand.contact_phone,  # Brand phone number
+        'contact_email': brand.contact_email  # Brand email
     }
     
     return context
@@ -302,6 +304,8 @@ def get_auto_response(message_content, analysis=None, ticket_id=None, thread_id=
 🎯 הקשר עסקי מתקדם:
 - חברה: {brand_context.get('name', 'BDNHOST')}
 - תחום: {enhanced_analysis.get('business_category', 'פיתוח אתרים ושיווק דיגיטלי')}
+- טלפון: {brand_context.get('contact_phone', '054-4995151')}
+- אתר: {brand_context.get('website_url', '')}
 - מוצרים רלוונטיים: {products_summary}
 - מספר מוצרים זמינים: {len(relevant_products)}
 - סגנון: מקצועי אך חם וידידותי
