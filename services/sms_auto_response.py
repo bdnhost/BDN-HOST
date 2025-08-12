@@ -418,13 +418,13 @@ def get_auto_response(message_content, analysis=None, ticket_id=None, thread_id=
     
     # Select response template based on business category
     if business_category == 'real_estate':
-        response_text = "תודה על פנייתך בנושא נדל\"ן. אנו נחזור אליך בהקדם. לפרטים: 054-499-5151 או באתר nadlan-bakfar.top"
+        response_text = "תודה על פנייתך בנושא נדל\"ן. אנו נחזור אליך בהקדם. לפרטים: 0544995151 או באתר https://nadlan-bakfar.top"
     elif business_category == 'web_development':
-        response_text = "תודה על פנייתך בנושא פיתוח אתרים. נחזור אליך בהקדם. לפרטים: 054-499-5151 או באתר bdnhost.net"
+        response_text = "תודה על פנייתך בנושא פיתוח אתרים. נחזור אליך בהקדם. לפרטים: 0544995151 או באתר https://bdnhost.net"
     elif business_category == 'education':
-        response_text = "תודה על פנייתך בנושא הדרכות. נחזור אליך בהקדם. לפרטים: 054-499-5151 או באתר yaaqovbaydani.top"
+        response_text = "תודה על פנייתך בנושא הדרכות. נחזור אליך בהקדם. לפרטים: 0544995151 או באתר https://bdnhost.net/tech-training-html/"
     else:
-        response_text = "תודה על פנייתך. אנו נחזור אליך בהקדם האפשרי. לפרטים: 054-499-5151"
+        response_text = "תודה על פנייתך. אנו נחזור אליך בהקדם האפשרי. לפרטים: 0544995151"
     
     # Add ticket ID if available
     if ticket_id:

@@ -146,13 +146,13 @@ def create_followup_response(ticket_info):
     else:  # open or in_progress
         # Customize by business category
         if business_category == 'real_estate':
-            return f"שלום, פנייתך מספר {ticket_id} בנושא נדל\"ן נמצאת עדיין בטיפול. מומחה הנדל\"ן שלנו ייצור איתך קשר בהקדם. לשאלות נוספות: 054-4995151 או באתר nadlan-bakfar.top"
+            return f"שלום, פנייתך מספר {ticket_id} בנושא נדל\"ן נמצאת עדיין בטיפול. מומחה הנדל\"ן שלנו ייצור איתך קשר בהקדם. לשאלות נוספות: 0544995151 או באתר https://nadlan-bakfar.top"
         elif business_category == 'web_development':
-            return f"שלום, פנייתך מספר {ticket_id} בנושא פיתוח אתרים רשומה במערכת וממתינה לטיפול. מפתח האתרים שלנו ייצור איתך קשר. לפרטים נוספים: 054-4995151 או באתר bdnhost.net"
+            return f"שלום, פנייתך מספר {ticket_id} בנושא פיתוח אתרים רשומה במערכת וממתינה לטיפול. מפתח האתרים שלנו ייצור איתך קשר. לפרטים נוספים: 0544995151 או באתר https://bdnhost.net"
         elif business_category == 'education':
             if message_count > 5:  # הודעה מותאמת לשיחות ארוכות
-                return f"שלום, אני רואה שהשיחה {ticket_id} בנושא הדרכות היא ארוכה. האם תרצה שנתקשר במקום? המומחה שלנו זמין עבורך. לפרטים: 054-4995151 או באתר yaaqovbaydani.top"
+                return f"שלום, אני רואה שהשיחה {ticket_id} בנושא הדרכות היא ארוכה. האם תרצה שנתקשר במקום? המומחה שלנו זמין עבורך. לפרטים: 0544995151 או באתר https://bdnhost.net/tech-training-html/"
             else:
-                return f"שלום, פנייתך מספר {ticket_id} בנושא הדרכות נמצאת בטיפול. המדריך שלנו ייצור איתך קשר בהקדם. לפרטים: 054-4995151 או באתר yaaqovbaydani.top"
+                return f"שלום, פנייתך מספר {ticket_id} בנושא הדרכות נמצאת בטיפול. המדריך שלנו ייצור איתך קשר בהקדם. לפרטים: 0544995151 או באתר https://bdnhost.net/tech-training-html/"
         else:
-            return f"שלום, פנייתך מספר {ticket_id} עדיין בטיפול במערכת שלנו. אנו נחזור אליך בהקדם האפשרי. לפרטים: 054-4995151"
+            return f"שלום, פנייתך מספר {ticket_id} עדיין בטיפול במערכת שלנו. אנו נחזור אליך בהקדם האפשרי. לפרטים: 0544995151"
