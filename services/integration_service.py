@@ -281,8 +281,9 @@ def receive_external_message(phone_number, message_content, source=None, metadat
             except Exception as auto_response_error:
                 logger.error(f"Error processing auto-response: {str(auto_response_error)}", exc_info=True)
             
-            # Send notification for incoming message
+            # Send notifications for incoming message
             try:
+                # Send web notification
                 from services.notification_service import notify_new_message
                 notification_data = {
                     'id': message.id,
@@ -292,9 +293,15 @@ def receive_external_message(phone_number, message_content, source=None, metadat
                     'type': 'new_message'
                 }
                 notify_new_message(notification_data)
-                logger.info(f"Sent notification for incoming message #{message.id}")
+                logger.info(f"Sent web notification for incoming message #{message.id}")
+                
+                # Send Telegram notification  
+                from services.telegram_notification_service import notify_sms_received
+                notify_sms_received(phone_obj.number, message_content)
+                logger.info(f"Sent Telegram notification for incoming SMS from {phone_obj.number}")
+                
             except Exception as e:
-                logger.error(f"Error sending notification for incoming message: {str(e)}")
+                logger.error(f"Error sending notifications for incoming message: {str(e)}")
                 # Don't fail the whole request just because notifications failed
             
             # Return success with the real message ID

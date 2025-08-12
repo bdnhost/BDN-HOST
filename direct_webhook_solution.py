@@ -130,13 +130,14 @@ def register_direct_webhook(app):
                 }
             )
             
-            # Send notification
+            # Send Telegram notification for incoming SMS
             try:
-                from services.notification_service import notify_system_event
-                notify_system_event(f"התקבלה הודעה חדשה מ{phone_number}")
+                from services.telegram_notification_service import notify_sms_received
+                notify_sms_received(phone_number, message_content)
+                logger.info(f"Sent Telegram notification for incoming SMS from {phone_number}")
             except Exception as notify_error:
                 # Just log the error but continue - notifications are not critical
-                logger.warning(f"Failed to send notification for new message: {str(notify_error)}")
+                logger.warning(f"Failed to send Telegram notification for incoming SMS: {str(notify_error)}")
             
             # Return result
             logger.info(f"SMS4FREE WEBHOOK: Successfully processed message from {phone_number}")
