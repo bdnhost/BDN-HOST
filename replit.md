@@ -9,6 +9,8 @@ Design preference: Modern Glass Morphism design system-wide. User requested full
 Documentation preference: Comprehensive and detailed documentation with full module descriptions, capabilities, and Hebrew interface elements as requested January 2025. Complete system mapping performed January 2025 to include all 40+ modules and components in documentation.
 Data Integrity Requirement: User explicitly requires authentic data only - no mock, placeholder, or demo data should be generated. Lead scraper must find real contact details or return no results. Updated August 2025 after user feedback on demo data issue. CRITICAL UPDATE (August 2025): User discovered system was generating fake leads with made-up company names, phone numbers, and emails. System completely redesigned to perform ONLY real web scraping from Israeli business websites. No synthetic data generation allowed under any circumstances.
 
+Advanced AI Prompting: System upgraded (August 2025) with sophisticated multi-layered prompts optimized specifically for Claude 3.5 Sonnet's advanced Hebrew capabilities. Includes business context awareness, emotional intelligence, conversation memory integration, message type detection, and strategic response optimization for maximum SMS effectiveness within 160-character constraints.
+
 ## System Architecture
 
 ### Core Design

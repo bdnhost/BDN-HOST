@@ -289,31 +289,56 @@ def get_auto_response(message_content, analysis=None, ticket_id=None, thread_id=
             try:
                 from services.ai_provider_manager import get_ai_response, TaskType
                 
-                # Create system prompt for Claude
-                system_prompt = f"""אתה עוזר AI מקצועי שמגיב להודעות SMS של לקוחות בעברית. 
-השב בצורה ידידותית ומקצועית. השתמש בהקשר השיחה הקודמת לתגובה מתקדמת ומותאמת אישית.
+                # Create enhanced system prompt optimized for Claude 3.5 Sonnet
+                system_prompt = f"""אתה עוזר AI מקצועי ומתמחה בשירות לקוחות דרך SMS עבור {brand_context.get('name', 'BDNHOST')}.
 
-עסק: {brand_context.get('name', 'כללי')}
-קטגוריה: {enhanced_analysis.get('business_category', 'כללי')}
+🎯 הקשר עסקי:
+- חברה: {brand_context.get('name', 'BDNHOST')}
+- תחום: {enhanced_analysis.get('business_category', 'פיתוח אתרים ושיווק דיגיטלי')}
+- סגנון: מקצועי אך חם וידידותי
 
-כללים:
-1. תמיד השב בעברית
-2. השב בפחות מ-160 תווים
-3. השתמש בהקשר השיחה הקודמת
-4. ספק מידע רלוונטי למקום לענות באופן כללי"""
+🧠 כישורי תקשורת מתקדמים:
+- ניתוח רגשי מדויק של הלקוח (חרדה, דחיפות, ציפיות)
+- זיהוי שלב המכירה (מודעות, עניין, שיקול, החלטה)
+- התאמת טון לפי מצב הלקוח
+- מתן מידע ערכי ומעשי
 
-                # Create enhanced prompt
-                response_prompt = f"""הודעת הלקוח: {message_content}
+📱 אילוצי SMS:
+- מקסימום 160 תווים (קריטי!)
+- עברית ברורה וטבעית
+- ללא אמוג'י מיותרים
+- כל מילה חשובה
 
-הקשר השיחה:
-- שלב השיחה: {llm_context.get('conversation_stage', 'ראשי')}
-- סיכום קודם: {llm_context.get('conversation_summary', 'אין')}
-- צרכים מזוהים: {', '.join(llm_context.get('customer_needs', []))}
-- פעולות ממתינות: {', '.join(llm_context.get('pending_actions', []))}
+🎨 סגנון תגובה מתקדם:
+- השתמש בשם הלקוח אם זמין
+- התייחס לבקשה הספציפית
+- ספק צעד פעולה ברור הבא
+- צור תחושת דחיפות מתונה אך מקצועית"""
 
-ניתוח ההודעה: {enhanced_analysis}
+                # Create sophisticated prompt optimized for Claude's capabilities
+                response_prompt = f"""📨 הודעת הלקוח: "{message_content}"
 
-צור תגובה מקצועית, אישית ומותאמת להקשר."""
+🔍 ניתוח מקצועי:
+{_format_analysis_for_claude(enhanced_analysis)}
+
+🧵 זיכרון שיחה:
+- שלב נוכחי: {llm_context.get('conversation_stage', 'פנייה ראשונה')}
+- סיכום קודם: {llm_context.get('conversation_summary', 'אין היסטוריה')}
+- צרכים מזוהים: {_format_needs_list(llm_context.get('customer_needs', []))}
+- פעולות ממתינות: {_format_pending_actions(llm_context.get('pending_actions', []))}
+
+📊 אסטרטגיית תגובה:
+{_get_response_strategy(enhanced_analysis, llm_context)}
+
+🎯 המשימה שלך:
+צור תגובה SMS (מקס 160 תווים) שהיא:
+1. רלוונטית לבקשה הספציפית
+2. מתקדמת על בסיס ההיסטוריה
+3. מכילה צעד פעולה ברור
+4. מעוררת אמון ומקצועיות
+5. נכתבת בעברית טבעית וזורמת
+
+התחל לכתוב את התגובה כעת:"""
 
                 # Use the new AI Provider Manager for Claude 3.5 Sonnet
                 ai_response_data = get_ai_response(
@@ -391,3 +416,54 @@ def get_auto_response(message_content, analysis=None, ticket_id=None, thread_id=
         response_text = response_text[:Config.MAX_SMS_LENGTH-3] + "..."
         
     return response_text
+
+def _format_analysis_for_claude(analysis):
+    """Format analysis data for Claude's understanding"""
+    if not analysis:
+        return "אין ניתוח זמין"
+    
+    formatted = []
+    if analysis.get('intent_level'):
+        formatted.append(f"רמת כוונה: {analysis['intent_level']}")
+    if analysis.get('urgency'):
+        formatted.append(f"דחיפות: {analysis['urgency']}")
+    if analysis.get('emotional_state'):
+        formatted.append(f"מצב רגשי: {analysis['emotional_state']}")
+    if analysis.get('decision_stage'):
+        formatted.append(f"שלב החלטה: {analysis['decision_stage']}")
+    
+    return " | ".join(formatted) if formatted else "ניתוח בסיסי"
+
+def _format_needs_list(needs):
+    """Format customer needs for better Claude processing"""
+    if not needs:
+        return "לא זוהו צרכים ספציפיים"
+    return ", ".join(needs[:3])  # Top 3 needs only
+
+def _format_pending_actions(actions):
+    """Format pending actions clearly"""
+    if not actions:
+        return "אין פעולות ממתינות"
+    return ", ".join(actions[:2])  # Top 2 actions only
+
+def _get_response_strategy(analysis, context):
+    """Determine optimal response strategy for Claude"""
+    stage = context.get('conversation_stage', 'initial_contact')
+    intent_level = analysis.get('intent_level', 'low') if analysis else 'low'
+    
+    strategies = {
+        'initial_contact': "בנה קשר ראשוני, הבן צרכים",
+        'inquiry': "ספק מידע ספציפי, הוביל לפעולה",
+        'negotiation': "התמודד עם התנגדויות, הראה ערך",
+        'closing': "דחף להחלטה, צור דחיפות",
+        'follow_up': "בדוק שביעות רצון, הצע שירותים נוספים"
+    }
+    
+    base_strategy = strategies.get(stage, "בנה קשר מקצועי")
+    
+    if intent_level == 'high':
+        base_strategy += " | לקוח עם כוונה גבוהה - התמקד בפעולה"
+    elif intent_level == 'low':
+        base_strategy += " | בנה עניין ומודעות"
+        
+    return base_strategy
