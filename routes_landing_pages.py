@@ -105,6 +105,7 @@ def handle_html_import():
         if not slug:
             slug = title.lower().replace(' ', '-').replace('ם', 'm').replace('ן', 'n')
             # Ensure uniqueness
+            from models_landing_pages import LandingPage
             counter = 1
             original_slug = slug
             while LandingPage.query.filter_by(slug=slug).first():
@@ -147,6 +148,8 @@ def handle_html_import():
 def view_landing_page(page_id):
     """View landing page details"""
     try:
+        from models_landing_pages import LandingPage, LandingPageSubmission
+        from services.landing_page_service import LandingPageService
         page = LandingPage.query.get_or_404(page_id)
         submissions = LandingPageSubmission.query.filter_by(landing_page_id=page_id).order_by(LandingPageSubmission.created_at.desc()).limit(10).all()
         analytics = LandingPageService.get_landing_page_analytics(page_id)
@@ -166,6 +169,9 @@ def view_landing_page(page_id):
 def edit_landing_page(page_id):
     """Edit landing page"""
     try:
+        from models_landing_pages import LandingPage
+        from models import Brand
+        from app import db
         page = LandingPage.query.get_or_404(page_id)
         
         if request.method == 'GET':
@@ -205,6 +211,8 @@ def edit_landing_page(page_id):
 def publish_landing_page(page_id):
     """Publish landing page"""
     try:
+        from models_landing_pages import LandingPage, LandingPageStatus
+        from app import db
         page = LandingPage.query.get_or_404(page_id)
         page.status = LandingPageStatus.PUBLISHED
         page.published_at = datetime.utcnow()
@@ -318,6 +326,8 @@ def auto_generate_content(page_id):
 def delete_landing_page(page_id):
     """Delete landing page"""
     try:
+        from models_landing_pages import LandingPage, LandingPageSubmission
+        from app import db
         page = LandingPage.query.get_or_404(page_id)
         title = page.title
         
