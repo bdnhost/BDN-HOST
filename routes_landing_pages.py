@@ -7,11 +7,6 @@ including creation, editing, viewing, and form submissions.
 
 from flask import Blueprint, render_template, request, jsonify, redirect, url_for, flash
 from flask_login import login_required, current_user
-from app import db
-from models import Brand
-from models_landing_pages import LandingPage, LandingPageSubmission, LandingPageTemplate, LandingPageStatus
-from services.landing_page_service import LandingPageService
-from services.html_import_service import HTMLImportService
 from datetime import datetime
 import logging
 
@@ -26,6 +21,7 @@ landing_pages_bp = Blueprint('landing_pages_admin', __name__)
 def landing_pages_list():
     """List all landing pages"""
     try:
+        from models_landing_pages import LandingPage
         pages = LandingPage.query.all()
         return render_template('landing_pages/list.html', pages=pages)
     except Exception as e:
@@ -39,6 +35,8 @@ def landing_pages_list():
 def create_landing_page():
     """Create a new landing page"""
     if request.method == 'GET':
+        from models import Brand
+        from models_landing_pages import LandingPageTemplate
         brands = Brand.query.all()
         templates = LandingPageTemplate.query.filter_by(is_active=True).all()
         # Check if this is an HTML import request
@@ -63,6 +61,7 @@ def create_landing_page():
             return redirect(url_for('landing_pages_admin.create_landing_page'))
         
         # Create landing page
+        from services.landing_page_service import LandingPageService
         landing_page = LandingPageService.create_landing_page(
             brand_id=int(brand_id),
             title=title,
@@ -83,6 +82,8 @@ def create_landing_page():
 def handle_html_import():
     """Handle HTML import for creative landing pages"""
     try:
+        from services.html_import_service import HTMLImportService
+        
         html_content = request.form.get('html_content')
         brand_id = request.form.get('brand_id')
         title = request.form.get('title', 'דף נחיתה מיובא')
