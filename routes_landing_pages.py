@@ -9,6 +9,9 @@ from flask import Blueprint, render_template, request, jsonify, redirect, url_fo
 from flask_login import login_required, current_user
 from datetime import datetime
 import logging
+from app import db
+from models_landing_pages import LandingPage, LandingPageStatus, LandingPageSubmission, LandingPageTemplate
+from models import Brand, Lead, PhoneNumber
 
 logger = logging.getLogger(__name__)
 
@@ -120,6 +123,7 @@ def handle_html_import():
                 counter += 1
         
         # Import HTML
+        from services.html_import_service import HTMLImportService
         page_data = {
             'title': title,
             'slug': slug,
@@ -270,6 +274,7 @@ def validate_html():
         if not html_content:
             return jsonify({'valid': False, 'message': 'תוכן HTML ריק'})
         
+        from services.html_import_service import HTMLImportService
         validation_result = HTMLImportService.validate_html_import(html_content)
         
         return jsonify(validation_result)
@@ -284,6 +289,7 @@ def validate_html():
 def get_template_suggestions(brand_id):
     """Get HTML template suggestions for a brand"""
     try:
+        from services.html_import_service import HTMLImportService
         suggestions = HTMLImportService.generate_template_suggestions(brand_id)
         return jsonify({'success': True, 'suggestions': suggestions})
         
@@ -300,6 +306,7 @@ def auto_generate_content(page_id):
         page = LandingPage.query.get_or_404(page_id)
         
         # Generate content based on brand
+        from services.landing_page_service import LandingPageService
         content = LandingPageService._generate_brand_content(page.brand)
         
         # Update page with generated content
@@ -360,6 +367,7 @@ def delete_landing_page(page_id):
 def public_landing_page(slug):
     """Public landing page view"""
     try:
+        from services.landing_page_service import LandingPageService
         page = LandingPage.query.filter_by(slug=slug, status=LandingPageStatus.PUBLISHED).first()
         if not page:
             return render_template('errors/404.html'), 404
@@ -428,6 +436,7 @@ def get_landing_page_analytics(page_id):
         else:
             end_date = datetime.now().date()
         
+        from services.landing_page_service import LandingPageService
         analytics = LandingPageService.get_landing_page_analytics(page_id, start_date, end_date)
         
         return jsonify(analytics)
@@ -459,6 +468,7 @@ def import_html_content():
             return jsonify({'error': 'נדרש מותג ותוכן HTML'}), 400
         
         # Import HTML content
+        from services.html_import_service import HTMLImportService
         landing_page = HTMLImportService.import_html_content(
             brand_id=int(brand_id),
             html_content=html_content,
@@ -493,6 +503,7 @@ def import_markdown_content():
             return jsonify({'error': 'נדרש מותג ותוכן Markdown'}), 400
         
         # Import Markdown content
+        from services.html_import_service import HTMLImportService
         landing_page = HTMLImportService.import_markdown_content(
             brand_id=int(brand_id),
             markdown_content=markdown_content,
@@ -518,6 +529,7 @@ def import_markdown_content():
 def auto_generate_brand_landing_page(brand_id):
     """Auto-generate landing page for brand"""
     try:
+        from services.landing_page_service import LandingPageService
         landing_page = LandingPageService.auto_generate_landing_page(brand_id)
         
         return jsonify({
@@ -554,6 +566,7 @@ def submit_landing_page_form(page_id):
             }), 400
         
         # Create submission record
+        from models_landing_pages import LandingPageSubmission
         submission = LandingPageSubmission(
             landing_page_id=page_id,
             name=name,
