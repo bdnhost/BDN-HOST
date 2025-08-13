@@ -4832,13 +4832,25 @@ https://sms4bizz.top/quote/{quote.quote_number}/reject
             )
             
             if not order:
+                if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+                    return jsonify({'success': False, 'message': f'שגיאה ביצירת הזמנה: {error}'}), 500
                 flash(f'שגיאה ביצירת הזמנה: {error}', 'danger')
                 return redirect(url_for('customer_detail', customer_id=quote.customer_id))
+            
+            if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+                return jsonify({
+                    'success': True,
+                    'message': 'הזמנה נוצרה בהצלחה מהצעת המחיר',
+                    'order_id': order.id,
+                    'redirect_url': url_for('customer_detail', customer_id=quote.customer_id)
+                })
             
             flash('הזמנה נוצרה בהצלחה מהצעת המחיר', 'success')
             return redirect(url_for('customer_detail', customer_id=quote.customer_id))
         
         except Exception as e:
+            if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+                return jsonify({'success': False, 'message': f'שגיאה ביצירת הזמנה: {str(e)}'}), 500
             flash(f'שגיאה ביצירת הזמנה: {str(e)}', 'danger')
             if 'quote' in locals() and quote:
                 return redirect(url_for('customer_detail', customer_id=quote.customer_id))
