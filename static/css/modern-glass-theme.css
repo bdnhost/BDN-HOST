@@ -223,19 +223,24 @@ body, input, textarea, select, button {
     height: 44px;
     border-radius: 50%;
     background: var(--primary-gradient);
-    color: var(--text-white);
+    color: #ffffff !important;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-weight: 600;
-    font-size: 16px;
+    font-weight: 700;
+    font-size: 18px;
     cursor: pointer;
     transition: all 0.3s ease;
+    text-decoration: none;
+    border: 2px solid rgba(255, 255, 255, 0.3);
 }
 
 .user-avatar:hover {
-    transform: scale(1.05);
-    box-shadow: var(--shadow-button);
+    transform: scale(1.1);
+    box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+    border-color: rgba(255, 255, 255, 0.6);
+    color: #ffffff !important;
+    text-decoration: none;
 }
 
 /* Notification Badge */
@@ -357,8 +362,10 @@ body, input, textarea, select, button {
     display: flex;
     align-items: center;
     justify-content: center;
-    color: white;
-    font-weight: 600;
+    color: #ffffff !important;
+    font-weight: 700;
+    text-decoration: none;
+    border: 2px solid rgba(255, 255, 255, 0.3);
 }
 
 .notification-badge {
