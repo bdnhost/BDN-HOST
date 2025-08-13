@@ -143,6 +143,7 @@ class LoginForm(FlaskForm):
     """טופס התחברות"""
     username = StringField('שם משתמש', validators=[DataRequired(), Length(max=80)])
     password = StringField('סיסמה', validators=[DataRequired(), Length(max=200)])
+    remember = BooleanField('זכור אותי', validators=[Optional()])
     remember = BooleanField('זכור אותי', default=False)
 
 
