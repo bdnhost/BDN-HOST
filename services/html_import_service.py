@@ -8,9 +8,6 @@ import re
 import json
 from bs4 import BeautifulSoup
 from typing import Dict, List, Optional, Any
-from app import db
-from models_landing_pages import LandingPage, LandingPageStatus
-from models import Brand
 from datetime import datetime
 import pytz
 import logging
@@ -21,7 +18,7 @@ class HTMLImportService:
     """שירות ליבוא HTML יצירתי לדפי נחיתה"""
     
     @staticmethod
-    def parse_and_import_html(html_content: str, brand_id: int, page_data: Dict[str, Any]) -> Optional[LandingPage]:
+    def parse_and_import_html(html_content: str, brand_id: int, page_data: Dict[str, Any]) -> Optional['LandingPage']:
         """
         מייבא HTML ומחלץ אלמנטים קריטיים לסנכרון עם המערכת
         
@@ -34,6 +31,11 @@ class HTMLImportService:
             LandingPage אובייקט או None במקרה של שגיאה
         """
         try:
+            # Import here to avoid circular import
+            from app import db
+            from models_landing_pages import LandingPage, LandingPageStatus
+            from models import Brand
+            
             # ניתוח HTML עם BeautifulSoup
             soup = BeautifulSoup(html_content, 'html.parser')
             
@@ -191,6 +193,7 @@ class HTMLImportService:
     def _inject_brand_data(html_content: str, brand_id: int) -> str:
         """מחדיר נתוני מותג ל-HTML"""
         try:
+            from models import Brand
             brand = Brand.query.get(brand_id)
             if not brand:
                 return html_content
@@ -397,6 +400,7 @@ class HTMLImportService:
         """מציע תבניות HTML לפי המותג"""
         
         try:
+            from models import Brand
             brand = Brand.query.get(brand_id)
             if not brand:
                 return []
