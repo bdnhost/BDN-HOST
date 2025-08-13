@@ -21,7 +21,6 @@
                 </div>
                 <div class="card-body">
                     <form method="post" action="{{ url_for('update_user_profile') }}" id="profileForm">
-                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
                         <div class="mb-3">
                             <label for="username" class="form-label">שם משתמש</label>
                             <input type="text" class="form-control glass-input" id="username" name="username" 
@@ -63,7 +62,6 @@
                 </div>
                 <div class="card-body">
                     <form method="post" action="{{ url_for('change_password') }}" id="passwordForm">
-                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
                         <div class="mb-3">
                             <label for="current_password" class="form-label">סיסמה נוכחית</label>
                             <input type="password" class="form-control glass-input" id="current_password" 
