@@ -39,10 +39,17 @@ def create_landing_page():
         from models_landing_pages import LandingPageTemplate
         brands = Brand.query.all()
         templates = LandingPageTemplate.query.filter_by(is_active=True).all()
+        
         # Check if this is an HTML import request
+        import_html_param = request.args.get('import_html')
+        logger.info(f"CREATE LANDING PAGE - import_html parameter: '{import_html_param}'")
+        logger.info(f"CREATE LANDING PAGE - equals 'true': {import_html_param == 'true'}")
+        
         if request.args.get('import_html') == 'true':
+            logger.info("CREATE LANDING PAGE - Rendering HTML import template")
             return render_template('landing_pages/create_html.html', brands=brands)
         
+        logger.info("CREATE LANDING PAGE - Rendering regular create template")
         return render_template('landing_pages/create.html', brands=brands, templates=templates)
     
     # Handle HTML import
