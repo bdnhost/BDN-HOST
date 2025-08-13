@@ -1,0 +1,263 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="glass-card">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="page-title">
+            <i class="fas fa-user-cog"></i> 
+            הגדרות משתמש
+        </h1>
+    </div>
+
+    <div class="row">
+        <!-- פרופיל משתמש -->
+        <div class="col-md-6">
+            <div class="glass-card mb-4">
+                <div class="card-header glass-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-user"></i>
+                        פרטי המשתמש
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" action="{{ url_for('update_user_profile') }}" id="profileForm">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                        <div class="mb-3">
+                            <label for="username" class="form-label">שם משתמש</label>
+                            <input type="text" class="form-control glass-input" id="username" name="username" 
+                                   value="{{ current_user.username }}" required>
+                            <div class="form-text">שם המשתמש לכניסה למערכת</div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="email" class="form-label">כתובת אימייל</label>
+                            <input type="email" class="form-control glass-input" id="email" name="email" 
+                                   value="{{ current_user.email }}" required>
+                            <div class="form-text">כתובת האימייל שלך לקבלת התראות</div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="full_name" class="form-label">שם מלא</label>
+                            <input type="text" class="form-control glass-input" id="full_name" name="full_name" 
+                                   value="{{ current_user.full_name if current_user.full_name else '' }}">
+                            <div class="form-text">השם המלא שלך להצגה במערכת</div>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary glass-btn">
+                            <i class="fas fa-save"></i>
+                            עדכון פרטים
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- שינוי סיסמה -->
+        <div class="col-md-6">
+            <div class="glass-card mb-4">
+                <div class="card-header glass-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-key"></i>
+                        שינוי סיסמה
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" action="{{ url_for('change_password') }}" id="passwordForm">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                        <div class="mb-3">
+                            <label for="current_password" class="form-label">סיסמה נוכחית</label>
+                            <input type="password" class="form-control glass-input" id="current_password" 
+                                   name="current_password" required>
+                            <div class="form-text">הזן את הסיסמה הנוכחית שלך</div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="new_password" class="form-label">סיסמה חדשה</label>
+                            <input type="password" class="form-control glass-input" id="new_password" 
+                                   name="new_password" required minlength="8">
+                            <div class="form-text">הסיסמה החדשה חייבת להכיל לפחות 8 תווים</div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="confirm_password" class="form-label">אימות סיסמה חדשה</label>
+                            <input type="password" class="form-control glass-input" id="confirm_password" 
+                                   name="confirm_password" required>
+                            <div class="form-text">הזן שוב את הסיסמה החדשה</div>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-warning glass-btn">
+                            <i class="fas fa-key"></i>
+                            שנה סיסמה
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- מידע על המערכת -->
+        <div class="col-md-6">
+            <div class="glass-card">
+                <div class="card-header glass-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-info-circle"></i>
+                        מידע חשבון
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-sm">
+                        <tbody>
+                            <tr>
+                                <th>תאריך הצטרפות:</th>
+                                <td>{{ current_user.created_at.strftime('%d/%m/%Y') if current_user.created_at else 'לא זמין' }}</td>
+                            </tr>
+                            <tr>
+                                <th>כניסה אחרונה:</th>
+                                <td>{{ current_user.last_login.strftime('%d/%m/%Y %H:%M') if current_user.last_login else 'לא זמין' }}</td>
+                            </tr>
+                            <tr>
+                                <th>סטטוס חשבון:</th>
+                                <td>
+                                    <span class="badge bg-success">פעיל</span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>רמת גישה:</th>
+                                <td>
+                                    <span class="badge bg-primary">מנהל מערכת</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- פעולות מערכת -->
+        <div class="col-md-6">
+            <div class="glass-card">
+                <div class="card-header glass-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-cogs"></i>
+                        פעולות מערכת
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{{ url_for('settings') }}" class="btn btn-outline-primary glass-btn">
+                            <i class="fas fa-cog"></i>
+                            הגדרות מערכת
+                        </a>
+                        
+                        <button type="button" class="btn btn-outline-warning" onclick="showChangePasswordModal()">
+                            <i class="fas fa-shield-alt"></i>
+                            הגדרות אבטחה
+                        </button>
+                        
+                        <div class="dropdown-divider my-3"></div>
+                        
+                        <button type="button" class="btn btn-outline-danger" onclick="confirmLogout()">
+                            <i class="fas fa-sign-out-alt"></i>
+                            יציאה מהמערכת
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal אישור יציאה -->
+<div class="modal fade" id="logoutModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content glass-modal">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-sign-out-alt"></i>
+                    אישור יציאה
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>האם אתה בטוח שברצונך לצאת מהמערכת?</p>
+                <p class="text-muted">תצטרך להתחבר מחדש כדי לגשת למערכת.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ביטול</button>
+                <a href="{{ url_for('logout') }}" class="btn btn-danger">
+                    <i class="fas fa-sign-out-alt"></i>
+                    יציאה
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // אימות טופס שינוי סיסמה
+    document.getElementById('passwordForm').addEventListener('submit', function(e) {
+        const newPassword = document.getElementById('new_password').value;
+        const confirmPassword = document.getElementById('confirm_password').value;
+        
+        if (newPassword !== confirmPassword) {
+            e.preventDefault();
+            alert('הסיסמאות לא תואמות. אנא בדוק שוב.');
+            return false;
+        }
+        
+        if (newPassword.length < 8) {
+            e.preventDefault();
+            alert('הסיסמה החדשה חייבת להכיל לפחות 8 תווים.');
+            return false;
+        }
+    });
+
+    // פונקציה לאישור יציאה
+    function confirmLogout() {
+        const modal = new bootstrap.Modal(document.getElementById('logoutModal'));
+        modal.show();
+    }
+
+    // אימות טופס פרופיל
+    document.getElementById('profileForm').addEventListener('submit', function(e) {
+        const username = document.getElementById('username').value.trim();
+        const email = document.getElementById('email').value.trim();
+        
+        if (username.length < 3) {
+            e.preventDefault();
+            alert('שם המשתמש חייב להכיל לפחות 3 תווים.');
+            return false;
+        }
+        
+        // בדיקה בסיסית של אימייל
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(email)) {
+            e.preventDefault();
+            alert('כתובת האימייל לא תקינה.');
+            return false;
+        }
+    });
+
+    // הצגת הודעות הצלחה/שגיאה
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                setTimeout(() => {
+                    const alertClass = category === 'error' ? 'alert-danger' : 'alert-success';
+                    const alertHtml = `
+                        <div class="alert ${alertClass} alert-dismissible fade show" role="alert">
+                            <i class="fas fa-${category === 'error' ? 'exclamation-triangle' : 'check-circle'}"></i>
+                            ${message}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    `;
+                    document.querySelector('.glass-card').insertAdjacentHTML('afterbegin', alertHtml);
+                }, 100);
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+</script>
+{% endblock %}

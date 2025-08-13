@@ -1174,7 +1174,10 @@
                             <a href="#" class="text-white" data-tooltip="מדריך">
                                 <i data-feather="book" style="width: 18px; height: 18px;"></i>
                             </a>
-                            <a href="#" class="text-white" data-tooltip="יציאה">
+                            <a href="{{ url_for('user_settings') }}" class="text-white" data-tooltip="הגדרות משתמש">
+                                <i data-feather="user" style="width: 18px; height: 18px;"></i>
+                            </a>
+                            <a href="{{ url_for('logout') }}" class="text-white" data-tooltip="יציאה" onclick="return confirm('האם אתה בטוח שברצונך לצאת מהמערכת?')">
                                 <i data-feather="log-out" style="width: 18px; height: 18px;"></i>
                             </a>
                         </div>

@@ -132,6 +132,101 @@ def register_routes(app):
         flash('התנתקת בהצלחה מהמערכת', 'success')
         return redirect(url_for('login'))
     
+    @app.route('/user-settings')
+    @login_required 
+    def user_settings():
+        """דף הגדרות משתמש"""
+        return render_template('user_settings.html')
+    
+    @app.route('/update-user-profile', methods=['POST'])
+    @login_required
+    def update_user_profile():
+        """עדכון פרטי המשתמש"""
+        try:
+            username = request.form.get('username', '').strip()
+            email = request.form.get('email', '').strip()
+            full_name = request.form.get('full_name', '').strip()
+            
+            # בדיקות תקינות
+            if not username or len(username) < 3:
+                flash('שם המשתמש חייב להכיל לפחות 3 תווים', 'danger')
+                return redirect(url_for('user_settings'))
+            
+            if not email or '@' not in email:
+                flash('כתובת האימייל לא תקינה', 'danger')
+                return redirect(url_for('user_settings'))
+            
+            # בדוק אם שם המשתמש כבר קיים (למעט המשתמש הנוכחי)
+            existing_user = User.query.filter(User.username == username, User.id != current_user.id).first()
+            if existing_user:
+                flash('שם המשתמש כבר קיים במערכת', 'danger')
+                return redirect(url_for('user_settings'))
+            
+            # בדוק אם האימייל כבר קיים (למעט המשתמש הנוכחי)  
+            existing_email = User.query.filter(User.email == email, User.id != current_user.id).first()
+            if existing_email:
+                flash('כתובת האימייל כבר קיימת במערכת', 'danger')
+                return redirect(url_for('user_settings'))
+            
+            # עדכון הפרטים
+            current_user.username = username
+            current_user.email = email
+            current_user.full_name = full_name if full_name else None
+            
+            db.session.commit()
+            flash('פרטי המשתמש עודכנו בהצלחה', 'success')
+            
+        except Exception as e:
+            logger.error(f"שגיאה בעדכון פרטי משתמש: {str(e)}")
+            flash(f'שגיאה בעדכון הפרטים: {str(e)}', 'danger')
+            
+        return redirect(url_for('user_settings'))
+    
+    @app.route('/change-password', methods=['POST'])
+    @login_required
+    def change_password():
+        """שינוי סיסמת משתמש"""
+        try:
+            current_password = request.form.get('current_password', '')
+            new_password = request.form.get('new_password', '')
+            confirm_password = request.form.get('confirm_password', '')
+            
+            # בדיקות תקינות
+            if not current_password:
+                flash('יש להזין את הסיסמה הנוכחית', 'danger')
+                return redirect(url_for('user_settings'))
+            
+            if not current_user.check_password(current_password):
+                flash('הסיסמה הנוכחית שגויה', 'danger')
+                return redirect(url_for('user_settings'))
+            
+            if len(new_password) < 8:
+                flash('הסיסמה החדשה חייבת להכיל לפחות 8 תווים', 'danger')
+                return redirect(url_for('user_settings'))
+            
+            if new_password != confirm_password:
+                flash('הסיסמאות החדשות לא תואמות', 'danger')
+                return redirect(url_for('user_settings'))
+            
+            # עדכון הסיסמה
+            current_user.set_password(new_password)
+            db.session.commit()
+            
+            flash('הסיסמה שונתה בהצלחה', 'success')
+            
+            # שלח התראה טלגרם על שינוי סיסמה
+            try:
+                from services.telegram_notification_service import notify_password_change
+                notify_password_change(current_user.username)
+            except Exception as e:
+                logger.error(f"Failed to send Telegram notification for password change: {e}")
+                
+        except Exception as e:
+            logger.error(f"שגיאה בשינוי סיסמה: {str(e)}")
+            flash(f'שגיאה בשינוי הסיסמה: {str(e)}', 'danger')
+            
+        return redirect(url_for('user_settings'))
+    
     @app.route('/api/send-sms-simple', methods=['POST'])
     @login_required
     def send_sms_simple():
