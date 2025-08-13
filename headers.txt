@@ -1,0 +1,10 @@
+HTTP/1.1 302 FOUND
+Server: gunicorn
+Date: Wed, 13 Aug 2025 04:43:39 GMT
+Connection: close
+Content-Type: text/html; charset=utf-8
+Content-Length: 281
+Location: /login?next=%2Fadmin%2Fquote%2FQ20250812-XA7ZOX
+Vary: Cookie
+Set-Cookie: session=.eJyrVopPy0kszkgtVrKKrlZSKAFSSuWJRXmZeelKOkoxpQamKZYgMtVSAcxJBpMmYKFEMNscTBqCRSyQFaWChYwgEmCRJIg2BQQnxRhiBZK-VDMwCbYixRRZhyFCR6oxRMgM4hyl2NrYWgCHQj8Z.aJwX-w.Ex51rbxiO_bKXQCGrtCAgWSvwPg; HttpOnly; Path=/
+

@@ -3094,6 +3094,68 @@ def register_routes(app):
                              is_expired=is_expired,
                              is_manual=True)
     
+    def render_price_quote_view(price_quote):
+        """Helper function to render PriceQuote view"""
+        try:
+            # Get customer information for PriceQuote
+            customer = Customer.query.get(price_quote.customer_id) if price_quote.customer_id else None
+            if not customer and price_quote.phone_number_id:
+                # Try to find customer by phone number
+                phone_record = PhoneNumber.query.get(price_quote.phone_number_id)
+                if phone_record:
+                    customer = Customer.query.filter_by(phone_number_id=phone_record.id).first()
+            
+            # Get customer phone
+            customer_phone = None
+            if customer and customer.phone_number_id:
+                phone_record = PhoneNumber.query.get(customer.phone_number_id)
+                customer_phone = phone_record.number if phone_record else None
+            elif price_quote.phone_number_id:
+                phone_record = PhoneNumber.query.get(price_quote.phone_number_id)
+                customer_phone = phone_record.number if phone_record else None
+            
+            # Get brand information for PriceQuote
+            brand = None
+            if price_quote.business_category:
+                brand_code_map = {
+                    'web_development': 'bdnhost',
+                    'education': 'education', 
+                    'training': 'education',
+                    'real_estate': 'real_estate'
+                }
+                brand_code = brand_code_map.get(price_quote.business_category)
+                if brand_code:
+                    brand = Brand.query.filter_by(code=brand_code, is_active=True).first()
+            
+            if not brand:
+                brand = Brand.query.filter_by(is_active=True).first()
+            
+            # Create brand info dict
+            brand_info = {
+                'name': brand.name if brand else 'SMS4BIZZ',
+                'company_name': brand.company_name if brand else 'SMS4BIZZ',
+                'contact_phone': brand.contact_phone if brand else '0532062346',
+                'contact_email': brand.contact_email if brand else 'info@sms4bizz.com',
+                'logo_url': brand.logo_url if brand else None,
+                'website_url': brand.website_url if brand else None,
+                'address_line1': brand.address_line1 if brand else None,
+                'city': brand.city if brand else None,
+                'description': brand.description if brand else None
+            }
+            
+            return render_template('quote_view.html',
+                                 quote=price_quote,
+                                 quote_items=[],
+                                 customer=customer,
+                                 customer_phone=customer_phone,
+                                 brand=brand_info,
+                                 is_expired=price_quote.is_expired() if hasattr(price_quote, 'is_expired') else False,
+                                 is_manual=False)
+        except Exception as e:
+            logger.error(f"Error rendering PriceQuote view: {str(e)}")
+            flash(f'שגיאה בהצגת הצעת מחיר: {str(e)}', 'error')
+            return redirect(url_for('quotes_page'))
+    
     @app.route('/admin/quote/<quote_number>', methods=['GET'])
     @login_required
     def admin_view_quote(quote_number):
@@ -3101,10 +3163,29 @@ def register_routes(app):
         from datetime import datetime, timedelta
         import datetime as dt
         
+        logger.info(f"QUOTE DEBUG - Looking for quote_number: {quote_number}")
+        
         quote = Quote.query.filter_by(quote_number=quote_number).first()
+        logger.info(f"QUOTE DEBUG - Found in Quote table: {quote is not None}")
+        
         if not quote:
-            flash('הצעת מחיר לא נמצאה', 'error')
-            return redirect(url_for('quotes_page'))
+            # Try to find it in PriceQuote table as well
+            try:
+                from models import PriceQuote
+                price_quote = PriceQuote.query.filter_by(quote_id=quote_number).first()
+                logger.info(f"QUOTE DEBUG - Found in PriceQuote table: {price_quote is not None}")
+            except Exception as e:
+                logger.error(f"QUOTE DEBUG - Error querying PriceQuote: {str(e)}")
+                price_quote = None
+            
+            if not price_quote:
+                logger.error(f"QUOTE DEBUG - Quote {quote_number} not found in either table")
+                flash(f'הצעת מחיר {quote_number} לא נמצאה', 'error')
+                return redirect(url_for('quotes_page'))
+            else:
+                logger.info(f"QUOTE DEBUG - Rendering PriceQuote view for {quote_number}")
+                # Handle PriceQuote display
+                return render_price_quote_view(price_quote)
         
         # Get customer information
         customer = Customer.query.get(quote.customer_id) if quote.customer_id else None
