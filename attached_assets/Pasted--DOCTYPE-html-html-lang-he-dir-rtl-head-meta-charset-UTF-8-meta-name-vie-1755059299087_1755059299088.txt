@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>פרסמו את העסק שלכם בשלומי אונליין - הפלטפורמה המקומית המובילה</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            background: linear-gradient(135deg, #2E7D32 0%, #4CAF50 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 2.8rem;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header .subtitle {
+            font-size: 1.3rem;
+            opacity: 0.9;
+            margin-bottom: 20px;
+        }
+
+        .stats-bar {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .stat {
+            text-align: center;
+            background: rgba(255,255,255,0.15);
+            padding: 15px 25px;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #FFC107;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .hero-section {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .hero-section h2 {
+            color: #2E7D32;
+            font-size: 2.2rem;
+            margin-bottom: 20px;
+        }
+
+        .hero-section p {
+            font-size: 1.2rem;
+            color: #666;
+            max-width: 700px;
+            margin: 0 auto 30px;
+        }
+
+        .value-proposition {
+            background: linear-gradient(135deg, #FFC107 0%, #FF9800 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin: 30px 0;
+            text-align: center;
+        }
+
+        .value-proposition h3 {
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+        }
+
+        .packages-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin: 40px 0;
+        }
+
+        .package-card {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+            border: 2px solid #e9ecef;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .package-card:hover {
+            transform: translateY(-5px);
+            border-color: #FFC107;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        .package-card.featured {
+            border-color: #FFC107;
+            background: linear-gradient(135deg, #fff9e6 0%, #fff3cd 100%);
+        }
+
+        .package-card.featured::before {
+            content: "הכי פופולרי";
+            position: absolute;
+            top: 15px;
+            left: -30px;
+            background: #FFC107;
+            color: white;
+            padding: 5px 40px;
+            transform: rotate(-45deg);
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .package-title {
+            color: #2E7D32;
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .package-price {
+            font-size: 2rem;
+            color: #FFC107;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .package-features {
+            list-style: none;
+            margin-bottom: 25px;
+        }
+
+        .package-features li {
+            padding: 8px 0;
+            position: relative;
+            padding-right: 25px;
+        }
+
+        .package-features li::before {
+            content: "✓";
+            position: absolute;
+            right: 0;
+            color: #4CAF50;
+            font-weight: bold;
+        }
+
+        .package-button {
+            width: 100%;
+            background: #2E7D32;
+            color: white;
+            padding: 15px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .package-button:hover {
+            background: #1B5E20;
+        }
+
+        .success-stories {
+            margin: 50px 0;
+        }
+
+        .success-stories h3 {
+            color: #2E7D32;
+            font-size: 1.8rem;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .stories-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+        }
+
+        .story-card {
+            background: #e8f5e8;
+            padding: 25px;
+            border-radius: 10px;
+            border-right: 4px solid #4CAF50;
+        }
+
+        .story-quote {
+            font-style: italic;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+
+        .story-author {
+            font-weight: bold;
+            color: #2E7D32;
+        }
+
+        .story-business {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .benefits-section {
+            background: #f0f7f0;
+            padding: 40px;
+            border-radius: 15px;
+            margin: 40px 0;
+        }
+
+        .benefits-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        .benefit-item {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .benefit-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .benefit-title {
+            color: #2E7D32;
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .cta-section {
+            background: linear-gradient(135deg, #2E7D32 0%, #1B5E20 100%);
+            color: white;
+            padding: 50px;
+            border-radius: 15px;
+            text-align: center;
+            margin: 40px 0;
+        }
+
+        .cta-section h3 {
+            font-size: 2rem;
+            margin-bottom: 20px;
+        }
+
+        .cta-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            max-width: 600px;
+            margin: 30px auto;
+        }
+
+        .cta-form input,
+        .cta-form select,
+        .cta-form textarea {
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .cta-form textarea {
+            grid-column: 1 / -1;
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .cta-button {
+            grid-column: 1 / -1;
+            background: #FFC107;
+            color: #2E7D32;
+            padding: 15px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .cta-button:hover {
+            background: #FFB300;
+            transform: translateY(-2px);
+        }
+
+        .contact-info {
+            background: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            text-align: center;
+            border: 2px solid #e9ecef;
+        }
+
+        .contact-methods {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .contact-method {
+            text-align: center;
+        }
+
+        .contact-method .icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            color: #2E7D32;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2.2rem;
+            }
+            
+            .stats-bar {
+                gap: 20px;
+            }
+            
+            .main-content {
+                padding: 20px;
+            }
+            
+            .packages-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .contact-methods {
+                flex-direction: column;
+                gap: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💼 העסק שלכם בקדמת הבמה</h1>
+            <p class="subtitle">הצטרפו לפלטפורמה המקומית המובילה בשלומי והגליל המערבי</p>
+            
+            <div class="stats-bar">
+                <div class="stat">
+                    <div class="stat-number">2,500+</div>
+                    <div class="stat-label">מבקרים חודשיים</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number">850+</div>
+                    <div class="stat-label">תושבים מחוברים</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number">95%</div>
+                    <div class="stat-label">מהקהל מהאזור</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="hero-section">
+                <h2>הגיע הזמן לחבר את העסק שלכם לקהילה</h2>
+                <p>בעידן שבו כולם מחפשים המלצות מקומיות ואמינות, שלומי אונליין הוא הכתובת שבה התושבים מחפשים עסקים איכותיים באזור. הצטרפו למותגים המובילים שכבר נהנים מחשיפה איכותית וממוקדת.</p>
+            </div>
+
+            <div class="value-proposition">
+                <h3>🎯 למה לבחור בנו?</h3>
+                <p>בניגוד לפרסום בפייסבוק או בגוגל שמתפזר לכל הארץ, אצלנו אתם מגיעים בדיוק לקהל הרלוונטי - התושבים שבאמת צריכים את השירותים שלכם, ממש כאן בשלומי ובסביבה.</p>
+            </div>
+
+            <div class="packages-grid">
+                <div class="package-card">
+                    <div class="package-title">חבילת היכרות</div>
+                    <div class="package-price">חינם</div>
+                    <ul class="package-features">
+                        <li>רישום העסק במפת העסקים</li>
+                        <li>פרטי יצירת קשר בסיסיים</li>
+                        <li>תמונה אחת של העסק</li>
+                        <li>תיאור קצר (עד 100 מילים)</li>
+                        <li>קטגוריה עסקית</li>
+                    </ul>
+                    <button class="package-button" onclick="selectPackage('basic')">התחילו עכשיו</button>
+                </div>
+
+                <div class="package-card featured">
+                    <div class="package-title">חבילת קהילה</div>
+                    <div class="package-price">₪149/חודש</div>
+                    <ul class="package-features">
+                        <li>כל מה שיש בחבילת ההיכרות</li>
+                        <li>כתבה חודשית על העסק</li>
+                        <li>גלריית תמונות (עד 10)</li>
+                        <li>שיתוף במדור "המלצות התושבים"</li>
+                        <li>פרסום מבצעים ואירועים מיוחדים</li>
+                        <li>מעקב סטטיסטיקות צפיות</li>
+                    </ul>
+                    <button class="package-button" onclick="selectPackage('community')">הכי פופולרי!</button>
+                </div>
+
+                <div class="package-card">
+                    <div class="package-title">חבילת מובילים</div>
+                    <div class="package-price">₪279/חודש</div>
+                    <ul class="package-features">
+                        <li>כל מה שיש בחבילת הקהילה</li>
+                        <li>בנר פרסומי בעמוד הבית</li>
+                        <li>2 כתבות חודשיות</li>
+                        <li>ראיון וידאו עם בעל העסק</li>
+                        <li>פרסום בניוזלטר השבועי</li>
+                        <li>עדיפות בתוצאות חיפוש</li>
+                        <li>ליווי שיווקי אישי</li>
+                    </ul>
+                    <button class="package-button" onclick="selectPackage('premium')">רוצה להוביל</button>
+                </div>
+            </div>
+
+            <div class="success-stories">
+                <h3>מה אומרים העסקים שכבר איתנו?</h3>
+                <div class="stories-grid">
+                    <div class="story-card">
+                        <div class="story-quote">"מאז שהצטרפנו לשלומי אונליין, מספר הלקוחות החדשים גדל ב-40%. הכי חשוב שהלקוחות מגיעים כבר עם אמון כי קראו עלינו במקום שהם סומכים עליו."</div>
+                        <div class="story-author">רמי כהן</div>
+                        <div class="story-business">סופר רמי - הכל לבית</div>
+                    </div>
+                    
+                    <div class="story-card">
+                        <div class="story-quote">"הכתבה שפרסמו עלינו הביאה לקפיצה מטורפת בהזמנות. עכשיו אנשים מגיעים אלינו ממש מכל הגליל המערבי, לא רק משלומי."</div>
+                        <div class="story-author">שירה אברהם</div>
+                        <div class="story-business">מסעדת "טעמי הגליל"</div>
+                    </div>
+                    
+                    <div class="story-card">
+                        <div class="story-quote">"במצב הביטחוני הנוכחי, חשוב לנו להישאר בקשר עם הקהילה. הפלטפורמה עוזרת לנו להעביר עדכונים חשובים ולתמוך בתושבים."</div>
+                        <div class="story-author">ד"ר מיכל גרין</div>
+                        <div class="story-business">בית מרקחת "דר' גרין"</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="benefits-section">
+                <h3 style="text-align: center; color: #2E7D32; margin-bottom: 20px;">למה פרסום מקומי עובד טוב יותר?</h3>
+                <div class="benefits-grid">
+                    <div class="benefit-item">
+                        <span class="benefit-icon">🎯</span>
+                        <div class="benefit-title">קהל ממוקד</div>
+                        <p>95% מהקוראים שלנו גרים בשלומי ובסביבה - בדיוק הקהל שאתם רוצים להגיע אליו</p>
+                    </div>
+                    
+                    <div class="benefit-item">
+                        <span class="benefit-icon">💰</span>
+                        <div class="benefit-title">עלות נמוכה</div>
+                        <p>במקום לזרוק אלפי שקלים על פרסום בפייסבוק, תשקיעו בקהילה שלכם בחלק מהמחיר</p>
+                    </div>
+                    
+                    <div class="benefit-item">
+                        <span class="benefit-icon">🤝</span>
+                        <div class="benefit-title">אמון מובנה</div>
+                        <p>כשתושב קורא עליכם בפלטפורמה המקומית, הוא כבר מגיע עם רמת אמון גבוהה</p>
+                    </div>
+                    
+                    <div class="benefit-item">
+                        <span class="benefit-icon">📈</span>
+                        <div class="benefit-title">צמיחה מתמשכת</div>
+                        <p>הנוכחות הקבועה שלכם בפלטפורמה בונה מותג חזק בעיני התושבים</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="cta-section">
+                <h3>🚀 מוכנים להצטרף לקהילת העסקים המובילים?</h3>
+                <p style="margin-bottom: 30px;">השאירו פרטים ונחזור אליכם תוך 24 שעות עם הצעה מותאמת</p>
+                
+                <form class="cta-form" id="businessForm">
+                    <input type="text" placeholder="שם מלא" required>
+                    <input type="text" placeholder="שם העסק" required>
+                    <input type="tel" placeholder="טלפון" required>
+                    <input type="email" placeholder="אימייל" required>
+                    <select required>
+                        <option value="">בחרו תחום עסק</option>
+                        <option value="food">מזון ומסעדות</option>
+                        <option value="health">בריאות ורווחה</option>
+                        <option value="services">שירותים מקצועיים</option>
+                        <option value="retail">קמעונאות וקניות</option>
+                        <option value="automotive">רכב ותחזוקה</option>
+                        <option value="beauty">יופי וטיפוח</option>
+                        <option value="education">חינוך והכשרה</option>
+                        <option value="other">אחר</option>
+                    </select>
+                    <textarea placeholder="ספרו לנו על העסק שלכם ומה התוכניות שלכם לפרסום"></textarea>
+                    <button type="submit" class="cta-button">קבלו הצעה מותאמת אישית</button>
+                </form>
+            </div>
+
+            <div class="contact-info">
+                <h4 style="color: #2E7D32; margin-bottom: 20px;">רוצים לדבר איתנו ישירות?</h4>
+                <div class="contact-methods">
+                    <div class="contact-method">
+                        <div class="icon">📞</div>
+                        <strong>04-985-XXXX</strong><br>
+                        <small>ימי ראשון-חמישי 9:00-17:00</small>
+                    </div>
+                    <div class="contact-method">
+                        <div class="icon">📧</div>
+                        <strong>business@shlomi.online</strong><br>
+                        <small>מענה תוך 4 שעות</small>
+                    </div>
+                    <div class="contact-method">
+                        <div class="icon">💬</div>
+                        <strong>וואטסאפ עסקי</strong><br>
+                        <small>053-XXX-XXXX</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function selectPackage(packageType) {
+            const packages = {
+                basic: 'חבילת היכרות',
+                community: 'חבילת קהילה', 
+                premium: 'חבילת מובילים'
+            };
+            
+            alert(`נבחרה: ${packages[packageType]}\nניצור איתכם קשר תוך 24 שעות לפרטים נוספים!`);
+            
+            // כאן יהיה קוד לשליחת הבחירה לשרת
+            console.log('Selected package:', packageType);
+        }
+
+        document.getElementById('businessForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // כאן תהיה אינטגרציה עם מערכת CRM
+            const formData = new FormData(this);
+            
+            // הודעת תודה
+            alert('תודה על הפנייה! נחזור אליכם תוך 24 שעות עם הצעה מותאמת אישית.');
+            
+            // ניקוי הטופס
+            this.reset();
+            
+            // כאן ניתן להוסיף קוד לשליחת הנתונים לשרת
+            console.log('New business inquiry submitted');
+        });
+
+        // אנימציה לכרטיסי החבילות
+        document.querySelectorAll('.package-card').forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-5px) scale(1.02)';
+            });
+            
+            card.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0) scale(1)';
+            });
+        });
+    </script>
+</body>
+</html>
