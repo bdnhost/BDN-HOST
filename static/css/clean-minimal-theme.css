@@ -618,7 +618,6 @@ h1, h2, h3, h4, h5, h6,
 .badge-primary,
 .alert-primary,
 .navbar-dark,
-.bg-dark,
 .sidebar,
 .nav-pills .nav-link.active {
     color: #ffffff !important;
@@ -629,10 +628,36 @@ h1, h2, h3, h4, h5, h6,
 .badge-primary *,
 .alert-primary *,
 .navbar-dark *,
-.bg-dark *,
 .sidebar *,
 .nav-pills .nav-link.active * {
     color: #ffffff !important;
+}
+
+/* Fix for dark tables - force light background */
+.table-dark,
+.bg-dark,
+.table.table-dark {
+    background-color: #ffffff !important;
+    color: #2d3748 !important;
+}
+
+.table-dark th,
+.table-dark td,
+.bg-dark th,
+.bg-dark td,
+.table.table-dark th,
+.table.table-dark td {
+    background-color: #ffffff !important;
+    color: #2d3748 !important;
+    border-color: #e0e0e0 !important;
+}
+
+.table-dark thead th,
+.bg-dark thead th,
+.table.table-dark thead th {
+    background-color: #f8f9fa !important;
+    color: #1a202c !important;
+    border-color: #e0e0e0 !important;
 }
 
 /* Light background with dark text */
@@ -664,18 +689,73 @@ h1, h2, h3, h4, h5, h6,
 
 /* Specific button text colors */
 .btn-primary,
-.btn-dark,
 .btn-success,
 .btn-danger,
 .btn-warning,
 .btn-info {
     color: #ffffff !important;
+    background-color: var(--primary-color) !important;
+    border-color: var(--primary-color) !important;
+}
+
+.btn-dark {
+    background-color: #ffffff !important;
+    color: #2d3748 !important;
+    border: 1px solid #e0e0e0 !important;
 }
 
 .btn-light,
 .btn-secondary,
 .btn-outline-primary,
 .btn-outline-secondary {
+    color: #2d3748 !important;
+    background-color: #ffffff !important;
+    border: 1px solid #e0e0e0 !important;
+}
+
+/* Fix small buttons and badges in tables */
+.table .btn,
+.table .badge {
+    font-size: 0.75rem;
+    padding: 0.25rem 0.5rem;
+}
+
+.table .btn-sm {
+    font-size: 0.7rem;
+    padding: 0.2rem 0.4rem;
+}
+
+/* Force all tables to have light background and dark text */
+table,
+.table,
+table *,
+.table * {
+    background-color: #ffffff !important;
+    color: #2d3748 !important;
+}
+
+table th,
+.table th,
+table thead th,
+.table thead th {
+    background-color: #f8f9fa !important;
+    color: #1a202c !important;
+    font-weight: 600 !important;
+}
+
+table td,
+.table td {
+    border: 1px solid #e0e0e0 !important;
+}
+
+/* Override any dark table classes */
+.table-dark,
+.table-dark *,
+.bg-dark table,
+.bg-dark .table,
+.bg-dark table *,
+.bg-dark .table * {
+    background-color: #ffffff !important;
     color: #2d3748 !important;
 }
 
