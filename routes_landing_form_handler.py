@@ -126,6 +126,80 @@ def register_landing_form_routes(app):
                 'success': False,
                 'error': 'שגיאה פנימית. אנא נסה שוב מאוחר יותר.'
             }), 500
+    
+    @app.route('/api/landing-page/submit', methods=['POST'])
+    def api_landing_page_submit():
+        """API endpoint כללי לטיפול בטפסים מדפי נחיתה"""
+        try:
+            from services.form_integration_service import FormIntegrationService
+            from models_landing_pages import LandingPage
+            
+            # חילוץ נתוני הטופס - תמיכה בגם JSON וגם form data
+            try:
+                if request.is_json:
+                    form_data = request.get_json() or {}
+                else:
+                    form_data = request.form.to_dict()
+            except Exception:
+                form_data = request.form.to_dict()
+            logger.info(f"קבלת נתוני טופס כללי: {list(form_data.keys())}")
+            
+            # חיפוש landing_page_id בנתונים
+            landing_page_id = form_data.get('landing_page_id') or form_data.get('page_id')
+            
+            if not landing_page_id:
+                # ניסיון לזהות לפי referrer או נתונים אחרים
+                referrer = request.headers.get('Referer', '')
+                if '/landing-pages/' in referrer:
+                    try:
+                        landing_page_id = referrer.split('/landing-pages/')[-1].split('/')[0]
+                        landing_page_id = int(landing_page_id)
+                    except:
+                        pass
+            
+            if not landing_page_id:
+                return jsonify({
+                    'success': False,
+                    'error': 'לא ניתן לזהות את דף הנחיתה. אנא וודא שהקישור תקין.'
+                }), 400
+            
+            try:
+                landing_page_id = int(landing_page_id)
+            except (ValueError, TypeError):
+                return jsonify({
+                    'success': False,
+                    'error': 'מזהה דף הנחיתה לא תקין.'
+                }), 400
+            
+            # וידוא שדף הנחיתה קיים
+            landing_page = LandingPage.query.get(landing_page_id)
+            if not landing_page:
+                return jsonify({
+                    'success': False,
+                    'error': 'דף הנחיתה לא נמצא.'
+                }), 404
+            
+            # יצירת ליד
+            new_lead = FormIntegrationService.create_lead_from_form_data(form_data, landing_page_id)
+            
+            if new_lead:
+                return jsonify({
+                    'success': True,
+                    'message': 'תודה על פנייתך! נחזור אליך בהקדם.',
+                    'lead_id': new_lead.id
+                })
+            else:
+                return jsonify({
+                    'success': False,
+                    'error': 'שגיאה ביצירת הליד. אנא ודא שמילאת את כל השדות הנדרשים.'
+                }), 400
+                
+        except Exception as e:
+            logger.error(f"API שגיאה כללית בטיפול בטופס: {str(e)}")
+            return jsonify({
+                'success': False,
+                'error': 'שגיאה פנימית. אנא נסה שוב מאוחר יותר.'
+            }), 500
 
     @app.route('/admin/landing-forms/update/<int:landing_page_id>')
     @login_required
