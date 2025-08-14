@@ -103,8 +103,9 @@
 </div>
 {% endblock %}
 
-<script src="https://unpkg.com/feather-icons"></script>
+{% block scripts %}
 <script>
-    // Initialize Feather icons
-    feather.replace();
+    // Page-specific initialization
+    console.log('Orders page loaded');
 </script>
+{% endblock %}

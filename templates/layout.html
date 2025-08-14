@@ -11,8 +11,8 @@
     <!-- Font -->
     <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     
-    <!-- Feather Icons -->
-    <script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
+    <!-- Feather Icons - Updated URL -->
+    <script src="https://unpkg.com/feather-icons"></script>
     
     <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -510,5 +510,30 @@
     
     <!-- Custom JS -->
     {% block scripts %}{% endblock %}
+    
+    <!-- Initialize Feather Icons after all content loads -->
+    <script>
+        // Make sure feather icons are initialized properly
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(function() {
+                if (typeof feather !== 'undefined') {
+                    feather.replace();
+                    console.log('Feather icons initialized successfully');
+                } else {
+                    console.error('Feather icons library not loaded');
+                }
+            }, 100); // Small delay to ensure library is loaded
+        });
+        
+        // Also initialize on window load as backup
+        window.addEventListener('load', function() {
+            setTimeout(function() {
+                if (typeof feather !== 'undefined') {
+                    feather.replace();
+                    console.log('Feather icons re-initialized on window load');
+                }
+            }, 200);
+        });
+    </script>
 </body>
 </html>
