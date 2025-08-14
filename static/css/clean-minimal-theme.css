@@ -728,8 +728,30 @@ select,
 button:not(.btn-primary):not(.btn-success):not(.btn-danger):not(.btn-warning):not(.btn-info),
 .form-control,
 .form-select,
-.form-check-input {
+.form-check-input,
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+input[type="tel"],
+input[type="date"],
+input[type="datetime-local"],
+input[type="time"],
+input[type="search"],
+input[type="url"],
+.input-group .form-control,
+.input-group .form-select,
+.modal input,
+.modal textarea,
+.modal select,
+.modal .form-control,
+.modal .form-select,
+input.form-control,
+textarea.form-control,
+select.form-control,
+select.form-select {
     background-color: #d6dbe3 !important;
+    color: #2d3748 !important;
 }
 
 /* Fix for dark tables - force light background */

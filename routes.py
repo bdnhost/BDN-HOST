@@ -4087,6 +4087,67 @@ https://sms4bizz.top/quote/{quote.quote_number}/reject
         return render_template('new_appointment.html', customer=customer)
     
     
+    @app.route('/appointments', methods=['POST'])
+    def create_appointment_from_lead():
+        """Create an appointment from a lead"""
+        try:
+            lead_id = request.form.get('lead_id')
+            title = request.form.get('title')
+            date_time = request.form.get('date')
+            notes = request.form.get('notes', '')
+            
+            # Get lead
+            lead = Lead.query.get(lead_id)
+            if not lead:
+                return jsonify({'success': False, 'error': 'ליד לא נמצא'})
+            
+            # Convert lead to customer if not already converted
+            customer = None
+            if lead.converted_to_customer_id:
+                customer = Customer.query.get(lead.converted_to_customer_id)
+            else:
+                # Create customer from lead
+                customer = Customer(
+                    name=lead.name or 'לקוח מליד',
+                    phone=lead.phone_number.number if lead.phone_number else None,
+                    email=lead.email,
+                    business_category=lead.business_category,
+                    notes=f'נוצר מליד #{lead.id}',
+                    created_at=israel_now()
+                )
+                db.session.add(customer)
+                db.session.flush()  # Get customer ID
+                
+                # Update lead to reference the customer
+                lead.converted_to_customer_id = customer.id
+            
+            # Parse date and time
+            try:
+                appointment_datetime = datetime.strptime(date_time, '%Y-%m-%d %H:%M')
+            except ValueError:
+                return jsonify({'success': False, 'error': 'פורמט תאריך לא תקין. השתמש ב: YYYY-MM-DD HH:MM'})
+            
+            # Create appointment
+            appointment, error = create_appointment(
+                customer_id=customer.id,
+                title=title,
+                description=f'פגישת מעקב לליד #{lead.id}',
+                start_time=appointment_datetime,
+                duration_minutes=60,
+                business_category=customer.business_category,
+                notes=notes
+            )
+            
+            if not appointment:
+                return jsonify({'success': False, 'error': error})
+            
+            db.session.commit()
+            return jsonify({'success': True, 'message': 'הפגישה נקבעה בהצלחה!'})
+            
+        except Exception as e:
+            db.session.rollback()
+            return jsonify({'success': False, 'error': f'שגיאה ביצירת פגישה: {str(e)}'})
+
     @app.route('/appointment/<int:appointment_id>/delete', methods=['POST'])
     def delete_appointment_route(appointment_id):
         """Delete an appointment"""

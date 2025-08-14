@@ -561,8 +561,39 @@
     
     // Add function for follow-up modal
     function scheduleFollowUpModal(leadId) {
-        // For now just show an alert, we'll implement the modal later
-        alert('פונקציה זו תזמן פגישת מעקב לליד #' + leadId);
+        // Create appointment for lead
+        const title = prompt('כותרת הפגישה:', 'פגישת מעקב לליד #' + leadId);
+        if (title) {
+            const appointmentDate = prompt('תאריך ושעה (YYYY-MM-DD HH:MM):', '');
+            if (appointmentDate) {
+                const notes = prompt('הערות (אופציונלי):', '');
+                
+                // Send POST request to create appointment
+                fetch('/appointments', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: new URLSearchParams({
+                        'title': title,
+                        'date': appointmentDate,
+                        'notes': notes || '',
+                        'lead_id': leadId
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        alert('הפגישה נקבעה בהצלחה!');
+                    } else {
+                        alert('שגיאה ביצירת הפגישה: ' + (data.error || 'שגיאה לא ידועה'));
+                    }
+                })
+                .catch(error => {
+                    alert('שגיאה בתקשורת עם השרת');
+                });
+            }
+        }
     }
 </script>
 
