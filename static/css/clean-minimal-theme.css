@@ -73,16 +73,15 @@ body {
     overflow-x: hidden;
 }
 
-/* Layout */
+/* Layout - Clean Top Navigation */
 .container-fluid {
     padding: var(--space-md);
     max-width: 100%;
 }
 
 .app-container {
-    display: flex;
-    min-height: 100vh;
     background-color: var(--bg-light);
+    min-height: 100vh;
 }
 
 /* Grid System */
@@ -282,14 +281,13 @@ body {
     text-align: center;
 }
 
-/* Main Content */
+/* Main Content - Clean Layout */
 .main-content {
-    margin-right: 0;
+    margin: 0;
     padding: var(--space-lg);
     width: 100%;
     background-color: var(--bg-light);
-    min-height: 100vh;
-    transition: margin-right 0.3s ease;
+    min-height: calc(100vh - 60px); /* Account for top nav height */
 }
 
 /* Page Header */
