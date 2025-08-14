@@ -557,43 +557,460 @@ class SMSTelegramBotFixed:
             logger.error(f"Error in ai_text_analysis: {e}")
             await update.message.reply_text(f"❌ שגיאה בניתוח AI: {str(e)}")
     
-    # Placeholder methods for other commands (to be implemented)
-    async def system_stats(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-        await update.message.reply_text("📈 סטטיסטיקות מפורטות בפיתוח...")
-    
-    async def health_check(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-        await update.message.reply_text("🔧 בדיקת תקינות מערכת בפיתוח...")
-    
     async def recent_messages(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-        await update.message.reply_text("💬 הודעות אחרונות בפיתוח...")
-    
+        """Show recent SMS messages"""
+        try:
+            if not FLASK_AVAILABLE:
+                await update.message.reply_text("❌ מערכת Flask לא זמינה")
+                return
+                
+            with app.app_context():
+                messages = db.session.query(Message).order_by(
+                    Message.created_at.desc()
+                ).limit(10).all()
+                
+                if not messages:
+                    await update.message.reply_text("📭 אין הודעות SMS במערכת")
+                    return
+                
+                messages_text = f"💬 *הודעות SMS אחרונות ({len(messages)}):*\n\n"
+                
+                for i, msg in enumerate(messages, 1):
+                    created_time = msg.created_at.strftime('%d/%m %H:%M')
+                    sender = msg.sender_phone or 'לא ידוע'
+                    content = (msg.content or 'ללא תוכן')[:50]
+                    if len(msg.content or '') > 50:
+                        content += "..."
+                    
+                    messages_text += f"*{i}.* מ-{sender}\n"
+                    messages_text += f"💬 {content}\n"
+                    messages_text += f"🕐 {created_time}\n\n"
+                
+                keyboard = [
+                    [InlineKeyboardButton("🔄 רענון", callback_data="messages")],
+                    [InlineKeyboardButton("📊 סטטוס מערכת", callback_data="status")]
+                ]
+                
+                reply_markup = InlineKeyboardMarkup(keyboard)
+                await update.message.reply_text(messages_text, reply_markup=reply_markup, parse_mode='Markdown')
+                
+        except Exception as e:
+            logger.error(f"Error in recent_messages: {e}")
+            await update.message.reply_text(f"❌ שגיאה בקבלת הודעות: {str(e)}")
+
     async def recent_leads(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-        await update.message.reply_text("🎯 לידים אחרונים בפיתוח...")
-    
+        """Show recent leads"""
+        try:
+            if not FLASK_AVAILABLE:
+                await update.message.reply_text("❌ מערכת Flask לא זמינה")
+                return
+                
+            with app.app_context():
+                leads = db.session.query(Lead).order_by(
+                    Lead.created_at.desc()
+                ).limit(10).all()
+                
+                if not leads:
+                    await update.message.reply_text("📭 אין לידים במערכת")
+                    return
+                
+                leads_text = f"🎯 *לידים אחרונים ({len(leads)}):*\n\n"
+                
+                for i, lead in enumerate(leads, 1):
+                    created_date = lead.created_at.strftime('%d/%m %H:%M')
+                    source = lead.source or 'לא ידוע'
+                    
+                    leads_text += f"*{i}.* {lead.name or 'ללא שם'}\n"
+                    leads_text += f"📱 {lead.phone or 'ללא טלפון'}\n"
+                    leads_text += f"📧 {lead.email or 'ללא אימייל'}\n"
+                    leads_text += f"🔗 מקור: {source}\n"
+                    leads_text += f"🕐 {created_date}\n\n"
+                
+                keyboard = [
+                    [InlineKeyboardButton("🔄 רענון", callback_data="leads")],
+                    [InlineKeyboardButton("🎯 לידים היום", callback_data="newleads")]
+                ]
+                
+                reply_markup = InlineKeyboardMarkup(keyboard)
+                await update.message.reply_text(leads_text, reply_markup=reply_markup, parse_mode='Markdown')
+                
+        except Exception as e:
+            logger.error(f"Error in recent_leads: {e}")
+            await update.message.reply_text(f"❌ שגיאה בקבלת לידים: {str(e)}")
+
     async def manage_campaigns(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-        await update.message.reply_text("📢 ניהול קמפיינים בפיתוח...")
-    
+        """Show campaign management"""
+        try:
+            if not FLASK_AVAILABLE:
+                await update.message.reply_text("❌ מערכת Flask לא זמינה")
+                return
+                
+            with app.app_context():
+                campaigns = db.session.query(Campaign).order_by(
+                    Campaign.created_at.desc()
+                ).limit(5).all()
+                
+                campaigns_text = f"📢 *ניהול קמפיינים:*\n\n"
+                campaigns_text += f"📊 סך הכל קמפיינים: {db.session.query(Campaign).count()}\n\n"
+                
+                if campaigns:
+                    campaigns_text += f"*קמפיינים אחרונים:*\n"
+                    for i, campaign in enumerate(campaigns, 1):
+                        status = "🟢 פעיל" if campaign.status == 'active' else "🔴 לא פעיל"
+                        created_date = campaign.created_at.strftime('%d/%m')
+                        
+                        campaigns_text += f"*{i}.* {campaign.name or 'ללא שם'}\n"
+                        campaigns_text += f"📊 {status}\n"
+                        campaigns_text += f"📅 {created_date}\n\n"
+                else:
+                    campaigns_text += "📭 אין קמפיינים במערכת\n"
+                
+                keyboard = [
+                    [InlineKeyboardButton("🔄 רענון", callback_data="campaigns")],
+                    [InlineKeyboardButton("📊 סטטוס מערכת", callback_data="status")]
+                ]
+                
+                reply_markup = InlineKeyboardMarkup(keyboard)
+                await update.message.reply_text(campaigns_text, reply_markup=reply_markup, parse_mode='Markdown')
+                
+        except Exception as e:
+            logger.error(f"Error in manage_campaigns: {e}")
+            await update.message.reply_text(f"❌ שגיאה בקבלת קמפיינים: {str(e)}")
+
     async def manage_brands(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-        await update.message.reply_text("🏷️ ניהול מותגים בפיתוח...")
-    
+        """Show brand management"""
+        try:
+            if not FLASK_AVAILABLE:
+                await update.message.reply_text("❌ מערכת Flask לא זמינה")
+                return
+                
+            with app.app_context():
+                brands = db.session.query(Brand).all()
+                
+                brands_text = f"🏷️ *ניהול מותגים:*\n\n"
+                brands_text += f"📊 סך הכל מותגים: {len(brands)}\n\n"
+                
+                if brands:
+                    for i, brand in enumerate(brands, 1):
+                        brands_text += f"*{i}.* {brand.name}\n"
+                        brands_text += f"📱 {brand.phone or 'ללא טלפון'}\n"
+                        brands_text += f"📧 {brand.email or 'ללא אימייל'}\n"
+                        brands_text += f"🏢 {brand.business_category or 'ללא קטגוריה'}\n\n"
+                else:
+                    brands_text += "📭 אין מותגים במערכת\n"
+                
+                keyboard = [
+                    [InlineKeyboardButton("🔄 רענון", callback_data="brands")],
+                    [InlineKeyboardButton("📊 סטטוס מערכת", callback_data="status")]
+                ]
+                
+                reply_markup = InlineKeyboardMarkup(keyboard)
+                await update.message.reply_text(brands_text, reply_markup=reply_markup, parse_mode='Markdown')
+                
+        except Exception as e:
+            logger.error(f"Error in manage_brands: {e}")
+            await update.message.reply_text(f"❌ שגיאה בקבלת מותגים: {str(e)}")
+
     async def manage_products(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-        await update.message.reply_text("📦 ניהול מוצרים בפיתוח...")
-    
+        """Show product management"""
+        try:
+            if not FLASK_AVAILABLE:
+                await update.message.reply_text("❌ מערכת Flask לא זמינה")
+                return
+                
+            with app.app_context():
+                products = db.session.query(Product).limit(10).all()
+                
+                products_text = f"📦 *ניהול מוצרים:*\n\n"
+                products_text += f"📊 סך הכל מוצרים: {db.session.query(Product).count()}\n\n"
+                
+                if products:
+                    products_text += f"*מוצרים במערכת:*\n"
+                    for i, product in enumerate(products[:5], 1):
+                        price = f"₪{product.price:.2f}" if product.price else "ללא מחיר"
+                        
+                        products_text += f"*{i}.* {product.name or 'ללא שם'}\n"
+                        products_text += f"💰 {price}\n"
+                        products_text += f"📂 {product.category or 'ללא קטגוריה'}\n\n"
+                else:
+                    products_text += "📭 אין מוצרים במערכת\n"
+                
+                keyboard = [
+                    [InlineKeyboardButton("🔄 רענון", callback_data="products")],
+                    [InlineKeyboardButton("📊 סטטוס מערכת", callback_data="status")]
+                ]
+                
+                reply_markup = InlineKeyboardMarkup(keyboard)
+                await update.message.reply_text(products_text, reply_markup=reply_markup, parse_mode='Markdown')
+                
+        except Exception as e:
+            logger.error(f"Error in manage_products: {e}")
+            await update.message.reply_text(f"❌ שגיאה בקבלת מוצרים: {str(e)}")
+
+    async def system_stats(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
+        """Enhanced system statistics"""
+        try:
+            if not FLASK_AVAILABLE:
+                await update.message.reply_text("❌ מערכת Flask לא זמינה")
+                return
+                
+            with app.app_context():
+                # Get detailed statistics
+                total_messages = db.session.query(Message).count()
+                total_leads = db.session.query(Lead).count()
+                total_campaigns = db.session.query(Campaign).count()
+                total_brands = db.session.query(Brand).count()
+                total_products = db.session.query(Product).count()
+                
+                # Get this week's activity
+                from datetime import datetime, timedelta
+                week_ago = datetime.now() - timedelta(days=7)
+                
+                week_messages = db.session.query(Message).filter(
+                    Message.created_at >= week_ago
+                ).count()
+                
+                week_leads = db.session.query(Lead).filter(
+                    Lead.created_at >= week_ago
+                ).count()
+                
+                # Get today's activity
+                today = datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
+                today_messages = db.session.query(Message).filter(
+                    Message.created_at >= today
+                ).count()
+                
+                today_leads = db.session.query(Lead).filter(
+                    Lead.created_at >= today
+                ).count()
+                
+                stats_text = f"""
+📈 *סטטיסטיקות מפורטות:*
+
+📊 *נתונים כלליים:*
+• הודעות במערכת: {total_messages:,}
+• לידים במערכת: {total_leads:,}
+• קמפיינים: {total_campaigns}
+• מותגים: {total_brands}
+• מוצרים: {total_products}
+
+📅 *פעילות השבוע:*
+• הודעות חדשות: {week_messages}
+• לידים חדשים: {week_leads}
+
+🗓️ *פעילות היום:*
+• הודעות: {today_messages}
+• לידים: {today_leads}
+
+🕐 *עודכן:* {datetime.now().strftime('%H:%M:%S')}
+                """
+                
+                keyboard = [
+                    [InlineKeyboardButton("🔄 רענון", callback_data="stats")],
+                    [
+                        InlineKeyboardButton("📊 סטטוס מערכת", callback_data="status"),
+                        InlineKeyboardButton("🎯 לידים היום", callback_data="newleads")
+                    ]
+                ]
+                
+                reply_markup = InlineKeyboardMarkup(keyboard)
+                await update.message.reply_text(stats_text, reply_markup=reply_markup, parse_mode='Markdown')
+                
+        except Exception as e:
+            logger.error(f"Error in system_stats: {e}")
+            await update.message.reply_text(f"❌ שגיאה בקבלת סטטיסטיקות: {str(e)}")
+
+    async def health_check(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
+        """Comprehensive system health check"""
+        try:
+            health_text = "🔧 *בדיקת תקינות מערכת:*\n\n"
+            
+            # Check Flask availability
+            if FLASK_AVAILABLE:
+                health_text += "✅ Flask: מערכת זמינה\n"
+                
+                # Check database connection
+                try:
+                    with app.app_context():
+                        db.session.execute("SELECT 1")
+                        health_text += "✅ Database: חיבור תקין\n"
+                        
+                        # Check if we have data
+                        message_count = db.session.query(Message).count()
+                        lead_count = db.session.query(Lead).count()
+                        
+                        if message_count > 0:
+                            health_text += f"✅ Messages: {message_count} הודעות\n"
+                        else:
+                            health_text += "⚠️ Messages: אין הודעות\n"
+                            
+                        if lead_count > 0:
+                            health_text += f"✅ Leads: {lead_count} לידים\n"
+                        else:
+                            health_text += "⚠️ Leads: אין לידים\n"
+                            
+                except Exception as db_e:
+                    health_text += f"❌ Database: שגיאה - {str(db_e)}\n"
+            else:
+                health_text += "❌ Flask: מערכת לא זמינה\n"
+            
+            # Check LLM service
+            if hasattr(self, 'llm_service') and self.llm_service:
+                health_text += "✅ AI Service: זמין\n"
+            else:
+                health_text += "⚠️ AI Service: לא זמין\n"
+            
+            # Check bot status
+            health_text += "✅ Telegram Bot: פעיל\n"
+            
+            # Overall status
+            if "❌" in health_text:
+                health_text += "\n🔴 *סטטוס כללי: יש בעיות*"
+            elif "⚠️" in health_text:
+                health_text += "\n🟡 *סטטוס כללי: תקין עם אזהרות*"
+            else:
+                health_text += "\n🟢 *סטטוס כללי: תקין לחלוטין*"
+            
+            health_text += f"\n\n🕐 *נבדק ב:* {datetime.now().strftime('%H:%M:%S')}"
+            
+            keyboard = [
+                [InlineKeyboardButton("🔄 בדוק שוב", callback_data="health")],
+                [InlineKeyboardButton("📊 סטטוס מערכת", callback_data="status")]
+            ]
+            
+            reply_markup = InlineKeyboardMarkup(keyboard)
+            await update.message.reply_text(health_text, reply_markup=reply_markup, parse_mode='Markdown')
+            
+        except Exception as e:
+            logger.error(f"Error in health_check: {e}")
+            await update.message.reply_text(f"❌ שגיאה בבדיקת תקינות: {str(e)}")
+
     async def start_scraping(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-        await update.message.reply_text("🕷️ גירוד לידים בפיתוח...")
-    
+        """Lead scraping information"""
+        scraping_text = """
+🕷️ *מערכת גירוד לידים:*
+
+📋 *מקורות זמינים:*
+• Google Dorks
+• אתרי עסקים ישראליים
+• רשתות חברתיות
+• מאגרי מידע ציבוריים
+
+🔧 *כלים זמינים:*
+• PhantomBuster
+• Bardeen AI Agent
+• TexAu
+• Apify Actor
+
+⚠️ *הערה חשובה:*
+הגירוד מתבצע רק עם נתונים אותנטיים
+ללא יצירת נתונים מדומים
+
+💡 *לשימוש:*
+פנה למפתח המערכת להפעלת גירוד
+        """
+        
+        keyboard = [
+            [InlineKeyboardButton("📊 סטטוס מערכת", callback_data="status")],
+            [InlineKeyboardButton("🎯 לידים אחרונים", callback_data="leads")]
+        ]
+        
+        reply_markup = InlineKeyboardMarkup(keyboard)
+        await update.message.reply_text(scraping_text, reply_markup=reply_markup, parse_mode='Markdown')
+
     async def ai_analysis(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-        await update.message.reply_text("🧠 ניתוח AI מתקדם בפיתוח...")
-    
+        """AI analysis information"""
+        ai_text = """
+🧠 *מערכת ניתוח AI:*
+
+🤖 *ספקי AI זמינים:*
+• DeepSeek API
+• OpenRouter (Claude, GPT-4o, Gemini)
+• מודלים מותאמים אישית
+
+⚡ *יכולות:*
+• זיהוי כוונות לקוח
+• ניתוח רגשי
+• יצירת תגובות אוטומטיות
+• סיווג הודעות
+
+💬 *שימוש בבוט:*
+שלח הודעת טקסט כלשהי
+והבוט יבצע ניתוח AI
+
+📝 *דוגמה:*
+"הלקוח מעוניין באתר חדש"
+        """
+        
+        keyboard = [
+            [InlineKeyboardButton("💬 הודעות אחרונות", callback_data="messages")],
+            [InlineKeyboardButton("📊 סטטוס מערכת", callback_data="status")]
+        ]
+        
+        reply_markup = InlineKeyboardMarkup(keyboard)
+        await update.message.reply_text(ai_text, reply_markup=reply_markup, parse_mode='Markdown')
+
     async def export_data(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-        await update.message.reply_text("📤 ייצוא נתונים בפיתוח...")
-    
+        """Data export information"""
+        export_text = """
+📤 *ייצוא נתונים:*
+
+📊 *נתונים זמינים לייצוא:*
+• רשימת לידים
+• הודעות SMS
+• קמפיינים
+• סטטיסטיקות
+
+📋 *פורמטים נתמכים:*
+• Excel (.xlsx)
+• CSV
+• JSON
+• PDF דוחות
+
+⚠️ *הערה:*
+ייצוא נתונים מתבצע דרך הממשק הראשי
+או בקשה ממנהל המערכת
+
+🔗 *גישה לממשק:*
+היכנס למערכת דרך הדפדפן
+        """
+        
+        keyboard = [
+            [InlineKeyboardButton("📊 סטטיסטיקות", callback_data="stats")],
+            [InlineKeyboardButton("🎯 לידים אחרונים", callback_data="leads")]
+        ]
+        
+        reply_markup = InlineKeyboardMarkup(keyboard)
+        await update.message.reply_text(export_text, reply_markup=reply_markup, parse_mode='Markdown')
+
     async def search_system(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
+        """Search system help"""
         if context.args:
             query = ' '.join(context.args)
             await self.search_leads(update, context, query)
         else:
-            await update.message.reply_text("🔍 שימוש: /search [טקסט לחיפוש]")
+            search_help = """
+🔍 *מערכת חיפוש מתקדמת:*
+
+💡 *איך להשתמש:*
+/search [טקסט לחיפוש]
+
+🔎 *אפשרויות חיפוש:*
+• חיפוש לפי שם לקוח
+• חיפוש לפי מספר טלפון
+• חיפוש לפי כתובת אימייל
+• חיפוש בתוכן ההודעות
+
+📝 *דוגמאות:*
+/search יוסי
+/search 054
+/search @gmail.com
+
+⚡ *חיפוש חכם:*
+שלח הודעת טקסט עם מידע
+והבוט יחפש אוטומטית
+            """
+            await update.message.reply_text(search_help, parse_mode='Markdown')
 
 # Bot instance and running functions
 bot_instance = None
