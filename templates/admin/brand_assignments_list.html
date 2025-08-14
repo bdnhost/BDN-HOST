@@ -1,0 +1,301 @@
+{% extends "base_admin.html" %}
+
+{% block title %}
+ניהול {{ {'leads': 'לידים', 'customers': 'לקוחות', 'campaigns': 'קמפיינים'}[entity_type] }} - מותגים
+{% endblock %}
+
+{% block extra_head %}
+<style>
+    .filter-section {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 25px;
+    }
+    
+    .entities-table {
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(10px);
+        border-radius: 12px;
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    .entities-table table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    
+    .entities-table th {
+        background: rgba(255, 255, 255, 0.1);
+        padding: 15px;
+        text-align: right;
+        color: #ffffff;
+        font-weight: bold;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    .entities-table td {
+        padding: 12px 15px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        color: #e0e0e0;
+    }
+    
+    .entities-table tr:hover {
+        background: rgba(255, 255, 255, 0.03);
+    }
+    
+    .brand-badge {
+        display: inline-block;
+        padding: 4px 8px;
+        border-radius: 12px;
+        font-size: 0.8rem;
+        font-weight: bold;
+    }
+    
+    .brand-assigned {
+        background: linear-gradient(135deg, rgba(76, 175, 80, 0.3), rgba(46, 125, 50, 0.3));
+        color: #a5d6a7;
+        border: 1px solid rgba(76, 175, 80, 0.3);
+    }
+    
+    .brand-unassigned {
+        background: linear-gradient(135deg, rgba(255, 152, 0, 0.3), rgba(245, 124, 0, 0.3));
+        color: #ffb74d;
+        border: 1px solid rgba(255, 152, 0, 0.3);
+    }
+    
+    .selection-controls {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 25px;
+        display: flex;
+        gap: 15px;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+    
+    .checkbox-cell {
+        width: 40px;
+        text-align: center;
+    }
+    
+    .action-form {
+        display: flex;
+        gap: 15px;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+    
+    .stats-bar {
+        background: rgba(255, 255, 255, 0.05);
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        text-align: center;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="admin-container">
+    <div class="admin-header">
+        <h1>ניהול {{ {'leads': 'לידים', 'customers': 'לקוחות', 'campaigns': 'קמפיינים'}[entity_type] }} - מותגים</h1>
+        <p>
+            {% if selected_brand %}
+            מציג רשומות של מותג: {{ selected_brand.name }}
+            {% elif show_unassigned %}
+            מציג רשומות ללא מותג מוקצה
+            {% else %}
+            מציג את כל הרשומות
+            {% endif %}
+        </p>
+        <a href="{{ url_for('brand_management.brand_management_dashboard') }}" class="btn btn-secondary">חזרה לניהול מותגים</a>
+    </div>
+
+    <!-- סטטיסטיקות -->
+    <div class="stats-bar">
+        <strong>סה"כ {{ entities|length }} רשומות</strong>
+        {% if selected_brand %}
+        של מותג {{ selected_brand.name }}
+        {% elif show_unassigned %}
+        ללא מותג מוקצה
+        {% endif %}
+    </div>
+
+    <!-- מסנני חיפוש -->
+    <div class="filter-section">
+        <h3>מסננים וחיפוש</h3>
+        <form method="GET" class="action-form">
+            <input type="hidden" name="entity_type" value="{{ entity_type }}">
+            
+            <select name="brand_id" class="form-control" style="width: auto;">
+                <option value="">כל המותגים</option>
+                {% for brand in brands %}
+                <option value="{{ brand.id }}" {% if selected_brand and selected_brand.id == brand.id %}selected{% endif %}>
+                    {{ brand.name }}
+                </option>
+                {% endfor %}
+            </select>
+            
+            <label style="color: #e0e0e0;">
+                <input type="checkbox" name="unassigned" value="true" {% if show_unassigned %}checked{% endif %}>
+                רק ללא מותג
+            </label>
+            
+            <button type="submit" class="btn btn-primary">סינון</button>
+            <a href="{{ url_for('brand_management.brand_assignments_list', entity_type=entity_type) }}" class="btn btn-secondary">איפוס</a>
+        </form>
+    </div>
+
+    {% if entities %}
+    <!-- כלי בחירה והקצאה -->
+    <div class="selection-controls">
+        <label style="color: #e0e0e0;">
+            <input type="checkbox" id="selectAll"> בחר הכל
+        </label>
+        
+        <form method="POST" action="{{ url_for('brand_management.assign_brand') }}" class="action-form" id="assignForm">
+            <input type="hidden" name="entity_type" value="{{ entity_type }}">
+            
+            <select name="brand_id" class="form-control" required style="width: auto;">
+                <option value="">בחר מותג להקצאה</option>
+                {% for brand in brands %}
+                <option value="{{ brand.id }}">{{ brand.name }}</option>
+                {% endfor %}
+            </select>
+            
+            <button type="submit" class="btn btn-success" disabled id="assignButton">הקצה למותג</button>
+            
+            <span id="selectedCount" style="color: #b0b0b0; margin-right: 10px;"></span>
+        </form>
+    </div>
+
+    <!-- טבלת רשומות -->
+    <div class="entities-table">
+        <table>
+            <thead>
+                <tr>
+                    <th class="checkbox-cell">בחירה</th>
+                    <th>מזהה</th>
+                    <th>שם</th>
+                    {% if entity_type == 'leads' %}
+                    <th>אימייל</th>
+                    <th>סטטוס</th>
+                    <th>מקור</th>
+                    {% elif entity_type == 'customers' %}
+                    <th>אימייל</th>
+                    <th>סוג לקוח</th>
+                    <th>סטטוס</th>
+                    {% elif entity_type == 'campaigns' %}
+                    <th>תיאור</th>
+                    <th>סוג קמפיין</th>
+                    <th>סטטוס</th>
+                    {% endif %}
+                    <th>מותג נוכחי</th>
+                    <th>תאריך יצירה</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for entity in entities %}
+                <tr>
+                    <td class="checkbox-cell">
+                        <input type="checkbox" name="entity_ids" value="{{ entity.id }}" class="entity-checkbox" form="assignForm">
+                    </td>
+                    <td>{{ entity.id }}</td>
+                    <td>{{ entity.name or 'ללא שם' }}</td>
+                    {% if entity_type == 'leads' %}
+                    <td>{{ entity.email or '-' }}</td>
+                    <td>{{ entity.status }}</td>
+                    <td>{{ entity.source or '-' }}</td>
+                    {% elif entity_type == 'customers' %}
+                    <td>{{ entity.email or '-' }}</td>
+                    <td>{{ entity.customer_type }}</td>
+                    <td>{{ entity.status }}</td>
+                    {% elif entity_type == 'campaigns' %}
+                    <td>{{ (entity.description or '')[:50] }}{% if entity.description and entity.description|length > 50 %}...{% endif %}</td>
+                    <td>{{ entity.campaign_type }}</td>
+                    <td>{{ entity.status }}</td>
+                    {% endif %}
+                    <td>
+                        {% if entity.brand %}
+                        <span class="brand-badge brand-assigned">{{ entity.brand.name }}</span>
+                        {% else %}
+                        <span class="brand-badge brand-unassigned">ללא מותג</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ entity.created_at.strftime('%d/%m/%Y %H:%M') if entity.created_at else '-' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div style="text-align: center; padding: 50px; color: #b0b0b0;">
+        <h3>לא נמצאו רשומות</h3>
+        <p>אין רשומות התואמות את הקריטריונים שנבחרו</p>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+// ניהול בחירת רשומות
+document.addEventListener('DOMContentLoaded', function() {
+    const selectAllCheckbox = document.getElementById('selectAll');
+    const entityCheckboxes = document.querySelectorAll('.entity-checkbox');
+    const assignButton = document.getElementById('assignButton');
+    const selectedCount = document.getElementById('selectedCount');
+    
+    // בחר הכל / בטל הכל
+    selectAllCheckbox.addEventListener('change', function() {
+        entityCheckboxes.forEach(checkbox => {
+            checkbox.checked = selectAllCheckbox.checked;
+        });
+        updateSelection();
+    });
+    
+    // עדכון בחירה
+    entityCheckboxes.forEach(checkbox => {
+        checkbox.addEventListener('change', updateSelection);
+    });
+    
+    function updateSelection() {
+        const checkedBoxes = document.querySelectorAll('.entity-checkbox:checked');
+        const count = checkedBoxes.length;
+        
+        assignButton.disabled = count === 0;
+        selectedCount.textContent = count > 0 ? `נבחרו ${count} רשומות` : '';
+        
+        // עדכון מצב "בחר הכל"
+        if (count === 0) {
+            selectAllCheckbox.indeterminate = false;
+            selectAllCheckbox.checked = false;
+        } else if (count === entityCheckboxes.length) {
+            selectAllCheckbox.indeterminate = false;
+            selectAllCheckbox.checked = true;
+        } else {
+            selectAllCheckbox.indeterminate = true;
+        }
+    }
+    
+    // אישור לפני הקצאה
+    document.getElementById('assignForm').addEventListener('submit', function(e) {
+        const checkedBoxes = document.querySelectorAll('.entity-checkbox:checked');
+        const brandSelect = document.querySelector('select[name="brand_id"]');
+        const brandName = brandSelect.options[brandSelect.selectedIndex].text;
+        
+        if (!confirm(`האם אתה בטוח שברצונך להקצות את המותג "${brandName}" ל-${checkedBoxes.length} רשומות?`)) {
+            e.preventDefault();
+        }
+    });
+    
+    // עדכון ראשוני
+    updateSelection();
+});
+</script>
+{% endblock %}

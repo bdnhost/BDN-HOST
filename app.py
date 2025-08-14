@@ -303,6 +303,15 @@ with app.app_context():
     # Register SMS status routes
     from routes_sms_status import register_sms_status_routes
     register_sms_status_routes(app)
+    logger.info("SMS status routes registered successfully")
+    
+    # Register brand management routes
+    try:
+        from routes_brand_management import register_brand_management_routes
+        register_brand_management_routes(app)
+        logger.info("Brand management routes registered successfully")
+    except Exception as e:
+        logger.error(f"Error registering brand management routes: {str(e)}")
     
     # Register webhook routes directly at the root level for maximum compatibility
     @app.route('/sms4free', methods=['GET', 'POST'])

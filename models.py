@@ -862,9 +862,10 @@ class Lead(db.Model):
     """Leads generated from incoming messages"""
     id = db.Column(db.Integer, primary_key=True)
     phone_number_id = db.Column(db.Integer, db.ForeignKey('phone_number.id'), nullable=False)
+    brand_id = db.Column(db.Integer, db.ForeignKey('brand.id'), nullable=True)  # Direct brand connection
     name = db.Column(db.String(100))
     email = db.Column(db.String(100))
-    business_category = db.Column(db.String(50))  # real_estate, web_development, education, general
+    business_category = db.Column(db.String(50))  # real_estate, web_development, education, general (kept for backward compatibility)
     status = db.Column(db.String(20), default=LeadStatus.NEW)
     source = db.Column(db.String(50))  # sms, website, referral, etc.
     notes = db.Column(db.Text)
@@ -878,6 +879,7 @@ class Lead(db.Model):
     
     # Relationships
     phone_number = db.relationship('PhoneNumber', backref='leads', foreign_keys=[phone_number_id])
+    brand = db.relationship('Brand', backref='leads', foreign_keys=[brand_id])
     tags = db.relationship('LeadTag', backref='lead', cascade="all, delete-orphan")
     customer = db.relationship('Customer', backref='original_lead', uselist=False, foreign_keys=[converted_to_customer_id])
     campaign_recipients = db.relationship('CampaignRecipient', backref='lead', cascade="all, delete-orphan")
@@ -898,9 +900,10 @@ class Customer(db.Model):
     """Customers converted from leads"""
     id = db.Column(db.Integer, primary_key=True)
     phone_number_id = db.Column(db.Integer, db.ForeignKey('phone_number.id'), nullable=False)
+    brand_id = db.Column(db.Integer, db.ForeignKey('brand.id'), nullable=True)  # Direct brand connection
     name = db.Column(db.String(100), nullable=False)
     email = db.Column(db.String(100))
-    business_category = db.Column(db.String(50))  # The primary business category they belong to
+    business_category = db.Column(db.String(50))  # The primary business category they belong to (kept for backward compatibility)
     customer_type = db.Column(db.String(20), default=CustomerType.INDIVIDUAL)
     company_name = db.Column(db.String(100))
     address = db.Column(db.Text)
@@ -921,6 +924,7 @@ class Customer(db.Model):
     
     # Relationships
     phone_number = db.relationship('PhoneNumber', backref='customers', foreign_keys=[phone_number_id])
+    brand = db.relationship('Brand', backref='customers', foreign_keys=[brand_id])
     campaign_interactions = db.relationship('CampaignRecipient', backref='customer', foreign_keys='CampaignRecipient.customer_id')
     quotes = db.relationship('Quote', backref='customer', lazy='dynamic', cascade='all, delete-orphan')
     orders = db.relationship('Order', backref='customer', lazy='dynamic', cascade='all, delete-orphan')
@@ -1490,6 +1494,7 @@ class Campaign(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(100), nullable=False)
     description = db.Column(db.Text)
+    brand_id = db.Column(db.Integer, db.ForeignKey('brand.id'), nullable=True)  # Direct brand connection
     campaign_type = db.Column(db.String(50), nullable=False)  # Uses CampaignType enum
     status = db.Column(db.String(20), default=CampaignStatus.DRAFT)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
@@ -1515,6 +1520,7 @@ class Campaign(db.Model):
     send_test_message = db.Column(db.Boolean, default=False)  # Send a test message first
     
     # Relationships
+    brand = db.relationship('Brand', backref='campaigns', foreign_keys=[brand_id])
     template = db.relationship('Template', backref='campaigns')
     messages = db.relationship('CampaignMessage', backref='campaign', cascade='all, delete-orphan')
     recipients = db.relationship('CampaignRecipient', backref='campaign', cascade='all, delete-orphan')
