@@ -4,6 +4,7 @@
             <tr>
                 <th scope="col">שם הקמפיין</th>
                 <th scope="col">תחום</th>
+                <th scope="col">מותג</th>
                 <th scope="col">סטטוס</th>
                 <th scope="col">נמענים</th>
                 <th scope="col">שיעור תגובה</th>
@@ -27,6 +28,13 @@
                         כללי
                         {% endif %}
                     </span>
+                </td>
+                <td>
+                    {% if campaign.brand %}
+                    <span class="badge bg-info">{{ campaign.brand.name }}</span>
+                    {% else %}
+                    <span class="badge bg-warning">ללא מותג</span>
+                    {% endif %}
                 </td>
                 <td>
                     <span class="badge rounded-pill campaign-status-{{ campaign.status }}">

@@ -108,6 +108,17 @@
                             </select>
                         </div>
                         <div class="col-md-6">
+                            <label for="campaignBrand" class="form-label">מותג</label>
+                            <select class="form-select" id="campaignBrand" name="brand_id">
+                                <option value="">-- בחר מותג --</option>
+                                {% for brand in brands %}
+                                <option value="{{ brand.id }}">{{ brand.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
                             <label for="campaignTemplate" class="form-label">תבנית הודעה</label>
                             <select class="form-select" id="campaignTemplate" name="template_id" required>
                                 <option value="">-- בחר תבנית --</option>
@@ -115,6 +126,9 @@
                                 <option value="{{ template.id }}">{{ template.name }}</option>
                                 {% endfor %}
                             </select>
+                        </div>
+                        <div class="col-md-6">
+                            <!-- Spacer for future fields -->
                         </div>
                     </div>
                     <div class="row mb-3">

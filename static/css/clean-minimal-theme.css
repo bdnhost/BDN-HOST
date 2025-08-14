@@ -792,7 +792,7 @@ select.form-select {
 .form-control,
 .alert-light,
 .alert-secondary {
-    color: #2d3748 !important;
+    color: #c4d5f3 !important;
 }
 
 .bg-light *:not(.btn):not(.badge),
@@ -805,7 +805,7 @@ select.form-select {
 .form-control *:not(.btn):not(.badge),
 .alert-light *:not(.btn):not(.badge),
 .alert-secondary *:not(.btn):not(.badge) {
-    color: #2d3748 !important;
+    color: #9697a6 !important;
 }
 
 /* Specific button text colors */

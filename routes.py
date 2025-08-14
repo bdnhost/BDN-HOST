@@ -1591,9 +1591,9 @@ def register_routes(app):
     @login_required
     def customers_page():
         """View and manage customers"""
-        # Get all customers from database
+        # Get all customers from database with their brand relationships
         try:
-            customers = Customer.query.order_by(Customer.created_at.desc()).all()
+            customers = Customer.query.options(db.joinedload(Customer.brand)).order_by(Customer.created_at.desc()).all()
             
             # Count stats
             total_customers = len(customers)
@@ -1614,8 +1614,12 @@ def register_routes(app):
             customers = []
             total_customers = real_estate_customers = web_dev_customers = education_customers = 0
         
+        # Get all brands for dropdown
+        brands = Brand.query.all()
+        
         return render_template('customers.html', 
                               customers=customers, 
+                              brands=brands,
                               total_customers=total_customers,
                               real_estate_customers=real_estate_customers,
                               web_dev_customers=web_dev_customers,
@@ -1841,9 +1845,9 @@ def register_routes(app):
     @login_required
     def campaigns_page():
         """View and manage campaigns"""
-        # Get all campaigns, but avoid references to columns that might not exist yet
+        # Get all campaigns with their brand relationships, but avoid references to columns that might not exist yet
         try:
-            campaigns = Campaign.query.order_by(Campaign.created_at.desc()).all()
+            campaigns = Campaign.query.options(db.joinedload(Campaign.brand)).order_by(Campaign.created_at.desc()).all()
         except Exception as e:
             logger.error(f"Error loading campaigns: {str(e)}")
             
@@ -1885,8 +1889,12 @@ def register_routes(app):
         scheduled_campaigns = Campaign.query.filter_by(status='scheduled').count()
         completed_campaigns = Campaign.query.filter_by(status='completed').count()
         
+        # Get all brands for dropdown
+        brands = Brand.query.all()
+        
         return render_template('campaigns.html', 
                               campaigns=campaigns, 
+                              brands=brands,
                               campaign_types=[
                                   {'id': 'real_estate', 'name': 'נדל"ן', 'count': real_estate_campaigns},
                                   {'id': 'web_development', 'name': 'פיתוח אתרים', 'count': web_dev_campaigns},
@@ -2407,6 +2415,7 @@ def register_routes(app):
                 name=request.form.get('name'),
                 description=request.form.get('description'),
                 campaign_type=request.form.get('campaign_type'),
+                brand_id=request.form.get('brand_id') if request.form.get('brand_id') else None,
                 status='draft',
                 template_id=request.form.get('template_id'),
                 sender_number=request.form.get('sender_number', Config.DEFAULT_SENDER_NUMBER),

@@ -119,6 +119,7 @@
                                     <th scope="col">מספר טלפון</th>
                                     <th scope="col">שם חברה</th>
                                     <th scope="col">תחום עסקי</th>
+                                    <th scope="col">מותג</th>
                                     <th scope="col">סוג</th>
                                     <th scope="col">ערך</th>
                                     <th scope="col">קשר אחרון</th>
@@ -150,6 +151,13 @@
                                             כללי
                                             {% endif %}
                                         </span>
+                                    </td>
+                                    <td>
+                                        {% if customer.brand %}
+                                        <span class="badge bg-success">{{ customer.brand.name }}</span>
+                                        {% else %}
+                                        <span class="badge bg-warning">ללא מותג</span>
+                                        {% endif %}
                                     </td>
                                     <td>
                                         <span class="badge rounded-pill bg-secondary">
@@ -265,6 +273,20 @@
                                 <option value="education">הדרכות</option>
                                 <option value="general">כללי</option>
                             </select>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="customerBrand" class="form-label">מותג</label>
+                            <select class="form-select" id="customerBrand" name="brand_id">
+                                <option value="">-- בחר מותג --</option>
+                                {% for brand in brands %}
+                                <option value="{{ brand.id }}">{{ brand.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <!-- Spacer for alignment -->
                         </div>
                     </div>
                     <div class="mb-3">

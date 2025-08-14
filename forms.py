@@ -73,6 +73,7 @@ class CustomerForm(FlaskForm):
                                        ('general', 'כללי')
                                    ],
                                    validators=[Optional()])
+    brand_id = SelectField('מותג', coerce=int, validators=[Optional()])
     notes = TextAreaField('הערות', validators=[Optional()])
 
 
