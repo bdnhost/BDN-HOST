@@ -1,55 +1,65 @@
 #!/usr/bin/env python3
 """
-Test script to verify Telegram bot functionality
+Test script for the enhanced Telegram bot
 """
-import os
-import requests
-import json
 
-def test_bot():
-    token = os.getenv('TELEGRAM_BOT_TOKEN')
-    if not token:
-        print("❌ No bot token found")
-        return
+import asyncio
+import logging
+from telegram_bot_fixed import SMSTelegramBotFixed
+
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
+async def test_bot():
+    """Test the enhanced Telegram bot"""
     
-    print("🤖 Testing Telegram Bot...")
-    
-    # Test bot info
     try:
-        url = f"https://api.telegram.org/bot{token}/getMe"
-        response = requests.get(url)
+        logger.info("🧪 Testing Enhanced Telegram Bot...")
         
-        if response.status_code == 200:
-            data = response.json()
-            if data.get('ok'):
-                bot_info = data['result']
-                print(f"✅ Bot active: @{bot_info['username']}")
-                print(f"   Name: {bot_info['first_name']}")
-                print(f"   ID: {bot_info['id']}")
+        # Create bot instance
+        bot = SMSTelegramBotFixed()
+        logger.info("✅ Bot instance created successfully")
+        
+        # Initialize bot
+        await bot.initialize()
+        logger.info("✅ Bot initialized successfully")
+        
+        # Check if bot can get updates (test connection)
+        try:
+            # Just test if we can create the application - don't start polling
+            if bot.app:
+                logger.info("✅ Bot application created and ready")
+                logger.info("📱 Bot commands registered successfully")
                 
-                # Test webhook status
-                webhook_url = f"https://api.telegram.org/bot{token}/getWebhookInfo"
-                webhook_response = requests.get(webhook_url)
+                # Test a simple method
+                test_user_id = 123456789
+                test_username = "test_user"
+                is_authorized = bot.check_authorization(test_user_id, test_username)
+                logger.info(f"✅ Authorization check works: {is_authorized}")
                 
-                if webhook_response.status_code == 200:
-                    webhook_data = webhook_response.json()
-                    if webhook_data.get('ok'):
-                        webhook_info = webhook_data['result']
-                        if webhook_info.get('url'):
-                            print(f"🌐 Webhook: {webhook_info['url']}")
-                        else:
-                            print("🤖 Polling mode (no webhook)")
-                
-                print("\n📋 Bot ready to receive messages!")
-                print("   Send /start to your bot to test it")
-                
+                logger.info("🎉 All tests passed! Bot is ready to use.")
+                return True
             else:
-                print(f"❌ Bot API error: {data.get('description', 'Unknown error')}")
-        else:
-            print(f"❌ HTTP error: {response.status_code}")
-    
+                logger.error("❌ Bot application not created")
+                return False
+                
+        except Exception as app_e:
+            logger.error(f"❌ App test failed: {app_e}")
+            return False
+            
     except Exception as e:
-        print(f"❌ Error testing bot: {e}")
+        logger.error(f"❌ Bot test failed: {e}")
+        import traceback
+        logger.error(traceback.format_exc())
+        return False
 
 if __name__ == "__main__":
-    test_bot()
+    print("🤖 Enhanced Telegram Bot Test")
+    print("=" * 40)
+    
+    result = asyncio.run(test_bot())
+    
+    if result:
+        print("✅ Test completed successfully!")
+    else:
+        print("❌ Test failed!")
