@@ -474,7 +474,7 @@ body {
     font-size: 0.875rem;
     line-height: 1.5;
     color: var(--text-primary);
-    background-color: var(--bg-primary);
+    background-color: #d6dbe3 !important;
     border: 1px solid var(--border-color);
     border-radius: var(--radius-md);
     transition: var(--transition-fast);
@@ -719,6 +719,17 @@ h1, h2, h3, h4, h5, h6,
 .sidebar *,
 .nav-pills .nav-link.active * {
     color: #ffffff !important;
+}
+
+/* Fix for form inputs - light gray background */
+input,
+textarea,
+select,
+button:not(.btn-primary):not(.btn-success):not(.btn-danger):not(.btn-warning):not(.btn-info),
+.form-control,
+.form-select,
+.form-check-input {
+    background-color: #d6dbe3 !important;
 }
 
 /* Fix for dark tables - force light background */
