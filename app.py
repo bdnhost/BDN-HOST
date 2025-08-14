@@ -288,6 +288,14 @@ with app.app_context():
     except Exception as e:
         logger.warning(f"Could not register telegram admin routes: {e}")
     
+    # Register telegram API routes
+    try:
+        from routes_telegram_api import register_telegram_api_routes
+        register_telegram_api_routes(app)
+        logger.info("Telegram API routes registered")
+    except Exception as e:
+        logger.warning(f"Could not register telegram API routes: {e}")
+    
     # Register spreadsheet integration routes
     from spreadsheet_routes import register_spreadsheet_routes
     register_spreadsheet_routes(app)  # רישום נתיבי API לקליטת הודעות מגיליונות

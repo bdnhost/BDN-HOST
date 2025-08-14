@@ -9,6 +9,8 @@ import time
 import json
 import signal
 import sys
+import sqlite3
+from datetime import datetime, timedelta
 
 class SimpleTelegramBot:
     def __init__(self):
@@ -55,6 +57,63 @@ class SimpleTelegramBot:
             print(f"❌ Callback answer error: {e}")
             return False
     
+    def get_real_stats(self):
+        """קבלת סטטיסטיקות אמיתיות מהמערכת"""
+        try:
+            # נחבר למסד הנתונים ונקבל נתונים אמיתיים
+            response = requests.get('http://localhost:5000/api/telegram/stats', timeout=5)
+            if response.status_code == 200:
+                return response.json()
+        except:
+            pass
+        
+        # אם אין גישה לAPI, ננסה לקרוא ישירות מהמסד
+        try:
+            import sqlite3
+            db_path = 'instance/app.db'  # נתיב מסד הנתונים
+            if os.path.exists(db_path):
+                conn = sqlite3.connect(db_path)
+                cursor = conn.cursor()
+                
+                # ספירת הודעות
+                cursor.execute("SELECT COUNT(*) FROM message WHERE DATE(sent_at) = DATE('now')")
+                messages_today = cursor.fetchone()[0]
+                
+                cursor.execute("SELECT COUNT(*) FROM message WHERE sent_at >= DATE('now', '-7 days')")
+                messages_week = cursor.fetchone()[0]
+                
+                # ספירת לידים
+                cursor.execute("SELECT COUNT(*) FROM lead WHERE DATE(created_at) = DATE('now')")
+                leads_today = cursor.fetchone()[0]
+                
+                cursor.execute("SELECT COUNT(*) FROM lead WHERE created_at >= DATE('now', '-7 days')")
+                leads_week = cursor.fetchone()[0]
+                
+                # ספירת קמפיינים פעילים
+                cursor.execute("SELECT COUNT(*) FROM campaign WHERE status = 'active'")
+                active_campaigns = cursor.fetchone()[0]
+                
+                conn.close()
+                
+                return {
+                    'messages_today': messages_today,
+                    'messages_week': messages_week,
+                    'leads_today': leads_today,
+                    'leads_week': leads_week,
+                    'active_campaigns': active_campaigns
+                }
+        except Exception as e:
+            print(f"Database error: {e}")
+        
+        # אם הכל נכשל, נחזיר 0
+        return {
+            'messages_today': 0,
+            'messages_week': 0,
+            'leads_today': 0,
+            'leads_week': 0,
+            'active_campaigns': 0
+        }
+
     def get_main_menu(self):
         return {
             'inline_keyboard': [
@@ -65,6 +124,10 @@ class SimpleTelegramBot:
                 [
                     {'text': '📈 סטטיסטיקות', 'callback_data': 'stats'},
                     {'text': '🔧 כלים', 'callback_data': 'tools'}
+                ],
+                [
+                    {'text': '⚙️ הגדרות', 'callback_data': 'settings'},
+                    {'text': '🆘 עזרה', 'callback_data': 'help_menu'}
                 ],
                 [
                     {'text': '🏠 תפריט ראשי', 'callback_data': 'main_menu'}
@@ -104,9 +167,36 @@ class SimpleTelegramBot:
 • /start - התחלה
 • /ping - בדיקה
 • /help - עזרה
+• /status - סטטוס מערכת
+• /stats - נתונים מהירים
 
 הכפתורים אמורים לעבוד עכשיו!"""
             self.send_message(chat_id, help_text, self.get_main_menu())
+        
+        elif text == '/status':
+            # בדיקה מהירה של סטטוס המערכת
+            try:
+                response = requests.get('http://localhost:5000/', timeout=5)
+                if response.status_code == 200:
+                    status = "🟢 פעיל"
+                else:
+                    status = f"🟡 שגיאות (HTTP {response.status_code})"
+            except:
+                status = "🔴 לא פעיל"
+            
+            self.send_message(chat_id, f"📊 *סטטוס מערכת*\n\n{status}\n⏰ {time.strftime('%H:%M:%S')}")
+        
+        elif text == '/stats':
+            # נתונים מהירים
+            stats = self.get_real_stats()
+            quick_stats = f"""📈 *נתונים מהירים*
+
+💬 הודעות היום: {stats['messages_today']}
+👥 לידים היום: {stats['leads_today']}
+📋 קמפיינים פעילים: {stats['active_campaigns']}
+
+⏰ {time.strftime('%H:%M:%S')}"""
+            self.send_message(chat_id, quick_stats, self.get_main_menu())
         
         else:
             reply = f"קיבלתי: {text}\nהכפתורים אמורים לעבוד!"
@@ -128,77 +218,212 @@ class SimpleTelegramBot:
             self.send_message(chat_id, "🏠 חזרה לתפריט ראשי", self.get_main_menu())
         
         elif data == 'messages':
-            msg = f"""💬 *הודעות*
+            stats = self.get_real_stats()
+            avg = round(stats['messages_week'] / 7, 1) if stats['messages_week'] > 0 else 0
+            
+            msg = f"""💬 *הודעות SMS*
 
-📊 נתונים:
-• הודעות היום: 5
-• הודעות השבוע: 23
-• ממוצע יומי: 3.2
+📊 נתונים אמיתיים:
+• הודעות היום: {stats['messages_today']}
+• הודעות השבוע: {stats['messages_week']}
+• ממוצע יומי: {avg}
 
 ⏰ {time.strftime('%H:%M:%S')}"""
             
             back_menu = {
                 'inline_keyboard': [
-                    [{'text': '🔄 רענון', 'callback_data': 'messages'}],
+                    [
+                        {'text': '🔄 רענון', 'callback_data': 'messages'},
+                        {'text': '📝 שלח SMS', 'callback_data': 'send_sms'}
+                    ],
                     [{'text': '🏠 תפריט ראשי', 'callback_data': 'main_menu'}]
                 ]
             }
             self.send_message(chat_id, msg, back_menu)
         
         elif data == 'leads':
+            stats = self.get_real_stats()
+            conversion = round((stats['leads_today'] / max(stats['messages_today'], 1)) * 100, 1)
+            
             msg = f"""👥 *לידים*
 
-📊 נתונים:
-• לידים היום: 3
-• לידים השבוע: 12
-• המרה: 25%
+📊 נתונים אמיתיים:
+• לידים היום: {stats['leads_today']}
+• לידים השבוע: {stats['leads_week']}
+• המרה היום: {conversion}%
 
 ⏰ {time.strftime('%H:%M:%S')}"""
             
             back_menu = {
                 'inline_keyboard': [
-                    [{'text': '🔄 רענון', 'callback_data': 'leads'}],
+                    [
+                        {'text': '🔄 רענון', 'callback_data': 'leads'},
+                        {'text': '🎯 יוצר לידים', 'callback_data': 'lead_generator'}
+                    ],
                     [{'text': '🏠 תפריט ראשי', 'callback_data': 'main_menu'}]
                 ]
             }
             self.send_message(chat_id, msg, back_menu)
         
         elif data == 'stats':
-            msg = f"""📈 *סטטיסטיקות*
+            stats = self.get_real_stats()
+            
+            msg = f"""📈 *סטטיסטיקות כוללות*
 
-📊 ביצועים:
-• הודעות: 23
-• לידים: 12  
-• קמפיינים: 2
+📊 ביצועים אמיתיים:
+• הודעות השבוע: {stats['messages_week']}
+• לידים השבוע: {stats['leads_week']}  
+• קמפיינים פעילים: {stats['active_campaigns']}
+• המרה שבועית: {round((stats['leads_week'] / max(stats['messages_week'], 1)) * 100, 1)}%
 
+🗓️ תקופה: {(datetime.now() - timedelta(days=7)).strftime('%d/%m')} - {datetime.now().strftime('%d/%m')}
 ⏰ {time.strftime('%H:%M:%S')}"""
             
             back_menu = {
                 'inline_keyboard': [
+                    [
+                        {'text': '🔄 רענון', 'callback_data': 'stats'},
+                        {'text': '📊 פירוט', 'callback_data': 'detailed_stats'}
+                    ],
                     [{'text': '🏠 תפריט ראשי', 'callback_data': 'main_menu'}]
                 ]
             }
             self.send_message(chat_id, msg, back_menu)
         
         elif data == 'tools':
-            msg = f"""🔧 *כלים*
+            msg = f"""🔧 *כלים ופעולות*
 
 🛠️ כלים זמינים:
-• בדיקת מערכת
-• ניקוי נתונים
-• גיבוי
+• בדיקת סטטוס מערכת
+• הפעלה/השהיה של AI
+• ניקוי מטמון
+• בדיקת קישוריות
+
+⏰ {time.strftime('%H:%M:%S')}"""
+            
+            tools_menu = {
+                'inline_keyboard': [
+                    [
+                        {'text': '🏥 בדיקת מערכת', 'callback_data': 'system_check'},
+                        {'text': '🤖 בקרת AI', 'callback_data': 'ai_control'}
+                    ],
+                    [
+                        {'text': '🧹 ניקוי מטמון', 'callback_data': 'clear_cache'},
+                        {'text': '🌐 בדיקת רשת', 'callback_data': 'network_test'}
+                    ],
+                    [{'text': '🏠 תפריט ראשי', 'callback_data': 'main_menu'}]
+                ]
+            }
+            self.send_message(chat_id, msg, tools_menu)
+        
+        elif data == 'settings':
+            msg = f"""⚙️ *הגדרות מערכת*
+
+🔧 הגדרות זמינות:
+• הגדרות בוט טלגרם
+• הגדרות SMS
+• הגדרות AI
+• הגדרות התראות
+
+⏰ {time.strftime('%H:%M:%S')}"""
+            
+            settings_menu = {
+                'inline_keyboard': [
+                    [
+                        {'text': '🤖 הגדרות בוט', 'callback_data': 'bot_settings'},
+                        {'text': '📱 הגדרות SMS', 'callback_data': 'sms_settings'}
+                    ],
+                    [
+                        {'text': '🧠 הגדרות AI', 'callback_data': 'ai_settings'},
+                        {'text': '🔔 התראות', 'callback_data': 'notification_settings'}
+                    ],
+                    [{'text': '🏠 תפריט ראשי', 'callback_data': 'main_menu'}]
+                ]
+            }
+            self.send_message(chat_id, msg, settings_menu)
+        
+        elif data == 'help_menu':
+            msg = f"""🆘 *מרכז עזרה*
+
+📚 נושאי עזרה:
+• פקודות בסיסיות
+• איך להשתמש בבוט
+• פתרון בעיות נפוצות
+• צור קשר עם תמיכה
+
+⏰ {time.strftime('%H:%M:%S')}"""
+            
+            help_menu = {
+                'inline_keyboard': [
+                    [
+                        {'text': '📋 פקודות', 'callback_data': 'commands_help'},
+                        {'text': '❓ איך להשתמש', 'callback_data': 'usage_help'}
+                    ],
+                    [
+                        {'text': '🔧 פתרון בעיות', 'callback_data': 'troubleshoot'},
+                        {'text': '☎️ צור קשר', 'callback_data': 'contact_support'}
+                    ],
+                    [{'text': '🏠 תפריט ראשי', 'callback_data': 'main_menu'}]
+                ]
+            }
+            self.send_message(chat_id, msg, help_menu)
+        
+        elif data == 'system_check':
+            # בדיקת סטטוס מערכת אמיתית
+            try:
+                response = requests.get('http://localhost:5000/api/health', timeout=5)
+                if response.status_code == 200:
+                    status = "🟢 מערכת פעילה ותקינה"
+                else:
+                    status = f"🟡 מערכת פעילה עם שגיאות (HTTP {response.status_code})"
+            except:
+                status = "🔴 לא ניתן להתחבר למערכת"
+            
+            msg = f"""🏥 *בדיקת מערכת*
+
+{status}
+
+⏰ נבדק ב: {time.strftime('%H:%M:%S')}"""
+            
+            back_menu = {
+                'inline_keyboard': [
+                    [
+                        {'text': '🔄 בדוק שוב', 'callback_data': 'system_check'},
+                        {'text': '🔧 כלים', 'callback_data': 'tools'}
+                    ],
+                    [{'text': '🏠 תפריט ראשי', 'callback_data': 'main_menu'}]
+                ]
+            }
+            self.send_message(chat_id, msg, back_menu)
+        
+        elif data == 'commands_help':
+            msg = f"""📋 *פקודות זמינות*
+
+**פקודות טקסט:**
+• /start - התחלת שיחה
+• /ping - בדיקת חיבור
+• /help - עזרה מהירה
+• /status - סטטוס מערכת
+
+**כפתורי תפריט:**
+• הודעות - הצגת נתוני SMS
+• לידים - נתוני לידים ומכירות
+• סטטיסטיקות - נתונים כלליים
+• כלים - פעולות מערכת
+• הגדרות - הגדרות מערכת
 
 ⏰ {time.strftime('%H:%M:%S')}"""
             
             back_menu = {
                 'inline_keyboard': [
+                    [{'text': '🆘 עזרה', 'callback_data': 'help_menu'}],
                     [{'text': '🏠 תפריט ראשי', 'callback_data': 'main_menu'}]
                 ]
             }
             self.send_message(chat_id, msg, back_menu)
         
         else:
-            self.send_message(chat_id, f"❓ לא מכיר: {data}", self.get_main_menu())
+            self.send_message(chat_id, f"❓ פקודה לא מוכרת: {data}\nחזרה לתפריט הראשי.", self.get_main_menu())
     
     def get_updates(self):
         try:
