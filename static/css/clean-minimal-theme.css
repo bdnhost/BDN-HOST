@@ -259,14 +259,23 @@ body {
     border-bottom: 1px solid var(--border-color);
     padding: var(--space-lg);
     font-weight: 600;
-    color: var(--text-primary);
+    color: #1a202c !important;
     display: flex;
     align-items: center;
     justify-content: space-between;
 }
 
+.card-header * {
+    color: #1a202c !important;
+}
+
 .card-body {
     padding: var(--space-lg);
+    color: #2d3748 !important;
+}
+
+.card-body *:not(.btn):not(.badge) {
+    color: #2d3748 !important;
 }
 
 .card-footer {
@@ -279,11 +288,11 @@ body {
     margin-bottom: var(--space-md);
     font-size: 1.1rem;
     font-weight: 600;
-    color: var(--text-primary);
+    color: #1a202c !important;
 }
 
 .card-text {
-    color: var(--text-secondary);
+    color: #2d3748 !important;
     margin-bottom: var(--space-md);
 }
 
@@ -494,15 +503,50 @@ body {
 .text-right { text-align: right; }
 .text-left { text-align: left; }
 
-/* Enhanced text colors and readability */
+/* Enhanced text colors and readability - GLOBAL DARK TEXT */
 .text-dark { color: #2d3748 !important; }
 
-p, .text-content, .description, .card-text {
+/* Global text color override for ALL elements */
+*, 
+body, 
+p, 
+div, 
+span, 
+.text-content, 
+.description, 
+.card-text,
+.card-body,
+.card-body *,
+.modal-body,
+.modal-body *,
+.table td,
+.table th,
+.form-label,
+.form-control,
+.btn,
+.nav-link,
+.dropdown-item,
+.list-group-item,
+.alert,
+.badge,
+.breadcrumb-item,
+.pagination .page-link,
+.tab-pane,
+.tab-content,
+.accordion-body,
+.offcanvas-body,
+.tooltip-inner,
+.popover-body,
+.toast-body {
     color: #2d3748 !important;
     line-height: 1.6;
 }
 
-h1, h2, h3, h4, h5, h6 {
+h1, h2, h3, h4, h5, h6,
+.card-title,
+.modal-title,
+.section-title,
+.page-title {
     color: #1a202c !important;
     font-weight: 600;
 }
@@ -518,6 +562,49 @@ h1, h2, h3, h4, h5, h6 {
     color: #4a5568 !important;
     font-size: 1rem;
     margin-bottom: 2rem;
+}
+
+/* Specific overrides for components */
+.table-dark,
+.table-dark th,
+.table-dark td {
+    color: #2d3748 !important;
+    background-color: #f8f9fa !important;
+}
+
+.bg-dark {
+    background-color: #f8f9fa !important;
+    color: #2d3748 !important;
+}
+
+.text-white,
+.text-light {
+    color: #2d3748 !important;
+}
+
+/* Additional text overrides */
+.nav-item .nav-link,
+.navbar-nav .nav-link,
+.dropdown-menu .dropdown-item,
+.list-group .list-group-item,
+.form-control,
+.form-select,
+.form-label,
+.input-group-text,
+.modal-header,
+.modal-footer,
+.offcanvas-header,
+.offcanvas-body,
+.accordion-header,
+.accordion-body,
+.tab-content,
+.tab-pane,
+.breadcrumb .breadcrumb-item,
+.pagination .page-item .page-link,
+.toast .toast-body,
+.tooltip .tooltip-inner,
+.popover .popover-body {
+    color: #2d3748 !important;
 }
 
 .mb-0 { margin-bottom: 0; }
