@@ -254,60 +254,63 @@ class FormIntegrationService:
     def create_lead_from_form_data(form_data: Dict[str, Any], landing_page_id: int) -> Optional[Any]:
         """יצירת ליד מנתוני טופס"""
         try:
-            from models import Lead, db
+            from models import Lead, PhoneNumber, db
             from services.datetime_service import now as local_now
             
-            # חילוץ מיפוי השדות
-            field_mapping = form_data.get('field_mapping', {})
-            if isinstance(field_mapping, str):
-                import ast
-                try:
-                    field_mapping = ast.literal_eval(field_mapping)
-                except:
-                    field_mapping = {}
+            logger.info(f"יצירת ליד מנתוני טופס: {list(form_data.keys())}")
             
-            # הכנת נתונים לליד חדש
-            lead_data = {
-                'source': form_data.get('lead_source', f'landing_page_{landing_page_id}'),
-                'created_at': local_now(),
-                'business_category': 'landing_page_form'  # זיהוי מקור
-            }
+            # חילוץ נתונים בסיסיים
+            name = form_data.get('name') or form_data.get('fullName') or form_data.get('full_name') or ''
+            phone = form_data.get('phone') or form_data.get('telephone') or form_data.get('mobile') or ''
+            email = form_data.get('email') or ''
+            message = form_data.get('message') or form_data.get('notes') or form_data.get('experience') or ''
+            source = form_data.get('source', 'landing_page')
+            brand_id = form_data.get('brand_id')
             
-            # מיפוי נתונים לפי המיפוי שנוצר
-            custom_fields = {}  # שדות נוספים שלא נמצאו במודל Lead
-            
-            for form_field, form_value in form_data.items():
-                if form_field.startswith('csrf_') or form_field in ['lead_source', 'field_mapping']:
-                    continue  # דילוג על שדות מערכת
-                    
-                if not form_value or str(form_value).strip() == '':
-                    continue  # דילוג על שדות רקים
-                
-                # אם השדה ממופה למודל Lead
-                if form_field in field_mapping:
-                    lead_field = field_mapping[form_field]
-                    lead_data[lead_field] = str(form_value).strip()
-                else:
-                    # שדות שלא נמצאו במיפוי - שמירה ב-custom_fields
-                    field_label = FormIntegrationService._get_field_display_name(form_field)
-                    custom_fields[field_label] = str(form_value).strip()
-            
-            # הוספת השדות הנוספים ל-custom_fields של הליד
-            if custom_fields:
-                lead_data['custom_fields'] = custom_fields
-            
-            # וידוא שדות חובה
-            if not lead_data.get('phone') and not lead_data.get('email'):
-                logger.warning("ליד חדש נדחה: חסרים פרטי קשר (טלפון או מייל)")
+            # וידוא שיש לפחות שם או טלפון
+            if not name and not phone:
+                logger.error("לא התקבלו פרטי שם או טלפון ליצירת ליד")
                 return None
             
+            # יצירת/חיפוש מספר טלפון
+            phone_obj = None
+            if phone:
+                phone_obj = PhoneNumber.query.filter_by(number=phone).first()
+                if not phone_obj:
+                    phone_obj = PhoneNumber(number=phone, created_at=local_now())
+                    db.session.add(phone_obj)
+                    db.session.flush()  # לקבלת ID
+            
             # יצירת הליד
-            lead = Lead(**lead_data)
-            db.session.add(lead)
+            new_lead = Lead(
+                name=name or f"ליד מטלפון {phone}" if phone else "ליד חדש",
+                phone_number_id=phone_obj.id if phone_obj else None,
+                email=email if email else None,
+                source=source,
+                business_category='landing_page_form',
+                status='new',
+                notes=message if message else None,
+                brand_id=int(brand_id) if brand_id and brand_id != '' else None,
+                created_at=local_now()
+            )
+            
+            # הוספת שדות מותאמים אישית
+            custom_fields = {}
+            for key, value in form_data.items():
+                if key not in ['name', 'fullName', 'full_name', 'phone', 'telephone', 'mobile', 
+                              'email', 'message', 'notes', 'experience', 'source', 'brand_id',
+                              'csrf_token', 'landing_page_id', 'page_id']:
+                    custom_fields[key] = value
+            
+            if custom_fields:
+                new_lead.custom_fields = custom_fields
+            
+            # שמירה במסד הנתונים
+            db.session.add(new_lead)
             db.session.commit()
             
-            logger.info(f"נוצר ליד חדש #{lead.id} מדף נחיתה #{landing_page_id} עם {len(custom_fields)} שדות נוספים")
-            return lead
+            logger.info(f"נוצר ליד חדש #{new_lead.id} מדף נחיתה #{landing_page_id} - {name}")
+            return new_lead
             
         except Exception as e:
             logger.error(f"שגיאה ביצירת ליד מטופס: {str(e)}")

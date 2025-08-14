@@ -316,9 +316,9 @@ class HTMLImportService:
                 .then(response => response.json())
                 .then(data => {
                     if (data.success) {
-                        showSuccessMessage(form);
+                        showSuccessMessage(form, data.message || 'תודה על פנייתך! נחזור אליך בהקדם.');
                     } else {
-                        showError('שגיאה בשליחת הטופס: ' + (data.message || 'נסה שוב'));
+                        showError('שגיאה בשליחת הטופס: ' + (data.error || data.message || 'נסה שוב'));
                     }
                 })
                 .catch(error => {
@@ -333,13 +333,17 @@ class HTMLImportService:
             }
             
             // Show success message
-            function showSuccessMessage(form) {
+            function showSuccessMessage(form, message) {
                 const successDiv = document.createElement('div');
                 successDiv.className = 'sms-success-message';
-                successDiv.innerHTML = '<h3>✓ הפנייה נשלחה בהצלחה!</h3><p>נצור עמך קשר בהקדם האפשרי</p>';
+                successDiv.innerHTML = '<h3>✓ הפנייה נשלחה בהצלחה!</h3><p>' + (message || 'נצור עמך קשר בהקדם האפשרי') + '</p>';
                 form.style.display = 'none';
                 form.parentNode.insertBefore(successDiv, form.nextSibling);
                 successDiv.style.display = 'block';
+                
+                // Remove any existing error notifications
+                const existingErrors = document.querySelectorAll('.sms-notification.error');
+                existingErrors.forEach(error => error.remove());
             }
             
             // Show error notification
