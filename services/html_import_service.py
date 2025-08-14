@@ -45,6 +45,9 @@ class HTMLImportService:
             # הכנסת אלמנטים קריטיים לסנכרון
             enhanced_html = HTMLImportService._inject_system_elements(soup, brand_id)
             
+            # אינטגרציה חכמה של טפסים למערכת הלידים
+            enhanced_html_with_forms, form_integration_info = HTMLImportService._integrate_forms(enhanced_html, brand_id)
+            
             # יצירת דף נחיתה חדש
             landing_page = LandingPage(
                 brand_id=brand_id,
@@ -54,7 +57,7 @@ class HTMLImportService:
                 description=page_data.get('description') or extracted_data.get('description'),
                 
                 # שמירת HTML המלא עם שיפורים ונתוני מותג
-                custom_html=HTMLImportService._inject_brand_data(str(enhanced_html), brand_id),
+                custom_html=HTMLImportService._inject_brand_data(str(enhanced_html_with_forms), brand_id),
                 
                 # חילוץ אלמנטי CTA
                 cta_text=extracted_data.get('cta_text', 'שלח SMS וקבל מענה מיידי'),
@@ -79,7 +82,12 @@ class HTMLImportService:
             db.session.add(landing_page)
             db.session.commit()
             
-            logger.info(f"Successfully imported HTML landing page: {landing_page.slug}")
+            # לוג על אינטגרציה של טפסים אם יש
+            if 'form_integration_info' in locals() and form_integration_info.get('forms_integrated', 0) > 0:
+                logger.info(f"Successfully imported HTML landing page: {landing_page.slug} with {form_integration_info['forms_integrated']} integrated forms")
+            else:
+                logger.info(f"Successfully imported HTML landing page: {landing_page.slug}")
+            
             return landing_page
             
         except Exception as e:
@@ -134,6 +142,19 @@ class HTMLImportService:
         HTMLImportService._extract_theme_config(soup, metadata)
         
         return metadata
+    
+    @staticmethod
+    def _integrate_forms(html_content: str, brand_id: int) -> tuple[str, dict]:
+        """אינטגרציה של טפסים לזהות ולהתאים למערכת הלידים"""
+        try:
+            # חישוב landing_page_id זמני (יהיה מעודכן אחר כך)
+            temp_landing_page_id = 0
+            
+            from services.form_integration_service import FormIntegrationService
+            return FormIntegrationService.detect_and_integrate_forms(html_content, temp_landing_page_id)
+        except Exception as e:
+            logger.error(f"שגיאה באינטגרציית טפסים: {str(e)}")
+            return html_content, {'error': str(e)}
     
     @staticmethod
     def _extract_cta_elements(soup: BeautifulSoup, metadata: Dict[str, Any]):

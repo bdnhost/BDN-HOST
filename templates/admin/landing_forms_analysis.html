@@ -1,0 +1,134 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1>ניתוח טפסים - {{ landing_page.title }}</h1>
+                <a href="{{ url_for('view_landing_page', page_id=landing_page.id) }}" class="btn btn-secondary">
+                    <i data-feather="arrow-left" class="me-2"></i> חזרה לדף הנחיתה
+                </a>
+            </div>
+            
+            <div class="card">
+                <div class="card-body">
+                    {% if forms_analysis %}
+                        <h5 class="card-title">נמצאו {{ forms_analysis|length }} טפסים</h5>
+                        
+                        {% for form in forms_analysis %}
+                        <div class="card mb-3 {% if form.has_lead_fields %}border-success{% else %}border-warning{% endif %}">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <h6 class="mb-0">
+                                    טופס #{{ form.index + 1 }}
+                                    {% if form.has_lead_fields %}
+                                        <span class="badge bg-success">מחובר למערכת הלידים</span>
+                                    {% else %}
+                                        <span class="badge bg-warning">לא מחובר</span>
+                                    {% endif %}
+                                </h6>
+                                <small class="text-muted">{{ form.method }} → {{ form.action or 'לא מוגדר' }}</small>
+                            </div>
+                            
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <h6>שדות הטופס ({{ form.fields|length }})</h6>
+                                        <div class="table-responsive">
+                                            <table class="table table-sm">
+                                                <thead>
+                                                    <tr>
+                                                        <th>שם השדה</th>
+                                                        <th>סוג</th>
+                                                        <th>תווית</th>
+                                                        <th>חובה</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    {% for field in form.fields %}
+                                                    <tr>
+                                                        <td><code>{{ field.name or field.id }}</code></td>
+                                                        <td>{{ field.type }}</td>
+                                                        <td>{{ field.label or field.placeholder }}</td>
+                                                        <td>
+                                                            {% if field.required %}
+                                                                <i data-feather="check" class="text-success"></i>
+                                                            {% else %}
+                                                                <i data-feather="x" class="text-muted"></i>
+                                                            {% endif %}
+                                                        </td>
+                                                    </tr>
+                                                    {% endfor %}
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="col-md-6">
+                                        <h6>מיפוי למודל Lead</h6>
+                                        {% if form.mapped_fields %}
+                                            <div class="table-responsive">
+                                                <table class="table table-sm">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>שדה בטופס</th>
+                                                            <th>שדה בליד</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        {% for form_field, lead_field in form.mapped_fields.items() %}
+                                                        <tr>
+                                                            <td><code>{{ form_field }}</code></td>
+                                                            <td><strong>{{ lead_field }}</strong></td>
+                                                        </tr>
+                                                        {% endfor %}
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        {% else %}
+                                            <div class="alert alert-warning">
+                                                <i data-feather="alert-triangle" class="me-2"></i>
+                                                לא נמצאו שדות שניתן למפות למודל הלידים
+                                            </div>
+                                        {% endif %}
+                                        
+                                        {% if form.has_lead_fields %}
+                                            <div class="alert alert-success">
+                                                <i data-feather="check-circle" class="me-2"></i>
+                                                הטופס מוכן לקבלת לידים! שדות נוספים יישמרו ב-custom_fields
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                        
+                        <div class="alert alert-info">
+                            <h6><i data-feather="info" class="me-2"></i> איך זה עובד?</h6>
+                            <ul class="mb-0">
+                                <li>טפסים מיובאים מזוהים אוטומטית ומתוחברים למערכת הלידים</li>
+                                <li>שדות מוכרים (שם, טלפון, מייל וכו') נשמרים במודל הליד</li>
+                                <li>שדות נוספים נשמרים ב-<code>custom_fields</code> כמידע נוסף</li>
+                                <li>הטופס מכוון ל: <code>/landing-form/{{ landing_page.id }}</code></li>
+                            </ul>
+                        </div>
+                        
+                    {% else %}
+                        <div class="alert alert-warning">
+                            <i data-feather="alert-triangle" class="me-2"></i>
+                            לא נמצאו טפסים בדף הנחיתה זה
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    console.log('Landing forms analysis page loaded');
+</script>
+{% endblock %}

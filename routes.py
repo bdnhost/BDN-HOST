@@ -69,6 +69,10 @@ def register_routes(app):
     from integration_routes import register_integration_routes
     register_integration_routes(app)
     
+    # Register landing page form handler routes
+    from routes_landing_form_handler import register_landing_form_routes
+    register_landing_form_routes(app)
+    
     # Register advanced scraper routes
     # רישום נתיבי יוצר לידים חכם פשוט
     from routes_smart_lead_generator import register_smart_lead_routes
