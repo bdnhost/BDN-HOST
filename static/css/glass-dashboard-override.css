@@ -14,7 +14,7 @@ Force Glass Morphism on ALL elements
 .btn, .form-control, .form-select, .stat-mini {
     background: var(--glass-light) !important;
     backdrop-filter: blur(20px) !important;
-    border: 2px solid rgba(255, 255, 255, 0.3) !important;
+    border: 2px solid rgb(5, 147, 194, 0.3) !important;
     border-radius: var(--radius-md) !important;
     box-shadow: var(--shadow-card) !important;
 }
@@ -411,6 +411,6 @@ input:focus, textarea:focus, select:focus {
 /* Badge styling */
 .badge {
     background: var(--glass-medium) !important;
-    color: var(--text-primary) !important;
+    color: #000000 !important;
     border: 1px solid rgba(255, 255, 255, 0.3) !important;
 }
