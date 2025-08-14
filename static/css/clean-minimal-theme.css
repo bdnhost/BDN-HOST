@@ -143,7 +143,7 @@ body {
 /* Sidebar */
 .sidebar {
     width: 250px;
-    background-color: var(--bg-primary);
+    background-color: var(--primary-color);
     border-left: 1px solid var(--border-color);
     padding: var(--space-lg);
     min-height: 100vh;
@@ -151,6 +151,11 @@ body {
     right: 0;
     top: 0;
     overflow-y: auto;
+    color: #ffffff !important;
+}
+
+.sidebar * {
+    color: #ffffff !important;
 }
 
 .sidebar-nav {
@@ -179,7 +184,7 @@ body {
 
 .sidebar-nav .nav-link.active {
     background-color: var(--primary-color);
-    color: white;
+    color: #ffffff !important;
 }
 
 .sidebar-nav .nav-link i {
@@ -316,7 +321,7 @@ body {
 .btn-primary {
     background-color: var(--primary-color);
     border-color: var(--primary-color);
-    color: white;
+    color: #ffffff !important;
 }
 
 .btn-primary:hover {
@@ -327,7 +332,7 @@ body {
 .btn-secondary {
     background-color: var(--secondary-color);
     border-color: var(--secondary-color);
-    color: white;
+    color: #ffffff !important;
 }
 
 .btn-secondary:hover {
@@ -604,6 +609,73 @@ h1, h2, h3, h4, h5, h6,
 .toast .toast-body,
 .tooltip .tooltip-inner,
 .popover .popover-body {
+    color: #2d3748 !important;
+}
+
+/* Dark background with light text */
+.bg-primary,
+.btn-primary,
+.badge-primary,
+.alert-primary,
+.navbar-dark,
+.bg-dark,
+.sidebar,
+.nav-pills .nav-link.active {
+    color: #ffffff !important;
+}
+
+.bg-primary *,
+.btn-primary *,
+.badge-primary *,
+.alert-primary *,
+.navbar-dark *,
+.bg-dark *,
+.sidebar *,
+.nav-pills .nav-link.active * {
+    color: #ffffff !important;
+}
+
+/* Light background with dark text */
+.bg-light,
+.bg-white,
+.bg-secondary,
+.card,
+.modal-content,
+.dropdown-menu,
+.table,
+.form-control,
+.alert-light,
+.alert-secondary {
+    color: #2d3748 !important;
+}
+
+.bg-light *:not(.btn):not(.badge),
+.bg-white *:not(.btn):not(.badge),
+.bg-secondary *:not(.btn):not(.badge),
+.card *:not(.btn):not(.badge),
+.modal-content *:not(.btn):not(.badge),
+.dropdown-menu *:not(.btn):not(.badge),
+.table *:not(.btn):not(.badge),
+.form-control *:not(.btn):not(.badge),
+.alert-light *:not(.btn):not(.badge),
+.alert-secondary *:not(.btn):not(.badge) {
+    color: #2d3748 !important;
+}
+
+/* Specific button text colors */
+.btn-primary,
+.btn-dark,
+.btn-success,
+.btn-danger,
+.btn-warning,
+.btn-info {
+    color: #ffffff !important;
+}
+
+.btn-light,
+.btn-secondary,
+.btn-outline-primary,
+.btn-outline-secondary {
     color: #2d3748 !important;
 }
 
