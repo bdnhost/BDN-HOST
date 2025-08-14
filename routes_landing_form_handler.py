@@ -127,4 +127,50 @@ def register_landing_form_routes(app):
                 'error': 'שגיאה פנימית. אנא נסה שוב מאוחר יותר.'
             }), 500
 
+    @app.route('/admin/landing-forms/update/<int:landing_page_id>')
+    @login_required
+    def update_landing_page_forms(landing_page_id):
+        """עדכון טפסים בדף נחיתה קיים"""
+        try:
+            from services.form_update_service import FormUpdateService
+            
+            result = FormUpdateService.update_existing_landing_page_forms(landing_page_id)
+            
+            if result['success']:
+                flash(f'✅ {result["message"]}', 'success')
+            else:
+                flash(f'❌ {result["error"]}', 'danger')
+                
+            return redirect(url_for('analyze_landing_page_forms', landing_page_id=landing_page_id))
+            
+        except Exception as e:
+            logger.error(f"שגיאה בעדכון טפסים: {str(e)}")
+            flash('שגיאה בעדכון הטפסים', 'danger')
+            return redirect(url_for('admin_landing_pages'))
+    
+    @app.route('/admin/landing-forms/update-all')
+    @login_required
+    def update_all_landing_pages_forms():
+        """עדכון טפסים בכל דפי הנחיתה"""
+        try:
+            from services.form_update_service import FormUpdateService
+            
+            result = FormUpdateService.update_all_landing_pages_forms()
+            
+            success_msg = f'✅ עודכנו {result["successful_updates"]} דפי נחיתה'
+            if result["total_forms_integrated"] > 0:
+                success_msg += f' עם {result["total_forms_integrated"]} טפסים מחוברים'
+            
+            flash(success_msg, 'success')
+            
+            if result["failed_updates"] > 0:
+                flash(f'⚠️ {result["failed_updates"]} דפים נכשלו בעדכון', 'warning')
+                
+            return redirect(url_for('admin_landing_pages'))
+            
+        except Exception as e:
+            logger.error(f"שגיאה בעדכון כל הטפסים: {str(e)}")
+            flash('שגיאה בעדכון הטפסים', 'danger')
+            return redirect(url_for('admin_landing_pages'))
+
     logger.info("Landing page form handler routes registered successfully")
