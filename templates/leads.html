@@ -157,6 +157,7 @@
                                     <th scope="col">שם</th>
                                     <th scope="col">מספר טלפון</th>
                                     <th scope="col">תחום עסקי</th>
+                                    <th scope="col">מותג</th>
                                     <th scope="col">סטטוס</th>
                                     <th scope="col">רמת עניין</th>
                                     <th scope="col">תאריך יצירה</th>
@@ -188,6 +189,13 @@
                                             כללי
                                             {% endif %}
                                         </span>
+                                    </td>
+                                    <td>
+                                        {% if lead.brand %}
+                                        <span class="badge bg-primary">{{ lead.brand.name }}</span>
+                                        {% else %}
+                                        <span class="badge bg-warning">ללא מותג</span>
+                                        {% endif %}
                                     </td>
                                     <td>
                                         <span class="badge rounded-pill {% if lead.status == 'new' %}bg-primary{% elif lead.status == 'contacted' %}bg-warning{% elif lead.status == 'qualified' %}bg-success{% elif lead.status == 'converted' %}bg-info{% elif lead.status == 'unqualified' %}bg-danger{% else %}bg-secondary{% endif %}">
