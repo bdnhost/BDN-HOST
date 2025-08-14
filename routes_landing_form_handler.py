@@ -157,11 +157,19 @@ def register_landing_form_routes(app):
                     except:
                         pass
             
+            # אם עדיין לא נמצא, ננסה עם ברירת מחדל
             if not landing_page_id:
-                return jsonify({
-                    'success': False,
-                    'error': 'לא ניתן לזהות את דף הנחיתה. אנא וודא שהקישור תקין.'
-                }), 400
+                # חיפוש דף נחיתה פעיל ראשון
+                from models_landing_pages import LandingPage
+                default_page = LandingPage.query.filter_by(is_active=True).first()
+                if default_page:
+                    landing_page_id = default_page.id
+                    logger.warning(f"משתמש בדף נחיתה ברירת מחדל: {landing_page_id}")
+                else:
+                    return jsonify({
+                        'success': False,
+                        'error': 'לא ניתן לזהות את דף הנחיתה. אנא וודא שהקישור תקין.'
+                    }), 400
             
             try:
                 landing_page_id = int(landing_page_id)

@@ -289,9 +289,33 @@ class HTMLImportService:
                     sourceInput.value = 'landing_page';
                     form.appendChild(sourceInput);
                     
+                    // Add landing page ID if available in URL
+                    const landingPageInput = document.createElement('input');
+                    landingPageInput.type = 'hidden';
+                    landingPageInput.name = 'landing_page_id';
+                    
+                    // Try to extract from URL
+                    const url = window.location.href;
+                    const match = url.match(/\/landing-pages\/(\d+)/);
+                    if (match) {
+                        landingPageInput.value = match[1];
+                    } else {
+                        landingPageInput.value = '1'; // Default fallback
+                    }
+                    form.appendChild(landingPageInput);
+                    
                     // Enhance form submission
                     form.addEventListener('submit', function(e) {
                         e.preventDefault();
+                        
+                        // Remove any existing success messages
+                        const existingSuccess = document.querySelectorAll('.sms-success-message');
+                        existingSuccess.forEach(msg => msg.remove());
+                        
+                        // Remove any existing error notifications
+                        const existingErrors = document.querySelectorAll('.sms-notification');
+                        existingErrors.forEach(error => error.remove());
+                        
                         submitFormToSMS(this);
                     });
                 });
@@ -341,9 +365,9 @@ class HTMLImportService:
                 form.parentNode.insertBefore(successDiv, form.nextSibling);
                 successDiv.style.display = 'block';
                 
-                // Remove any existing error notifications
-                const existingErrors = document.querySelectorAll('.sms-notification.error');
-                existingErrors.forEach(error => error.remove());
+                // Remove any existing notifications
+                const existingNotifications = document.querySelectorAll('.sms-notification');
+                existingNotifications.forEach(notification => notification.remove());
             }
             
             // Show error notification
