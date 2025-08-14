@@ -140,22 +140,64 @@ body {
     background-color: var(--bg-secondary);
 }
 
-/* Sidebar */
-.sidebar {
-    width: 250px;
-    background-color: var(--primary-color);
-    border-left: 1px solid var(--border-color);
-    padding: var(--space-lg);
-    min-height: 100vh;
-    position: fixed;
-    right: 0;
+/* Compact Navigation Bar */
+.top-nav {
+    background-color: var(--bg-primary);
+    border-bottom: 1px solid var(--border-color);
+    box-shadow: var(--shadow-sm);
+    padding: var(--space-sm) var(--space-md);
+    position: sticky;
     top: 0;
-    overflow-y: auto;
-    color: #ffffff !important;
+    z-index: 1000;
 }
 
-.sidebar * {
-    color: #ffffff !important;
+/* Compact Navigation Icons */
+.nav-icons {
+    display: flex;
+    gap: var(--space-xs);
+    align-items: center;
+    flex-wrap: wrap;
+    overflow-x: auto;
+}
+
+.nav-icon-with-label {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: var(--space-xs);
+    color: var(--text-primary);
+    text-decoration: none;
+    border-radius: var(--radius-md);
+    transition: var(--transition-fast);
+    position: relative;
+    min-width: 40px;
+    white-space: nowrap;
+}
+
+.nav-icon-with-label i {
+    font-size: 16px;
+    margin-bottom: 2px;
+}
+
+.nav-label {
+    font-size: 10px;
+    font-weight: 500;
+    opacity: 0.8;
+}
+
+.nav-icon-with-label:hover {
+    background-color: var(--bg-secondary);
+    color: var(--primary-color);
+    transform: translateY(-1px);
+}
+
+.nav-icon-with-label.active {
+    background-color: var(--primary-color);
+    color: white;
+}
+
+.nav-icon-with-label.active .nav-label {
+    opacity: 1;
 }
 
 .sidebar-nav {
@@ -167,14 +209,61 @@ body {
     margin-bottom: var(--space-xs);
 }
 
-.sidebar-nav .nav-link {
+/* Brand Logo */
+.nav-brand {
     display: flex;
     align-items: center;
-    padding: var(--space-md);
-    color: var(--text-secondary);
+    font-weight: 600;
+    color: var(--primary-color);
     text-decoration: none;
-    border-radius: var(--radius-md);
-    transition: var(--transition-fast);
+    font-size: 1.1rem;
+}
+
+.nav-brand i {
+    margin-left: var(--space-xs);
+    font-size: 1.2rem;
+}
+
+/* User Menu */
+.user-menu {
+    display: flex;
+    align-items: center;
+}
+
+.user-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background-color: var(--primary-color);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    text-decoration: none;
+    font-size: 12px;
+}
+
+/* Responsive adjustments for compact navigation */
+@media (max-width: 768px) {
+    .nav-icons {
+        overflow-x: auto;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+    }
+    
+    .nav-icons::-webkit-scrollbar {
+        display: none;
+    }
+    
+    .nav-label {
+        display: none;
+    }
+    
+    .nav-icon-with-label {
+        min-width: 30px;
+        padding: var(--space-xs);
+    }
 }
 
 .sidebar-nav .nav-link:hover {
@@ -195,11 +284,12 @@ body {
 
 /* Main Content */
 .main-content {
-    margin-right: 250px;
+    margin-right: 0;
     padding: var(--space-lg);
     width: 100%;
     background-color: var(--bg-light);
     min-height: 100vh;
+    transition: margin-right 0.3s ease;
 }
 
 /* Page Header */
