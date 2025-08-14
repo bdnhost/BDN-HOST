@@ -243,16 +243,15 @@ body {
 .card {
     background-color: var(--bg-primary);
     border: 1px solid var(--border-color);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-md);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
     margin-bottom: var(--space-lg);
     overflow: hidden;
-    transition: var(--transition-fast);
+    transition: none;
 }
 
 .card:hover {
-    box-shadow: var(--shadow-lg);
-    transform: translateY(-1px);
+    /* No hover effects - keep it simple */
 }
 
 .card-header {
@@ -495,6 +494,32 @@ body {
 .text-right { text-align: right; }
 .text-left { text-align: left; }
 
+/* Enhanced text colors and readability */
+.text-dark { color: #2d3748 !important; }
+
+p, .text-content, .description, .card-text {
+    color: #2d3748 !important;
+    line-height: 1.6;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    color: #1a202c !important;
+    font-weight: 600;
+}
+
+.dashboard-title {
+    color: #1a202c !important;
+    font-size: 1.75rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+}
+
+.dashboard-subtitle {
+    color: #4a5568 !important;
+    font-size: 1rem;
+    margin-bottom: 2rem;
+}
+
 .mb-0 { margin-bottom: 0; }
 .mb-1 { margin-bottom: var(--space-xs); }
 .mb-2 { margin-bottom: var(--space-sm); }
@@ -546,41 +571,41 @@ body {
     margin-bottom: var(--space-lg);
 }
 
-.stat-card {
+.stat-card, .metric-card {
     background-color: var(--bg-primary);
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius-md);
     padding: var(--space-lg);
     box-shadow: var(--shadow-sm);
     border: 1px solid var(--border-color);
-    transition: var(--transition-fast);
+    transition: none;
     position: relative;
-    overflow: hidden;
+    text-align: center;
 }
 
-.stat-card:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-lg);
+.stat-card:hover, .metric-card:hover {
+    /* No hover effects - keep it simple */
 }
 
-.stat-card::before {
+/* Simple top border instead of gradient */
+.stat-card::before, .metric-card::before {
     content: '';
     position: absolute;
     top: 0;
     left: 0;
     right: 0;
-    height: 4px;
-    background: linear-gradient(90deg, var(--primary-color), var(--primary-light));
+    height: 3px;
+    background: var(--primary-color);
 }
 
-.stat-value {
+.stat-value, .metric-value {
     font-size: 2rem;
     font-weight: 700;
-    color: var(--primary-color);
+    color: #2d3748 !important;
     margin-bottom: var(--space-xs);
 }
 
-.stat-label {
-    color: var(--text-secondary);
+.stat-label, .metric-label {
+    color: #4a5568 !important;
     font-size: 0.875rem;
     font-weight: 500;
 }

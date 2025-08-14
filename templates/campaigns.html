@@ -14,69 +14,22 @@
     </div>
     
     <!-- Campaign Quick Stats -->
-    <div class="row mb-4">
-        <div class="col-md-3 mb-3">
-            <div class="card bg-dark border-primary h-100">
-                <div class="card-body">
-                    <div class="d-flex align-items-center">
-                        <div class="lead-icon-container bg-primary-subtle me-3">
-                            <i data-feather="send"></i>
-                        </div>
-                        <div>
-                            <h5 class="mb-0">קמפיינים פעילים</h5>
-                            <h2 class="mb-0">{{ campaigns|selectattr('status', 'equalto', 'active')|list|length }}</h2>
-                        </div>
-                    </div>
-                </div>
-            </div>
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-value">{{ campaigns|selectattr('status', 'equalto', 'active')|list|length }}</div>
+            <div class="stat-label"><i class="fas fa-send"></i> קמפיינים פעילים</div>
         </div>
-        
-        <div class="col-md-3 mb-3">
-            <div class="card bg-dark border-success h-100">
-                <div class="card-body">
-                    <div class="d-flex align-items-center">
-                        <div class="lead-icon-container bg-success-subtle me-3">
-                            <i data-feather="check-circle"></i>
-                        </div>
-                        <div>
-                            <h5 class="mb-0">הושלמו</h5>
-                            <h2 class="mb-0">{{ campaigns|selectattr('status', 'equalto', 'completed')|list|length }}</h2>
-                        </div>
-                    </div>
-                </div>
-            </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ campaigns|selectattr('status', 'equalto', 'completed')|list|length }}</div>
+            <div class="stat-label"><i class="fas fa-check-circle"></i> הושלמו</div>
         </div>
-        
-        <div class="col-md-3 mb-3">
-            <div class="card bg-dark border-warning h-100">
-                <div class="card-body">
-                    <div class="d-flex align-items-center">
-                        <div class="lead-icon-container bg-warning-subtle me-3">
-                            <i data-feather="clock"></i>
-                        </div>
-                        <div>
-                            <h5 class="mb-0">מתוזמנים</h5>
-                            <h2 class="mb-0">{{ campaigns|selectattr('status', 'equalto', 'scheduled')|list|length }}</h2>
-                        </div>
-                    </div>
-                </div>
-            </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ campaigns|selectattr('status', 'equalto', 'scheduled')|list|length }}</div>
+            <div class="stat-label"><i class="fas fa-clock"></i> מתוזמנים</div>
         </div>
-        
-        <div class="col-md-3 mb-3">
-            <div class="card bg-dark border-secondary h-100">
-                <div class="card-body">
-                    <div class="d-flex align-items-center">
-                        <div class="lead-icon-container bg-secondary-subtle me-3">
-                            <i data-feather="edit"></i>
-                        </div>
-                        <div>
-                            <h5 class="mb-0">טיוטות</h5>
-                            <h2 class="mb-0">{{ campaigns|selectattr('status', 'equalto', 'draft')|list|length }}</h2>
-                        </div>
-                    </div>
-                </div>
-            </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ campaigns|selectattr('status', 'equalto', 'draft')|list|length }}</div>
+            <div class="stat-label"><i class="fas fa-edit"></i> טיוטות</div>
         </div>
     </div>
     

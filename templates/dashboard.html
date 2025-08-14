@@ -48,31 +48,35 @@
         </div>
     </div>
 
-    <!-- Modern Stats Grid -->
-    <div class="card-grid fade-in-up">
-        <div class="metric-card">
-            <div class="metric-value">{{ analytics.messages_received or 0 }}</div>
-            <div class="metric-label"><i class="fas fa-inbox"></i> הודעות התקבלו</div>
+    <!-- Simple Stats Grid -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-value">{{ analytics.messages_received or 0 }}</div>
+            <div class="stat-label"><i class="fas fa-inbox"></i> הודעות התקבלו</div>
         </div>
-        <div class="metric-card">
-            <div class="metric-value">{{ analytics.messages_sent or 0 }}</div>
-            <div class="metric-label"><i class="fas fa-paper-plane"></i> הודעות נשלחו</div>
+        <div class="stat-card">
+            <div class="stat-value">{{ analytics.messages_sent or 0 }}</div>
+            <div class="stat-label"><i class="fas fa-paper-plane"></i> הודעות נשלחו</div>
         </div>
-        <div class="metric-card">
-            <div class="metric-value">{{ total_numbers or 0 }}</div>
-            <div class="metric-label"><i class="fas fa-users"></i> לקוחות פעילים</div>
+        <div class="stat-card">
+            <div class="stat-value">{{ total_numbers or 0 }}</div>
+            <div class="stat-label"><i class="fas fa-users"></i> לקוחות פעילים</div>
         </div>
-        <div class="metric-card">
-            <div class="metric-value">{{ unread_messages or 0 }}</div>
-            <div class="metric-label"><i class="fas fa-bell"></i> הודעות חדשות</div>
+        <div class="stat-card">
+            <div class="stat-value">{{ unread_messages or 0 }}</div>
+            <div class="stat-label"><i class="fas fa-bell"></i> הודעות חדשות</div>
         </div>
     </div>
 
     <!-- System Status and Activities -->
-    <div class="card-grid fade-in-up">
+    <div class="row">
         <!-- Recent Activities -->
-        <div class="glass-card">
-            <div class="section-title">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">פעילות אחרונה</h5>
+                </div>
+                <div class="card-body">
                 <i class="fas fa-clock"></i> פעילות אחרונה
             </div>
             <div class="activity-list">
