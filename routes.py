@@ -3176,9 +3176,9 @@ def register_routes(app):
             if isinstance(quote.valid_until, dt.date) and not isinstance(quote.valid_until, dt.datetime):
                 # Convert date to datetime for comparison
                 quote_datetime = dt.datetime.combine(quote.valid_until, dt.time.max)
-                is_expired = quote_datetime < dt.israel_now()
+                is_expired = quote_datetime < get_local_time()
             else:
-                is_expired = quote.valid_until < dt.israel_now()
+                is_expired = quote.valid_until < get_local_time()
         
         return render_template('quote_view.html', 
                              quote=quote, 
@@ -3331,9 +3331,9 @@ def register_routes(app):
             if isinstance(quote.valid_until, dt.date) and not isinstance(quote.valid_until, dt.datetime):
                 # Convert date to datetime for comparison
                 quote_datetime = dt.datetime.combine(quote.valid_until, dt.time.max)
-                is_expired = quote_datetime < dt.israel_now()
+                is_expired = quote_datetime < get_local_time()
             else:
-                is_expired = quote.valid_until < dt.israel_now()
+                is_expired = quote.valid_until < get_local_time()
         
         return render_template('quote_view.html', 
                              quote=quote, 

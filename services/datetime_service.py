@@ -1,5 +1,5 @@
 import datetime
-from datetime import datetime as dt, timedelta
+from datetime import datetime as dt, timedelta, date
 from typing import Optional, Union
 import pytz
 from config import Config
@@ -25,6 +25,10 @@ def get_local_time(utc_time: Optional[Union[dt, str]] = None) -> dt:
     if utc_time is None:
         # Get current time in Israel timezone directly
         return dt.now(israel_tz).replace(tzinfo=None)
+    
+    # Handle date objects - convert to datetime at midnight
+    if isinstance(utc_time, date) and not isinstance(utc_time, dt):
+        utc_time = dt.combine(utc_time, dt.min.time())
     
     # Handle string input
     if isinstance(utc_time, str):
