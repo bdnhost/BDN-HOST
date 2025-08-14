@@ -52,6 +52,7 @@ The system is built on a multi-tenant architecture supporting various business c
 - **Enhanced Conversation Memory System**: Revolutionary conversation tracking system that eliminates generic SMS responses by maintaining comprehensive conversation context. Features automatic conversation stage detection, customer needs tracking, pending actions management, repeated question detection, and smart response generation.
 - **Intelligent HTML Form Integration System**: Automatically detects and integrates forms in imported HTML landing pages with the Lead management system. Features smart field mapping to Lead model fields, with additional form fields saved to custom_fields JSON.
 - **Direct Brand Relationships Architecture**: Implemented direct foreign key relationships between brands and all core entities (Leads, Customers, Campaigns) for precise brand-specific operations, targeted campaigns, and comprehensive brand analytics.
+- **External Leads API System**: Comprehensive REST API for receiving leads from third-party sources including Facebook, Google Ads, website forms, and other external systems. Features secure API key authentication, bulk lead processing (up to 100 leads per batch), data validation, custom field support, and automatic brand mapping.
 
 ### Data Flow
 - **Incoming Messages**: Received via webhooks, stored, AI-analyzed, generating leads and auto-responses, and triggering notifications.

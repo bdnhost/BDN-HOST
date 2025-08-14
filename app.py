@@ -312,6 +312,14 @@ with app.app_context():
         logger.info("Brand management routes registered successfully")
     except Exception as e:
         logger.error(f"Error registering brand management routes: {str(e)}")
+
+    # Register external leads API routes
+    try:
+        from routes_external_leads_api import register_external_leads_api
+        if register_external_leads_api(app):
+            logger.info("External leads API routes registered successfully")
+    except Exception as e:
+        logger.error(f"Failed to register external leads API routes: {str(e)}")
     
     # Register webhook routes directly at the root level for maximum compatibility
     @app.route('/sms4free', methods=['GET', 'POST'])
