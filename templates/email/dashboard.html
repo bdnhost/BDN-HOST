@@ -11,6 +11,10 @@
             מערכת מייל
         </h1>
         <div>
+            <a href="{{ url_for('email.email_settings') }}" class="btn btn-secondary btn-sm me-2">
+                <i data-feather="settings" class="me-1"></i>
+                הגדרות SMTP
+            </a>
             <a href="{{ url_for('email.create_email_template') }}" class="btn btn-primary btn-sm me-2">
                 <i data-feather="plus" class="me-1"></i>
                 תבנית חדשה

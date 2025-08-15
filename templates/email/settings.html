@@ -27,6 +27,47 @@
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="form-group mb-3">
+                                    <label class="form-label">שרת SMTP:</label>
+                                    <input type="text" class="form-control" name="smtp_server" 
+                                           value="{{ settings.smtp_server or 'localhost' }}" required>
+                                    <small class="form-text text-muted">כתובת שרת המייל שלך</small>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label class="form-label">פורט:</label>
+                                    <select class="form-control" name="smtp_port">
+                                        <option value="587" {% if settings.smtp_port == 587 %}selected{% endif %}>587 (TLS)</option>
+                                        <option value="25" {% if settings.smtp_port == 25 %}selected{% endif %}>25 (רגיל)</option>
+                                        <option value="465" {% if settings.smtp_port == 465 %}selected{% endif %}>465 (SSL)</option>
+                                    </select>
+                                    <small class="form-text text-muted">פורט השרת (587 מומלץ)</small>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label class="form-label">שם משתמש:</label>
+                                    <input type="text" class="form-control" name="smtp_username" 
+                                           value="{{ settings.smtp_username or 'info@bdnhost.net' }}">
+                                    <small class="form-text text-muted">שם משתמש לשרת (אם נדרש)</small>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label class="form-label">סיסמה:</label>
+                                    <input type="password" class="form-control" name="smtp_password" 
+                                           value="{{ settings.smtp_password or '' }}">
+                                    <small class="form-text text-muted">סיסמה לשרת (אם נדרש)</small>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
                                     <label class="form-label">כתובת מייל שולח:</label>
                                     <input type="email" class="form-control" name="from_email" 
                                            value="{{ settings.smtp_from_email or 'info@bdnhost.net' }}" required>
