@@ -158,6 +158,7 @@
                                     <th scope="col">מספר טלפון</th>
                                     <th scope="col">תחום עסקי</th>
                                     <th scope="col">מותג</th>
+                                    <th scope="col">קמפיינים</th>
                                     <th scope="col">סטטוס</th>
                                     <th scope="col">רמת עניין</th>
                                     <th scope="col">תאריך יצירה</th>
@@ -195,6 +196,26 @@
                                         <span class="badge bg-primary">{{ lead.brand.name }}</span>
                                         {% else %}
                                         <span class="badge bg-warning">ללא מותג</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if lead.campaign_recipients %}
+                                        <div class="d-flex flex-wrap gap-1">
+                                            {% for recipient in lead.campaign_recipients %}
+                                            {% set campaign = recipient.campaign %}
+                                            {% if campaign %}
+                                            <a href="{{ url_for('view_campaign', campaign_id=campaign.id) }}" 
+                                               class="campaign-badge text-decoration-none {% if campaign.status == 'active' %}bg-success{% elif campaign.status == 'draft' %}bg-secondary{% elif campaign.status == 'completed' %}bg-info{% elif campaign.status == 'paused' %}bg-warning text-dark{% else %}bg-primary{% endif %}" 
+                                               data-bs-toggle="tooltip" 
+                                               title="קמפיין: {{ campaign.name }} - סטטוס: {{ campaign.status }}">
+                                                <i data-feather="send" style="width: 12px; height: 12px;"></i>
+                                                {{ campaign.name[:15] }}{% if campaign.name|length > 15 %}...{% endif %}
+                                            </a>
+                                            {% endif %}
+                                            {% endfor %}
+                                        </div>
+                                        {% else %}
+                                        <span class="text-muted small">ללא קמפיינים</span>
                                         {% endif %}
                                     </td>
                                     <td>

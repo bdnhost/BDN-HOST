@@ -1464,8 +1464,11 @@ def register_routes(app):
         """View and manage leads"""
         today = date.today()
         
-        # Get all leads from database with their brand relationships
-        leads = Lead.query.options(db.joinedload(Lead.brand)).order_by(Lead.created_at.desc()).all()
+        # Get all leads from database with their brand relationships and campaigns
+        leads = Lead.query.options(
+            db.joinedload(Lead.brand),
+            db.joinedload(Lead.campaign_recipients).joinedload(CampaignRecipient.campaign)
+        ).order_by(Lead.created_at.desc()).all()
         
         # Count stats
         total_leads = len(leads)
