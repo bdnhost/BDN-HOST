@@ -1,0 +1,163 @@
+{% extends 'base.html' %}
+
+{% block title %}הגדרות מייל{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- כותרת -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 text-gray-800">
+            <i data-feather="settings" class="me-2"></i>
+            הגדרות מערכת מייל
+        </h1>
+    </div>
+
+    <div class="row">
+        <!-- הגדרות SMTP -->
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i data-feather="server" class="me-2"></i>
+                        הגדרות SMTP
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <form method="POST">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label class="form-label">כתובת מייל שולח:</label>
+                                    <input type="email" class="form-control" name="from_email" 
+                                           value="{{ settings.smtp_from_email or 'info@bdnhost.net' }}" required>
+                                    <small class="form-text text-muted">הכתובת שתופיע כשולח המיילים</small>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label class="form-label">שם שולח:</label>
+                                    <input type="text" class="form-control" name="from_name" 
+                                           value="{{ settings.smtp_from_name or 'BDNHOST' }}" required>
+                                    <small class="form-text text-muted">השם שיופיע כשולח המיילים</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label class="form-label">מגבלה יומית:</label>
+                                    <input type="number" class="form-control" name="daily_limit" 
+                                           value="{{ settings.daily_send_limit or 100 }}" min="1" required>
+                                    <small class="form-text text-muted">מספר מיילים מקסימלי ביום</small>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label class="form-label">מגבלה שעתית:</label>
+                                    <input type="number" class="form-control" name="hourly_limit" 
+                                           value="{{ settings.hourly_send_limit or 10 }}" min="1" required>
+                                    <small class="form-text text-muted">מספר מיילים מקסימלי בשעה</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-check mb-3">
+                                    <input type="checkbox" class="form-check-input" name="open_tracking" 
+                                           {% if settings.enable_open_tracking %}checked{% endif %}>
+                                    <label class="form-check-label">
+                                        מעקב פתיחות
+                                    </label>
+                                    <small class="form-text text-muted d-block">מעקב אחרי פתיחת מיילים</small>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-check mb-3">
+                                    <input type="checkbox" class="form-check-input" name="click_tracking" 
+                                           {% if settings.enable_click_tracking %}checked{% endif %}>
+                                    <label class="form-check-label">
+                                        מעקב קליקים
+                                    </label>
+                                    <small class="form-text text-muted d-block">מעקב אחרי קליקים במיילים</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <button type="submit" class="btn btn-primary">
+                                <i data-feather="save" class="me-1"></i>
+                                שמור הגדרות
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- מידע נוסף -->
+        <div class="col-lg-4">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-success">
+                        <i data-feather="info" class="me-2"></i>
+                        מידע על השרת
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <strong>שרת SMTP:</strong>
+                        <div class="text-muted">{{ settings.smtp_server or 'localhost' }}</div>
+                    </div>
+                    <div class="mb-3">
+                        <strong>פורט:</strong>
+                        <div class="text-muted">{{ settings.smtp_port or 587 }}</div>
+                    </div>
+                    <div class="mb-3">
+                        <strong>שם משתמש:</strong>
+                        <div class="text-muted">{{ settings.smtp_username or 'info@bdnhost.net' }}</div>
+                    </div>
+                    <div class="mb-3">
+                        <strong>TLS:</strong>
+                        <div class="text-muted">
+                            {% if settings.smtp_use_tls %}
+                                <span class="text-success">מופעל</span>
+                            {% else %}
+                                <span class="text-warning">מושבת</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-info">
+                        <i data-feather="help-circle" class="me-2"></i>
+                        עזרה
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <h6>הגדרת שרת מייל שיתופי:</h6>
+                    <ul class="mb-3" style="font-size: 0.9em;">
+                        <li>ודא שיש לך גישה לשליחת מיילים בחשבון האחסון</li>
+                        <li>הגדר את כתובת השרת (לרוב localhost או smtp.domain.com)</li>
+                        <li>בחר פורט 587 ל-TLS או 25 לחיבור רגיל</li>
+                        <li>אם נדרש אימות, הוסף סיסמה בהגדרות הסביבה</li>
+                    </ul>
+                    
+                    <h6>בדיקת תקינות:</h6>
+                    <p style="font-size: 0.9em;">
+                        ניתן לבדוק את התקינות על ידי שליחת מייל בדיקה מלוח המחוונים.
+                    </p>
+                    
+                    <a href="{{ url_for('email.email_dashboard') }}" class="btn btn-sm btn-info">
+                        חזור للוח מחוונים
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

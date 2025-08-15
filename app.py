@@ -89,6 +89,7 @@ with app.app_context():
     # Import models to ensure tables are created
     import models  # noqa: F401
     import models_landing_pages  # noqa: F401
+    import models_email  # noqa: F401
     from routes import register_routes  # noqa: F401
     from integration_routes_landing import register_landing_routes  # נתיבים לטפסים מדפי נחיתה
     from routes_notifications import register_notification_routes  # נתיבים להתראות
@@ -320,6 +321,14 @@ with app.app_context():
             logger.info("External leads API routes registered successfully")
     except Exception as e:
         logger.error(f"Failed to register external leads API routes: {str(e)}")
+    
+    # Register email system routes
+    try:
+        from routes_email import register_email_routes
+        if register_email_routes(app):
+            logger.info("Email system routes registered successfully")
+    except Exception as e:
+        logger.error(f"Failed to register email routes: {str(e)}")
     
     # Register webhook routes directly at the root level for maximum compatibility
     @app.route('/sms4free', methods=['GET', 'POST'])

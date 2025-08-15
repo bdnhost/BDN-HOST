@@ -310,10 +310,14 @@ class EmailSettings(db.Model):
     
     id = db.Column(db.Integer, primary_key=True)
     
-    # הגדרות SendGrid
-    sendgrid_api_key = db.Column(db.String(200), nullable=True)
-    sendgrid_from_email = db.Column(db.String(100), default='info@bdnhost.net')
-    sendgrid_from_name = db.Column(db.String(100), default='BDNHOST')
+    # הגדרות SMTP
+    smtp_server = db.Column(db.String(200), default='localhost')
+    smtp_port = db.Column(db.Integer, default=587)
+    smtp_username = db.Column(db.String(100), default='info@bdnhost.net')
+    smtp_password = db.Column(db.String(200), nullable=True)
+    smtp_use_tls = db.Column(db.Boolean, default=True)
+    smtp_from_email = db.Column(db.String(100), default='info@bdnhost.net')
+    smtp_from_name = db.Column(db.String(100), default='BDNHOST')
     
     # הגדרות כלליות
     daily_send_limit = db.Column(db.Integer, default=100)  # מגבלת שליחה יומית

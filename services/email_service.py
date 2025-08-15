@@ -1,15 +1,17 @@
 """
-שירות מייל מתקדם עם SendGrid
-ניהול שליחת מיילים, תבניות וקמפיינים
+שירות מייל מתקדם עם SMTP
+ניהול שליחת מיילים, תבניות וקמפיינים באמצעות שרת SMTP
 """
 
 import logging
 import os
 import secrets
+import smtplib
 from datetime import datetime, timedelta
 from typing import List, Dict, Optional, Tuple
-from sendgrid import SendGridAPIClient
-from sendgrid.helpers.mail import Mail, Email, To, Content, Personalization
+from email.mime.text import MIMEText
+from email.mime.multipart import MIMEMultipart
+from email.utils import formataddr
 from flask import current_app
 
 from models import Customer, Lead, Brand, db
@@ -20,35 +22,39 @@ logger = logging.getLogger(__name__)
 
 
 class EmailService:
-    """שירות מייל מתקדם"""
+    """שירות מייל מתקדם עם SMTP"""
     
     def __init__(self):
-        self.sendgrid_client = None
+        self.smtp_settings = None
         self.settings = None
-        self._init_sendgrid()
+        self._init_smtp()
     
-    def _init_sendgrid(self):
-        """אתחול SendGrid"""
+    def _init_smtp(self):
+        """אתחול הגדרות SMTP"""
         try:
             # קבלת הגדרות מהמסד
             self.settings = EmailSettings.get_settings()
             
-            # קבלת API Key מהסביבה או מההגדרות
-            api_key = os.environ.get('SENDGRID_API_KEY') or self.settings.sendgrid_api_key
+            # הגדרות SMTP ברירת מחדל לשרת שיתופי
+            self.smtp_settings = {
+                'smtp_server': os.environ.get('SMTP_SERVER', 'localhost'),  # או כתובת השרת שלך
+                'smtp_port': int(os.environ.get('SMTP_PORT', '587')),  # 587 לTLS, 25 לרגיל
+                'smtp_username': os.environ.get('SMTP_USERNAME', 'info@bdnhost.net'),
+                'smtp_password': os.environ.get('SMTP_PASSWORD', ''),  # אם נדרש
+                'use_tls': os.environ.get('SMTP_USE_TLS', 'True').lower() == 'true',
+                'from_email': 'info@bdnhost.net',
+                'from_name': 'BDNHOST'
+            }
             
-            if api_key:
-                self.sendgrid_client = SendGridAPIClient(api_key)
-                logger.info("SendGrid client initialized successfully")
-            else:
-                logger.warning("SendGrid API key not found - email functionality disabled")
+            logger.info("SMTP settings initialized successfully")
                 
         except Exception as e:
-            logger.error(f"Failed to initialize SendGrid: {str(e)}")
-            self.sendgrid_client = None
+            logger.error(f"Failed to initialize SMTP: {str(e)}")
+            self.smtp_settings = None
     
     def is_available(self) -> bool:
         """בדיקה אם שירות המייל זמין"""
-        return self.sendgrid_client is not None
+        return self.smtp_settings is not None
     
     def send_email(self, 
                    recipient_email: str,
@@ -63,13 +69,13 @@ class EmailService:
                    brand_id: int = None,
                    campaign_id: int = None) -> Tuple[bool, str]:
         """
-        שליחת מייל בודד
+        שליחת מייל בודד באמצעות SMTP
         
         Returns:
             Tuple[bool, str]: (success, message/error)
         """
         if not self.is_available():
-            return False, "שירות המייל לא זמין - יש להגדיר SendGrid API Key"
+            return False, "שירות המייל לא זמין - יש להגדיר הגדרות SMTP"
         
         # בדיקת ביטול הרשמה
         if EmailUnsubscribe.is_unsubscribed(recipient_email):
@@ -79,22 +85,26 @@ class EmailService:
         try:
             # הגדרות שולח
             if not sender_name:
-                sender_name = self.settings.sendgrid_from_name
+                sender_name = self.smtp_settings['from_name']
             if not sender_email:
-                sender_email = self.settings.sendgrid_from_email
+                sender_email = self.smtp_settings['from_email']
             
             # יצירת המייל
-            from_email = Email(sender_email, sender_name)
-            to_email = To(recipient_email, recipient_name)
-            
-            mail = Mail(from_email, to_email, subject)
+            msg = MIMEMultipart('alternative')
+            msg['Subject'] = subject
+            msg['From'] = formataddr((sender_name, sender_email))
+            msg['To'] = formataddr((recipient_name or "", recipient_email))
             
             # הוספת תוכן
+            if text_content:
+                part1 = MIMEText(text_content, 'plain', 'utf-8')
+                msg.attach(part1)
+            
             if html_content:
-                mail.content = Content("text/html", html_content)
-            elif text_content:
-                mail.content = Content("text/plain", text_content)
-            else:
+                part2 = MIMEText(html_content, 'html', 'utf-8')
+                msg.attach(part2)
+            
+            if not html_content and not text_content:
                 return False, "חסר תוכן למייל"
             
             # יצירת tracking ID
@@ -120,23 +130,33 @@ class EmailService:
             db.session.add(email_message)
             db.session.flush()  # כדי לקבל ID
             
-            # שליחה
-            response = self.sendgrid_client.send(mail)
-            
-            if response.status_code in [200, 202]:
+            # שליחה באמצעות SMTP
+            try:
+                with smtplib.SMTP(self.smtp_settings['smtp_server'], self.smtp_settings['smtp_port']) as server:
+                    if self.smtp_settings['use_tls']:
+                        server.starttls()
+                    
+                    # אימות אם יש סיסמה
+                    if self.smtp_settings['smtp_password']:
+                        server.login(self.smtp_settings['smtp_username'], self.smtp_settings['smtp_password'])
+                    
+                    # שליחת המייל
+                    server.send_message(msg)
+                
                 # סימון כנשלח
                 email_message.mark_as_sent()
                 db.session.commit()
                 
-                logger.info(f"Email sent successfully to {recipient_email}")
+                logger.info(f"Email sent successfully to {recipient_email} via SMTP")
                 return True, f"המייל נשלח בהצלחה ל-{recipient_email}"
-            else:
+                
+            except smtplib.SMTPException as smtp_error:
                 # סימון כנכשל
-                email_message.mark_as_failed(f"SendGrid error: {response.status_code}")
+                email_message.mark_as_failed(f"SMTP error: {str(smtp_error)}")
                 db.session.commit()
                 
-                logger.error(f"SendGrid error {response.status_code}: {response.body}")
-                return False, f"שגיאת שליחה: {response.status_code}"
+                logger.error(f"SMTP error: {str(smtp_error)}")
+                return False, f"שגיאת SMTP: {str(smtp_error)}"
                 
         except Exception as e:
             if 'email_message' in locals():
