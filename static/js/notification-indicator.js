@@ -63,7 +63,8 @@ class NotificationIndicator {
                 const popup = document.getElementById('notification-popup');
                 const indicator = document.getElementById('new-message-indicator');
                 
-                if (popup && indicator && !popup.contains(e.target) && !indicator.contains(e.target)) {
+                if (popup && indicator && popup.contains && indicator.contains && 
+                    !popup.contains(e.target) && !indicator.contains(e.target)) {
                     this.closePopup();
                 }
             }
@@ -261,7 +262,8 @@ class NotificationIndicator {
         const indicator = document.getElementById('new-message-indicator');
         const counter = document.getElementById('message-counter');
         
-        if (indicator && counter) {
+        // Check if elements exist and have classList before accessing them
+        if (indicator && indicator.classList && counter && counter.classList) {
             counter.textContent = this.messageCounter;
             
             if (this.messageCounter > 0) {
@@ -358,10 +360,12 @@ class NotificationIndicator {
         this.fetchRecentMessages();
         
         const popup = document.getElementById('notification-popup');
-        if (popup) {
+        if (popup && popup.classList && popup.style) {
             popup.style.display = 'block';
             setTimeout(() => {
-                popup.classList.add('show');
+                if (popup && popup.classList) {
+                    popup.classList.add('show');
+                }
             }, 10);
             this.popupOpen = true;
         }
@@ -371,10 +375,12 @@ class NotificationIndicator {
         console.log('Closing notification popup');
         
         const popup = document.getElementById('notification-popup');
-        if (popup) {
+        if (popup && popup.classList && popup.style) {
             popup.classList.remove('show');
             setTimeout(() => {
-                popup.style.display = 'none';
+                if (popup && popup.style) {
+                    popup.style.display = 'none';
+                }
             }, 300);
             this.popupOpen = false;
         }

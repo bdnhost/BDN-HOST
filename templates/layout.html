@@ -125,12 +125,13 @@
                     const counter = document.getElementById('messageCounter');
                     const indicator = document.getElementById('messageNotificationIndicator');
                     
-                    if (counter) {
+                    // Check if elements exist before trying to modify them
+                    if (counter && counter.classList) {
                         counter.textContent = data.count || 0;
                         counter.className = 'indicator-counter' + (data.count > 0 ? '' : ' zero');
                     }
                     
-                    if (indicator) {
+                    if (indicator && indicator.classList) {
                         if (data.count > 0) {
                             indicator.classList.add('active');
                         } else {
