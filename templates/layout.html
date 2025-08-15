@@ -275,6 +275,12 @@
                         <span class="nav-label">נחיתה</span>
                     </a>
                     
+                    <!-- מערכת מייל -->
+                    <a href="/email" class="nav-icon-with-label {% if 'email' in request.endpoint %}active{% endif %}" data-tooltip="מערכת מייל">
+                        <i class="fas fa-envelope"></i>
+                        <span class="nav-label">מייל</span>
+                    </a>
+                    
                     <!-- קבוצת כלים -->
                     <a href="/admin/autonomous-content" class="nav-icon-with-label {% if 'autonomous' in request.endpoint %}active{% endif %}" data-tooltip="AI אוטונומי">
                         <i class="fas fa-brain"></i>
