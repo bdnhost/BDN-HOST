@@ -286,7 +286,7 @@ class SMSTelegramBotFixed:
                 # Get today's activity
                 today = datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
                 today_messages = db.session.query(Message).filter(
-                    Message.created_at >= today
+                    Message.sent_at >= today
                 ).count()
                 
                 today_leads = db.session.query(Lead).filter(
@@ -365,7 +365,7 @@ class SMSTelegramBotFixed:
                     source = lead.source or 'לא ידוע'
                     
                     leads_text += f"*{i}.* {lead.name or 'ללא שם'}\n"
-                    leads_text += f"📱 {lead.phone or 'ללא טלפון'}\n"
+                    leads_text += f"📱 {lead.phone_number or 'ללא טלפון'}\n"
                     leads_text += f"📧 {lead.email or 'ללא אימייל'}\n"
                     leads_text += f"🔗 מקור: {source}\n"
                     leads_text += f"🕐 {created_time}\n\n"
@@ -519,7 +519,7 @@ class SMSTelegramBotFixed:
                     source = lead.source or 'לא ידוע'
                     
                     results_text += f"*{i}.* {lead.name or 'ללא שם'}\n"
-                    results_text += f"📱 {lead.phone or 'ללא טלפון'}\n"
+                    results_text += f"📱 {lead.phone_number or 'ללא טלפון'}\n"
                     results_text += f"📧 {lead.email or 'ללא אימייל'}\n"
                     results_text += f"🔗 מקור: {source}\n"
                     results_text += f"📅 {created_date}\n\n"
@@ -566,7 +566,7 @@ class SMSTelegramBotFixed:
                 
             with app.app_context():
                 messages = db.session.query(Message).order_by(
-                    Message.created_at.desc()
+                    Message.sent_at.desc()
                 ).limit(10).all()
                 
                 if not messages:
@@ -576,7 +576,7 @@ class SMSTelegramBotFixed:
                 messages_text = f"💬 *הודעות SMS אחרונות ({len(messages)}):*\n\n"
                 
                 for i, msg in enumerate(messages, 1):
-                    created_time = msg.created_at.strftime('%d/%m %H:%M')
+                    created_time = msg.sent_at.strftime('%d/%m %H:%M') if msg.sent_at else 'לא ידוע'
                     sender = msg.sender_phone or 'לא ידוע'
                     content = (msg.content or 'ללא תוכן')[:50]
                     if len(msg.content or '') > 50:
@@ -621,7 +621,7 @@ class SMSTelegramBotFixed:
                     source = lead.source or 'לא ידוע'
                     
                     leads_text += f"*{i}.* {lead.name or 'ללא שם'}\n"
-                    leads_text += f"📱 {lead.phone or 'ללא טלפון'}\n"
+                    leads_text += f"📱 {lead.phone_number or 'ללא טלפון'}\n"
                     leads_text += f"📧 {lead.email or 'ללא אימייל'}\n"
                     leads_text += f"🔗 מקור: {source}\n"
                     leads_text += f"🕐 {created_date}\n\n"
@@ -767,7 +767,7 @@ class SMSTelegramBotFixed:
                 week_ago = datetime.now() - timedelta(days=7)
                 
                 week_messages = db.session.query(Message).filter(
-                    Message.created_at >= week_ago
+                    Message.sent_at >= week_ago
                 ).count()
                 
                 week_leads = db.session.query(Lead).filter(
@@ -777,7 +777,7 @@ class SMSTelegramBotFixed:
                 # Get today's activity
                 today = datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
                 today_messages = db.session.query(Message).filter(
-                    Message.created_at >= today
+                    Message.sent_at >= today
                 ).count()
                 
                 today_leads = db.session.query(Lead).filter(
@@ -832,7 +832,8 @@ class SMSTelegramBotFixed:
                 # Check database connection
                 try:
                     with app.app_context():
-                        db.session.execute("SELECT 1")
+                        from sqlalchemy import text
+                        db.session.execute(text("SELECT 1"))
                         health_text += "✅ Database: חיבור תקין\n"
                         
                         # Check if we have data

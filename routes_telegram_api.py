@@ -91,7 +91,8 @@ def register_telegram_api_routes(app):
         """בדיקת בריאות המערכת"""
         try:
             # בדיקת חיבור למסד נתונים
-            db.session.execute('SELECT 1')
+            from sqlalchemy import text
+            db.session.execute(text('SELECT 1'))
             db_status = 'healthy'
         except Exception as e:
             db_status = f'error: {str(e)}'
