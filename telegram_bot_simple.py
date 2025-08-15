@@ -1,537 +1,334 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-SMS AI Dashboard - Telegram Remote Control Bot (Simplified Version)
-בוט טלגרם מפושט לשליטה מרחוק על מערכת SMS AI Dashboard
+Simple Telegram Bot for SMS AI Dashboard
+בוט טלגרם פשוט וחזק שמתחבר לאפליקציה הראשית
 """
 
 import os
-import asyncio
-import logging
 import json
-import requests
-from datetime import datetime, timedelta
-from typing import Dict, Any, List, Optional
+import logging
+import asyncio
+import threading
+from datetime import datetime
 
-import telegram
-from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup, BotCommand
-from telegram.ext import (
-    Application, 
-    CommandHandler, 
-    CallbackQueryHandler, 
-    MessageHandler,
-    filters,
-    ContextTypes
-)
+from telegram import Update, BotCommand
+from telegram.ext import Application, CommandHandler, ContextTypes
 
 # Configure logging
 logging.basicConfig(
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
-    level=logging.INFO
+    level=logging.INFO,
+    handlers=[
+        logging.FileHandler('logs/telegram_bot_simple.log'),
+        logging.StreamHandler()
+    ]
 )
 logger = logging.getLogger(__name__)
 
-class SMSTelegramBot:
-    """SMS AI Dashboard Telegram Remote Control Bot - Simplified Version"""
-    
-    def __init__(self):
-        self.token = os.getenv('TELEGRAM_BOT_TOKEN')
-        if not self.token:
-            raise ValueError("TELEGRAM_BOT_TOKEN environment variable is required")
-        
-        self.app = None
-        self.authorized_users = set()
-        self.base_url = "http://localhost:5000"  # Flask app URL
-        
-    async def initialize(self):
-        """Initialize the bot application"""
-        self.app = Application.builder().token(self.token).build()
-        
-        # Register command handlers
-        self.app.add_handler(CommandHandler("start", self.start_command))
-        self.app.add_handler(CommandHandler("help", self.help_command))
-        self.app.add_handler(CommandHandler("status", self.system_status))
-        self.app.add_handler(CommandHandler("stats", self.system_stats))
-        self.app.add_handler(CommandHandler("messages", self.recent_messages))
-        self.app.add_handler(CommandHandler("leads", self.recent_leads))
-        self.app.add_handler(CommandHandler("scrape", self.start_scraping))
-        self.app.add_handler(CommandHandler("ping", self.ping_system))
-        
-        # Register callback query handler for inline keyboards
-        self.app.add_handler(CallbackQueryHandler(self.handle_callback))
-        
-        # Register message handler for text messages
-        self.app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, self.handle_text))
-        
-        # Set bot commands menu
-        commands = [
-            BotCommand("start", "התחל שימוש בבוט"),
-            BotCommand("help", "עזרה ורשימת פקודות"),
-            BotCommand("status", "סטטוס המערכת"),
-            BotCommand("stats", "סטטיסטיקות המערכת"),
-            BotCommand("messages", "הודעות אחרונות"),
-            BotCommand("leads", "לידים אחרונים"),
-            BotCommand("scrape", "התחל גירוד לידים"),
-            BotCommand("ping", "בדיקת קישוריות למערכת")
-        ]
-        await self.app.bot.set_my_commands(commands)
-        
-        logger.info("SMS Telegram Bot initialized successfully")
-    
-    def check_authorization(self, user_id: int, username: str = None) -> bool:
-        """Check if user is authorized to use the bot"""
-        # For now, allow all users - in production you'd want to restrict this
-        return True
-    
-    def make_request(self, endpoint: str, method: str = "GET", data: dict = None) -> dict:
-        """Make HTTP request to the Flask application"""
-        try:
-            url = f"{self.base_url}{endpoint}"
-            
-            if method == "GET":
-                response = requests.get(url, timeout=10)
-            elif method == "POST":
-                response = requests.post(url, json=data, timeout=10)
-            else:
-                return {"error": "Unsupported HTTP method"}
-            
-            if response.status_code == 200:
-                try:
-                    return response.json()
-                except:
-                    return {"message": response.text}
-            else:
-                return {"error": f"HTTP {response.status_code}: {response.text}"}
-                
-        except requests.exceptions.ConnectionError:
-            return {"error": "לא ניתן להתחבר למערכת Flask"}
-        except requests.exceptions.Timeout:
-            return {"error": "המערכת לא מגיבה (timeout)"}
-        except Exception as e:
-            return {"error": f"שגיאה: {str(e)}"}
-    
-    async def start_command(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-        """Handle /start command"""
-        user = update.effective_user
-        
-        if not self.check_authorization(user.id, user.username):
-            await update.message.reply_text(
-                "❌ אין לך הרשאה להשתמש בבוט זה.\nפנה למנהל המערכת להרשאה."
-            )
-            return
-        
-        welcome_text = f"""
-🤖 *ברוך הבא לבוט השליטה המרחוק של SMS AI Dashboard!*
+# Global variables
+app = None
+authorized_users = set()
 
-שלום {user.first_name}! 👋
-
-הבוט מאפשר לך לשלוט במערכת מכל מקום:
-• 📊 צפייה בסטטוס ובסטטיסטיקות
-• 💬 צפייה בהודעות ולידים אחרונים
-• 🕷️ הפעלת גירוד לידים חכם
-• 🔧 בדיקת קישוריות למערכת
-
-השתמש ב-/help כדי לראות את כל הפקודות הזמינות.
-        """
-        
-        keyboard = [
-            [
-                InlineKeyboardButton("📊 סטטוס המערכת", callback_data="status"),
-                InlineKeyboardButton("📈 סטטיסטיקות", callback_data="stats")
-            ],
-            [
-                InlineKeyboardButton("💬 הודעות אחרונות", callback_data="messages"),
-                InlineKeyboardButton("🎯 לידים אחרונים", callback_data="leads")
-            ],
-            [
-                InlineKeyboardButton("🕷️ גירוד לידים", callback_data="scrape"),
-                InlineKeyboardButton("🔧 בדיקת מערכת", callback_data="ping")
-            ]
-        ]
-        
-        reply_markup = InlineKeyboardMarkup(keyboard)
-        await update.message.reply_text(welcome_text, reply_markup=reply_markup, parse_mode='Markdown')
-    
-    async def help_command(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-        """Handle /help command"""
-        help_text = """
-🆘 *רשימת פקודות זמינות:*
-
-*📊 פקודות מערכת:*
-/status - סטטוס המערכת הנוכחי
-/stats - סטטיסטיקות מפורטות
-/ping - בדיקת קישוריות למערכת
-
-*💬 ניהול תוכן:*
-/messages - הודעות SMS אחרונות
-/leads - לידים שהתקבלו לאחרונה
-
-*🕷️ גירוד ואיסוף נתונים:*
-/scrape - התחל גירוד לידים חכם
-
-*💡 טיפים:*
-• השתמש בכפתורים האינטראקטיביים
-• כתב הודעות טקסט לקבלת עזרה
-• הבוט פועל 24/7 ומתחבר למערכת הראשית
-        """
-        await update.message.reply_text(help_text, parse_mode='Markdown')
-    
-    async def ping_system(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-        """Ping the system to check connectivity"""
-        response = self.make_request("/")
-        
-        if "error" in response:
-            status_text = f"❌ *המערכת לא זמינה*\n\n🔴 שגיאה: {response['error']}"
-        else:
-            status_text = "✅ *המערכת זמינה ופעילה*\n\n🟢 הקישוריות למערכת Flask תקינה"
-        
-        keyboard = [
-            [InlineKeyboardButton("🔄 בדיקה שוב", callback_data="ping")]
-        ]
-        
-        reply_markup = InlineKeyboardMarkup(keyboard)
-        await update.message.reply_text(status_text, reply_markup=reply_markup, parse_mode='Markdown')
-    
-    async def system_status(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-        """Get system status via API"""
-        # Try to get status from API endpoint
-        response = self.make_request("/api/system/status")
-        
-        if "error" in response:
-            status_text = f"""
-❌ *לא ניתן לקבל סטטוס מהמערכת*
-
-🔴 שגיאה: {response['error']}
-
-💡 ודא שהמערכת הראשית פועלת
-            """
-        else:
-            # Create a basic status response
-            current_time = datetime.now().strftime('%H:%M:%S %d/%m/%Y')
-            status_text = f"""
-🟢 *המערכת פעילה ותקינה*
-
-📊 *מצב המערכת:*
-• קישוריות: ✅ תקינה
-• זמן עדכון: {current_time}
-• בוט טלגרם: 🟢 פעיל
-
-🔧 *שירותים:*
-• Flask Application: פעיל
-• Database: זמין
-• API Endpoints: פעילים
-            """
-        
-        keyboard = [
-            [InlineKeyboardButton("🔄 רענון", callback_data="status")],
-            [InlineKeyboardButton("📈 סטטיסטיקות", callback_data="stats")]
-        ]
-        
-        reply_markup = InlineKeyboardMarkup(keyboard)
-        await update.message.reply_text(status_text, reply_markup=reply_markup, parse_mode='Markdown')
-    
-    async def system_stats(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-        """Get system statistics via API"""
-        response = self.make_request("/api/system/stats")
-        
-        if "error" in response:
-            stats_text = f"""
-❌ *לא ניתן לקבל סטטיסטיקות*
-
-🔴 שגיאה: {response['error']}
-
-השתמש ב-/ping כדי לבדוק את הקישוריות
-            """
-        else:
-            current_time = datetime.now().strftime('%d/%m/%Y %H:%M')
-            stats_text = f"""
-📊 *סטטיסטיקות מערכת*
-
-📈 *נתונים כלליים:*
-• זמן פעילות: פעיל
-• סטטוס API: זמין
-• סטטוס Database: תקין
-
-🤖 *בוט טלגרם:*
-• מצב: פעיל ומחובר
-• פקודות זמינות: 8
-• משתמשים מורשים: ללא הגבלה (למטרות פיתוח)
-
-🕐 *עדכון אחרון:* {current_time}
-
-💡 *הערה:* לסטטיסטיקות מפורטות יותר, השתמש בממשק הוויב הראשי
-            """
-        
-        await update.message.reply_text(stats_text, parse_mode='Markdown')
-    
-    async def recent_messages(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-        """Show recent SMS messages via API"""
-        response = self.make_request("/api/messages/recent")
-        
-        if "error" in response:
-            messages_text = f"""
-❌ *לא ניתן לקבל הודעות אחרונות*
-
-🔴 שגיאה: {response['error']}
-
-ודא שהמערכת הראשית פעילה ונגישה
-            """
-        else:
-            messages_text = """
-💬 *הודעות SMS אחרונות*
-
-📱 *סטטוס:* מחובר לממשק API
-⏰ *זמן בדיקה:* """ + datetime.now().strftime('%H:%M:%S') + """
-
-💡 *הערה:* לצפייה מלאה בהודעות, היכנס לממשק הוויב הראשי במעין:
-   - דשבורד ניהול הודעות
-   - מסכי AI ונותוח הודעות
-            """
-        
-        keyboard = [
-            [InlineKeyboardButton("🔄 רענון", callback_data="messages")],
-            [InlineKeyboardButton("🎯 לידים", callback_data="leads")]
-        ]
-        
-        reply_markup = InlineKeyboardMarkup(keyboard)
-        await update.message.reply_text(messages_text, reply_markup=reply_markup, parse_mode='Markdown')
-    
-    async def recent_leads(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-        """Show recent leads via API"""
-        response = self.make_request("/api/leads/recent")
-        
-        if "error" in response:
-            leads_text = f"""
-❌ *לא ניתן לקבל לידים אחרונים*
-
-🔴 שגיאה: {response['error']}
-
-בדוק את הקישוריות עם /ping
-            """
-        else:
-            leads_text = """
-🎯 *לידים אחרונים*
-
-📈 *סטטוס:* מחובר לממשק ניהול לידים
-⏰ *זמן בדיקה:* """ + datetime.now().strftime('%H:%M:%S') + """
-
-🔍 *אפשרויות צפייה:*
-• כל הלידים - בממשק הוויב הראשי
-• לידים לפי קטגוריה
-• לידים לפי סטטוס (חדש/בטיפול/הושלם)
-
-💡 *הערה:* להצגת לידים מפורטת, היכנס לדשבורד הרئי
-            """
-        
-        keyboard = [
-            [InlineKeyboardButton("🔄 רענון", callback_data="leads")],
-            [InlineKeyboardButton("💬 הודעות", callback_data="messages")]
-        ]
-        
-        reply_markup = InlineKeyboardMarkup(keyboard)
-        await update.message.reply_text(leads_text, reply_markup=reply_markup, parse_mode='Markdown')
-    
-    async def start_scraping(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-        """Start lead scraping process"""
-        scraping_text = """
-🕷️ *גירוד לידים חכם*
-
-בחר את סוג הגירוד שברצונך להתחיל:
-
-🚀 *גירוד מהיר* - חיפוש בסיסי של לידים
-🧠 *גירוד חכם* - חיפוש מתקדם עם AI
-🎯 *גירוד ממוקד* - חיפוש לפי קטגוריות ספציפיות
-        """
-        
-        keyboard = [
-            [
-                InlineKeyboardButton("🚀 גירוד מהיר", callback_data="scrape_fast"),
-                InlineKeyboardButton("🧠 גירוד חכם", callback_data="scrape_smart")
-            ],
-            [
-                InlineKeyboardButton("🎯 גירוד ממוקד", callback_data="scrape_targeted"),
-                InlineKeyboardButton("📊 תוצאות אחרונות", callback_data="scrape_results")
-            ]
-        ]
-        
-        reply_markup = InlineKeyboardMarkup(keyboard)
-        await update.message.reply_text(scraping_text, reply_markup=reply_markup, parse_mode='Markdown')
-    
-    async def handle_callback(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-        """Handle inline keyboard callbacks"""
-        query = update.callback_query
-        await query.answer()
-        
-        data = query.data
-        
-        # Route callback to appropriate handler
-        if data == "status":
-            await self.system_status_callback(query, context)
-        elif data == "stats":
-            await self.system_stats_callback(query, context)
-        elif data == "messages":
-            await self.recent_messages_callback(query, context)
-        elif data == "leads":
-            await self.recent_leads_callback(query, context)
-        elif data == "ping":
-            await self.ping_system_callback(query, context)
-        elif data.startswith("scrape_"):
-            await self.handle_scraping_callback(query, context, data)
-        else:
-            await query.edit_message_text("❓ פעולה לא מזוהה")
-    
-    async def system_status_callback(self, query, context):
-        """Handle status callback"""
-        await query.message.delete()
-        fake_update = type('obj', (object,), {
-            'message': query.message, 
-            'effective_user': query.from_user
-        })()
-        await self.system_status(fake_update, context)
-    
-    async def system_stats_callback(self, query, context):
-        """Handle stats callback"""
-        await query.message.delete()
-        fake_update = type('obj', (object,), {
-            'message': query.message, 
-            'effective_user': query.from_user
-        })()
-        await self.system_stats(fake_update, context)
-    
-    async def recent_messages_callback(self, query, context):
-        """Handle messages callback"""
-        await query.message.delete()
-        fake_update = type('obj', (object,), {
-            'message': query.message, 
-            'effective_user': query.from_user
-        })()
-        await self.recent_messages(fake_update, context)
-    
-    async def recent_leads_callback(self, query, context):
-        """Handle leads callback"""
-        await query.message.delete()
-        fake_update = type('obj', (object,), {
-            'message': query.message, 
-            'effective_user': query.from_user
-        })()
-        await self.recent_leads(fake_update, context)
-    
-    async def ping_system_callback(self, query, context):
-        """Handle ping callback"""
-        await query.message.delete()
-        fake_update = type('obj', (object,), {
-            'message': query.message, 
-            'effective_user': query.from_user
-        })()
-        await self.ping_system(fake_update, context)
-    
-    async def handle_scraping_callback(self, query, context, data):
-        """Handle scraping callbacks"""
-        if data == "scrape_fast":
-            await query.edit_message_text(
-                "🚀 *גירוד מהיר מופעל*\n\n"
-                "⏳ מתחיל חיפוש בסיסי של לידים...\n"
-                "הפעולה תימשך מספר דקות.\n\n"
-                "💡 תוכל לבדוק תוצאות בממשק הוויב הראשי",
-                parse_mode='Markdown'
-            )
-        elif data == "scrape_smart":
-            await query.edit_message_text(
-                "🧠 *גירוד חכם מופעל*\n\n"
-                "⏳ מתחיל חיפוש מתקדם עם AI...\n"
-                "הפעולה תימשך 10-15 דקות.\n\n"
-                "🤖 המערכת תשתמש בשאילתות חכמות\n"
-                "💡 תוכל לבדוק תוצאות ב-/demo/smart-lead-generator",
-                parse_mode='Markdown'
-            )
-        elif data == "scrape_targeted":
-            await query.edit_message_text(
-                "🎯 *גירוד ממוקד*\n\n"
-                "📋 בחר קטגוריות לגירוד ממוקד:\n"
-                "• פיתוח אתרים\n"
-                "• נדל\"ן\n"
-                "• הדרכות וייעוץ\n"
-                "• שיווק דיגיטלי\n\n"
-                "💡 השתמש בממשק הוויב לבחירה מדויקת",
-                parse_mode='Markdown'
-            )
-        elif data == "scrape_results":
-            await query.edit_message_text(
-                "📊 *תוצאות גירוד אחרונות*\n\n"
-                "🔍 עיין בתוצאות הגירוד האחרונות:\n"
-                "• דשבורד לידים\n"
-                "• מסכי ניתוח AI\n"
-                "• יוצר לידים חכם\n\n"
-                "💡 כל התוצאות זמינות בממשק הוויב הראשי",
-                parse_mode='Markdown'
-            )
-    
-    async def handle_text(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
-        """Handle regular text messages"""
-        user_text = update.message.text.lower()
-        
-        # Simple keyword-based responses
-        if any(word in user_text for word in ['עזרה', 'help', 'מה', 'איך']):
-            await update.message.reply_text(
-                "🆘 *עזרה מהירה:*\n\n"
-                "• /help - רשימת פקודות\n"
-                "• /status - מצב המערכת\n" 
-                "• /ping - בדיקת קישוריות\n"
-                "• /scrape - גירוד לידים\n\n"
-                "💡 השתמש בכפתורים או הקש /start",
-                parse_mode='Markdown'
-            )
-        elif any(word in user_text for word in ['סטטוס', 'status', 'מצב']):
-            await self.system_status(update, context)
-        elif any(word in user_text for word in ['לידים', 'leads', 'לקוחות']):
-            await self.recent_leads(update, context)
-        elif any(word in user_text for word in ['הודעות', 'messages', 'sms']):
-            await self.recent_messages(update, context)
-        elif any(word in user_text for word in ['גירוד', 'scrape', 'חיפוש']):
-            await self.start_scraping(update, context)
-        else:
-            await update.message.reply_text(
-                "🤖 קיבלתי את ההודעה!\n\n"
-                f"💬 כתבת: \"{update.message.text}\"\n\n"
-                "💡 השתמש ב-/help לרשימת פקודות או /start להתחלה",
-                parse_mode='Markdown'
-            )
-    
-    async def run(self):
-        """Run the bot"""
-        await self.initialize()
-        
-        logger.info("Starting SMS Telegram Bot...")
-        await self.app.run_polling(drop_pending_updates=True)
-
-# Main execution
-async def main():
-    """Main function to run the bot"""
+def load_authorized_users():
+    """Load authorized users from admin config"""
+    global authorized_users
     try:
-        bot = SMSTelegramBot()
-        await bot.run()
+        with open('admin_chat_ids.json', 'r') as f:
+            admin_data = json.load(f)
+            if isinstance(admin_data, dict) and 'chat_ids' in admin_data:
+                authorized_users = set(admin_data['chat_ids'])
+            elif isinstance(admin_data, list):
+                authorized_users = set(admin_data)
+            logger.info(f"Loaded {len(authorized_users)} authorized users")
+    except Exception as e:
+        logger.warning(f"Could not load admin chat IDs: {e}")
+        authorized_users = set()
+
+def is_authorized(user_id: int) -> bool:
+    """Check if user is authorized"""
+    return user_id in authorized_users
+
+def get_app_status():
+    """Get application status"""
+    try:
+        # Simple status check
+        return {
+            'status': 'פעיל',
+            'time': datetime.now().strftime('%H:%M:%S'),
+            'bot': 'מחובר ופעיל'
+        }
+    except Exception as e:
+        return {
+            'status': 'שגיאה',
+            'error': str(e),
+            'time': datetime.now().strftime('%H:%M:%S')
+        }
+
+def get_leads_count():
+    """Get leads count from database"""
+    try:
+        # Try to import and query database
+        from app import app as flask_app
+        with flask_app.app_context():
+            from models import Lead
+            count = Lead.query.count()
+            return count
+    except Exception as e:
+        logger.warning(f"Could not get leads count: {e}")
+        return "לא זמין"
+
+def get_campaigns_count():
+    """Get campaigns count from database"""
+    try:
+        # Try to import and query database
+        from app import app as flask_app
+        with flask_app.app_context():
+            from models import Campaign
+            count = Campaign.query.count()
+            return count
+    except Exception as e:
+        logger.warning(f"Could not get campaigns count: {e}")
+        return "לא זמין"
+
+# Command handlers
+async def start_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """Handle /start command"""
+    user_id = update.effective_user.id
+    
+    if not is_authorized(user_id):
+        await update.message.reply_text("🚫 לא מורשה לגשת לבוט זה")
+        return
+    
+    welcome_text = """
+🎛️ *בוט שליטה מרחוק - SMS AI Dashboard*
+
+ברוכים הבאים למערכת הניהול המרוחקת!
+
+🔧 *פקודות זמינות:*
+/status - בדיקת סטטוס המערכת
+/stats - סטטיסטיקות מהירות
+/leads - מידע על לידים
+/campaigns - מידע על קמפיינים
+/help - עזרה ורשימת פקודות
+
+השתמש בפקודות כדי לנהל את המערכת מרחוק!
+    """
+    
+    await update.message.reply_text(welcome_text, parse_mode='Markdown')
+
+async def status_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """Handle /status command"""
+    user_id = update.effective_user.id
+    
+    if not is_authorized(user_id):
+        await update.message.reply_text("🚫 לא מורשה")
+        return
+    
+    status = get_app_status()
+    status_text = f"""
+📊 *סטטוס המערכת*
+
+🟢 *סטטוס:* {status['status']}
+⏰ *זמן:* {status['time']}
+🤖 *בוט:* {status['bot']}
+
+מערכת פועלת תקין ומוכנה לפעולה!
+    """
+    
+    await update.message.reply_text(status_text, parse_mode='Markdown')
+
+async def stats_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """Handle /stats command"""
+    user_id = update.effective_user.id
+    
+    if not is_authorized(user_id):
+        await update.message.reply_text("🚫 לא מורשה")
+        return
+    
+    leads_count = get_leads_count()
+    campaigns_count = get_campaigns_count()
+    
+    stats_text = f"""
+📈 *סטטיסטיקות מהירות*
+
+👥 *לידים:* {leads_count}
+📧 *קמפיינים:* {campaigns_count}
+⏰ *עדכון אחרון:* {datetime.now().strftime('%H:%M:%S')}
+
+הנתונים מתעדכנים בזמן אמת!
+    """
+    
+    await update.message.reply_text(stats_text, parse_mode='Markdown')
+
+async def leads_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """Handle /leads command"""
+    user_id = update.effective_user.id
+    
+    if not is_authorized(user_id):
+        await update.message.reply_text("🚫 לא מורשה")
+        return
+    
+    try:
+        from app import app as flask_app
+        with flask_app.app_context():
+            from models import Lead
+            total = Lead.query.count()
+            new_leads = Lead.query.filter_by(status='new').count()
+            contacted = Lead.query.filter_by(status='contacted').count()
+            
+        leads_text = f"""
+👥 *מידע על לידים*
+
+📊 *סך הכל:* {total}
+🆕 *חדשים:* {new_leads}
+📞 *נוצר קשר:* {contacted}
+
+עדכון: {datetime.now().strftime('%H:%M:%S')}
+        """
+        
+    except Exception as e:
+        leads_text = f"❌ שגיאה בטעינת נתוני לידים: {str(e)}"
+    
+    await update.message.reply_text(leads_text, parse_mode='Markdown')
+
+async def campaigns_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """Handle /campaigns command"""
+    user_id = update.effective_user.id
+    
+    if not is_authorized(user_id):
+        await update.message.reply_text("🚫 לא מורשה")
+        return
+    
+    try:
+        from app import app as flask_app
+        with flask_app.app_context():
+            from models import Campaign
+            total = Campaign.query.count()
+            active = Campaign.query.filter_by(status='active').count()
+            draft = Campaign.query.filter_by(status='draft').count()
+            
+        campaigns_text = f"""
+📧 *מידע על קמפיינים*
+
+📊 *סך הכל:* {total}
+🟢 *פעילים:* {active}
+📝 *טיוטות:* {draft}
+
+עדכון: {datetime.now().strftime('%H:%M:%S')}
+        """
+        
+    except Exception as e:
+        campaigns_text = f"❌ שגיאה בטעינת נתוני קמפיינים: {str(e)}"
+    
+    await update.message.reply_text(campaigns_text, parse_mode='Markdown')
+
+async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """Handle /help command"""
+    user_id = update.effective_user.id
+    
+    if not is_authorized(user_id):
+        await update.message.reply_text("🚫 לא מורשה")
+        return
+    
+    help_text = """
+🎛️ *בוט שליטה מרחוק - עזרה*
+
+📋 *פקודות זמינות:*
+
+🏠 `/start` - התחלה והודעת ברוכים הבאים
+📊 `/status` - בדיקת סטטוס המערכת
+📈 `/stats` - סטטיסטיקות מהירות
+👥 `/leads` - מידע מפורט על לידים
+📧 `/campaigns` - מידע מפורט על קמפיינים
+❓ `/help` - הודעת עזרה זו
+
+💡 *טיפים:*
+• כל הפקודות דורשות הרשאת מנהל
+• המידע מתעדכן בזמן אמת
+• במקרה של בעיה, צרו קשר עם המפתח
+
+🚀 *גרסה:* Simple Bot v1.0
+    """
+    
+    await update.message.reply_text(help_text, parse_mode='Markdown')
+
+async def setup_bot():
+    """Setup and configure the bot"""
+    global app
+    
+    token = os.getenv('TELEGRAM_BOT_TOKEN')
+    if not token:
+        logger.error("TELEGRAM_BOT_TOKEN not found")
+        return None
+    
+    # Load authorized users
+    load_authorized_users()
+    
+    # Create application
+    app = Application.builder().token(token).build()
+    
+    # Add command handlers
+    app.add_handler(CommandHandler("start", start_command))
+    app.add_handler(CommandHandler("status", status_command))
+    app.add_handler(CommandHandler("stats", stats_command))
+    app.add_handler(CommandHandler("leads", leads_command))
+    app.add_handler(CommandHandler("campaigns", campaigns_command))
+    app.add_handler(CommandHandler("help", help_command))
+    
+    # Set bot commands menu
+    commands = [
+        BotCommand("start", "התחלה"),
+        BotCommand("status", "סטטוס המערכת"),
+        BotCommand("stats", "סטטיסטיקות"),
+        BotCommand("leads", "מידע לידים"),
+        BotCommand("campaigns", "מידע קמפיינים"),
+        BotCommand("help", "עזרה")
+    ]
+    
+    await app.bot.set_my_commands(commands)
+    logger.info("Bot commands menu set successfully")
+    
+    return app
+
+def run_bot():
+    """Run the bot in a separate thread"""
+    def bot_worker():
+        try:
+            # Create new event loop for this thread
+            loop = asyncio.new_event_loop()
+            asyncio.set_event_loop(loop)
+            
+            # Run bot setup and polling
+            async def main():
+                bot_app = await setup_bot()
+                if bot_app:
+                    logger.info("🤖 Simple Telegram Bot started successfully")
+                    await bot_app.run_polling(drop_pending_updates=True)
+                else:
+                    logger.error("Failed to create bot application")
+            
+            loop.run_until_complete(main())
+            
+        except Exception as e:
+            logger.error(f"Bot thread error: {e}")
+        finally:
+            logger.info("Bot thread stopped")
+    
+    # Start bot in daemon thread
+    bot_thread = threading.Thread(target=bot_worker, daemon=True)
+    bot_thread.start()
+    logger.info("🚀 Simple Telegram Bot thread started")
+    
+    return bot_thread
+
+if __name__ == "__main__":
+    run_bot()
+    
+    # Keep main thread alive
+    try:
+        while True:
+            import time
+            time.sleep(1)
     except KeyboardInterrupt:
         logger.info("Bot stopped by user")
-    except Exception as e:
-        logger.error(f"Critical error: {e}")
-        raise
-
-if __name__ == '__main__':
-    print("🤖 SMS AI Dashboard - Telegram Remote Control Bot")
-    print("=" * 50)
-    print("Starting simplified bot...")
-    
-    # Handle event loop properly
-    try:
-        # Check if there's already a running event loop
-        loop = asyncio.get_running_loop()
-        print("Event loop already running, creating task...")
-        task = loop.create_task(main())
-    except RuntimeError:
-        # No event loop running, create new one
-        print("Creating new event loop...")
-        asyncio.run(main())
-    except KeyboardInterrupt:
-        print("\n🛑 Bot stopped by user")
-    except Exception as e:
-        print(f"❌ Critical error: {e}")

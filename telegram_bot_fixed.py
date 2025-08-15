@@ -58,7 +58,7 @@ class SMSTelegramBotFixed:
         self.app = None
         self.authorized_users = self._load_authorized_users()
         self.llm_service = None
-        self.is_running = False
+        self.is_running = True  # Set to True by default
         
         if FLASK_AVAILABLE:
             try:
@@ -1039,11 +1039,29 @@ async def run_bot():
         logger.info("Starting bot polling...")
         
         # Use polling instead of webhook to avoid conflicts
-        await bot_instance.app.run_polling(
-            drop_pending_updates=True,  # Clear any pending updates
-            stop_signals=None,  # Don't stop on signals in thread
-            close_loop=False  # Don't close the event loop
-        )
+        try:
+            await bot_instance.app.run_polling(
+                drop_pending_updates=True,  # Clear any pending updates
+                stop_signals=None,  # Don't stop on signals in thread
+                close_loop=False  # Don't close the event loop
+            )
+        except RuntimeError as re:
+            if "This event loop is already running" in str(re):
+                logger.warning("Event loop already running, switching to manual polling")
+                # Manual polling approach for existing event loop
+                await bot_instance.app.initialize()
+                await bot_instance.app.start()
+                updater = bot_instance.app.updater
+                await updater.start_polling(drop_pending_updates=True)
+                
+                # Keep running until stopped
+                while bot_instance.is_running:
+                    await asyncio.sleep(1)
+                    
+                await updater.stop()
+                await bot_instance.app.stop()
+            else:
+                raise re
         
     except Exception as e:
         logger.error(f"Error running bot: {e}")
