@@ -577,7 +577,7 @@ class SMSTelegramBotFixed:
                 
                 for i, msg in enumerate(messages, 1):
                     created_time = msg.sent_at.strftime('%d/%m %H:%M') if msg.sent_at else 'לא ידוע'
-                    sender = msg.sender_phone or 'לא ידוע'
+                    sender = msg.sender or 'לא ידוע'
                     content = (msg.content or 'ללא תוכן')[:50]
                     if len(msg.content or '') > 50:
                         content += "..."
