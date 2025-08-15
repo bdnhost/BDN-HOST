@@ -26,6 +26,26 @@
         </div>
     </div>
 
+    <!-- Alert אם שירות לא זמין -->
+    {% if not service_available %}
+    <div class="alert alert-warning alert-dismissible fade show" role="alert">
+        <i data-feather="alert-triangle" class="me-2"></i>
+        <strong>שירות המייל לא זמין!</strong> 
+        <br>שרת SMTP פרטי לא נגיש מReplit (מגבלות רשת).
+        <br><strong>פתרונות זמינים:</strong>
+        <ol class="mb-2 mt-2">
+            <li><strong>Gmail + App Password</strong> - מהיר ובחינם</li>
+            <li><strong>SendGrid API</strong> - מקצועי לייצור</li>
+            <li><strong>Outlook/Hotmail</strong> - חלופה טובה</li>
+        </ol>
+        <div class="mt-3">
+            <a href="{{ url_for('email.email_settings') }}" class="btn btn-sm btn-primary me-2">הגדר SMTP חלופי</a>
+            <button type="button" class="btn btn-sm btn-info" onclick="showSmtpGuide()">מדריך הגדרה</button>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endif %}
+
     <!-- סטטיסטיקות כלליות -->
     <div class="row mb-4">
         <div class="col-md-3">
@@ -283,6 +303,57 @@ function submitTestEmail() {
         console.error('Error:', error);
         alert('שגיאה בשליחת המייל');
     });
+}
+
+function showSmtpGuide() {
+    const guideHtml = `
+        <div class="modal fade" id="smtpGuideModal" tabindex="-1">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">מדריך הגדרת SMTP עבור Replit</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="alert alert-info">
+                            <strong>בעיה:</strong> Replit חוסם חיבורים לשרתי SMTP פרטיים כהגנה מפני spam.
+                        </div>
+                        
+                        <h6 class="mt-4 mb-3">✅ פתרון 1: Gmail (מומלץ)</h6>
+                        <ol>
+                            <li>כנס לחשבון Google שלך</li>
+                            <li>עבור ל<strong>אבטחה</strong> → <strong>אימות דו-שלבי</strong> (חובה להפעיל)</li>
+                            <li>עבור ל<strong>סיסמאות אפליקציה</strong></li>
+                            <li>צור סיסמה חדשה לאפליקציה עבור "מייל"</li>
+                            <li>השתמש בהגדרות: smtp.gmail.com:587 עם הסיסמה החדשה</li>
+                        </ol>
+                        
+                        <h6 class="mt-4 mb-3">✅ פתרון 2: SendGrid API (לייצור)</h6>
+                        <ol>
+                            <li>הירשם ל-<a href="https://sendgrid.com" target="_blank">SendGrid</a> (100 מיילים בחינם ליום)</li>
+                            <li>צור API Key</li>
+                            <li>הגדר את המשתנה SENDGRID_API_KEY</li>
+                            <li>המערכת תזהה אוטומטית ותשתמש ב-API</li>
+                        </ol>
+                        
+                        <h6 class="mt-4 mb-3">✅ פתרון 3: Outlook</h6>
+                        <p>חשבון Outlook.com או Hotmail עם הגדרות: smtp-mail.outlook.com:587</p>
+                    </div>
+                    <div class="modal-footer">
+                        <a href="{{ url_for('email.email_settings') }}" class="btn btn-primary">הגדר עכשיו</a>
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">סגור</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    // הוספת המודל לעמוד
+    if (!document.getElementById('smtpGuideModal')) {
+        document.body.insertAdjacentHTML('beforeend', guideHtml);
+    }
+    
+    $('#smtpGuideModal').modal('show');
 }
 </script>
 {% endblock %}

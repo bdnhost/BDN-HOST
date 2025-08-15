@@ -79,7 +79,18 @@ class EmailService:
     
     def is_available(self) -> bool:
         """בדיקה אם שירות המייל זמין"""
-        return self.smtp_settings is not None
+        if self.smtp_settings is None:
+            return False
+        
+        # בדיקה מהירה של חיבור לשרת (אופציונלי)
+        try:
+            import socket
+            with socket.create_connection((self.smtp_settings['smtp_server'], self.smtp_settings['smtp_port']), timeout=3):
+                pass
+            return True
+        except:
+            logger.warning(f"SMTP server {self.smtp_settings['smtp_server']}:{self.smtp_settings['smtp_port']} is not accessible")
+            return False
     
     def send_email(self, 
                    recipient_email: str,
@@ -99,8 +110,12 @@ class EmailService:
         Returns:
             Tuple[bool, str]: (success, message/error)
         """
-        if not self.is_available():
+        if not self.smtp_settings:
             return False, "שירות המייל לא זמין - יש להגדיר שרת SMTP תקין. לך להגדרות המייל כדי להגדיר שרת SMTP."
+        
+        # אם השרת לא נגיש, תן הודעה מפורטת יותר
+        if not self.is_available():
+            return False, f"שרת SMTP {self.smtp_settings['smtp_server']}:{self.smtp_settings['smtp_port']} לא נגיש. ייתכן שReplit חוסם חיבורי SMTP יוצאים. נסה להשתמש בשירות מייל חלופי כמו Gmail או SendGrid."
         
         # בדיקת ביטול הרשמה
         if EmailUnsubscribe.is_unsubscribed(recipient_email):
