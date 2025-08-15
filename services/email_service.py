@@ -35,17 +35,42 @@ class EmailService:
             # קבלת הגדרות מהמסד
             self.settings = EmailSettings.get_settings()
             
-            # הגדרות SMTP ברירת מחדל לשרת שיתופי
-            self.smtp_settings = {
-                'smtp_server': os.environ.get('SMTP_SERVER', 'localhost'),  # או כתובת השרת שלך
-                'smtp_port': int(os.environ.get('SMTP_PORT', '587')),  # 587 לTLS, 25 לרגיל
-                'smtp_username': os.environ.get('SMTP_USERNAME', 'info@bdnhost.net'),
-                'smtp_password': os.environ.get('SMTP_PASSWORD', ''),  # אם נדרש
-                'use_tls': os.environ.get('SMTP_USE_TLS', 'True').lower() == 'true',
-                'from_email': 'info@bdnhost.net',
-                'from_name': 'BDNHOST'
-            }
-            
+            # בדיקה אם יש הגדרות SMTP במסד הנתונים
+            if (self.settings and self.settings.smtp_server and 
+                self.settings.smtp_server.strip() and 
+                self.settings.smtp_server != 'localhost'):
+                
+                # שימוש בהגדרות מהמסד
+                self.smtp_settings = {
+                    'smtp_server': self.settings.smtp_server,
+                    'smtp_port': self.settings.smtp_port or 587,
+                    'smtp_username': self.settings.smtp_username or 'info@bdnhost.net',
+                    'smtp_password': self.settings.smtp_password or '',
+                    'use_tls': self.settings.smtp_use_tls if self.settings.smtp_use_tls is not None else True,
+                    'from_email': self.settings.smtp_from_email or 'info@bdnhost.net',
+                    'from_name': self.settings.smtp_from_name or 'BDNHOST'
+                }
+                logger.info(f"SMTP settings loaded from database: {self.smtp_settings['smtp_server']}:{self.smtp_settings['smtp_port']}")
+                
+            elif os.environ.get('SMTP_SERVER') and os.environ.get('SMTP_SERVER').strip() != 'localhost':
+                # שימוש במשתני סביבה אם הם מוגדרים
+                self.smtp_settings = {
+                    'smtp_server': os.environ.get('SMTP_SERVER'),
+                    'smtp_port': int(os.environ.get('SMTP_PORT', '587')),
+                    'smtp_username': os.environ.get('SMTP_USERNAME', 'info@bdnhost.net'),
+                    'smtp_password': os.environ.get('SMTP_PASSWORD', ''),
+                    'use_tls': os.environ.get('SMTP_USE_TLS', 'True').lower() == 'true',
+                    'from_email': 'info@bdnhost.net',
+                    'from_name': 'BDNHOST'
+                }
+                logger.info(f"SMTP settings loaded from environment: {self.smtp_settings['smtp_server']}:{self.smtp_settings['smtp_port']}")
+                
+            else:
+                # אין הגדרות SMTP תקינות
+                logger.warning("No valid SMTP configuration found - email service will be disabled")
+                self.smtp_settings = None
+                return
+                
             logger.info("SMTP settings initialized successfully")
                 
         except Exception as e:
@@ -75,7 +100,7 @@ class EmailService:
             Tuple[bool, str]: (success, message/error)
         """
         if not self.is_available():
-            return False, "שירות המייל לא זמין - יש להגדיר הגדרות SMTP"
+            return False, "שירות המייל לא זמין - יש להגדיר שרת SMTP תקין. לך להגדרות המייל כדי להגדיר שרת SMTP."
         
         # בדיקת ביטול הרשמה
         if EmailUnsubscribe.is_unsubscribed(recipient_email):
@@ -132,16 +157,28 @@ class EmailService:
             
             # שליחה באמצעות SMTP
             try:
-                with smtplib.SMTP(self.smtp_settings['smtp_server'], self.smtp_settings['smtp_port']) as server:
-                    if self.smtp_settings['use_tls']:
-                        server.starttls()
-                    
-                    # אימות אם יש סיסמה
-                    if self.smtp_settings['smtp_password']:
-                        server.login(self.smtp_settings['smtp_username'], self.smtp_settings['smtp_password'])
-                    
-                    # שליחת המייל
-                    server.send_message(msg)
+                # בחירת סוג החיבור לפי הפורט
+                if self.smtp_settings['smtp_port'] == 465:
+                    # SSL connection for port 465
+                    with smtplib.SMTP_SSL(self.smtp_settings['smtp_server'], self.smtp_settings['smtp_port']) as server:
+                        # אימות אם יש סיסמה
+                        if self.smtp_settings['smtp_password']:
+                            server.login(self.smtp_settings['smtp_username'], self.smtp_settings['smtp_password'])
+                        
+                        # שליחת המייל
+                        server.send_message(msg)
+                else:
+                    # TLS connection for ports 587/25
+                    with smtplib.SMTP(self.smtp_settings['smtp_server'], self.smtp_settings['smtp_port']) as server:
+                        if self.smtp_settings['use_tls']:
+                            server.starttls()
+                        
+                        # אימות אם יש סיסמה
+                        if self.smtp_settings['smtp_password']:
+                            server.login(self.smtp_settings['smtp_username'], self.smtp_settings['smtp_password'])
+                        
+                        # שליחת המייל
+                        server.send_message(msg)
                 
                 # סימון כנשלח
                 email_message.mark_as_sent()
