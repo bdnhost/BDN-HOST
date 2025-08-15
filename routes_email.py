@@ -174,9 +174,9 @@ def send_single_email():
         success, message = email_service.send_email(
             recipient_email=recipient_email,
             subject=subject,
-            html_content=html_content if html_content else None,
-            text_content=text_content if text_content else None,
-            recipient_name=recipient_name if recipient_name else None
+            html_content=html_content or '',
+            text_content=text_content or '',
+            recipient_name=recipient_name or ''
         )
         
         if success:
@@ -391,8 +391,13 @@ def email_settings():
         # עדכון הגדרות
         settings = EmailSettings.get_settings()
         
-        settings.sendgrid_from_email = request.form.get('from_email', '').strip()
-        settings.sendgrid_from_name = request.form.get('from_name', '').strip()
+        settings.smtp_from_email = request.form.get('from_email', '').strip()
+        settings.smtp_from_name = request.form.get('from_name', '').strip()
+        settings.smtp_server = request.form.get('smtp_server', 'localhost').strip()
+        settings.smtp_port = int(request.form.get('smtp_port', 587))
+        settings.smtp_username = request.form.get('smtp_username', '').strip()
+        settings.smtp_password = request.form.get('smtp_password', '').strip()
+        settings.smtp_use_tls = 'use_tls' in request.form
         settings.daily_send_limit = int(request.form.get('daily_limit', 100))
         settings.hourly_send_limit = int(request.form.get('hourly_limit', 10))
         settings.enable_open_tracking = 'open_tracking' in request.form
