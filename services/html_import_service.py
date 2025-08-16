@@ -46,38 +46,38 @@ class HTMLImportService:
             enhanced_html = HTMLImportService._inject_system_elements(soup, brand_id)
             
             # אינטגרציה חכמה של טפסים למערכת הלידים
-            enhanced_html_with_forms, form_integration_info = HTMLImportService._integrate_forms(enhanced_html, brand_id)
+            enhanced_html_with_forms, form_integration_info = HTMLImportService._integrate_forms(str(enhanced_html), brand_id)
             
             # יצירת דף נחיתה חדש
-            landing_page = LandingPage(
-                brand_id=brand_id,
-                slug=page_data.get('slug'),
-                title=page_data.get('title') or extracted_data.get('title', 'דף נחיתה חדש'),
-                subtitle=page_data.get('subtitle') or extracted_data.get('subtitle'),
-                description=page_data.get('description') or extracted_data.get('description'),
-                
-                # שמירת HTML המלא עם שיפורים ונתוני מותג
-                custom_html=HTMLImportService._inject_brand_data(str(enhanced_html_with_forms), brand_id),
-                
-                # חילוץ אלמנטי CTA
-                cta_text=extracted_data.get('cta_text', 'שלח SMS וקבל מענה מיידי'),
-                cta_phone=extracted_data.get('cta_phone', '0532062346'),
-                cta_message=extracted_data.get('cta_message', 'מידע'),
-                
-                # נתוני SEO
-                meta_description=extracted_data.get('meta_description'),
-                meta_keywords=extracted_data.get('meta_keywords'),
-                og_image=extracted_data.get('og_image'),
-                
-                # הגדרות עיצוב
-                theme_config=extracted_data.get('theme_config', {}),
-                custom_css=extracted_data.get('custom_css'),
-                custom_js=extracted_data.get('custom_js'),
-                
-                status=LandingPageStatus.DRAFT,
-                created_at=datetime.now(pytz.timezone('Asia/Jerusalem')),
-                updated_at=datetime.now(pytz.timezone('Asia/Jerusalem'))
-            )
+            landing_page = LandingPage()
+            landing_page.brand_id = brand_id
+            landing_page.slug = page_data.get('slug')
+            landing_page.title = page_data.get('title') or extracted_data.get('title', 'דף נחיתה חדש')
+            landing_page.subtitle = page_data.get('subtitle') or extracted_data.get('subtitle')
+            landing_page.description = page_data.get('description') or extracted_data.get('description')
+            
+            # שמירת HTML המלא עם שיפורים ונתוני מותג
+            landing_page.custom_html = HTMLImportService._inject_brand_data(str(enhanced_html_with_forms), brand_id)
+            
+            # חילוץ אלמנטי CTA
+            landing_page.cta_text = extracted_data.get('cta_text', 'שלח SMS וקבל מענה מיידי')
+            landing_page.cta_phone = extracted_data.get('cta_phone', '0532062346')
+            landing_page.cta_message = extracted_data.get('cta_message', 'מידע')
+            
+            # נתוני SEO
+            landing_page.meta_description = extracted_data.get('meta_description')
+            landing_page.meta_keywords = extracted_data.get('meta_keywords')
+            landing_page.og_image = extracted_data.get('og_image')
+            
+            # הגדרות עיצוב
+            landing_page.theme_config = extracted_data.get('theme_config', {})
+            landing_page.custom_css = extracted_data.get('custom_css')
+            landing_page.custom_js = extracted_data.get('custom_js')
+            
+            # סטטוס ותאריכים
+            landing_page.status = LandingPageStatus.DRAFT
+            landing_page.created_at = datetime.now(pytz.timezone('Asia/Jerusalem'))
+            landing_page.updated_at = datetime.now(pytz.timezone('Asia/Jerusalem'))
             
             db.session.add(landing_page)
             db.session.commit()
