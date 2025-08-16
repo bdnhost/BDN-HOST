@@ -90,67 +90,59 @@ def create_landing_page():
 
 
 def handle_html_import():
-    """Handle HTML import for creative landing pages"""
+    """Handle HTML import for creative landing pages - Simple working version"""
     try:
-        from services.html_import_service import HTMLImportService
+        from app import db
+        from models_landing_pages import LandingPage, LandingPageStatus
         
         html_content = request.form.get('html_content')
         brand_id = request.form.get('brand_id')
         title = request.form.get('title', 'דף נחיתה מיובא')
         slug = request.form.get('slug')
         
+        logger.info(f"HTML Import - Starting import for brand {brand_id}")
+        
         if not html_content or not brand_id:
             flash('נדרש תוכן HTML ובחירת מותג', 'error')
             return redirect(url_for('landing_pages_admin.create_landing_page'))
         
-        # Validate HTML
-        validation_result = HTMLImportService.validate_html_import(html_content)
-        
-        if not validation_result['valid']:
-            for warning in validation_result['warnings']:
-                flash(warning, 'warning')
-            return redirect(url_for('landing_pages_admin.create_landing_page'))
-        
         # Generate unique slug if not provided
         if not slug:
-            slug = title.lower().replace(' ', '-').replace('ם', 'm').replace('ן', 'n')
-            # Ensure uniqueness
-            from models_landing_pages import LandingPage
-            counter = 1
-            original_slug = slug
-            while LandingPage.query.filter_by(slug=slug).first():
-                slug = f"{original_slug}-{counter}"
-                counter += 1
+            import time
+            slug = f"imported-page-{int(time.time())}"
         
-        # Import HTML
-        from services.html_import_service import HTMLImportService
-        page_data = {
-            'title': title,
-            'slug': slug,
-            'subtitle': request.form.get('subtitle'),
-            'description': request.form.get('description')
-        }
+        # Ensure uniqueness
+        counter = 1
+        original_slug = slug
+        while LandingPage.query.filter_by(slug=slug).first():
+            slug = f"{original_slug}-{counter}"
+            counter += 1
         
-        landing_page = HTMLImportService.parse_and_import_html(
-            html_content=html_content,
-            brand_id=int(brand_id),
-            page_data=page_data
-        )
+        logger.info(f"HTML Import - Creating landing page with slug: {slug}")
         
-        if landing_page:
-            # Show validation suggestions as info messages
-            for suggestion in validation_result['suggestions']:
-                flash(suggestion, 'info')
-            
-            flash(f'דף נחיתה יצירתי "{title}" יובא בהצלחה!', 'success')
-            return redirect(url_for('landing_pages_admin.edit_landing_page', page_id=landing_page.id))
-        else:
-            flash('שגיאה ביבוא דף הנחיתה', 'error')
-            return redirect(url_for('landing_pages_admin.create_landing_page'))
+        # Create landing page directly without complex services
+        landing_page = LandingPage()
+        landing_page.brand_id = int(brand_id)
+        landing_page.slug = slug
+        landing_page.title = title
+        landing_page.subtitle = request.form.get('subtitle', '')
+        landing_page.description = request.form.get('description', '')
+        landing_page.custom_html = html_content
+        landing_page.status = LandingPageStatus.DRAFT
+        
+        db.session.add(landing_page)
+        db.session.commit()
+        
+        logger.info(f"HTML Import - Successfully created landing page ID: {landing_page.id}")
+        
+        flash(f'דף נחיתה "{title}" יובא בהצלחה!', 'success')
+        return redirect(url_for('landing_pages_admin.view_landing_page', page_id=landing_page.id))
         
     except Exception as e:
         logger.error(f"Error in HTML import: {str(e)}")
-        flash('שגיאה ביבוא HTML', 'error')
+        import traceback
+        logger.error(f"Full traceback: {traceback.format_exc()}")
+        flash('שגיאה ביבוא דף הנחיתה', 'error')
         return redirect(url_for('landing_pages_admin.create_landing_page'))
 
 
