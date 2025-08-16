@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>טופס פנייה פשוט</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            background: #f5f5f5; 
+            padding: 20px; 
+            direction: rtl;
+        }
+        
+        .form-box { 
+            background: white; 
+            padding: 30px; 
+            border-radius: 10px; 
+            max-width: 400px; 
+            margin: 0 auto;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .form-title { 
+            text-align: center; 
+            margin-bottom: 25px; 
+            color: #333;
+            font-size: 24px;
+        }
+        
+        .field { 
+            margin-bottom: 15px; 
+        }
+        
+        .field label { 
+            display: block; 
+            margin-bottom: 5px; 
+            font-weight: bold;
+        }
+        
+        .field input, 
+        .field select, 
+        .field textarea { 
+            width: 100%; 
+            padding: 10px; 
+            border: 1px solid #ddd; 
+            border-radius: 5px;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+        
+        .required { color: red; }
+        
+        .btn { 
+            background: #007bff; 
+            color: white; 
+            padding: 12px 20px; 
+            border: none; 
+            border-radius: 5px; 
+            cursor: pointer; 
+            width: 100%;
+            font-size: 16px;
+            font-weight: bold;
+        }
+        
+        .btn:hover { 
+            background: #0056b3; 
+        }
+        
+        .message { 
+            padding: 10px; 
+            margin-top: 15px; 
+            border-radius: 5px; 
+            display: none;
+        }
+        
+        .success { 
+            background: #d4edda; 
+            color: #155724; 
+            border: 1px solid #c3e6cb;
+        }
+        
+        .error { 
+            background: #f8d7da; 
+            color: #721c24; 
+            border: 1px solid #f5c6cb;
+        }
+    </style>
+</head>
+<body>
+    <div class="form-box">
+        <h2 class="form-title">📞 צור קשר</h2>
+        
+        <!-- טופס שמובטח לעבוד -->
+        <form action="/api/landing-page/submit" method="POST" id="contactForm">
+            <!-- שדות נסתרים נדרשים -->
+            <input type="hidden" name="landing_page_id" value="1">
+            <input type="hidden" name="source" value="landing_page">
+            <input type="hidden" name="status" value="new">
+            
+            <!-- שם - שדה חובה -->
+            <div class="field">
+                <label>שם מלא <span class="required">*</span></label>
+                <input type="text" name="name" required placeholder="הכנס שם מלא">
+            </div>
+            
+            <!-- טלפון - שדה חובה -->
+            <div class="field">
+                <label>מספר טלפון <span class="required">*</span></label>
+                <input type="tel" name="phone" required placeholder="050-1234567">
+            </div>
+            
+            <!-- אימייל - לא חובה -->
+            <div class="field">
+                <label>כתובת אימייל</label>
+                <input type="email" name="email" placeholder="your@email.com">
+            </div>
+            
+            <!-- תחום עסקי - חובה -->
+            <div class="field">
+                <label>תחום עניין <span class="required">*</span></label>
+                <select name="business_category" required>
+                    <option value="">בחר תחום</option>
+                    <option value="web_development">פיתוח אתרים</option>
+                    <option value="real_estate">נדלן</option>
+                    <option value="education">הדרכות</option>
+                    <option value="digital_marketing">שיווק דיגיטלי</option>
+                    <option value="general">אחר</option>
+                </select>
+            </div>
+            
+            <!-- רמת עניין -->
+            <div class="field">
+                <label>רמת עניין</label>
+                <select name="interest_level">
+                    <option value="3">בינוני</option>
+                    <option value="1">נמוך</option>
+                    <option value="2">נמוך-בינוני</option>
+                    <option value="4">גבוה</option>
+                    <option value="5">גבוה מאוד</option>
+                </select>
+            </div>
+            
+            <!-- הודעה -->
+            <div class="field">
+                <label>הודעה</label>
+                <textarea name="notes" rows="3" placeholder="ספר לנו מה אתה מחפש..."></textarea>
+            </div>
+            
+            <!-- כפתור שליחה -->
+            <button type="submit" class="btn" id="submitBtn">שלח פנייה</button>
+            
+            <!-- הודעות -->
+            <div id="successMsg" class="message success">
+                ✅ תודה! קיבלנו את פנייתך ונחזור אליך בהקדם.
+            </div>
+            <div id="errorMsg" class="message error">
+                ❌ שגיאה בשליחה. אנא נסה שוב.
+            </div>
+        </form>
+    </div>
+
+    <script>
+        document.getElementById('contactForm').onsubmit = function(e) {
+            e.preventDefault();
+            
+            // הסתר הודעות
+            document.getElementById('successMsg').style.display = 'none';
+            document.getElementById('errorMsg').style.display = 'none';
+            
+            // שנה כפתור לטעינה
+            document.getElementById('submitBtn').innerHTML = '⏳ שולח...';
+            document.getElementById('submitBtn').disabled = true;
+            
+            // שלח נתונים
+            const formData = new FormData(this);
+            
+            fetch('/api/landing-page/submit', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                // החזר כפתור לרגיל
+                document.getElementById('submitBtn').innerHTML = 'שלח פנייה';
+                document.getElementById('submitBtn').disabled = false;
+                
+                if (data.success) {
+                    document.getElementById('successMsg').style.display = 'block';
+                    this.reset(); // נקה טופס
+                } else {
+                    document.getElementById('errorMsg').innerHTML = '❌ ' + (data.error || 'שגיאה לא מוכרת');
+                    document.getElementById('errorMsg').style.display = 'block';
+                }
+            })
+            .catch(error => {
+                // החזר כפתור לרגיל
+                document.getElementById('submitBtn').innerHTML = 'שלח פנייה';
+                document.getElementById('submitBtn').disabled = false;
+                
+                document.getElementById('errorMsg').innerHTML = '❌ שגיאת רשת. בדוק חיבור אינטרנט.';
+                document.getElementById('errorMsg').style.display = 'block';
+            });
+        };
+    </script>
+</body>
+</html>

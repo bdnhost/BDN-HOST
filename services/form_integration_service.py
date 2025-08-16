@@ -251,58 +251,113 @@ class FormIntegrationService:
 
 
     @staticmethod
-    def create_lead_from_form_data(form_data: Dict[str, Any], landing_page_id: int) -> Optional[Any]:
+    def create_lead_from_form_data(form_data: Dict[str, Any], landing_page_id: Optional[int] = None) -> Optional[Any]:
         """יצירת ליד מנתוני טופס"""
         try:
-            from models import Lead, PhoneNumber, db
-            from services.datetime_service import now as local_now
+            from app import db, app
             
-            logger.info(f"יצירת ליד מנתוני טופס: {list(form_data.keys())}")
-            
-            # חילוץ נתונים בסיסיים
-            name = form_data.get('name') or form_data.get('fullName') or form_data.get('full_name') or ''
-            phone = form_data.get('phone') or form_data.get('telephone') or form_data.get('mobile') or ''
-            email = form_data.get('email') or ''
-            message = form_data.get('message') or form_data.get('notes') or form_data.get('experience') or ''
-            source = form_data.get('source', 'landing_page')
-            brand_id = form_data.get('brand_id')
-            
-            # וידוא שיש לפחות שם או טלפון
-            if not name and not phone:
-                logger.error("לא התקבלו פרטי שם או טלפון ליצירת ליד")
-                return None
-            
-            # יצירת/חיפוש מספר טלפון
-            phone_obj = None
-            if phone:
+            # Import within app context to avoid circular imports
+            with app.app_context():
+                from models import PhoneNumber, Lead
+                from services.datetime_service import now as local_now
+                
+                logger.info(f"יצירת ליד מנתוני טופס: {list(form_data.keys())}")
+                
+                # חילוץ נתונים בסיסיים
+                name = form_data.get('name', '').strip() or form_data.get('fullName', '').strip() or form_data.get('full_name', '').strip()
+                phone = form_data.get('phone', '').strip() or form_data.get('telephone', '').strip() or form_data.get('mobile', '').strip()
+                email = form_data.get('email', '').strip() or None
+                notes = form_data.get('notes', '').strip() or form_data.get('message', '').strip() or None
+                business_category = form_data.get('business_category', 'general')
+                source = form_data.get('source', 'landing_page')
+                interest_level = int(form_data.get('interest_level', 3))
+                
+                # נקה מספר טלפון
+                if phone:
+                    phone = FormIntegrationService._clean_phone_number(phone)
+                
+                # וידוא שיש לפחות שם וטלפון
+                if not name or not phone:
+                    logger.error("שם או טלפון חסרים בנתוני הטופס")
+                    return None
+                
+                # יצירת/חיפוש מספר טלפון
                 phone_obj = PhoneNumber.query.filter_by(number=phone).first()
                 if not phone_obj:
-                    phone_obj = PhoneNumber(number=phone, created_at=local_now())
+                    phone_obj = PhoneNumber(
+                        number=phone,
+                        name=name,
+                        country_code='+972',
+                        created_at=local_now()
+                    )
                     db.session.add(phone_obj)
-                    db.session.flush()  # לקבלת ID
-            
-            # יצירת הליד
-            new_lead = Lead(
-                name=name or f"ליד מטלפון {phone}" if phone else "ליד חדש",
-                phone_number_id=phone_obj.id if phone_obj else None,
-                email=email if email else None,
-                source=source,
-                business_category='landing_page_form',
-                status='new',
-                notes=message if message else None,
-                brand_id=int(brand_id) if brand_id and brand_id != '' else None,
-                created_at=local_now()
-            )
-            
-            # הוספת שדות מותאמים אישית
-            custom_fields = {}
-            for key, value in form_data.items():
-                if key not in ['name', 'fullName', 'full_name', 'phone', 'telephone', 'mobile', 
-                              'email', 'message', 'notes', 'experience', 'source', 'brand_id',
-                              'csrf_token', 'landing_page_id', 'page_id']:
-                    custom_fields[key] = value
-            
-            if custom_fields:
+                    db.session.flush()  # Get the ID
+                
+                # בדיקה אם כבר קיים ליד עם הטלפון הזה
+                existing_lead = Lead.query.filter_by(phone_number_id=phone_obj.id).first()
+                if existing_lead:
+                    logger.info(f"ליד קיים עבור טלפון {phone} - מעדכן פרטים")
+                    # עדכן פרטים קיימים
+                    if name:
+                        existing_lead.name = name
+                    if email:
+                        existing_lead.email = email
+                    if notes:
+                        existing_lead.notes = notes
+                    existing_lead.updated_at = local_now()
+                    db.session.commit()
+                    return existing_lead
+                
+                # יצירת ליד חדש
+                new_lead = Lead(
+                    phone_number_id=phone_obj.id,
+                    name=name,
+                    email=email,
+                    business_category=business_category,
+                    source=source,
+                    status='new',
+                    interest_level=interest_level,
+                    notes=notes,
+                    assigned_to='מערכת אוטומטית',
+                    created_at=local_now()
+                )
+                
+                # הוספת שדות נוספים ל-custom_fields
+                standard_fields = {
+                    'name', 'phone', 'email', 'business_category', 'source', 
+                    'status', 'interest_level', 'notes', 'assigned_to', 
+                    'landing_page_id', 'page_id', 'fullName', 'full_name',
+                    'telephone', 'mobile', 'message'
+                }
+                
+                custom_data = {}
+                for key, value in form_data.items():
+                    if key not in standard_fields and value:
+                        custom_data[key] = value
+                
+                if custom_data:
+                    new_lead.custom_fields = custom_data
+                
+                # שמירה במסד הנתונים
+                db.session.add(new_lead)
+                db.session.commit()
+                
+                logger.info(f"נוצר ליד חדש #{new_lead.id} מדף נחיתה - {name}")
+                return new_lead
+                
+        except Exception as e:
+            logger.error(f"שגיאה ביצירת ליד מטופס: {str(e)}")
+            import traceback
+            traceback.print_exc()
+            try:
+                if 'db' in locals():
+                    db.session.rollback()
+            except:
+                pass
+            return None
+                        custom_data[key] = value
+                
+                if custom_data:
                 new_lead.custom_fields = custom_fields
             
             # שמירה במסד הנתונים

@@ -1,0 +1,483 @@
+<!-- 
+    קוד טופס מובטח לעבוד - SMS AI Dashboard
+    העתק את הקוד הזה בדיוק ותקבל טופס שעובד!
+-->
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>טופס פנייה - מובטח לעבוד</title>
+    <style>
+        * { box-sizing: border-box; }
+        
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            direction: rtl;
+        }
+        
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            max-width: 500px;
+            width: 100%;
+        }
+        
+        .title {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 28px;
+            font-weight: bold;
+        }
+        
+        .field {
+            margin-bottom: 20px;
+        }
+        
+        .field label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+        }
+        
+        .required {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+        
+        .field input,
+        .field select,
+        .field textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.9);
+        }
+        
+        .field input:focus,
+        .field select:focus,
+        .field textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 18px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .message {
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            font-weight: 500;
+            display: none;
+            text-align: center;
+        }
+        
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 2px solid #c3e6cb;
+        }
+        
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 2px solid #f5c6cb;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 10px auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 20px;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                margin: 10px;
+                padding: 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="title">📞 טופס פנייה</h1>
+        
+        <!-- הטופס המובטח לעבוד -->
+        <form id="contactForm" action="/api/landing-page/submit" method="POST">
+            <!-- שדות נסתרים הכרחיים -->
+            <input type="hidden" name="landing_page_id" value="1">
+            <input type="hidden" name="source" value="landing_page">
+            <input type="hidden" name="status" value="new">
+            
+            <!-- שם מלא - חובה -->
+            <div class="field">
+                <label for="name">שם מלא <span class="required">*</span></label>
+                <input type="text" id="name" name="name" required 
+                       placeholder="הכנס את שמך המלא" 
+                       maxlength="100"
+                       autocomplete="name">
+            </div>
+            
+            <!-- טלפון - חובה -->
+            <div class="field">
+                <label for="phone">מספר טלפון <span class="required">*</span></label>
+                <input type="tel" id="phone" name="phone" required 
+                       placeholder="050-1234567" 
+                       pattern="[0-9\-\+\s\(\)]{9,15}"
+                       autocomplete="tel">
+            </div>
+            
+            <!-- אימייל -->
+            <div class="field">
+                <label for="email">כתובת אימייל</label>
+                <input type="email" id="email" name="email" 
+                       placeholder="your@email.com"
+                       autocomplete="email">
+            </div>
+            
+            <!-- תחום עסקי - חובה -->
+            <div class="field">
+                <label for="business_category">תחום עניין <span class="required">*</span></label>
+                <select id="business_category" name="business_category" required>
+                    <option value="">בחר תחום עניין</option>
+                    <option value="web_development">פיתוח אתרים ואפליקציות</option>
+                    <option value="real_estate">נדל"ן ויזמות</option>
+                    <option value="education">הדרכות וקורסים</option>
+                    <option value="digital_marketing">שיווק דיגיטלי</option>
+                    <option value="general">תחום אחר</option>
+                </select>
+            </div>
+            
+            <!-- רמת עניין -->
+            <div class="field">
+                <label for="interest_level">רמת עניין</label>
+                <select id="interest_level" name="interest_level">
+                    <option value="3">בינוני - רוצה לשמוע פרטים</option>
+                    <option value="1">נמוך - סתם מתעניין</option>
+                    <option value="2">נמוך-בינוני - שוקל אפשרויות</option>
+                    <option value="4">גבוה - מעוניין רצינית</option>
+                    <option value="5">גבוה מאוד - רוצה להתחיל בהקדם</option>
+                </select>
+            </div>
+            
+            <!-- הודעה -->
+            <div class="field">
+                <label for="notes">הודעה או פרטים נוספים</label>
+                <textarea id="notes" name="notes" rows="4" 
+                          placeholder="ספר לנו על הצרכים שלך, מה אתה מחפש, או כל שאלה שיש לך..."></textarea>
+            </div>
+            
+            <!-- כפתור שליחה -->
+            <button type="submit" class="btn" id="submitBtn">
+                שלח פנייה עכשיו
+            </button>
+            
+            <!-- אזור טעינה -->
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p><strong>שולח את הפנייה...</strong></p>
+                <p>אנא המתן רגע</p>
+            </div>
+            
+            <!-- הודעות התוצאה -->
+            <div id="successMessage" class="message success">
+                <strong>✅ פנייתך נשלחה בהצלחה!</strong><br>
+                תודה רבה! נחזור אליך בהקדם האפשרי.
+            </div>
+            
+            <div id="errorMessage" class="message error">
+                <strong>❌ שגיאה בשליחת הפנייה</strong><br>
+                <span id="errorText">אנא נסה שוב מאוחר יותר</span>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        // מערכת הטופס החכמה
+        class SmartFormHandler {
+            constructor(formId) {
+                this.form = document.getElementById(formId);
+                this.submitBtn = document.getElementById('submitBtn');
+                this.loading = document.getElementById('loading');
+                this.successMsg = document.getElementById('successMessage');
+                this.errorMsg = document.getElementById('errorMessage');
+                this.errorText = document.getElementById('errorText');
+                
+                this.setupEventListeners();
+                this.setupValidation();
+            }
+            
+            setupEventListeners() {
+                this.form.addEventListener('submit', (e) => this.handleSubmit(e));
+                
+                // תיקון אוטומטי של מספר טלפון
+                const phoneInput = document.getElementById('phone');
+                phoneInput.addEventListener('input', (e) => this.formatPhone(e));
+            }
+            
+            setupValidation() {
+                const requiredFields = this.form.querySelectorAll('[required]');
+                requiredFields.forEach(field => {
+                    field.addEventListener('blur', () => this.validateField(field));
+                });
+            }
+            
+            formatPhone(e) {
+                let value = e.target.value.replace(/\D/g, '');
+                
+                // המרת מספר בינלאומי לישראלי
+                if (value.startsWith('972')) {
+                    value = '0' + value.substr(3);
+                }
+                
+                // הגבלת אורך
+                if (value.length > 10) {
+                    value = value.substr(0, 10);
+                }
+                
+                // פורמט יפה
+                if (value.length > 6) {
+                    value = value.replace(/(\d{3})(\d{3})(\d{4})/, '$1-$2-$3');
+                } else if (value.length > 3) {
+                    value = value.replace(/(\d{3})(\d+)/, '$1-$2');
+                }
+                
+                e.target.value = value;
+            }
+            
+            validateField(field) {
+                const value = field.value.trim();
+                const fieldName = field.getAttribute('name');
+                
+                // הסרת הודעות שגיאה קודמות
+                this.removeFieldError(field);
+                
+                if (field.hasAttribute('required') && !value) {
+                    this.addFieldError(field, 'שדה זה הוא חובה');
+                    return false;
+                }
+                
+                // בדיקות ספציפיות
+                switch(fieldName) {
+                    case 'email':
+                        if (value && !this.isValidEmail(value)) {
+                            this.addFieldError(field, 'כתובת אימייל לא תקינה');
+                            return false;
+                        }
+                        break;
+                    case 'phone':
+                        if (value && !this.isValidPhone(value)) {
+                            this.addFieldError(field, 'מספר טלפון לא תקין');
+                            return false;
+                        }
+                        break;
+                    case 'name':
+                        if (value && value.length < 2) {
+                            this.addFieldError(field, 'השם קצר מדי');
+                            return false;
+                        }
+                        break;
+                }
+                
+                return true;
+            }
+            
+            isValidEmail(email) {
+                const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                return re.test(email);
+            }
+            
+            isValidPhone(phone) {
+                const cleaned = phone.replace(/\D/g, '');
+                return cleaned.length >= 9 && cleaned.length <= 11;
+            }
+            
+            addFieldError(field, message) {
+                field.style.borderColor = '#e74c3c';
+                const errorDiv = document.createElement('div');
+                errorDiv.className = 'field-error';
+                errorDiv.style.color = '#e74c3c';
+                errorDiv.style.fontSize = '14px';
+                errorDiv.style.marginTop = '5px';
+                errorDiv.textContent = message;
+                field.parentNode.appendChild(errorDiv);
+            }
+            
+            removeFieldError(field) {
+                field.style.borderColor = '#e1e5e9';
+                const errorDiv = field.parentNode.querySelector('.field-error');
+                if (errorDiv) {
+                    errorDiv.remove();
+                }
+            }
+            
+            async handleSubmit(e) {
+                e.preventDefault();
+                
+                // הסתרת הודעות קודמות
+                this.hideMessages();
+                
+                // בדיקת שדות
+                if (!this.validateForm()) {
+                    this.showError('אנא תקן את השגיאות בטופס');
+                    return;
+                }
+                
+                // הצגת טעינה
+                this.showLoading();
+                
+                try {
+                    const formData = new FormData(this.form);
+                    
+                    // וידוא שדות חובה
+                    const name = formData.get('name');
+                    const phone = formData.get('phone');
+                    const businessCategory = formData.get('business_category');
+                    
+                    if (!name || !phone || !businessCategory) {
+                        throw new Error('אנא מלא את כל השדות הנדרשים');
+                    }
+                    
+                    // שליחה לשרת
+                    const response = await fetch('/api/landing-page/submit', {
+                        method: 'POST',
+                        body: formData,
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest'
+                        }
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        this.showSuccess(data.message || 'תודה על פנייתך! נחזור אליך בהקדם.');
+                        this.form.reset();
+                    } else {
+                        this.showError(data.error || 'שגיאה לא מוכרת');
+                    }
+                    
+                } catch (error) {
+                    console.error('Form submission error:', error);
+                    this.showError('שגיאת רשת. אנא בדוק את החיבור ונסה שוב.');
+                } finally {
+                    this.hideLoading();
+                }
+            }
+            
+            validateForm() {
+                const requiredFields = this.form.querySelectorAll('[required]');
+                let isValid = true;
+                
+                requiredFields.forEach(field => {
+                    if (!this.validateField(field)) {
+                        isValid = false;
+                    }
+                });
+                
+                return isValid;
+            }
+            
+            showLoading() {
+                this.submitBtn.disabled = true;
+                this.submitBtn.textContent = '⏳ שולח...';
+                this.loading.style.display = 'block';
+            }
+            
+            hideLoading() {
+                this.submitBtn.disabled = false;
+                this.submitBtn.textContent = 'שלח פנייה עכשיו';
+                this.loading.style.display = 'none';
+            }
+            
+            showSuccess(message) {
+                this.successMsg.style.display = 'block';
+                if (message) {
+                    this.successMsg.innerHTML = `<strong>✅ פנייתך נשלחה בהצלחה!</strong><br>${message}`;
+                }
+            }
+            
+            showError(message) {
+                this.errorMsg.style.display = 'block';
+                this.errorText.textContent = message;
+            }
+            
+            hideMessages() {
+                this.successMsg.style.display = 'none';
+                this.errorMsg.style.display = 'none';
+            }
+        }
+        
+        // הפעלת הטופס החכם
+        document.addEventListener('DOMContentLoaded', function() {
+            const formHandler = new SmartFormHandler('contactForm');
+            
+            // אוטו-מילוי ID דף נחיתה מה-URL
+            const urlParams = new URLSearchParams(window.location.search);
+            const pageId = urlParams.get('page_id') || urlParams.get('landing_page_id');
+            if (pageId) {
+                document.querySelector('input[name="landing_page_id"]').value = pageId;
+            }
+        });
+    </script>
+</body>
+</html>
