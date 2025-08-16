@@ -355,20 +355,20 @@ class FormIntegrationService:
             except:
                 pass
             return None
-                        custom_data[key] = value
-                
-                if custom_data:
-                new_lead.custom_fields = custom_fields
-            
-            # שמירה במסד הנתונים
-            db.session.add(new_lead)
-            db.session.commit()
-            
-            logger.info(f"נוצר ליד חדש #{new_lead.id} מדף נחיתה #{landing_page_id} - {name}")
-            return new_lead
-            
-        except Exception as e:
-            logger.error(f"שגיאה ביצירת ליד מטופס: {str(e)}")
-            if 'db' in locals():
-                db.session.rollback()
-            return None
+    
+    @staticmethod
+    def _clean_phone_number(phone: str) -> str:
+        """ניקוי ותיקון מספר טלפון"""
+        if not phone:
+            return ""
+        
+        # הסרת רווחים ותווים מיוחדים
+        cleaned = ''.join(filter(str.isdigit, phone))
+        
+        # טיפול במספרים בינלאומיים
+        if cleaned.startswith('972'):
+            cleaned = '0' + cleaned[3:]
+        elif cleaned.startswith('+972'):
+            cleaned = '0' + cleaned[4:]
+        
+        return cleaned
