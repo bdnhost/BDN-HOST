@@ -892,13 +892,9 @@
 
             <!-- שורה תיכונה - גרפים ותובנות -->
             <div class="insights-row fade-in">
-                <div class="chart-card">
+                <div class="chart-card" style="grid-column: 1 / -1; max-width: 600px; margin: 0 auto;">
                     <div class="chart-title">📊 גרף עמודות - פעילות שבועית</div>
-                    <canvas id="weeklyChart" width="400" height="300"></canvas>
-                </div>
-                <div class="chart-card">
-                    <div class="chart-title">🥧 גרף עוגה - התפלגות הודעות</div>
-                    <canvas id="pieChart" width="400" height="300"></canvas>
+                    <canvas id="weeklyChart" width="600" height="300"></canvas>
                 </div>
             </div>
 
@@ -1094,43 +1090,7 @@
                 });
             }
             
-            // גרף התפלגות הודעות
-            const pieCtx = document.getElementById('pieChart');
-            if (pieCtx) {
-                new Chart(pieCtx.getContext('2d'), {
-                    type: 'pie',
-                    data: {
-                        labels: ['הודעות יוצאות (69.3%)', 'הודעות נכנסות (30.7%)'],
-                        datasets: [{
-                            data: [69.3, 30.7],
-                            backgroundColor: [
-                                'rgba(59, 130, 246, 0.8)',
-                                'rgba(16, 185, 129, 0.8)'
-                            ],
-                            borderColor: [
-                                'rgba(59, 130, 246, 1)',
-                                'rgba(16, 185, 129, 1)'
-                            ],
-                            borderWidth: 2
-                        }]
-                    },
-                    options: {
-                        responsive: true,
-                        maintainAspectRatio: true,
-                        plugins: {
-                            title: {
-                                display: true,
-                                text: 'התפלגות הודעות - 30 ימים אחרונים',
-                                font: { size: 14 }
-                            },
-                            legend: {
-                                display: true,
-                                position: 'bottom'
-                            }
-                        }
-                    }
-                });
-            }
+
         });
 
         // Toggle Theme
