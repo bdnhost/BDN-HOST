@@ -13,21 +13,21 @@ if os.path.abspath('.') not in sys.path:
 # without authentication requirements
 wsgi_app = 'wsgi_app:application'
 
-# Worker settings
-workers = 4  # More workers to handle parallel connections
-threads = 6  # More threads per worker for concurrent processing
+# Worker settings - optimized for performance
+workers = 2  # Reduced workers to prevent resource competition
+threads = 4  # Optimized threads per worker
 worker_class = 'sync'  # Use standard sync workers for compatibility
-worker_connections = 1000
-max_requests = 1000  # Restart workers after handling 1000 requests for memory cleanup
-max_requests_jitter = 100  # Add jitter to prevent all workers restarting at once
+worker_connections = 500  # Reduced connections per worker
+max_requests = 2000  # Increased before restart for better performance
+max_requests_jitter = 200  # Add jitter to prevent all workers restarting at once
 
 # Special settings for webhook handling
 raw_env = ['ENABLE_EMERGENCY_WEBHOOK=True']
 
-# Timeout settings
-timeout = 300  # 5 minutes timeout for workers (needed for SSE connections)
-keepalive = 120  # Keep connections alive for 2 minutes
-worker_timeout = 300  # Explicit worker timeout setting
+# Timeout settings - optimized
+timeout = 120  # Reduced timeout for better responsiveness
+keepalive = 60  # Shorter keepalive for quicker connection cycling
+worker_timeout = 120  # Consistent with main timeout
 
 # Server settings
 bind = '0.0.0.0:5000'

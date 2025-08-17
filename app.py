@@ -14,8 +14,11 @@ from werkzeug.middleware.proxy_fix import ProxyFix
 # הוסרנו את הייבוא הבעייתי של register_toggle_status_routes
 
 
-# Configure logging
-logging.basicConfig(level=logging.DEBUG)
+# Configure logging - optimized for production
+logging.basicConfig(
+    level=logging.INFO,  # Reduced from DEBUG to INFO
+    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+)
 logger = logging.getLogger(__name__)
 
 
@@ -44,6 +47,10 @@ app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get("DATABASE_URL", "sqlite:/
 app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {
     "pool_recycle": 300,
     "pool_pre_ping": True,
+    "pool_size": 10,  # Increase connection pool size
+    "max_overflow": 20,  # Allow temporary connections
+    "pool_timeout": 30,  # Connection timeout
+    "echo": False,  # Disable SQL query logging in production
 }
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
