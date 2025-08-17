@@ -1,546 +1,606 @@
 <!DOCTYPE html>
-<html lang="he" dir="rtl" data-bs-theme="dark">
+<html lang="he" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>לוח בקרה AI-SMS</title>
+    <title>{% block title %}SMS AI Dashboard{% endblock %}</title>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/feather-icons@4.29.0/dist/feather.min.css">
     
     <!-- Bootstrap CSS -->
-    <link href="https://cdn.replit.com/agent/bootstrap-agent-dark-theme.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     
-    <!-- Font -->
-    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    
-    <!-- Feather Icons - Updated URL -->
-    <script src="https://unpkg.com/feather-icons"></script>
-    
-    <!-- Chart.js -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    
-    <!-- Font Awesome Icons -->
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    
-    <!-- Dashboard Clean Layout - New Minimal Theme -->
-    <link href="{{ url_for('static', filename='css/dashboard-clean-layout.css') }}" rel="stylesheet">
+    <!-- Modern glass theme -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/modern-glass-theme.css') }}">
     
     <!-- Essential fixes only -->
     <link href="{{ url_for('static', filename='css/input-fix.css') }}" rel="stylesheet">
     
-    <!-- Modal Fix Script - Load Early -->
+    <!-- Universal Header Styles -->
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Rubik', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+            direction: rtl;
+        }
+
+        /* פס עליון אוניברסלי */
+        .universal-header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 8px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            height: 60px;
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+        }
+
+        .header-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: #333;
+        }
+
+        .header-logo-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        .header-logo-text {
+            font-size: 18px;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .header-nav {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .nav-link-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 15px;
+            border-radius: 8px;
+            text-decoration: none;
+            color: #666;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .nav-link-header:hover {
+            background: rgba(102, 126, 234, 0.1);
+            color: #667eea;
+            text-decoration: none;
+        }
+
+        .nav-link-header.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .nav-link-header .badge {
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            background: #ef4444;
+            color: white;
+            border-radius: 10px;
+            padding: 2px 6px;
+            font-size: 10px;
+            min-width: 18px;
+            text-align: center;
+            line-height: 1.2;
+        }
+
+        .header-center {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            max-width: 400px;
+            margin: 0 20px;
+        }
+
+        .global-search {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 25px;
+            padding: 10px 20px;
+            font-size: 14px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .global-search:focus {
+            background: white;
+            border-color: #667eea;
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.2);
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .action-btn-header {
+            background: rgba(255, 255, 255, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .action-btn-header:hover {
+            background: white;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            text-decoration: none;
+            color: #333;
+        }
+
+        .action-btn-header.primary {
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+            color: white;
+            border: none;
+        }
+
+        .action-btn-header.success {
+            background: linear-gradient(135deg, #43e97b, #38f9d7);
+            color: white;
+            border: none;
+        }
+
+        .notification-indicator {
+            position: relative;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 8px;
+            transition: background 0.3s ease;
+        }
+
+        .notification-indicator:hover {
+            background: rgba(102, 126, 234, 0.1);
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            background: #ef4444;
+            color: white;
+            border-radius: 10px;
+            width: 18px;
+            height: 18px;
+            font-size: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 12px;
+            background: rgba(255, 255, 255, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .user-menu:hover {
+            background: white;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .user-avatar {
+            width: 28px;
+            height: 28px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .user-info {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .user-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: #333;
+            line-height: 1;
+        }
+
+        .user-time {
+            font-size: 11px;
+            color: #666;
+            line-height: 1;
+        }
+
+        .theme-toggle-header {
+            background: rgba(255, 255, 255, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 20px;
+            padding: 6px 12px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .theme-toggle-header:hover {
+            background: white;
+            transform: scale(1.05);
+        }
+
+        /* מצב כהה */
+        .dark-mode .universal-header {
+            background: rgba(20, 20, 20, 0.95);
+        }
+
+        .dark-mode .header-logo-text,
+        .dark-mode .nav-link-header,
+        .dark-mode .user-name {
+            color: #e5e5e5;
+        }
+
+        .dark-mode .global-search {
+            background: rgba(40, 40, 40, 0.8);
+            color: #e5e5e5;
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .dark-mode .action-btn-header,
+        .dark-mode .user-menu,
+        .dark-mode .theme-toggle-header {
+            background: rgba(40, 40, 40, 0.8);
+            border-color: rgba(255, 255, 255, 0.1);
+            color: #e5e5e5;
+        }
+
+        /* רספונסיביות */
+        @media (max-width: 1200px) {
+            .header-nav .nav-link-header {
+                padding: 8px 10px;
+                font-size: 13px;
+            }
+            .header-center {
+                max-width: 300px;
+            }
+        }
+
+        @media (max-width: 992px) {
+            .universal-header {
+                padding: 8px 15px;
+                height: 55px;
+            }
+            .header-nav {
+                gap: 15px;
+            }
+            .global-search {
+                padding: 8px 15px;
+                font-size: 13px;
+            }
+            .user-info {
+                display: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .universal-header {
+                height: 50px;
+                padding: 6px 10px;
+            }
+            .header-left {
+                gap: 15px;
+            }
+            .header-nav {
+                display: none;
+            }
+            .header-center {
+                max-width: 200px;
+                margin: 0 10px;
+            }
+            .global-search {
+                padding: 6px 12px;
+                font-size: 12px;
+            }
+            .header-actions {
+                gap: 5px;
+            }
+            .action-btn-header {
+                padding: 6px 8px;
+                font-size: 11px;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .header-center {
+                display: none;
+            }
+            .header-logo-text {
+                display: none;
+            }
+            .user-menu {
+                padding: 4px 8px;
+            }
+        }
+
+        /* Content Spacing */
+        .main-content {
+            margin-top: 60px;
+            min-height: calc(100vh - 60px);
+            padding: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                margin-top: 50px;
+                min-height: calc(100vh - 50px);
+                padding: 15px;
+            }
+        }
+
+        /* Container for Bootstrap content */
+        .container-fluid {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(15px);
+            border-radius: 20px;
+            padding: 25px;
+            margin-top: 0;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+        }
+    </style>
+    
+    <!-- Page specific styles -->
+    {% block head %}{% endblock %}
+</head>
+<body{% if theme_class %} class="{{ theme_class }}"{% endif %}>
+    <!-- Header אוניברסלי -->
+    <header class="universal-header" id="universalHeader">
+        <div class="header-left">
+            <!-- לוגו -->
+            <a href="/" class="header-logo">
+                <div class="header-logo-icon">SMS</div>
+                <div class="header-logo-text">AI Dashboard</div>
+            </a>
+
+            <!-- ניווט ראשי -->
+            <nav class="header-nav">
+                <a href="/" class="nav-link-header {{ 'active' if request.endpoint == 'index' else '' }}">
+                    <i data-feather="home"></i>
+                    דשבורד
+                </a>
+                <a href="/messages" class="nav-link-header {{ 'active' if request.endpoint == 'messages' else '' }}">
+                    <i data-feather="message-square"></i>
+                    הודעות
+                    {% if unread_messages and unread_messages > 0 %}
+                    <span class="badge">{{ unread_messages }}</span>
+                    {% endif %}
+                </a>
+                <a href="/leads" class="nav-link-header {{ 'active' if request.endpoint == 'leads' else '' }}">
+                    <i data-feather="users"></i>
+                    לידים
+                </a>
+                <a href="/campaigns" class="nav-link-header {{ 'active' if request.endpoint == 'campaigns' else '' }}">
+                    <i data-feather="target"></i>
+                    קמפיינים
+                </a>
+                <a href="/quotes" class="nav-link-header {{ 'active' if request.endpoint == 'quotes' else '' }}">
+                    <i data-feather="file-text"></i>
+                    הצעות מחיר
+                </a>
+                <a href="/smart_lead_generator" class="nav-link-header {{ 'active' if request.endpoint == 'smart_lead_generator' else '' }}">
+                    <i data-feather="zap"></i>
+                    יוצר לידים
+                </a>
+            </nav>
+        </div>
+
+        <!-- חיפוש מרכזי -->
+        <div class="header-center">
+            <input type="text" class="global-search" placeholder="חיפוש גלובלי בכל המערכת..." id="globalSearchInput">
+        </div>
+
+        <!-- פעולות ומשתמש -->
+        <div class="header-right">
+            <!-- פעולות מהירות -->
+            <div class="header-actions">
+                <a href="/messages?action=compose" class="action-btn-header primary">הודעה חדשה</a>
+                <a href="/campaigns?action=create" class="action-btn-header success">קמפיין חדש</a>
+            </div>
+
+            <!-- התראות -->
+            <div class="notification-indicator" onclick="toggleNotifications()" id="notificationIndicator">
+                <i data-feather="bell"></i>
+                <span class="notification-badge" id="notificationBadge" style="display: none;">0</span>
+            </div>
+
+            <!-- החלפת מצב -->
+            <button class="theme-toggle-header" onclick="toggleGlobalTheme()" id="themeToggle">
+                🌙 מצב לילה
+            </button>
+
+            <!-- תפריט משתמש -->
+            <div class="user-menu" onclick="toggleUserMenu()">
+                <div class="user-avatar">
+                    {{ current_user.username[0].upper() if current_user.is_authenticated else 'G' }}
+                </div>
+                <div class="user-info">
+                    <div class="user-name">
+                        {{ current_user.username if current_user.is_authenticated else 'אורח' }}
+                    </div>
+                    <div class="user-time" id="currentTime">{{ current_time or '20:00' }}</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- תוכן ראשי -->
+    <main class="main-content">
+        <div class="container-fluid">
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/feather-icons@4.29.0/dist/feather.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Modal Fix Script -->
     <script src="{{ url_for('static', filename='js/modal-fix-new.js') }}"></script>
     
     <!-- Notification Indicator System -->
     <script src="{{ url_for('static', filename='js/notification-indicator.js') }}"></script>
     
-    <!-- Modern Interactions - NEW! -->
+    <!-- Modern Interactions -->
     <script src="{{ url_for('static', filename='js/modern-interactions.js') }}"></script>
     
-    <!-- Top Navigation Enhancement -->
-    <script src="{{ url_for('static', filename='js/top-navigation.js') }}"></script>
-    
-    <style>
-        /* Essential overrides only */
-        body, html {
-            font-family: 'Heebo', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
-        }
-
-
-
-
-
-    </style>
-
-    <!-- Message Notification System Script -->
     <script>
-        // פונקציה להצגת פופאפ התראות
-        function showNotificationPopup() {
-            // יצירת פופאפ התראות
-            const popup = document.createElement('div');
-            popup.className = 'notification-popup show';
-            popup.innerHTML = `
-                <div class="popup-header">
-                    <h3 class="popup-title">הודעות חדשות</h3>
-                    <button class="popup-close" onclick="closeNotificationPopup(this)">×</button>
-                </div>
-                <div class="popup-content">
-                    <div class="notification-list" id="notificationList">
-                        <div style="text-align: center; padding: 2rem; color: #a0aec0;">
-                            <i class="fas fa-inbox" style="font-size: 2rem; margin-bottom: 1rem; opacity: 0.5;"></i>
-                            <p>אין הודעות חדשות</p>
-                        </div>
-                    </div>
-                </div>
-                <div class="popup-footer">
-                    <button class="btn btn-sm btn-primary" onclick="window.location.href='/messages'">
-                        צפה בכל ההודעות
-                    </button>
-                    <button class="btn btn-sm btn-secondary" onclick="closeNotificationPopup(this)">
-                        סגור
-                    </button>
-                </div>
-            `;
+        // Initialize Feather Icons
+        feather.replace();
+
+        // Global Theme Toggle
+        function toggleGlobalTheme() {
+            document.body.classList.toggle('dark-mode');
+            const btn = document.getElementById('themeToggle');
+            btn.textContent = document.body.classList.contains('dark-mode') ? '☀️ מצב יום' : '🌙 מצב לילה';
             
-            document.body.appendChild(popup);
-            loadRecentNotifications();
+            // Save theme preference
+            localStorage.setItem('theme', document.body.classList.contains('dark-mode') ? 'dark' : 'light');
         }
-        
-        // פונקציה לסגירת פופאפ
-        function closeNotificationPopup(element) {
-            const popup = element.closest('.notification-popup');
-            if (popup) {
-                popup.remove();
+
+        // Load saved theme
+        function loadSavedTheme() {
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'dark') {
+                document.body.classList.add('dark-mode');
+                const btn = document.getElementById('themeToggle');
+                if (btn) btn.textContent = '☀️ מצב יום';
             }
         }
-        
-        // פונקציה לטעינת הודעות אחרונות
-        function loadRecentNotifications() {
-            fetch('/api/notifications/recent')
-                .then(response => response.json())
-                .then(data => {
-                    const notificationList = document.getElementById('notificationList');
-                    if (data.notifications && data.notifications.length > 0) {
-                        notificationList.innerHTML = '';
-                        data.notifications.forEach(notification => {
-                            const item = document.createElement('div');
-                            item.className = 'notification-item' + (notification.unread ? ' unread' : '');
-                            item.innerHTML = `
-                                <div class="notification-time">${notification.time}</div>
-                                <div class="notification-sender">${notification.sender}</div>
-                                <div class="notification-message">${notification.message}</div>
-                            `;
-                            notificationList.appendChild(item);
-                        });
-                    }
-                })
-                .catch(error => {
-                    console.log('Error loading notifications:', error);
-                });
+
+        // Global Search Function
+        function performGlobalSearch() {
+            const query = document.getElementById('globalSearchInput').value.trim();
+            if (query.length > 2) {
+                window.location.href = `/search?q=${encodeURIComponent(query)}`;
+            }
         }
-        
-        // עדכון מונה הודעות חדשות
-        function updateMessageCounter() {
-            fetch('/api/messages/unread-count')
-                .then(response => response.json())
-                .then(data => {
-                    const counter = document.getElementById('messageCounter');
-                    const indicator = document.getElementById('messageNotificationIndicator');
-                    
-                    // Check if elements exist before trying to modify them
-                    if (counter && counter.classList) {
-                        counter.textContent = data.count || 0;
-                        counter.className = 'indicator-counter' + (data.count > 0 ? '' : ' zero');
-                    }
-                    
-                    if (indicator && indicator.classList) {
-                        if (data.count > 0) {
-                            indicator.classList.add('active');
-                        } else {
-                            indicator.classList.remove('active');
-                        }
-                    }
-                })
-                .catch(error => {
-                    console.log('Error updating message counter:', error);
-                });
-        }
-        
-        // עדכון מחוון כל 30 שניות
+
+        // Search on Enter
         document.addEventListener('DOMContentLoaded', function() {
-            updateMessageCounter();
-            setInterval(updateMessageCounter, 30000);
-        });
-    </script>
-
-    <!-- Tooltip Enforcement Script -->
-    <script>
-    document.addEventListener('DOMContentLoaded', function() {
-        console.log('🔧 Initializing tooltip system...');
-        
-        // Find all nav icons with tooltips
-        const navIcons = document.querySelectorAll('.nav-icon[data-tooltip]');
-        console.log('Found', navIcons.length, 'nav icons with tooltips');
-        
-        navIcons.forEach(function(icon, index) {
-            const tooltipText = icon.getAttribute('data-tooltip');
-            console.log('Setting up tooltip', index + 1, ':', tooltipText);
+            loadSavedTheme();
             
-            // Create tooltip element
-            const tooltip = document.createElement('div');
-            tooltip.className = 'tooltip-text';
-            tooltip.textContent = tooltipText;
-            tooltip.setAttribute('role', 'tooltip');
-            
-            // Add tooltip to icon
-            icon.style.position = 'relative';
-            icon.appendChild(tooltip);
-            
-            // Show tooltip on hover
-            icon.addEventListener('mouseenter', function() {
-                console.log('🔍 Showing tooltip for:', tooltipText);
-                tooltip.classList.add('show');
-            });
-            
-            // Hide tooltip on leave
-            icon.addEventListener('mouseleave', function() {
-                console.log('🔍 Hiding tooltip for:', tooltipText);
-                tooltip.classList.remove('show');
-            });
-            
-            // Also show on focus for accessibility
-            icon.addEventListener('focus', function() {
-                tooltip.classList.add('show');
-            });
-            
-            icon.addEventListener('blur', function() {
-                tooltip.classList.remove('show');
-            });
-        });
-        
-        console.log('✅ Tooltip system initialized successfully');
-    });
-    </script>
-</head>
-<body>
-    <!-- Modern Top Navigation Bar -->
-    <nav class="top-nav">
-        <div class="container-fluid px-4">
-            <div class="d-flex justify-content-between align-items-center w-100">
-                <!-- Brand -->
-                <a href="{{ url_for('index') }}" class="nav-brand">
-                    <i class="fas fa-robot"></i> SMS AI
-                </a>
-                
-                <!-- Navigation Icons with Labels -->
-                <div class="nav-icons">
-                    <a href="{{ url_for('index') }}" class="nav-icon-with-label {% if request.endpoint == 'index' %}active{% endif %}" data-tooltip="לוח בקרה">
-                        <i class="fas fa-home"></i>
-                        <span class="nav-label">בקרה</span>
-                    </a>
-                    <a href="{{ url_for('messages') }}" class="nav-icon-with-label {% if request.endpoint == 'messages' %}active{% endif %}" data-tooltip="הודעות SMS">
-                        <i class="fas fa-comments"></i>
-                        <span class="nav-label">הודעות</span>
-                        {% if unread_messages and unread_messages > 0 %}
-                            <span class="notification-badge">{{ unread_messages }}</span>
-                        {% endif %}
-                    </a>
-                    <a href="{{ url_for('leads_page') }}" class="nav-icon-with-label {% if request.endpoint == 'leads_page' %}active{% endif %}" data-tooltip="לידים">
-                        <i class="fas fa-user"></i>
-                        <span class="nav-label">לידים</span>
-                    </a>
-                    <a href="{{ url_for('customers_page') }}" class="nav-icon-with-label {% if request.endpoint == 'customers_page' %}active{% endif %}" data-tooltip="לקוחות">
-                        <i class="fas fa-users"></i>
-                        <span class="nav-label">לקוחות</span>
-                    </a>
-                    <a href="/demo/smart-lead-generator" class="nav-icon-with-label" data-tooltip="יוצר לידים חכם">
-                        <i class="fas fa-magic"></i>
-                        <span class="nav-label">יצירה</span>
-                    </a>
-                    
-                    <!-- קבוצת מכירות -->
-                    <a href="{{ url_for('quotes_page') }}" class="nav-icon-with-label {% if request.endpoint == 'quotes_page' %}active{% endif %}" data-tooltip="הצעות מחיר">
-                        <i class="fas fa-file-text"></i>
-                        <span class="nav-label">הצעות</span>
-                    </a>
-                    <a href="{{ url_for('orders_page') }}" class="nav-icon-with-label {% if request.endpoint == 'orders_page' %}active{% endif %}" data-tooltip="הזמנות">
-                        <i class="fas fa-shopping-cart"></i>
-                        <span class="nav-label">הזמנות</span>
-                    </a>
-                    <a href="/invoices" class="nav-icon-with-label {% if 'invoices' in request.endpoint %}active{% endif %}" data-tooltip="חשבוניות">
-                        <i class="fas fa-file-invoice"></i>
-                        <span class="nav-label">חשבוניות</span>
-                    </a>
-                    <a href="{{ url_for('appointments_page') }}" class="nav-icon-with-label {% if request.endpoint == 'appointments_page' %}active{% endif %}" data-tooltip="תורים">
-                        <i class="fas fa-calendar"></i>
-                        <span class="nav-label">תורים</span>
-                    </a>
-                    <a href="{{ url_for('products_page') }}" class="nav-icon-with-label {% if request.endpoint == 'products_page' %}active{% endif %}" data-tooltip="מוצרים ושירותים">
-                        <i class="fas fa-package"></i>
-                        <span class="nav-label">מוצרים</span>
-                    </a>
-                    <a href="{{ url_for('manage_brands') }}" class="nav-icon-with-label {% if request.endpoint == 'manage_brands' %}active{% endif %}" data-tooltip="ניהול מותגים">
-                        <i class="fas fa-award"></i>
-                        <span class="nav-label">מותגים</span>
-                    </a>
-                    
-                    <!-- קבוצת שיווק -->
-                    <a href="{{ url_for('campaigns_page') }}" class="nav-icon-with-label {% if request.endpoint == 'campaigns_page' %}active{% endif %}" data-tooltip="קמפיינים">
-                        <i class="fas fa-send"></i>
-                        <span class="nav-label">קמפיינים</span>
-                    </a>
-                    <a href="{{ url_for('templates') }}" class="nav-icon-with-label {% if request.endpoint == 'templates' %}active{% endif %}" data-tooltip="תבניות">
-                        <i class="fas fa-file-text"></i>
-                        <span class="nav-label">תבניות</span>
-                    </a>
-                    <a href="/landing-pages" class="nav-icon-with-label {% if 'landing' in request.endpoint %}active{% endif %}" data-tooltip="דפי נחיתה">
-                        <i class="fas fa-desktop"></i>
-                        <span class="nav-label">נחיתה</span>
-                    </a>
-                    
-                    <!-- מערכת מייל -->
-                    <a href="/email" class="nav-icon-with-label {% if 'email' in request.endpoint %}active{% endif %}" data-tooltip="מערכת מייל">
-                        <i class="fas fa-envelope"></i>
-                        <span class="nav-label">מייל</span>
-                    </a>
-                    
-                    <!-- קבוצת כלים -->
-                    <a href="/admin/autonomous-content" class="nav-icon-with-label {% if 'autonomous' in request.endpoint %}active{% endif %}" data-tooltip="AI אוטונומי">
-                        <i class="fas fa-brain"></i>
-                        <span class="nav-label">AI</span>
-                    </a>
-                    <a href="/admin/advanced-scraper" class="nav-icon-with-label {% if 'scraper' in request.endpoint %}active{% endif %}" data-tooltip="גירוד לידים">
-                        <i class="fas fa-search"></i>
-                        <span class="nav-label">גירוד</span>
-                    </a>
-                    <a href="/admin/ai-settings" class="nav-icon-with-label {% if 'ai-settings' in request.endpoint %}active{% endif %}" data-tooltip="הגדרות AI">
-                        <i class="fas fa-cog"></i>
-                        <span class="nav-label">הגדרות</span>
-                    </a>
-                    <a href="{{ url_for('integrations') }}" class="nav-icon-with-label {% if request.endpoint == 'integrations' %}active{% endif %}" data-tooltip="הגדרות והתחברויות">
-                        <i class="fas fa-cog"></i>
-                        <span class="nav-label">חיבורים</span>
-                    </a>
-                </div>
-                
-                <!-- User Menu -->
-                <div class="user-menu">
-                    {% if current_user.is_authenticated %}
-                        <a href="{{ url_for('user_settings') }}" class="user-avatar" data-tooltip="הגדרות משתמש">
-                            {{ current_user.username[0].upper() }}
-                        </a>
-                    {% else %}
-                        <a href="{{ url_for('login') }}" class="nav-icon" data-tooltip="התחברות">
-                            <i class="fas fa-sign-in-alt"></i>
-                        </a>
-                    {% endif %}
-                </div>
-            </div>
-        </div>
-    </nav>
-
-    <div class="app-container">
-        <!-- Main content - Full width with top navigation -->
-        <div class="main-content" id="main-content">
-            <!-- Top bar -->
-            <div class="top-bar">
-                <h1 class="page-title">
-                    {% if request.path == '/' %}
-                        לוח בקרה
-                    {% elif request.path.startswith('/messages') %}
-                        הודעות
-                    {% elif request.path.startswith('/leads') %}
-                        לידים
-                    {% elif request.path.startswith('/admin/advanced-scraper/smart-lead-generator') %}
-                        יוצר לידים חכם
-                    {% elif request.path.startswith('/customers') %}
-                        לקוחות
-                    {% elif request.path.startswith('/quotes') %}
-                        הצעות מחיר
-                    {% elif request.path.startswith('/orders') %}
-                        הזמנות
-                    {% elif request.path.startswith('/invoices') %}
-                        חשבוניות
-                    {% elif request.path.startswith('/appointments') %}
-                        תורים
-                    {% elif request.path.startswith('/products') %}
-                        מוצרים ושירותים
-                    {% elif request.path.startswith('/brands') %}
-                        ניהול מותגים
-                    {% elif request.path.startswith('/campaigns') %}
-                        קמפיינים
-                    {% elif request.path.startswith('/templates') %}
-                        תבניות
-                    {% elif request.path.startswith('/settings') %}
-                        הגדרות
-                    {% elif request.path.startswith('/admin/ai-settings') %}
-                        הגדרות AI מתקדמות
-                    {% elif request.path.startswith('/test') %}
-                        בדיקת SMS
-                    {% elif request.path.startswith('/integrations') %}
-                        אינטגרציות
-                    {% else %}
-                        AI-SMS
-                    {% endif %}
-                </h1>
-
-                <div class="top-bar-actions">
-                    <button id="refresh-data" class="btn btn-icon btn-secondary" data-tooltip="רענון נתונים">
-                        <i data-feather="refresh-cw"></i>
-                    </button>
-                    
-                    <div class="dropdown">
-                        <button class="btn btn-primary" type="button" id="quickActionsDropdown" data-bs-toggle="dropdown" aria-expanded="false">
-                            <i data-feather="zap" class="me-1"></i> פעולות מהירות
-                        </button>
-                        <ul class="dropdown-menu" aria-labelledby="quickActionsDropdown">
-                            <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#sendBulkSmsModal">
-                                <i data-feather="send" class="me-1"></i> שליחת הודעות המוניות
-                            </a></li>
-                            <li><a class="dropdown-item" href="{{ url_for('templates') }}">
-                                <i data-feather="file-text" class="me-1"></i> ניהול תבניות
-                            </a></li>
-                            <li><a class="dropdown-item" href="{{ url_for('campaigns_page') }}">
-                                <i data-feather="share-2" class="me-1"></i> קמפיינים
-                            </a></li>
-                            <li><a class="dropdown-item" href="{{ url_for('leads_page') }}">
-                                <i data-feather="users" class="me-1"></i> ניהול לידים
-                            </a></li>
-                            <li><a class="dropdown-item" href="/admin/advanced-scraper/smart-lead-generator">
-                                <i data-feather="search" class="me-1"></i> יוצר לידים חכם
-                            </a></li>
-                            <li><hr class="dropdown-divider"></li>
-                            <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#llmSettingsModal">
-                                <i data-feather="settings" class="me-1"></i> הגדרות מודל AI
-                            </a></li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
-            
-            <!-- Alert container for AJAX responses and notifications -->
-            <div id="alert-container"></div>
-            
-            <!-- Notification permission alert -->
-            <div id="notification-permission-alert" class="alert alert-primary alert-dismissible fade show animate-fade-in" style="display: none;" role="alert">
-                <div class="d-flex align-items-center">
-                    <i data-feather="bell" class="me-3" style="width: 24px; height: 24px;"></i>
-                    <div>
-                        <strong>התראות:</strong> אפשר התראות דפדפן כדי לקבל עדכונים על הודעות SMS חדשות והודעות מערכת.
-                        <button type="button" class="btn btn-sm btn-primary ms-3" onclick="requestNotificationPermission()">אפשר התראות</button>
-                    </div>
-                </div>
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="סגור"></button>
-            </div>
-            
-            <!-- Flash messages -->
-            {% with messages = get_flashed_messages(with_categories=true) %}
-              {% if messages %}
-                {% for category, message in messages %}
-                  <div class="alert alert-{{ category }} alert-dismissible fade show animate-fade-in" role="alert">
-                    {{ message }}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                  </div>
-                {% endfor %}
-              {% endif %}
-            {% endwith %}
-            
-            <!-- Page content -->
-            <div class="animate-fade-in">
-                {% block content %}{% endblock %}
-            </div>
-        </div>
-    </div>
-    
-    <!-- Loading Overlay -->
-    <div class="loading-overlay" id="loadingOverlay" style="display: none;">
-        <div class="loader"></div>
-        <p class="mt-3 text-white">טוען...</p>
-    </div>
-    
-    <!-- jQuery (for compatibility) -->
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    
-    <!-- Bootstrap JS Bundle with Popper -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
-    
-    <!-- Sidebar Toggle Script -->
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const sidebar = document.getElementById('main-sidebar');
-            const mainContent = document.getElementById('main-content');
-            const sidebarToggle = document.getElementById('sidebar-toggle');
-            
-            if (sidebarToggle && sidebar && mainContent) {
-                sidebarToggle.addEventListener('click', function() {
-                    sidebar.classList.toggle('sidebar-collapsed');
-                    mainContent.classList.toggle('main-content-expanded');
+            const searchInput = document.getElementById('globalSearchInput');
+            if (searchInput) {
+                searchInput.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        performGlobalSearch();
+                    }
                 });
             }
-            
-            // Mobile sidebar
-            const mobileWidth = 992;
-            function checkWidth() {
-                if (window.innerWidth < mobileWidth) {
-                    sidebar.classList.add('sidebar-mobile');
-                    mainContent.classList.add('main-content-mobile');
+
+            // Update time every minute
+            setInterval(updateTime, 60000);
+        });
+
+        // Update current time
+        function updateTime() {
+            const timeElement = document.getElementById('currentTime');
+            if (timeElement) {
+                const now = new Date();
+                timeElement.textContent = now.toLocaleTimeString('he-IL', {
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+            }
+        }
+
+        // Notifications Toggle
+        function toggleNotifications() {
+            console.log('Opening notifications...');
+        }
+
+        // User Menu Toggle
+        function toggleUserMenu() {
+            console.log('Opening user menu...');
+        }
+
+        // Update notification badge
+        function updateNotificationBadge(count) {
+            const badge = document.getElementById('notificationBadge');
+            if (badge) {
+                if (count > 0) {
+                    badge.textContent = count > 99 ? '99+' : count;
+                    badge.style.display = 'flex';
                 } else {
-                    sidebar.classList.remove('sidebar-mobile');
-                    mainContent.classList.remove('main-content-mobile');
+                    badge.style.display = 'none';
                 }
             }
-            
-            // Initial check
-            checkWidth();
-            
-            // Listen for window resize
-            window.addEventListener('resize', checkWidth);
-            
-            // Initialize feather icons
-            feather.replace();
-            
-            // Initialize refresh button if it exists
-            const refreshBtn = document.getElementById('refresh-data');
-            if (refreshBtn) {
-                refreshBtn.addEventListener('click', function() {
-                    // Show loading state
-                    const originalHTML = this.innerHTML;
-                    this.innerHTML = '<i data-feather="refresh-cw" class="animate-spin"></i>';
-                    feather.replace();
-                    
-                    // Refresh page after short delay
-                    setTimeout(() => {
-                        window.location.reload();
-                    }, 500);
-                });
-            }
-        });
-    </script>
-    
-    <!-- Notification System -->
-    <script src="{{ url_for('static', filename='js/notifications.js') }}"></script>
-    <!-- Using polling for notifications instead of SSE for better reliability -->
-    <script src="{{ url_for('static', filename='js/notifications-polling.js') }}"></script>
-    
-    <!-- Notification Click Handler -->
-    <script>
-        function handleNotificationClick() {
-            if (window.notificationIndicator) {
-                window.notificationIndicator.handleClick();
-            } else {
-                // Fallback to direct navigation if indicator not ready
-                window.location.href = '/messages';
-            }
         }
+
+        console.log('🎨 Universal header loaded successfully');
     </script>
 
-    <!-- Form Fix JS -->
-    <script src="{{ url_for('static', filename='js/simple-form-fix.js') }}"></script>
-    
-    <!-- Custom JS -->
     {% block scripts %}{% endblock %}
-    
-    <!-- Initialize Feather Icons after all content loads -->
-    <script>
-        // Make sure feather icons are initialized properly
-        document.addEventListener('DOMContentLoaded', function() {
-            setTimeout(function() {
-                if (typeof feather !== 'undefined') {
-                    feather.replace();
-                    console.log('Feather icons initialized successfully');
-                } else {
-                    console.error('Feather icons library not loaded');
-                }
-            }, 100); // Small delay to ensure library is loaded
-        });
-        
-        // Also initialize on window load as backup
-        window.addEventListener('load', function() {
-            setTimeout(function() {
-                if (typeof feather !== 'undefined') {
-                    feather.replace();
-                    console.log('Feather icons re-initialized on window load');
-                }
-            }, 200);
-        });
-    </script>
 </body>
 </html>
