@@ -423,44 +423,30 @@ def register_routes(app):
         from models_landing_pages import LandingPage
         total_landing_pages = LandingPage.query.filter_by(status='PUBLISHED').count()
         
+        # Prepare stats for the perfect dashboard
+        stats = {
+            'messages_received': total_received,
+            'messages_sent': total_sent,
+            'active_customers': total_customers,
+            'pending_quotes': active_quotes,
+            'daily_orders': pending_orders,
+            'active_campaigns': len(active_campaigns)
+        }
+        
+        # Calculate conversion rate
+        if total_leads > 0:
+            converted_leads = Lead.query.filter_by(status='converted').count()
+            conversion_rate = (converted_leads / total_leads) * 100
+            stats['conversion_rate'] = f"{conversion_rate:.1f}%"
+        else:
+            stats['conversion_rate'] = "0.0%"
+
         return render_template(
-            'dashboard.html', 
-            analytics=analytics,
-            recent_messages=recent_messages,
+            'dashboard_perfect.html', 
+            stats=stats,
             recent_leads=recent_leads,
-            active_threads=active_threads,
-            total_numbers=total_contacts,  # Show customer count instead of raw phone numbers
-            templates=templates,
-            auto_response_enabled=auto_response_enabled,
-            
-            # Updated comprehensive statistics
-            total_messages=total_messages,
-            unread_messages=unread_messages,
-            recent_messages_count=recent_messages_count,
-            
-            total_leads=total_leads,
-            new_leads=new_leads,
-            recent_leads_count=recent_leads_count,
-            
-            active_campaigns=active_campaigns,
-            total_campaigns=total_campaigns,
-            
-            active_quotes=active_quotes,
-            total_quotes=total_quotes,
-            
-            pending_orders=pending_orders,
-            total_orders=total_orders,
-            
-            total_products=total_products,
-            total_brands=total_brands,
-            
-            upcoming_appointments=upcoming_appointments,
-            total_appointments=total_appointments,
-            
-            active_templates=active_templates,
-            total_landing_pages=total_landing_pages,
-            
-            today=today
+            current_time=get_current_local_time().strftime('%H:%M'),
+            current_date=get_current_local_time().strftime('%d/%m/%Y')
         )
     
     
