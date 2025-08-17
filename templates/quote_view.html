@@ -813,7 +813,7 @@
                 document.getElementById('loading').style.display = 'block';
                 
                 // Make the conversion request
-                fetch('/quote/' + quoteId + '/create-order', {
+                fetch('/quote/' + quoteId + '/convert_to_order', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',

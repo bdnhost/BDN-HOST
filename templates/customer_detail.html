@@ -214,9 +214,9 @@
                                                             <i class="fas fa-eye"></i>
                                                         </a>
                                                         {% if quote.status not in ['accepted', 'rejected', 'expired'] %}
-                                                            <a href="{{ url_for('convert_quote_to_order', quote_id=quote.quote_id) }}" class="btn btn-sm btn-outline-success">
+                                                            <button onclick="convertQuoteToOrder('{{ quote.quote_id }}')" class="btn btn-sm btn-outline-success">
                                                                 <i class="fas fa-check-circle"></i> צור הזמנה
-                                                            </a>
+                                                            </button>
                                                         {% endif %}
                                                     {% else %}
                                                         <!-- Traditional Quote actions -->
@@ -512,5 +512,34 @@
             });
         });
     });
+
+    // הפונקציה להמרת הצעת מחיר להזמנה
+    function convertQuoteToOrder(quoteId) {
+        if (!confirm('האם אתה בטוח שברצונך להמיר הצעת מחיר זו להזמנה?')) {
+            return;
+        }
+        
+        // שלח בקשה להמרה
+        fetch('/quote/' + quoteId + '/convert_to_order', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                alert('הצעת המחיר הומרה בהצלחה להזמנה!');
+                location.reload(); // רענן את העמוד
+            } else {
+                alert('שגיאה: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('אירעה שגיאה בהמרת הצעת המחיר');
+        });
+    }
 </script>
 {% endblock %}

@@ -581,6 +581,7 @@ def register_price_quote_routes(app):
             return redirect(url_for('admin_quotes'))
 
     @app.route('/quote/<quote_id>/convert_to_order', methods=['POST'])
+    @app.route('/quote/<quote_id>/create-order', methods=['POST'])  # תמיכה גם בנתיב הישן
     def convert_quote_to_order(quote_id):
         """
         המרת הצעת מחיר להזמנה

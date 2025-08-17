@@ -1130,7 +1130,7 @@ class OrderItem(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     order_id = db.Column(db.Integer, db.ForeignKey('order.id'), nullable=False)
     product_id = db.Column(db.Integer, db.ForeignKey('product.id'))
-    description = db.Column(db.String(200), nullable=False)
+    description = db.Column(db.Text, nullable=False)  # שינוי מ-String(200) ל-Text לתמיכה בתיאורים ארוכים
     quantity = db.Column(db.Float, default=1.0)
     unit_price = db.Column(db.Float, default=0.0)
     discount_percentage = db.Column(db.Float, default=0.0)
