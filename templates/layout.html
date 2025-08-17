@@ -758,15 +758,15 @@
 
                 <!-- תפריט נפתח - מותגים ודפי נחיתה -->
                 <div class="nav-dropdown">
-                    <a href="/brands" class="nav-link-header {{ 'active' if request.endpoint in ['brands', 'brand_landing_pages'] else '' }}">
+                    <a href="/brands" class="nav-link-header {{ 'active' if request.endpoint in ['brands', 'landing_pages_list', 'landing_form_example'] else '' }}">
                         <i data-feather="layers"></i>
                         מותגים
                         <i data-feather="chevron-down" style="width: 12px; height: 12px; margin-right: 4px;"></i>
                     </a>
                     <div class="dropdown-content">
                         <a href="/brands"><i data-feather="grid"></i> ניהול מותגים</a>
-                        <a href="/brand_landing_pages"><i data-feather="globe"></i> דפי נחיתה</a>
-                        <a href="/brand_landing_pages?action=create"><i data-feather="plus-circle"></i> דף נחיתה חדש</a>
+                        <a href="/admin/landing-pages"><i data-feather="globe"></i> דפי נחיתה</a>
+                        <a href="/landing_form_example"><i data-feather="plus-circle"></i> דף נחיתה חדש</a>
                         <a href="/brands/bdnhost"><i data-feather="code"></i> BDNHOST</a>
                         <a href="/brands/real_estate"><i data-feather="home"></i> נדל"ן בכפר</a>
                     </div>
@@ -954,7 +954,7 @@
                             <div class="mobile-menu-section">
                                 <div class="section-title">מותגים</div>
                                 <a href="/brands"><i data-feather="layers"></i> ניהול מותגים</a>
-                                <a href="/brand_landing_pages"><i data-feather="globe"></i> דפי נחיתה</a>
+                                <a href="/admin/landing-pages"><i data-feather="globe"></i> דפי נחיתה</a>
                             </div>
                             <div class="mobile-menu-section">
                                 <div class="section-title">מערכות</div>

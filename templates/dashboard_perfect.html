@@ -623,6 +623,76 @@
             }
         }
 
+        /* תפריטי משנה בדשבורד */
+        .nav-dropdown-dashboard {
+            position: relative;
+        }
+
+        .dashboard-dropdown-content {
+            display: none;
+            position: absolute;
+            left: 100%;
+            top: 0;
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(20px);
+            min-width: 200px;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.3);
+            border-radius: 12px;
+            z-index: 1001;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 8px 0;
+            margin-right: 8px;
+        }
+
+        .dashboard-dropdown-content a {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 16px;
+            text-decoration: none;
+            color: #666;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            border: none;
+        }
+
+        .dashboard-dropdown-content a:hover {
+            background: rgba(102, 126, 234, 0.1);
+            color: #667eea;
+            transform: translateX(4px);
+        }
+
+        .nav-dropdown-dashboard:hover .dashboard-dropdown-content {
+            display: block;
+            animation: fadeInLeft 0.3s ease;
+        }
+
+        @keyframes fadeInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        /* תמיכה בתפריטים נפתחים עם JavaScript */
+        .nav-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        /* הסתרת תפריטים נפתחים במובייל */
+        @media (max-width: 992px) {
+            .nav-dropdown-dashboard .dashboard-dropdown-content {
+                display: none !important;
+            }
+        }
+
         /* מסך מגע */
         @media (hover: none) and (pointer: coarse) {
             .nav-item:hover,
@@ -656,46 +726,98 @@
                     <i data-feather="home"></i>
                     דשבורד
                 </a>
-                <a href="/messages" class="nav-item" onclick="navigateToSection('messages')">
-                    <i data-feather="message-square"></i>
-                    הודעות SMS
-                </a>
-                <a href="/leads" class="nav-item" onclick="navigateToSection('leads')">
-                    <i data-feather="users"></i>
-                    ניהול לידים
-                </a>
-                <a href="/campaigns" class="nav-item" onclick="navigateToSection('campaigns')">
-                    <i data-feather="target"></i>
-                    קמפיינים
-                </a>
-                <a href="/smart_lead_generator" class="nav-item" onclick="navigateToSection('smart-generator')">
-                    <i data-feather="zap"></i>
-                    יוצר לידים חכם
-                </a>
-                <a href="/quotes" class="nav-item" onclick="navigateToSection('quotes')">
-                    <i data-feather="file-text"></i>
-                    הצעות מחיר
-                </a>
-                <a href="/orders" class="nav-item" onclick="navigateToSection('orders')">
-                    <i data-feather="shopping-cart"></i>
-                    הזמנות
-                </a>
-                <a href="/products" class="nav-item" onclick="navigateToSection('products')">
-                    <i data-feather="package"></i>
-                    מוצרים
-                </a>
-                <a href="/customers" class="nav-item" onclick="navigateToSection('customers')">
-                    <i data-feather="user"></i>
-                    לקוחות
-                </a>
-                <a href="/integrations" class="nav-item" onclick="navigateToSection('integrations')">
-                    <i data-feather="link"></i>
-                    אינטגרציות
-                </a>
-                <a href="/settings" class="nav-item" onclick="navigateToSection('settings')">
-                    <i data-feather="settings"></i>
-                    הגדרות
-                </a>
+                
+                <!-- תפריט הודעות -->
+                <div class="nav-dropdown-dashboard">
+                    <a href="/messages" class="nav-item">
+                        <i data-feather="message-square"></i>
+                        הודעות SMS
+                        <i data-feather="chevron-left" style="width: 12px; height: 12px; margin-right: auto;"></i>
+                    </a>
+                    <div class="dashboard-dropdown-content">
+                        <a href="/messages"><i data-feather="list"></i> כל ההודעות</a>
+                        <a href="/messages?direction=inbound"><i data-feather="download"></i> הודעות נכנסות</a>
+                        <a href="/messages?direction=outbound"><i data-feather="upload"></i> הודעות יוצאות</a>
+                        <a href="/messages?action=compose"><i data-feather="edit"></i> כתיבת הודעה</a>
+                    </div>
+                </div>
+                
+                <!-- תפריט לידים -->
+                <div class="nav-dropdown-dashboard">
+                    <a href="/leads" class="nav-item">
+                        <i data-feather="users"></i>
+                        ניהול לידים
+                        <i data-feather="chevron-left" style="width: 12px; height: 12px; margin-right: auto;"></i>
+                    </a>
+                    <div class="dashboard-dropdown-content">
+                        <a href="/leads"><i data-feather="users"></i> רשימת לידים</a>
+                        <a href="/smart_lead_generator"><i data-feather="zap"></i> יוצר לידים חכם</a>
+                        <a href="/customers"><i data-feather="user-check"></i> לקוחות</a>
+                        <a href="/leads?action=add"><i data-feather="user-plus"></i> הוספת ליד חדש</a>
+                    </div>
+                </div>
+                
+                <!-- תפריט קמפיינים -->
+                <div class="nav-dropdown-dashboard">
+                    <a href="/campaigns" class="nav-item">
+                        <i data-feather="target"></i>
+                        קמפיינים
+                        <i data-feather="chevron-left" style="width: 12px; height: 12px; margin-right: auto;"></i>
+                    </a>
+                    <div class="dashboard-dropdown-content">
+                        <a href="/campaigns"><i data-feather="list"></i> כל הקמפיינים</a>
+                        <a href="/campaigns?action=create"><i data-feather="plus"></i> יצירת קמפיין</a>
+                        <a href="/campaigns?status=active"><i data-feather="play"></i> קמפיינים פעילים</a>
+                        <a href="/campaigns?status=draft"><i data-feather="edit-3"></i> טיוטות</a>
+                    </div>
+                </div>
+                
+                <!-- תפריט עסקים -->
+                <div class="nav-dropdown-dashboard">
+                    <a href="/quotes" class="nav-item">
+                        <i data-feather="briefcase"></i>
+                        עסקים
+                        <i data-feather="chevron-left" style="width: 12px; height: 12px; margin-right: auto;"></i>
+                    </a>
+                    <div class="dashboard-dropdown-content">
+                        <a href="/quotes"><i data-feather="file-text"></i> הצעות מחיר</a>
+                        <a href="/orders"><i data-feather="shopping-cart"></i> הזמנות</a>
+                        <a href="/products"><i data-feather="package"></i> מוצרים ושירותים</a>
+                        <a href="/invoices"><i data-feather="credit-card"></i> חשבוניות</a>
+                    </div>
+                </div>
+                
+                <!-- תפריט מותגים -->
+                <div class="nav-dropdown-dashboard">
+                    <a href="/brands" class="nav-item">
+                        <i data-feather="layers"></i>
+                        מותגים
+                        <i data-feather="chevron-left" style="width: 12px; height: 12px; margin-right: auto;"></i>
+                    </a>
+                    <div class="dashboard-dropdown-content">
+                        <a href="/brands"><i data-feather="grid"></i> ניהול מותגים</a>
+                        <a href="/admin/landing-pages"><i data-feather="globe"></i> דפי נחיתה</a>
+                        <a href="/landing_form_example"><i data-feather="plus-circle"></i> דף נחיתה חדש</a>
+                        <a href="/brands/bdnhost"><i data-feather="code"></i> BDNHOST</a>
+                        <a href="/brands/real_estate"><i data-feather="home"></i> נדל"ן בכפר</a>
+                    </div>
+                </div>
+                
+                <!-- תפריט מערכות -->
+                <div class="nav-dropdown-dashboard">
+                    <a href="/integrations" class="nav-item">
+                        <i data-feather="settings"></i>
+                        מערכות
+                        <i data-feather="chevron-left" style="width: 12px; height: 12px; margin-right: auto;"></i>
+                    </a>
+                    <div class="dashboard-dropdown-content">
+                        <a href="/integrations"><i data-feather="link"></i> אינטגרציות</a>
+                        <a href="/settings"><i data-feather="settings"></i> הגדרות כלליות</a>
+                        <a href="/api_management"><i data-feather="key"></i> ניהול API</a>
+                        <a href="/webhooks"><i data-feather="send"></i> Webhooks</a>
+                        <a href="/analytics"><i data-feather="bar-chart-2"></i> ניתוחים</a>
+                    </div>
+                </div>
             </nav>
 
             <!-- פעולות מהירות -->

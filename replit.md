@@ -10,6 +10,7 @@ Documentation preference: Comprehensive and detailed documentation with full mod
 Data Integrity Requirement: User explicitly requires authentic data only - no mock, placeholder, or demo data should be generated. Lead scraper must find real contact details or return no results. System completely redesigned to perform ONLY real web scraping from Israeli business websites. No synthetic data generation allowed under any circumstances.
 Advanced AI Prompting: Sophisticated multi-layered prompts optimized specifically for Claude 3.5 Sonnet's advanced Hebrew capabilities. Includes business context awareness, emotional intelligence, conversation memory integration, message type detection, and strategic response optimization for maximum SMS effectiveness within 160-character constraints.
 Product-Integrated AI Responses: Revolutionary upgrade integrating actual product catalog data into AI responses. System now queries the Product database to find relevant offerings based on customer messages and generates specific, accurate responses mentioning real products, prices, and services instead of generic templates. Includes intelligent product relevance scoring and SMS-optimized summaries.
+Navigation Requirements: User requires comprehensive navigation system where users can reach any desired page from anywhere in the application. All navigation links must be functional and working.
 
 ## System Architecture
 
@@ -27,6 +28,7 @@ The system is built on a multi-tenant architecture supporting various business c
 - **Styling**: Advanced CSS with Glass Morphism theme, gradient backgrounds, backdrop blur effects, and responsive grid layouts.
 - **Interactivity**: Modern JavaScript with ripple effects, animations, toast notifications, and enhanced form interactions.
 - **Design System**: Comprehensive modern-glass-theme.css with CSS variables, responsive breakpoints, and accessibility features.
+- **Navigation System**: Universal header with comprehensive dropdown menus across all pages, main dashboard with expandable sidebar navigation menus, mobile-responsive navigation with full-screen overlay menu, and dropdown functionality with JavaScript enhancement for smooth user experience.
 
 ### AI Integration
 - **Multi-Provider Architecture**: Advanced AI system supporting multiple LLM providers (DeepSeek, OpenRouter).
