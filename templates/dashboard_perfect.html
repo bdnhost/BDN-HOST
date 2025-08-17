@@ -1,11 +1,8 @@
-<!DOCTYPE html>
-<html lang="he" dir="rtl">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>דשבורד SMS AI מושלם</title>
-    <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/feather-icons@4.29.0/dist/feather.min.css">
+{% extends "base_header.html" %}
+
+{% block title %}דשבורד SMS AI מושלם{% endblock %}
+
+{% block additional_styles %}
     <style>
         * {
             margin: 0;
@@ -472,42 +469,176 @@
             color: #e5e5e5;
         }
 
-        /* רספונסיבי */
+        /* רספונסיביות מתקדמת */
+        @media (max-width: 1400px) {
+            .dashboard-container {
+                grid-template-columns: 280px 1fr 280px;
+                gap: 15px;
+            }
+            .search-bar {
+                width: 250px;
+            }
+        }
+
         @media (max-width: 1200px) {
             .dashboard-container {
-                grid-template-columns: 30% 70%;
+                grid-template-columns: 250px 1fr;
+                gap: 15px;
             }
             .right-column {
                 display: none;
+            }
+            .search-bar {
+                width: 200px;
+            }
+            .kpi-row {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 992px) {
+            .dashboard-container {
+                grid-template-columns: 220px 1fr;
+                padding: 70px 10px 20px;
+            }
+            .left-column {
+                padding: 20px;
+            }
+            .kpi-row {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+            }
+            .insights-row {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+            .summary-row {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 10px;
+            }
+            .top-bar-right {
+                font-size: 12px;
+                gap: 10px;
             }
         }
 
         @media (max-width: 768px) {
             .dashboard-container {
                 grid-template-columns: 1fr;
+                padding: 70px 15px 20px;
+            }
+            .left-column {
+                order: 2;
+                margin-top: 20px;
+            }
+            .center-column {
+                order: 1;
             }
             .kpi-row {
                 grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
             }
-            .insights-row {
+            .kpi-card {
+                padding: 15px;
+            }
+            .kpi-number {
+                font-size: 24px;
+            }
+            .nav-item {
+                padding: 10px 12px;
+                gap: 8px;
+            }
+            .action-btn {
+                padding: 12px;
+                font-size: 13px;
+            }
+            .top-bar {
+                padding: 8px 15px;
+                height: 45px;
+            }
+            .search-bar {
+                width: 150px;
+                padding: 6px 10px;
+                font-size: 12px;
+            }
+            .top-bar-right span {
+                display: none;
+            }
+            .top-bar-right .theme-toggle {
+                display: block;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .dashboard-container {
+                padding: 60px 10px 20px;
+            }
+            .kpi-row {
                 grid-template-columns: 1fr;
+                gap: 8px;
+            }
+            .summary-row {
+                grid-template-columns: 1fr;
+                gap: 8px;
+            }
+            .left-column {
+                padding: 15px;
+            }
+            .logo {
+                font-size: 20px;
+            }
+            .quick-actions h3 {
+                font-size: 14px;
+            }
+            .action-btn {
+                padding: 10px;
+                font-size: 12px;
+            }
+            .top-bar {
+                height: 40px;
+                padding: 6px 10px;
+            }
+            .search-bar {
+                width: 120px;
+                font-size: 11px;
+            }
+            .top-bar-left {
+                gap: 10px;
+            }
+        }
+
+        /* שיפורי נגישות */
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        /* מסכי רטינה */
+        @media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+            .kpi-card, .chart-card, .activity-card {
+                border: 0.5px solid rgba(255, 255, 255, 0.2);
+            }
+        }
+
+        /* מסך מגע */
+        @media (hover: none) and (pointer: coarse) {
+            .nav-item:hover,
+            .action-btn:hover,
+            .shortcut-btn:hover {
+                transform: none;
+            }
+            .nav-item, .action-btn, .shortcut-btn {
+                padding: 12px 16px;
+                min-height: 44px;
             }
         }
     </style>
-</head>
-<body>
-    <!-- פס עליון דק -->
-    <div class="top-bar">
-        <div class="top-bar-left">
-            <input type="text" class="search-bar" placeholder="חיפוש גלובלי...">
-            <button class="theme-toggle" onclick="toggleTheme()">🌙 מצב לילה</button>
-        </div>
-        <div class="top-bar-right">
-            <span>🕐 {{ current_time }}</span>
-            <span>📅 {{ current_date }}</span>
-            <span>👤 {{ current_user.username if current_user.is_authenticated else 'אורח' }}</span>
-        </div>
-    </div>
+{% endblock %}
+
+{% block content %}
 
     <!-- פריסת 3 עמודות -->
     <div class="dashboard-container">
@@ -521,47 +652,47 @@
 
             <!-- תפריט ראשי -->
             <nav class="main-nav">
-                <a href="#" class="nav-item active">
+                <a href="/" class="nav-item active">
                     <i data-feather="home"></i>
                     דשבורד
                 </a>
-                <a href="/messages" class="nav-item">
+                <a href="/messages" class="nav-item" onclick="navigateToSection('messages')">
                     <i data-feather="message-square"></i>
                     הודעות SMS
                 </a>
-                <a href="/leads" class="nav-item">
+                <a href="/leads" class="nav-item" onclick="navigateToSection('leads')">
                     <i data-feather="users"></i>
                     ניהול לידים
                 </a>
-                <a href="/campaigns" class="nav-item">
+                <a href="/campaigns" class="nav-item" onclick="navigateToSection('campaigns')">
                     <i data-feather="target"></i>
                     קמפיינים
                 </a>
-                <a href="/smart_lead_generator" class="nav-item">
+                <a href="/smart_lead_generator" class="nav-item" onclick="navigateToSection('smart-generator')">
                     <i data-feather="zap"></i>
                     יוצר לידים חכם
                 </a>
-                <a href="/quotes" class="nav-item">
+                <a href="/quotes" class="nav-item" onclick="navigateToSection('quotes')">
                     <i data-feather="file-text"></i>
                     הצעות מחיר
                 </a>
-                <a href="/orders" class="nav-item">
+                <a href="/orders" class="nav-item" onclick="navigateToSection('orders')">
                     <i data-feather="shopping-cart"></i>
                     הזמנות
                 </a>
-                <a href="/products" class="nav-item">
+                <a href="/products" class="nav-item" onclick="navigateToSection('products')">
                     <i data-feather="package"></i>
                     מוצרים
                 </a>
-                <a href="/customers" class="nav-item">
+                <a href="/customers" class="nav-item" onclick="navigateToSection('customers')">
                     <i data-feather="user"></i>
                     לקוחות
                 </a>
-                <a href="/integrations" class="nav-item">
+                <a href="/integrations" class="nav-item" onclick="navigateToSection('integrations')">
                     <i data-feather="link"></i>
                     אינטגרציות
                 </a>
-                <a href="/settings" class="nav-item">
+                <a href="/settings" class="nav-item" onclick="navigateToSection('settings')">
                     <i data-feather="settings"></i>
                     הגדרות
                 </a>
@@ -605,30 +736,30 @@
 
         <!-- עמודה מרכזית - תוכן ראשי -->
         <div class="center-column">
-            <!-- שורה עליונה - מדדי KPI -->
+            <!-- שורה עליונה - מדדי KPI עם קישוריות -->
             <div class="kpi-row fade-in">
-                <div class="kpi-card">
+                <div class="kpi-card" onclick="navigateToQuickStats('messages')" style="cursor: pointer;">
                     <div class="kpi-number" style="color: #667eea;">{{ stats.messages_received or 168 }}</div>
                     <div class="kpi-label">הודעות התקבלו</div>
                     <div class="kpi-trend trend-up">
                         ↗️ +12%
                     </div>
                 </div>
-                <div class="kpi-card">
+                <div class="kpi-card" onclick="navigateToQuickStats('messages')" style="cursor: pointer;">
                     <div class="kpi-number" style="color: #10b981;">{{ stats.messages_sent or 280 }}</div>
                     <div class="kpi-label">הודעות נשלחו</div>
                     <div class="kpi-trend trend-up">
                         ↗️ 94% הצלחה
                     </div>
                 </div>
-                <div class="kpi-card">
+                <div class="kpi-card" onclick="navigateToSection('customers')" style="cursor: pointer;">
                     <div class="kpi-number" style="color: #f59e0b;">{{ stats.active_customers or 6 }}</div>
                     <div class="kpi-label">לקוחות פעילים</div>
                     <div class="kpi-trend trend-up">
                         ↗️ +2 השבוע
                     </div>
                 </div>
-                <div class="kpi-card">
+                <div class="kpi-card" onclick="navigateToQuickStats('leads')" style="cursor: pointer;">
                     <div class="kpi-number" style="color: #ef4444;">{{ stats.conversion_rate or '7.2%' }}</div>
                     <div class="kpi-label">שיעור המרה</div>
                     <div class="kpi-trend trend-down">
@@ -686,17 +817,17 @@
                 </table>
             </div>
 
-            <!-- שורה תחתונה - סיכומים מהירים -->
+            <!-- שורה תחתונה - סיכומים מהירים עם קישוריות -->
             <div class="summary-row fade-in">
-                <div class="summary-card">
+                <div class="summary-card" onclick="navigateToQuickStats('quotes')" style="cursor: pointer;">
                     <div class="summary-number">{{ stats.pending_quotes or 3 }}</div>
                     <div>הצעות מחיר ממתינות לאישור</div>
                 </div>
-                <div class="summary-card">
+                <div class="summary-card" onclick="navigateToSection('orders')" style="cursor: pointer;">
                     <div class="summary-number">{{ stats.daily_orders or 12 }}</div>
                     <div>הזמנות יומיות</div>
                 </div>
-                <div class="summary-card">
+                <div class="summary-card" onclick="navigateToQuickStats('campaigns')" style="cursor: pointer;">
                     <div class="summary-number">{{ stats.active_campaigns or 4 }}</div>
                     <div>קמפיינים פעילים</div>
                 </div>
@@ -769,10 +900,10 @@
             <div class="activity-card fade-in">
                 <div class="card-title">קיצורי דרך</div>
                 <div class="shortcuts">
-                    <div class="shortcut-btn" onclick="location.href='/messages'">📱 הודעות</div>
-                    <div class="shortcut-btn" onclick="location.href='/leads'">👥 לידים</div>
-                    <div class="shortcut-btn" onclick="location.href='/campaigns'">🎯 קמפיינים</div>
-                    <div class="shortcut-btn" onclick="location.href='/analytics'">📈 ניתוחים</div>
+                    <div class="shortcut-btn" onclick="navigateToSection('messages')">📱 הודעות</div>
+                    <div class="shortcut-btn" onclick="navigateToSection('leads')">👥 לידים</div>
+                    <div class="shortcut-btn" onclick="navigateToSection('campaigns')">🎯 קמפיינים</div>
+                    <div class="shortcut-btn" onclick="navigateToSection('smart-generator')">📈 יוצר לידים</div>
                 </div>
             </div>
         </div>
@@ -792,21 +923,76 @@
             btn.textContent = document.body.classList.contains('dark-mode') ? '☀️ מצב יום' : '🌙 מצב לילה';
         }
 
-        // Modal Functions
+        // Modal Functions - עם ניווט פעיל
         function showSendMessageModal() {
-            alert('מודל שליחת הודעה יפתח כאן');
-            // כאן יהיה הקוד למודל
+            // Navigate to SMS messages page with compose mode
+            window.location.href = '/messages?action=compose';
         }
 
         function showCreateCampaignModal() {
-            alert('מודל יצירת קמפיין יפתח כאן');
-            // כאן יהיה הקוד למודל
+            // Navigate to campaigns page with create mode
+            window.location.href = '/campaigns?action=create';
         }
 
         function showAddLeadModal() {
-            alert('מודל הוספת ליד יפתח כאן');
-            // כאן יהיה הקוד למודל
+            // Navigate to leads page with add mode
+            window.location.href = '/leads?action=add';
         }
+
+        // Navigation Functions
+        function navigateToSection(section) {
+            const routes = {
+                'messages': '/messages',
+                'leads': '/leads', 
+                'campaigns': '/campaigns',
+                'smart-generator': '/smart_lead_generator',
+                'quotes': '/quotes',
+                'orders': '/orders',
+                'products': '/products',
+                'customers': '/customers',
+                'integrations': '/integrations',
+                'settings': '/settings'
+            };
+            
+            if (routes[section]) {
+                window.location.href = routes[section];
+            }
+        }
+
+        // Quick Stats Navigation
+        function navigateToQuickStats(type) {
+            const statsRoutes = {
+                'messages': '/messages',
+                'leads': '/leads?filter=new',
+                'campaigns': '/campaigns?status=active',
+                'quotes': '/quotes?status=pending'
+            };
+            
+            if (statsRoutes[type]) {
+                window.location.href = statsRoutes[type];
+            }
+        }
+
+        // Enhanced Search Function
+        function performGlobalSearch() {
+            const query = document.querySelector('.search-bar').value.trim();
+            if (query.length > 2) {
+                // Navigate to search results page
+                window.location.href = `/search?q=${encodeURIComponent(query)}`;
+            }
+        }
+
+        // Search on Enter key
+        document.addEventListener('DOMContentLoaded', function() {
+            const searchBar = document.querySelector('.search-bar');
+            if (searchBar) {
+                searchBar.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        performGlobalSearch();
+                    }
+                });
+            }
+        });
 
         // Real-time updates (placeholder)
         function updateActivity() {
@@ -838,5 +1024,8 @@
 
         console.log('🎉 דשבורד מושלם נטען בהצלחה!');
     </script>
-</body>
-</html>
+{% endblock %}
+
+{% block additional_scripts %}
+    <!-- Dashboard specific scripts -->
+{% endblock %}

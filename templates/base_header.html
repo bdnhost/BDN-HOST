@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SMS AI Dashboard{% endblock %}</title>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/feather-icons@4.29.0/dist/feather.min.css">
+    
+    <!-- Universal Header Styles -->
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Rubik', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+            direction: rtl;
+        }
+
+        /* פס עליון אוניברסלי */
+        .universal-header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 8px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            height: 60px;
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+        }
+
+        .header-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: #333;
+        }
+
+        .header-logo-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        .header-logo-text {
+            font-size: 18px;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .header-nav {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 15px;
+            border-radius: 8px;
+            text-decoration: none;
+            color: #666;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .nav-link:hover {
+            background: rgba(102, 126, 234, 0.1);
+            color: #667eea;
+        }
+
+        .nav-link.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .nav-link .badge {
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            background: #ef4444;
+            color: white;
+            border-radius: 10px;
+            padding: 2px 6px;
+            font-size: 10px;
+            min-width: 18px;
+            text-align: center;
+            line-height: 1.2;
+        }
+
+        .header-center {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            max-width: 400px;
+            margin: 0 20px;
+        }
+
+        .global-search {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 25px;
+            padding: 10px 20px;
+            font-size: 14px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .global-search:focus {
+            background: white;
+            border-color: #667eea;
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.2);
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .action-btn-header {
+            background: rgba(255, 255, 255, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .action-btn-header:hover {
+            background: white;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .action-btn-header.primary {
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+            color: white;
+            border: none;
+        }
+
+        .action-btn-header.success {
+            background: linear-gradient(135deg, #43e97b, #38f9d7);
+            color: white;
+            border: none;
+        }
+
+        .notification-indicator {
+            position: relative;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 8px;
+            transition: background 0.3s ease;
+        }
+
+        .notification-indicator:hover {
+            background: rgba(102, 126, 234, 0.1);
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            background: #ef4444;
+            color: white;
+            border-radius: 10px;
+            width: 18px;
+            height: 18px;
+            font-size: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 12px;
+            background: rgba(255, 255, 255, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .user-menu:hover {
+            background: white;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .user-avatar {
+            width: 28px;
+            height: 28px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .user-info {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .user-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: #333;
+            line-height: 1;
+        }
+
+        .user-time {
+            font-size: 11px;
+            color: #666;
+            line-height: 1;
+        }
+
+        .theme-toggle-header {
+            background: rgba(255, 255, 255, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 20px;
+            padding: 6px 12px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .theme-toggle-header:hover {
+            background: white;
+            transform: scale(1.05);
+        }
+
+        /* מצב כהה */
+        .dark-mode .universal-header {
+            background: rgba(20, 20, 20, 0.95);
+        }
+
+        .dark-mode .header-logo-text,
+        .dark-mode .nav-link,
+        .dark-mode .user-name {
+            color: #e5e5e5;
+        }
+
+        .dark-mode .global-search {
+            background: rgba(40, 40, 40, 0.8);
+            color: #e5e5e5;
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .dark-mode .action-btn-header,
+        .dark-mode .user-menu,
+        .dark-mode .theme-toggle-header {
+            background: rgba(40, 40, 40, 0.8);
+            border-color: rgba(255, 255, 255, 0.1);
+            color: #e5e5e5;
+        }
+
+        /* רספונסיביות */
+        @media (max-width: 1200px) {
+            .header-nav .nav-link {
+                padding: 8px 10px;
+                font-size: 13px;
+            }
+            .header-center {
+                max-width: 300px;
+            }
+        }
+
+        @media (max-width: 992px) {
+            .universal-header {
+                padding: 8px 15px;
+                height: 55px;
+            }
+            .header-nav {
+                gap: 15px;
+            }
+            .global-search {
+                padding: 8px 15px;
+                font-size: 13px;
+            }
+            .user-info {
+                display: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .universal-header {
+                height: 50px;
+                padding: 6px 10px;
+            }
+            .header-left {
+                gap: 15px;
+            }
+            .header-nav {
+                display: none;
+            }
+            .header-center {
+                max-width: 200px;
+                margin: 0 10px;
+            }
+            .global-search {
+                padding: 6px 12px;
+                font-size: 12px;
+            }
+            .header-actions {
+                gap: 5px;
+            }
+            .action-btn-header {
+                padding: 6px 8px;
+                font-size: 11px;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .header-center {
+                display: none;
+            }
+            .header-logo-text {
+                display: none;
+            }
+            .user-menu {
+                padding: 4px 8px;
+            }
+        }
+
+        /* Content Spacing */
+        .main-content {
+            margin-top: 60px;
+            min-height: calc(100vh - 60px);
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                margin-top: 50px;
+                min-height: calc(100vh - 50px);
+            }
+        }
+    </style>
+
+    {% block additional_styles %}{% endblock %}
+</head>
+<body{% if theme_class %} class="{{ theme_class }}"{% endif %}>
+    <!-- Header אוניברסלי -->
+    <header class="universal-header" id="universalHeader">
+        <div class="header-left">
+            <!-- לוגו -->
+            <a href="/" class="header-logo">
+                <div class="header-logo-icon">SMS</div>
+                <div class="header-logo-text">AI Dashboard</div>
+            </a>
+
+            <!-- ניווט ראשי -->
+            <nav class="header-nav">
+                <a href="/messages" class="nav-link {{ 'active' if request.endpoint == 'messages' else '' }}">
+                    <i data-feather="message-square"></i>
+                    הודעות
+                    {% if unread_messages and unread_messages > 0 %}
+                    <span class="badge">{{ unread_messages }}</span>
+                    {% endif %}
+                </a>
+                <a href="/leads" class="nav-link {{ 'active' if request.endpoint == 'leads' else '' }}">
+                    <i data-feather="users"></i>
+                    לידים
+                </a>
+                <a href="/campaigns" class="nav-link {{ 'active' if request.endpoint == 'campaigns' else '' }}">
+                    <i data-feather="target"></i>
+                    קמפיינים
+                </a>
+                <a href="/quotes" class="nav-link {{ 'active' if request.endpoint == 'quotes' else '' }}">
+                    <i data-feather="file-text"></i>
+                    הצעות מחיר
+                </a>
+            </nav>
+        </div>
+
+        <!-- חיפוש מרכזי -->
+        <div class="header-center">
+            <input type="text" class="global-search" placeholder="חיפוש גלובלי בכל המערכת..." id="globalSearchInput">
+        </div>
+
+        <!-- פעולות ומשתמש -->
+        <div class="header-right">
+            <!-- פעולות מהירות -->
+            <div class="header-actions">
+                <a href="/messages?action=compose" class="action-btn-header primary">הודעה חדשה</a>
+                <a href="/campaigns?action=create" class="action-btn-header success">קמפיין חדש</a>
+            </div>
+
+            <!-- התראות -->
+            <div class="notification-indicator" onclick="toggleNotifications()" id="notificationIndicator">
+                <i data-feather="bell"></i>
+                <span class="notification-badge" id="notificationBadge" style="display: none;">0</span>
+            </div>
+
+            <!-- החלפת מצב -->
+            <button class="theme-toggle-header" onclick="toggleGlobalTheme()" id="themeToggle">
+                🌙 מצב לילה
+            </button>
+
+            <!-- תפריט משתמש -->
+            <div class="user-menu" onclick="toggleUserMenu()">
+                <div class="user-avatar">
+                    {{ current_user.username[0].upper() if current_user.is_authenticated else 'G' }}
+                </div>
+                <div class="user-info">
+                    <div class="user-name">
+                        {{ current_user.username if current_user.is_authenticated else 'אורח' }}
+                    </div>
+                    <div class="user-time" id="currentTime">{{ current_time }}</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- תוכן ראשי -->
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Feather Icons -->
+    <script src="https://cdn.jsdelivr.net/npm/feather-icons@4.29.0/dist/feather.min.js"></script>
+    
+    <script>
+        // Initialize Feather Icons
+        feather.replace();
+
+        // Global Theme Toggle
+        function toggleGlobalTheme() {
+            document.body.classList.toggle('dark-mode');
+            const btn = document.getElementById('themeToggle');
+            btn.textContent = document.body.classList.contains('dark-mode') ? '☀️ מצב יום' : '🌙 מצב לילה';
+            
+            // Save theme preference
+            localStorage.setItem('theme', document.body.classList.contains('dark-mode') ? 'dark' : 'light');
+        }
+
+        // Load saved theme
+        function loadSavedTheme() {
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'dark') {
+                document.body.classList.add('dark-mode');
+                document.getElementById('themeToggle').textContent = '☀️ מצב יום';
+            }
+        }
+
+        // Global Search Function
+        function performGlobalSearch() {
+            const query = document.getElementById('globalSearchInput').value.trim();
+            if (query.length > 2) {
+                window.location.href = `/search?q=${encodeURIComponent(query)}`;
+            }
+        }
+
+        // Search on Enter
+        document.addEventListener('DOMContentLoaded', function() {
+            loadSavedTheme();
+            
+            const searchInput = document.getElementById('globalSearchInput');
+            if (searchInput) {
+                searchInput.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        performGlobalSearch();
+                    }
+                });
+            }
+
+            // Update time every minute
+            setInterval(updateTime, 60000);
+        });
+
+        // Update current time
+        function updateTime() {
+            const timeElement = document.getElementById('currentTime');
+            if (timeElement) {
+                const now = new Date();
+                timeElement.textContent = now.toLocaleTimeString('he-IL', {
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+            }
+        }
+
+        // Notifications Toggle
+        function toggleNotifications() {
+            // This will be implemented later
+            console.log('Opening notifications...');
+        }
+
+        // User Menu Toggle
+        function toggleUserMenu() {
+            // This will be implemented later
+            console.log('Opening user menu...');
+        }
+
+        // Update notification badge
+        function updateNotificationBadge(count) {
+            const badge = document.getElementById('notificationBadge');
+            if (badge) {
+                if (count > 0) {
+                    badge.textContent = count > 99 ? '99+' : count;
+                    badge.style.display = 'flex';
+                } else {
+                    badge.style.display = 'none';
+                }
+            }
+        }
+
+        console.log('🎨 Universal header loaded successfully');
+    </script>
+
+    {% block additional_scripts %}{% endblock %}
+</body>
+</html>
