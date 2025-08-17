@@ -631,7 +631,7 @@
         .dashboard-dropdown-content {
             display: none;
             position: absolute;
-            left: 100%;
+            right: 100%;
             top: 0;
             background: rgba(255, 255, 255, 0.98);
             backdrop-filter: blur(20px);
@@ -641,7 +641,7 @@
             z-index: 1001;
             border: 1px solid rgba(255, 255, 255, 0.2);
             padding: 8px 0;
-            margin-right: 8px;
+            margin-left: 8px;
         }
 
         .dashboard-dropdown-content a {
@@ -660,7 +660,7 @@
         .dashboard-dropdown-content a:hover {
             background: rgba(102, 126, 234, 0.1);
             color: #667eea;
-            transform: translateX(4px);
+            transform: translateX(-4px);
         }
 
         .nav-dropdown-dashboard:hover .dashboard-dropdown-content {
@@ -671,7 +671,7 @@
         @keyframes fadeInLeft {
             from {
                 opacity: 0;
-                transform: translateX(-10px);
+                transform: translateX(10px);
             }
             to {
                 opacity: 1;
@@ -732,7 +732,7 @@
                     <a href="/messages" class="nav-item">
                         <i data-feather="message-square"></i>
                         הודעות SMS
-                        <i data-feather="chevron-left" style="width: 12px; height: 12px; margin-right: auto;"></i>
+                        <i data-feather="chevron-right" style="width: 12px; height: 12px; margin-right: auto;"></i>
                     </a>
                     <div class="dashboard-dropdown-content">
                         <a href="/messages"><i data-feather="list"></i> כל ההודעות</a>
@@ -747,7 +747,7 @@
                     <a href="/leads" class="nav-item">
                         <i data-feather="users"></i>
                         ניהול לידים
-                        <i data-feather="chevron-left" style="width: 12px; height: 12px; margin-right: auto;"></i>
+                        <i data-feather="chevron-right" style="width: 12px; height: 12px; margin-right: auto;"></i>
                     </a>
                     <div class="dashboard-dropdown-content">
                         <a href="/leads"><i data-feather="users"></i> רשימת לידים</a>
@@ -762,7 +762,7 @@
                     <a href="/campaigns" class="nav-item">
                         <i data-feather="target"></i>
                         קמפיינים
-                        <i data-feather="chevron-left" style="width: 12px; height: 12px; margin-right: auto;"></i>
+                        <i data-feather="chevron-right" style="width: 12px; height: 12px; margin-right: auto;"></i>
                     </a>
                     <div class="dashboard-dropdown-content">
                         <a href="/campaigns"><i data-feather="list"></i> כל הקמפיינים</a>
@@ -777,7 +777,7 @@
                     <a href="/quotes" class="nav-item">
                         <i data-feather="briefcase"></i>
                         עסקים
-                        <i data-feather="chevron-left" style="width: 12px; height: 12px; margin-right: auto;"></i>
+                        <i data-feather="chevron-right" style="width: 12px; height: 12px; margin-right: auto;"></i>
                     </a>
                     <div class="dashboard-dropdown-content">
                         <a href="/quotes"><i data-feather="file-text"></i> הצעות מחיר</a>
@@ -792,7 +792,7 @@
                     <a href="/brands" class="nav-item">
                         <i data-feather="layers"></i>
                         מותגים
-                        <i data-feather="chevron-left" style="width: 12px; height: 12px; margin-right: auto;"></i>
+                        <i data-feather="chevron-right" style="width: 12px; height: 12px; margin-right: auto;"></i>
                     </a>
                     <div class="dashboard-dropdown-content">
                         <a href="/brands"><i data-feather="grid"></i> ניהול מותגים</a>
@@ -808,7 +808,7 @@
                     <a href="/integrations" class="nav-item">
                         <i data-feather="settings"></i>
                         מערכות
-                        <i data-feather="chevron-left" style="width: 12px; height: 12px; margin-right: auto;"></i>
+                        <i data-feather="chevron-right" style="width: 12px; height: 12px; margin-right: auto;"></i>
                     </a>
                     <div class="dashboard-dropdown-content">
                         <a href="/integrations"><i data-feather="link"></i> אינטגרציות</a>
