@@ -91,22 +91,38 @@
             <div class="card bg-dark">
                 <div class="card-header d-flex justify-content-between align-items-center">
                     <h5 class="card-title">רשימת לקוחות</h5>
-                    <div class="btn-group">
-                        <button class="btn btn-sm btn-outline-secondary dropdown-toggle d-flex justify-content-center gap-1" type="button" data-bs-toggle="dropdown">
-                            <i data-feather="filter"></i> סינון
-                        </button>
-                        <ul class="dropdown-menu dropdown-menu-end">
-                            <li><a class="dropdown-item" href="?status=active">פעילים</a></li>
-                            <li><a class="dropdown-item" href="?status=inactive">לא פעילים</a></li>
-                            <li><a class="dropdown-item" href="?status=former">לשעבר</a></li>
-                            <li><hr class="dropdown-divider"></li>
-                            <li><a class="dropdown-item" href="?type=individual">פרטיים</a></li>
-                            <li><a class="dropdown-item" href="?type=business">עסקיים</a></li>
-                            <li><hr class="dropdown-divider"></li>
-                            <li><a class="dropdown-item" href="?category=real_estate">נדל"ן</a></li>
-                            <li><a class="dropdown-item" href="?category=web_development">פיתוח אתרים</a></li>
-                            <li><a class="dropdown-item" href="?category=education">הדרכות</a></li>
-                        </ul>
+                    <div class="d-flex gap-2">
+                        <!-- פעולות על פריטים מסומנים -->
+                        <div class="btn-group" id="bulk-actions-customers" style="display: none;">
+                            <button class="btn btn-sm btn-success" onclick="addSelectedCustomersToCampaign()">
+                                <i data-feather="plus-circle"></i> הוסף לקמפיין
+                            </button>
+                            <button class="btn btn-sm btn-warning" onclick="bulkEditSelectedCustomers()">
+                                <i data-feather="edit"></i> עריכה
+                            </button>
+                            <button class="btn btn-sm btn-danger" onclick="bulkDeleteSelectedCustomers()">
+                                <i data-feather="trash"></i> מחיקה
+                            </button>
+                            <span class="badge bg-info ms-2" id="selected-customers-count">0 נבחרו</span>
+                        </div>
+                        
+                        <div class="btn-group">
+                            <button class="btn btn-sm btn-outline-secondary dropdown-toggle d-flex justify-content-center gap-1" type="button" data-bs-toggle="dropdown">
+                                <i data-feather="filter"></i> סינון
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item" href="?status=active">פעילים</a></li>
+                                <li><a class="dropdown-item" href="?status=inactive">לא פעילים</a></li>
+                                <li><a class="dropdown-item" href="?status=former">לשעבר</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="?type=individual">פרטיים</a></li>
+                                <li><a class="dropdown-item" href="?type=business">עסקיים</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="?category=real_estate">נדל"ן</a></li>
+                                <li><a class="dropdown-item" href="?category=web_development">פיתוח אתרים</a></li>
+                                <li><a class="dropdown-item" href="?category=education">הדרכות</a></li>
+                            </ul>
+                        </div>
                     </div>
                 </div>
                 <div class="card-body">
@@ -115,6 +131,9 @@
                         <table class="table table-hover table-striped align-middle" dir="rtl" id="customers-table">
                             <thead>
                                 <tr>
+                                    <th scope="col">
+                                        <input type="checkbox" id="select-all-customers" class="form-check-input" onchange="toggleAllCustomers(this)">
+                                    </th>
                                     <th scope="col">שם</th>
                                     <th scope="col">מספר טלפון</th>
                                     <th scope="col">שם חברה</th>
@@ -129,6 +148,9 @@
                             <tbody>
                                 {% for customer in customers %}
                                 <tr data-id="{{ customer.id }}">
+                                    <td>
+                                        <input type="checkbox" class="form-check-input customer-checkbox" value="{{ customer.id }}" onchange="updateBulkActionsCustomers()">
+                                    </td>
                                     <td>
                                         <div class="d-flex align-items-center">
                                             <div class="avatar-circle me-2 {% if customer.status == 'active' %}bg-success{% elif customer.status == 'inactive' %}bg-warning{% elif customer.status == 'former' %}bg-danger{% else %}bg-secondary{% endif %}">
@@ -428,6 +450,143 @@
             bulkDelete('customers', [customerId], function() {
                 const row = document.querySelector('tr[data-id="' + customerId + '"]');
                 if (row) row.remove();
+            });
+        }
+    }
+    
+    // פונקציונליות בחירה מרובה ללקוחות
+    function toggleAllCustomers(checkbox) {
+        const checkboxes = document.querySelectorAll('.customer-checkbox');
+        checkboxes.forEach(cb => {
+            cb.checked = checkbox.checked;
+        });
+        updateBulkActionsCustomers();
+    }
+    
+    function updateBulkActionsCustomers() {
+        const checkedBoxes = document.querySelectorAll('.customer-checkbox:checked');
+        const bulkActions = document.getElementById('bulk-actions-customers');
+        const selectedCount = document.getElementById('selected-customers-count');
+        
+        if (checkedBoxes.length > 0) {
+            bulkActions.style.display = 'block';
+            selectedCount.textContent = `${checkedBoxes.length} נבחרו`;
+        } else {
+            bulkActions.style.display = 'none';
+        }
+    }
+    
+    function addSelectedCustomersToCampaign() {
+        const checkedBoxes = document.querySelectorAll('.customer-checkbox:checked');
+        if (checkedBoxes.length === 0) {
+            alert('נא לבחור לקוחות להוספה לקמפיין');
+            return;
+        }
+        
+        const customerIds = Array.from(checkedBoxes).map(cb => cb.value);
+        
+        // שאלת המשתמש לגבי הקמפיין
+        const campaignSelection = prompt(`נבחרו ${customerIds.length} לקוחות.\nהזן ID של קמפיין קיים (או הקש Enter ליצירת קמפיין חדש):`);
+        
+        if (campaignSelection === null) return; // ביטול
+        
+        if (campaignSelection.trim() === '') {
+            // יצירת קמפיין חדש
+            window.location.href = `/campaigns/new?customer_ids=${customerIds.join(',')}`;
+        } else {
+            // הוספה לקמפיין קיים
+            fetch('/api/campaigns/' + campaignSelection + '/add_customers', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ customer_ids: customerIds })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert(`${customerIds.length} לקוחות נוספו לקמפיין בהצלחה!`);
+                    location.reload();
+                } else {
+                    alert('שגיאה בהוספת לקוחות לקמפיין: ' + (data.error || 'שגיאה לא ידועה'));
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('שגיאה בתקשורת עם השרת');
+            });
+        }
+    }
+    
+    function bulkEditSelectedCustomers() {
+        const checkedBoxes = document.querySelectorAll('.customer-checkbox:checked');
+        if (checkedBoxes.length === 0) {
+            alert('נא לבחור לקוחות לעריכה');
+            return;
+        }
+        
+        const customerIds = Array.from(checkedBoxes).map(cb => cb.value);
+        
+        // פתיחת מודאל עריכה מרובה
+        const newStatus = prompt('סטטוס חדש (active/inactive/former):', '');
+        if (newStatus && ['active', 'inactive', 'former'].includes(newStatus)) {
+            fetch('/api/customers/bulk_update', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ 
+                    customer_ids: customerIds,
+                    status: newStatus
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert(`${customerIds.length} לקוחות עודכנו בהצלחה!`);
+                    location.reload();
+                } else {
+                    alert('שגיאה בעדכון לקוחות: ' + (data.error || 'שגיאה לא ידועה'));
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('שגיאה בתקשורת עם השרת');
+            });
+        } else if (newStatus !== null) {
+            alert('סטטוס לא תקין. השתמש באחד מהערכים: active/inactive/former');
+        }
+    }
+    
+    function bulkDeleteSelectedCustomers() {
+        const checkedBoxes = document.querySelectorAll('.customer-checkbox:checked');
+        if (checkedBoxes.length === 0) {
+            alert('נא לבחור לקוחות למחיקה');
+            return;
+        }
+        
+        const customerIds = Array.from(checkedBoxes).map(cb => cb.value);
+        
+        if (confirm(`האם למחוק ${customerIds.length} לקוחות? פעולה זו אינה ניתנת לביטול.`)) {
+            fetch('/api/customers/bulk_delete', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ customer_ids: customerIds })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert(`${customerIds.length} לקוחות נמחקו בהצלחה!`);
+                    location.reload();
+                } else {
+                    alert('שגיאה במחיקת לקוחות: ' + (data.error || 'שגיאה לא ידועה'));
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('שגיאה בתקשורת עם השרת');
             });
         }
     }

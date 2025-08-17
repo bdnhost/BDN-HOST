@@ -5551,3 +5551,260 @@ https://sms4bizz.top/quote/{quote.quote_number}/reject
                 'success': False,
                 'error': 'שגיאה בהוספת הליד לקמפיין'
             }), 500
+
+    # API endpoints for bulk operations
+    @app.route('/api/leads/bulk_update', methods=['POST'])
+    @login_required
+    def api_bulk_update_leads():
+        """Bulk update leads"""
+        try:
+            data = request.get_json()
+            lead_ids = data.get('lead_ids', [])
+            status = data.get('status')
+            
+            if not lead_ids:
+                return jsonify({
+                    'success': False,
+                    'error': 'לא נבחרו לידים'
+                }), 400
+            
+            if not status or status not in ['new', 'contacted', 'qualified', 'unqualified']:
+                return jsonify({
+                    'success': False,
+                    'error': 'סטטוס לא תקין'
+                }), 400
+            
+            # Update leads
+            leads = Lead.query.filter(Lead.id.in_(lead_ids)).all()
+            for lead in leads:
+                lead.status = status
+                lead.updated_at = israel_now()
+            
+            db.session.commit()
+            
+            return jsonify({
+                'success': True,
+                'message': f'{len(leads)} לידים עודכנו בהצלחה'
+            })
+            
+        except Exception as e:
+            logger.error(f"Error bulk updating leads: {str(e)}")
+            db.session.rollback()
+            return jsonify({
+                'success': False,
+                'error': 'שגיאה בעדכון לידים'
+            }), 500
+    
+    @app.route('/api/leads/bulk_delete', methods=['POST'])
+    @login_required
+    def api_bulk_delete_leads():
+        """Bulk delete leads"""
+        try:
+            data = request.get_json()
+            lead_ids = data.get('lead_ids', [])
+            
+            if not lead_ids:
+                return jsonify({
+                    'success': False,
+                    'error': 'לא נבחרו לידים'
+                }), 400
+            
+            # Delete leads
+            leads = Lead.query.filter(Lead.id.in_(lead_ids)).all()
+            for lead in leads:
+                db.session.delete(lead)
+            
+            db.session.commit()
+            
+            return jsonify({
+                'success': True,
+                'message': f'{len(leads)} לידים נמחקו בהצלחה'
+            })
+            
+        except Exception as e:
+            logger.error(f"Error bulk deleting leads: {str(e)}")
+            db.session.rollback()
+            return jsonify({
+                'success': False,
+                'error': 'שגיאה במחיקת לידים'
+            }), 500
+    
+    @app.route('/api/customers/bulk_update', methods=['POST'])
+    @login_required
+    def api_bulk_update_customers():
+        """Bulk update customers"""
+        try:
+            data = request.get_json()
+            customer_ids = data.get('customer_ids', [])
+            status = data.get('status')
+            
+            if not customer_ids:
+                return jsonify({
+                    'success': False,
+                    'error': 'לא נבחרו לקוחות'
+                }), 400
+            
+            if not status or status not in ['active', 'inactive', 'former']:
+                return jsonify({
+                    'success': False,
+                    'error': 'סטטוס לא תקין'
+                }), 400
+            
+            # Update customers
+            customers = Customer.query.filter(Customer.id.in_(customer_ids)).all()
+            for customer in customers:
+                customer.status = status
+                customer.updated_at = israel_now()
+            
+            db.session.commit()
+            
+            return jsonify({
+                'success': True,
+                'message': f'{len(customers)} לקוחות עודכנו בהצלחה'
+            })
+            
+        except Exception as e:
+            logger.error(f"Error bulk updating customers: {str(e)}")
+            db.session.rollback()
+            return jsonify({
+                'success': False,
+                'error': 'שגיאה בעדכון לקוחות'
+            }), 500
+    
+    @app.route('/api/customers/bulk_delete', methods=['POST'])
+    @login_required
+    def api_bulk_delete_customers():
+        """Bulk delete customers"""
+        try:
+            data = request.get_json()
+            customer_ids = data.get('customer_ids', [])
+            
+            if not customer_ids:
+                return jsonify({
+                    'success': False,
+                    'error': 'לא נבחרו לקוחות'
+                }), 400
+            
+            # Delete customers
+            customers = Customer.query.filter(Customer.id.in_(customer_ids)).all()
+            for customer in customers:
+                db.session.delete(customer)
+            
+            db.session.commit()
+            
+            return jsonify({
+                'success': True,
+                'message': f'{len(customers)} לקוחות נמחקו בהצלחה'
+            })
+            
+        except Exception as e:
+            logger.error(f"Error bulk deleting customers: {str(e)}")
+            db.session.rollback()
+            return jsonify({
+                'success': False,
+                'error': 'שגיאה במחיקת לקוחות'
+            }), 500
+    
+    @app.route('/api/campaigns/<int:campaign_id>/add_leads', methods=['POST'])
+    @login_required
+    def api_add_leads_to_campaign(campaign_id):
+        """Add multiple leads to campaign"""
+        try:
+            data = request.get_json()
+            lead_ids = data.get('lead_ids', [])
+            
+            if not lead_ids:
+                return jsonify({
+                    'success': False,
+                    'error': 'לא נבחרו לידים'
+                }), 400
+            
+            campaign = Campaign.query.get_or_404(campaign_id)
+            leads = Lead.query.filter(Lead.id.in_(lead_ids)).all()
+            
+            added_count = 0
+            for lead in leads:
+                # Check if lead is already in this campaign
+                existing_recipient = CampaignRecipient.query.filter_by(
+                    campaign_id=campaign_id,
+                    phone_number_id=lead.phone_number_id
+                ).first()
+                
+                if not existing_recipient:
+                    # Add lead to campaign
+                    recipient = CampaignRecipient(
+                        campaign_id=campaign_id,
+                        phone_number_id=lead.phone_number_id,
+                        lead_id=lead.id,
+                        status='pending',
+                        current_sequence=0
+                    )
+                    db.session.add(recipient)
+                    added_count += 1
+            
+            db.session.commit()
+            
+            return jsonify({
+                'success': True,
+                'message': f'{added_count} לידים נוספו לקמפיין בהצלחה'
+            })
+            
+        except Exception as e:
+            logger.error(f"Error adding leads to campaign: {str(e)}")
+            db.session.rollback()
+            return jsonify({
+                'success': False,
+                'error': 'שגיאה בהוספת לידים לקמפיין'
+            }), 500
+    
+    @app.route('/api/campaigns/<int:campaign_id>/add_customers', methods=['POST'])
+    @login_required
+    def api_add_customers_to_campaign(campaign_id):
+        """Add multiple customers to campaign"""
+        try:
+            data = request.get_json()
+            customer_ids = data.get('customer_ids', [])
+            
+            if not customer_ids:
+                return jsonify({
+                    'success': False,
+                    'error': 'לא נבחרו לקוחות'
+                }), 400
+            
+            campaign = Campaign.query.get_or_404(campaign_id)
+            customers = Customer.query.filter(Customer.id.in_(customer_ids)).all()
+            
+            added_count = 0
+            for customer in customers:
+                # Check if customer is already in this campaign
+                existing_recipient = CampaignRecipient.query.filter_by(
+                    campaign_id=campaign_id,
+                    phone_number_id=customer.phone_number_id
+                ).first()
+                
+                if not existing_recipient:
+                    # Add customer to campaign
+                    recipient = CampaignRecipient(
+                        campaign_id=campaign_id,
+                        phone_number_id=customer.phone_number_id,
+                        customer_id=customer.id,
+                        status='pending',
+                        current_sequence=0
+                    )
+                    db.session.add(recipient)
+                    added_count += 1
+            
+            db.session.commit()
+            
+            return jsonify({
+                'success': True,
+                'message': f'{added_count} לקוחות נוספו לקמפיין בהצלחה'
+            })
+            
+        except Exception as e:
+            logger.error(f"Error adding customers to campaign: {str(e)}")
+            db.session.rollback()
+            return jsonify({
+                'success': False,
+                'error': 'שגיאה בהוספת לקוחות לקמפיין'
+            }), 500

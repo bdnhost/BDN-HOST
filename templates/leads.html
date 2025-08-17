@@ -133,19 +133,35 @@
             <div class="card bg-dark">
                 <div class="card-header d-flex justify-content-between align-items-center">
                     <h5 class="card-title">רשימת לידים</h5>
-                    <div class="btn-group">
-                        <button class="btn btn-sm btn-outline-secondary dropdown-toggle d-flex justify-content-center gap-1" type="button" data-bs-toggle="dropdown">
-                            <i data-feather="filter"></i> סינון
-                        </button>
-                        <ul class="dropdown-menu dropdown-menu-end">
-                            <li><a class="dropdown-item" href="?status=new">חדשים</a></li>
-                            <li><a class="dropdown-item" href="?status=contacted">נוצר קשר</a></li>
-                            <li><a class="dropdown-item" href="?status=qualified">כשירים</a></li>
-                            <li><hr class="dropdown-divider"></li>
-                            <li><a class="dropdown-item" href="?category=real_estate">נדל"ן</a></li>
-                            <li><a class="dropdown-item" href="?category=web_development">פיתוח אתרים</a></li>
-                            <li><a class="dropdown-item" href="?category=education">הדרכות</a></li>
-                        </ul>
+                    <div class="d-flex gap-2">
+                        <!-- פעולות על פריטים מסומנים -->
+                        <div class="btn-group" id="bulk-actions" style="display: none;">
+                            <button class="btn btn-sm btn-success" onclick="addSelectedToCampaign()">
+                                <i data-feather="plus-circle"></i> הוסף לקמפיין
+                            </button>
+                            <button class="btn btn-sm btn-warning" onclick="bulkEditSelected()">
+                                <i data-feather="edit"></i> עריכה
+                            </button>
+                            <button class="btn btn-sm btn-danger" onclick="bulkDeleteSelected()">
+                                <i data-feather="trash"></i> מחיקה
+                            </button>
+                            <span class="badge bg-info ms-2" id="selected-count">0 נבחרו</span>
+                        </div>
+                        
+                        <div class="btn-group">
+                            <button class="btn btn-sm btn-outline-secondary dropdown-toggle d-flex justify-content-center gap-1" type="button" data-bs-toggle="dropdown">
+                                <i data-feather="filter"></i> סינון
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item" href="?status=new">חדשים</a></li>
+                                <li><a class="dropdown-item" href="?status=contacted">נוצר קשר</a></li>
+                                <li><a class="dropdown-item" href="?status=qualified">כשירים</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="?category=real_estate">נדל"ן</a></li>
+                                <li><a class="dropdown-item" href="?category=web_development">פיתוח אתרים</a></li>
+                                <li><a class="dropdown-item" href="?category=education">הדרכות</a></li>
+                            </ul>
+                        </div>
                     </div>
                 </div>
                 <div class="card-body">
@@ -154,6 +170,9 @@
                         <table class="table table-hover table-striped align-middle" dir="rtl" id="leads-table">
                             <thead>
                                 <tr>
+                                    <th scope="col">
+                                        <input type="checkbox" id="select-all-leads" class="form-check-input" onchange="toggleAllLeads(this)">
+                                    </th>
                                     <th scope="col">שם</th>
                                     <th scope="col">מספר טלפון</th>
                                     <th scope="col">תחום עסקי</th>
@@ -169,6 +188,9 @@
                             <tbody>
                                 {% for lead in leads %}
                                 <tr data-id="{{ lead.id }}">
+                                    <td>
+                                        <input type="checkbox" class="form-check-input lead-checkbox" value="{{ lead.id }}" onchange="updateBulkActions()">
+                                    </td>
                                     <td>
                                         <div class="d-flex align-items-center">
                                             <div class="avatar-circle me-2 {% if lead.status == 'new' %}bg-primary{% elif lead.status == 'contacted' %}bg-warning{% elif lead.status == 'qualified' %}bg-success{% elif lead.status == 'unqualified' %}bg-danger{% else %}bg-secondary{% endif %}">
@@ -622,6 +644,143 @@
                     alert('שגיאה בתקשורת עם השרת');
                 });
             }
+        }
+    }
+    
+    // פונקציונליות בחירה מרובה ללידים
+    function toggleAllLeads(checkbox) {
+        const checkboxes = document.querySelectorAll('.lead-checkbox');
+        checkboxes.forEach(cb => {
+            cb.checked = checkbox.checked;
+        });
+        updateBulkActions();
+    }
+    
+    function updateBulkActions() {
+        const checkedBoxes = document.querySelectorAll('.lead-checkbox:checked');
+        const bulkActions = document.getElementById('bulk-actions');
+        const selectedCount = document.getElementById('selected-count');
+        
+        if (checkedBoxes.length > 0) {
+            bulkActions.style.display = 'block';
+            selectedCount.textContent = `${checkedBoxes.length} נבחרו`;
+        } else {
+            bulkActions.style.display = 'none';
+        }
+    }
+    
+    function addSelectedToCampaign() {
+        const checkedBoxes = document.querySelectorAll('.lead-checkbox:checked');
+        if (checkedBoxes.length === 0) {
+            alert('נא לבחור לידים להוספה לקמפיין');
+            return;
+        }
+        
+        const leadIds = Array.from(checkedBoxes).map(cb => cb.value);
+        
+        // שאלת המשתמש לגבי הקמפיין
+        const campaignSelection = prompt(`נבחרו ${leadIds.length} לידים.\nהזן ID של קמפיין קיים (או הקש Enter ליצירת קמפיין חדש):`);
+        
+        if (campaignSelection === null) return; // ביטול
+        
+        if (campaignSelection.trim() === '') {
+            // יצירת קמפיין חדש
+            window.location.href = `/campaigns/new?lead_ids=${leadIds.join(',')}`;
+        } else {
+            // הוספה לקמפיין קיים
+            fetch('/api/campaigns/' + campaignSelection + '/add_leads', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ lead_ids: leadIds })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert(`${leadIds.length} לידים נוספו לקמפיין בהצלחה!`);
+                    location.reload();
+                } else {
+                    alert('שגיאה בהוספת לידים לקמפיין: ' + (data.error || 'שגיאה לא ידועה'));
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('שגיאה בתקשורת עם השרת');
+            });
+        }
+    }
+    
+    function bulkEditSelected() {
+        const checkedBoxes = document.querySelectorAll('.lead-checkbox:checked');
+        if (checkedBoxes.length === 0) {
+            alert('נא לבחור לידים לעריכה');
+            return;
+        }
+        
+        const leadIds = Array.from(checkedBoxes).map(cb => cb.value);
+        
+        // פתיחת מודאל עריכה מרובה
+        const newStatus = prompt('סטטוס חדש (new/contacted/qualified/unqualified):', '');
+        if (newStatus && ['new', 'contacted', 'qualified', 'unqualified'].includes(newStatus)) {
+            fetch('/api/leads/bulk_update', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ 
+                    lead_ids: leadIds,
+                    status: newStatus
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert(`${leadIds.length} לידים עודכנו בהצלחה!`);
+                    location.reload();
+                } else {
+                    alert('שגיאה בעדכון לידים: ' + (data.error || 'שגיאה לא ידועה'));
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('שגיאה בתקשורת עם השרת');
+            });
+        } else if (newStatus !== null) {
+            alert('סטטוס לא תקין. השתמש באחד מהערכים: new/contacted/qualified/unqualified');
+        }
+    }
+    
+    function bulkDeleteSelected() {
+        const checkedBoxes = document.querySelectorAll('.lead-checkbox:checked');
+        if (checkedBoxes.length === 0) {
+            alert('נא לבחור לידים למחיקה');
+            return;
+        }
+        
+        const leadIds = Array.from(checkedBoxes).map(cb => cb.value);
+        
+        if (confirm(`האם למחוק ${leadIds.length} לידים? פעולה זו אינה ניתנת לביטול.`)) {
+            fetch('/api/leads/bulk_delete', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ lead_ids: leadIds })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert(`${leadIds.length} לידים נמחקו בהצלחה!`);
+                    location.reload();
+                } else {
+                    alert('שגיאה במחיקת לידים: ' + (data.error || 'שגיאה לא ידועה'));
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('שגיאה בתקשורת עם השרת');
+            });
         }
     }
 </script>
