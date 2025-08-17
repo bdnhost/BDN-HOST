@@ -41,6 +41,10 @@
             gap: 20px;
         }
 
+        .mobile-menu-toggle {
+            display: none;
+        }
+
         .search-bar {
             background: rgba(255, 255, 255, 0.8);
             border: 1px solid rgba(255, 255, 255, 0.3);
@@ -55,6 +59,21 @@
             align-items: center;
             gap: 15px;
             font-size: 14px;
+        }
+
+        @media (max-width: 768px) {
+            .top-bar-left {
+                gap: 10px;
+            }
+            .mobile-menu-toggle {
+                display: block;
+                background: rgba(255, 255, 255, 0.9);
+                border: none;
+                border-radius: 8px;
+                padding: 8px;
+                cursor: pointer;
+                font-size: 16px;
+            }
         }
 
         .theme-toggle {
@@ -679,6 +698,179 @@
             }
         }
 
+        /* רספונסיביות מורחבת */
+        @media (max-width: 1200px) {
+            .dashboard-container {
+                grid-template-columns: 22% 56% 22%;
+                gap: 15px;
+                padding: 70px 15px 15px;
+            }
+            .search-bar {
+                width: 250px;
+            }
+        }
+
+        @media (max-width: 1024px) {
+            .dashboard-container {
+                grid-template-columns: 25% 50% 25%;
+                gap: 12px;
+                padding: 70px 12px 12px;
+            }
+            .search-bar {
+                width: 200px;
+            }
+            .kpi-row {
+                gap: 12px;
+            }
+            .insights-row {
+                gap: 12px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .top-bar {
+                padding: 5px 15px;
+                height: 45px;
+            }
+            .search-bar {
+                width: 150px;
+                padding: 6px 12px;
+                font-size: 12px;
+            }
+            .dashboard-container {
+                grid-template-columns: 1fr;
+                gap: 10px;
+                padding: 55px 10px 10px;
+            }
+            .left-column {
+                position: fixed;
+                top: 45px;
+                right: -100%;
+                width: 280px;
+                height: calc(100vh - 45px);
+                z-index: 1000;
+                transition: right 0.3s ease;
+                border-radius: 0;
+            }
+            .left-column.open {
+                right: 0;
+            }
+            .middle-column {
+                margin: 0;
+            }
+            .kpi-row {
+                grid-template-columns: 1fr 1fr;
+                gap: 8px;
+            }
+            .kpi-card {
+                padding: 12px;
+                min-height: 80px;
+            }
+            .kpi-card .value {
+                font-size: 20px;
+            }
+            .insights-row {
+                grid-template-columns: 1fr;
+            }
+            .chart-card {
+                padding: 15px;
+            }
+            .activity-sidebar {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+            .shortcuts {
+                grid-template-columns: 1fr 1fr;
+                gap: 8px;
+            }
+            .shortcut-btn {
+                padding: 8px;
+                font-size: 12px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .top-bar {
+                padding: 5px 10px;
+                height: 40px;
+            }
+            .search-bar {
+                width: 120px;
+                font-size: 11px;
+            }
+            .dashboard-container {
+                padding: 45px 8px 8px;
+            }
+            .left-column {
+                width: 100%;
+                top: 40px;
+                height: calc(100vh - 40px);
+            }
+            .kpi-row {
+                grid-template-columns: 1fr;
+                gap: 8px;
+            }
+            .kpi-card {
+                padding: 10px;
+                min-height: 70px;
+                text-align: center;
+            }
+            .kpi-card .value {
+                font-size: 18px;
+            }
+            .chart-card {
+                padding: 12px;
+                min-height: 250px;
+            }
+            .chart-title {
+                font-size: 14px;
+            }
+            .shortcuts {
+                grid-template-columns: 1fr;
+                gap: 6px;
+            }
+            .nav-item {
+                padding: 10px 12px;
+                font-size: 14px;
+            }
+            .action-btn {
+                padding: 12px;
+                font-size: 13px;
+            }
+        }
+
+        /* כפתור תפריט נייד */
+        .mobile-menu-toggle {
+            display: none;
+            background: rgba(255, 255, 255, 0.8);
+            border: none;
+            border-radius: 8px;
+            padding: 8px;
+            cursor: pointer;
+        }
+
+        @media (max-width: 768px) {
+            .mobile-menu-toggle {
+                display: block;
+            }
+        }
+
+        /* כיסוי רקע למובייל */
+        .mobile-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+        }
+
+        .mobile-overlay.active {
+            display: block;
+        }
+
         /* תמיכה בתפריטים נפתחים עם JavaScript */
         .nav-item {
             display: flex;
@@ -709,6 +901,9 @@
 {% endblock %}
 
 {% block content %}
+
+    <!-- כיסוי רקע למובייל -->
+    <div class="mobile-overlay" onclick="closeMobileMenu()"></div>
 
     <!-- פריסת 3 עמודות -->
     <div class="dashboard-container">
@@ -1200,6 +1395,23 @@
         }, 5000);
 
         console.log('🎉 דשבורד מושלם נטען בהצלחה!');
+        
+        // Mobile Menu Functions
+        function toggleMobileMenu() {
+            const leftColumn = document.querySelector('.left-column');
+            const overlay = document.querySelector('.mobile-overlay');
+            
+            leftColumn.classList.toggle('open');
+            overlay.classList.toggle('active');
+        }
+        
+        function closeMobileMenu() {
+            const leftColumn = document.querySelector('.left-column');
+            const overlay = document.querySelector('.mobile-overlay');
+            
+            leftColumn.classList.remove('open');
+            overlay.classList.remove('active');
+        }
     </script>
 {% endblock %}
 
