@@ -2,13 +2,19 @@
 
 {% block content %}
 <div class="container-fluid">
-    <div class="row">
-        <div class="col-12 mb-4">
-            <div class="d-flex justify-content-between align-items-center">
-                <h2>הצעות מחיר</h2>
-                <a href="{{ url_for('new_quote_page') }}" class="btn btn-primary d-flex justify-content-center gap-1">
-                    <i data-feather="plus"></i> הצעת מחיר חדשה
-                </a>
+    <!-- Header with Stats -->
+    <div class="row mb-3">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="mb-1">הצעות מחיר</h2>
+                    <p class="text-muted mb-0">ניהול הצעות מחיר ומעקב אחר סטטוס אישורים</p>
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="{{ url_for('new_quote_page') }}" class="btn btn-primary d-flex justify-content-center gap-1">
+                        <i data-feather="plus"></i> הצעת מחיר חדשה
+                    </a>
+                </div>
             </div>
         </div>
     </div>
@@ -87,26 +93,62 @@
                 <div class="card-header d-flex justify-content-between align-items-center">
                     <h5 class="card-title">רשימת הצעות מחיר</h5>
                     <div class="d-flex gap-2">
-                        <div class="btn-group">
-                            <button class="btn btn-sm btn-outline-secondary dropdown-toggle d-flex justify-content-center gap-1" type="button" data-bs-toggle="dropdown">
-                                <i data-feather="filter"></i> סינון
+                        <!-- פעולות על פריטים מסומנים -->
+                        <div class="btn-group" id="bulk-actions-quotes" style="display: none;">
+                            <button class="btn btn-sm btn-success" onclick="bulkSendSelectedQuotes()">
+                                <i data-feather="send"></i> שלח נבחרים
                             </button>
-                            <ul class="dropdown-menu dropdown-menu-end">
-                                <li><a class="dropdown-item" href="?status=draft">טיוטות</a></li>
-                                <li><a class="dropdown-item" href="?status=sent">נשלחו</a></li>
-                                <li><a class="dropdown-item" href="?status=accepted">מאושרות</a></li>
-                                <li><a class="dropdown-item" href="?status=rejected">נדחות</a></li>
-                                <li><a class="dropdown-item" href="?status=expired">פג תוקף</a></li>
-                            </ul>
+                            <button class="btn btn-sm btn-warning" onclick="bulkEditSelectedQuotes()">
+                                <i data-feather="edit"></i> עריכה
+                            </button>
+                            <button class="btn btn-sm btn-danger" onclick="bulkDeleteSelectedQuotes()">
+                                <i data-feather="trash"></i> מחיקה
+                            </button>
+                        </div>
+
+                        <!-- Controls section -->
+                        <div class="d-flex gap-2" id="quotes-controls">
+                            <button class="btn btn-sm btn-outline-secondary" onclick="toggleSelectAllQuotes()">
+                                <span id="select-all-quotes-text">בחר הכל</span>
+                                <span id="selected-quotes-count" class="ms-1">0 נבחרו</span>
+                            </button>
+                            
+                            <div class="btn-group">
+                                <button class="btn btn-sm btn-outline-secondary dropdown-toggle d-flex justify-content-center gap-1" type="button" data-bs-toggle="dropdown">
+                                    <i data-feather="filter"></i> סינון
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li><a class="dropdown-item" href="?status=all">כל הסטטוסים</a></li>
+                                    <li><a class="dropdown-item" href="?status=draft">טיוטות</a></li>
+                                    <li><a class="dropdown-item" href="?status=sent">נשלחו</a></li>
+                                    <li><a class="dropdown-item" href="?status=accepted">מאושרות</a></li>
+                                    <li><a class="dropdown-item" href="?status=rejected">נדחו</a></li>
+                                    <li><a class="dropdown-item" href="?status=expired">פג תוקף</a></li>
+                                </ul>
+                            </div>
+                            
+                            <div class="btn-group">
+                                <button class="btn btn-sm btn-outline-secondary dropdown-toggle d-flex justify-content-center gap-1" type="button" data-bs-toggle="dropdown">
+                                    <i data-feather="download"></i> יצוא
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li><a class="dropdown-item" href="{{ url_for('export_quotes') }}?format=excel">Excel</a></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('export_quotes') }}?format=csv">CSV</a></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('export_quotes') }}?format=pdf">PDF</a></li>
+                                </ul>
+                            </div>
                         </div>
                     </div>
                 </div>
                 <div class="card-body">
                     {% if quotes %}
                     <div class="table-responsive">
-                        <table class="table table-hover align-middle">
-                            <thead class="table-light">
+                        <table class="table table-striped table-hover" id="quotesTable">
+                            <thead>
                                 <tr>
+                                    <th style="width: 50px">
+                                        <input type="checkbox" id="selectAllQuotes" class="form-check-input" onchange="toggleAllQuoteSelection(this)">
+                                    </th>
                                     <th>מספר הצעה</th>
                                     <th>לקוח</th>
                                     <th>כותרת</th>
@@ -119,7 +161,10 @@
                             </thead>
                             <tbody>
                                 {% for quote in quotes %}
-                                <tr>
+                                <tr class="quote-row" data-quote-id="{{ quote.id }}">
+                                    <td>
+                                        <input type="checkbox" class="form-check-input quote-checkbox" value="{{ quote.id }}" onchange="updateQuoteSelection()">
+                                    </td>
                                     <td>{{ quote.quote_number or quote.id }}</td>
                                     <td>{{ quote.customer.name if quote.customer else 'לא ידוע' }}</td>
                                     <td>{{ quote.title }}</td>
@@ -171,13 +216,14 @@
                     </div>
 
                     {% else %}
-                        <div class="text-center py-5">
-                            <i data-feather="file-text" class="text-muted mb-3" style="width: 64px; height: 64px;"></i>
-                            <h5 class="text-muted">אין הצעות מחיר</h5>
-                            <p class="text-muted">לא נמצאו הצעות מחיר במערכת</p>
-                            <a href="{{ url_for('new_quote_page') }}" class="btn btn-primary">
-                                <i data-feather="plus" class="me-2"></i> צור הצעת מחיר ראשונה
-                            </a>
+                    <div class="text-center py-5">
+                        <i data-feather="file-text" class="text-muted mb-3" style="width: 64px; height: 64px;"></i>
+                        <h5 class="text-muted">אין הצעות מחיר עדיין</h5>
+                        <p class="text-muted">צור הצעת מחיר חדשה כדי להתחיל</p>
+                        <a href="{{ url_for('new_quote_page') }}" class="btn btn-primary d-flex justify-content-center gap-1">
+                            <i data-feather="plus"></i> צור הצעת מחיר חדשה
+                        </a>
+                    </div>
                         </div>
                     {% endif %}
                 </div>
@@ -189,7 +235,125 @@
 
 {% block scripts %}
 <script>
-    // Page-specific initialization
-    console.log('Quotes page loaded');
+// Quote selection management
+let selectedQuotes = [];
+
+function toggleSelectAllQuotes() {
+    const checkboxes = document.querySelectorAll('.quote-checkbox');
+    const selectAllBtn = document.getElementById('select-all-quotes-text');
+    const areAllSelected = selectedQuotes.length === checkboxes.length;
+    
+    if (areAllSelected) {
+        // Unselect all
+        checkboxes.forEach(checkbox => {
+            checkbox.checked = false;
+        });
+        selectedQuotes = [];
+        selectAllBtn.textContent = 'בחר הכל';
+    } else {
+        // Select all
+        checkboxes.forEach(checkbox => {
+            checkbox.checked = true;
+            if (!selectedQuotes.includes(checkbox.value)) {
+                selectedQuotes.push(checkbox.value);
+            }
+        });
+        selectAllBtn.textContent = 'בטל בחירה';
+    }
+    
+    updateQuoteSelectionUI();
+}
+
+function toggleAllQuoteSelection(selectAllCheckbox) {
+    const checkboxes = document.querySelectorAll('.quote-checkbox');
+    
+    checkboxes.forEach(checkbox => {
+        checkbox.checked = selectAllCheckbox.checked;
+    });
+    
+    updateQuoteSelection();
+}
+
+function updateQuoteSelection() {
+    const checkboxes = document.querySelectorAll('.quote-checkbox:checked');
+    selectedQuotes = Array.from(checkboxes).map(cb => cb.value);
+    updateQuoteSelectionUI();
+}
+
+function updateQuoteSelectionUI() {
+    const selectedCount = selectedQuotes.length;
+    const bulkActions = document.getElementById('bulk-actions-quotes');
+    const quotesControls = document.getElementById('quotes-controls');
+    const selectedCountSpan = document.getElementById('selected-quotes-count');
+    const selectAllText = document.getElementById('select-all-quotes-text');
+    
+    if (selectedCount > 0) {
+        bulkActions.style.display = 'block';
+        quotesControls.style.display = 'none';
+        selectedCountSpan.textContent = `${selectedCount} נבחרו`;
+        selectAllText.textContent = selectedCount === document.querySelectorAll('.quote-checkbox').length ? 'בטל בחירה' : 'בחר הכל';
+    } else {
+        bulkActions.style.display = 'none';
+        quotesControls.style.display = 'flex';
+        selectedCountSpan.textContent = '0 נבחרו';
+        selectAllText.textContent = 'בחר הכל';
+    }
+}
+
+function bulkSendSelectedQuotes() {
+    if (selectedQuotes.length === 0) return;
+    
+    if (confirm(`האם אתה בטוח שברצונך לשלוח ${selectedQuotes.length} הצעות מחיר?`)) {
+        fetch('/bulk_send_quotes', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                quote_ids: selectedQuotes
+            })
+        }).then(() => {
+            location.reload();
+        });
+    }
+}
+
+function bulkEditSelectedQuotes() {
+    if (selectedQuotes.length === 0) return;
+    alert('פונקציה זו תהיה זמינה בקרוב');
+}
+
+function bulkDeleteSelectedQuotes() {
+    if (selectedQuotes.length === 0) return;
+    
+    if (confirm(`האם אתה בטוח שברצונך למחוק ${selectedQuotes.length} הצעות מחיר? פעולה זו לא ניתנת לביטול!`)) {
+        fetch('/bulk_delete_quotes', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                quote_ids: selectedQuotes
+            })
+        }).then(() => {
+            location.reload();
+        });
+    }
+}
+
+function sendQuote(quoteId) {
+    if (confirm('האם לשלוח את הצעת המחיר?')) {
+        fetch(`/send_quote/${quoteId}`, {
+            method: 'POST'
+        }).then(() => {
+            location.reload();
+        });
+    }
+}
+
+// Initialize page
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('Quotes page loaded with bulk actions');
+});
 </script>
 {% endblock %}

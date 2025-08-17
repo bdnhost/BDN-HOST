@@ -80,47 +80,33 @@
         </div>
     </div>
     
-    <!-- Campaign Tabs -->
-    <div class="row mb-4">
+    <!-- Campaigns Table -->
+    <div class="row">
         <div class="col-12">
             <div class="card bg-dark">
-                <div class="card-header">
-                    <ul class="nav nav-tabs card-header-tabs" id="campaignTabs" role="tablist">
-                        <li class="nav-item" role="presentation">
-                            <button class="nav-link active" id="all-tab" data-bs-toggle="tab" data-bs-target="#all-campaigns" type="button" role="tab" aria-controls="all-campaigns" aria-selected="true">כל הקמפיינים</button>
-                        </li>
-                        <li class="nav-item" role="presentation">
-                            <button class="nav-link" id="realestate-tab" data-bs-toggle="tab" data-bs-target="#realestate-campaigns" type="button" role="tab" aria-controls="realestate-campaigns" aria-selected="false">נדל"ן</button>
-                        </li>
-                        <li class="nav-item" role="presentation">
-                            <button class="nav-link" id="webdev-tab" data-bs-toggle="tab" data-bs-target="#webdev-campaigns" type="button" role="tab" aria-controls="webdev-campaigns" aria-selected="false">פיתוח אתרים</button>
-                        </li>
-                        <li class="nav-item" role="presentation">
-                            <button class="nav-link" id="education-tab" data-bs-toggle="tab" data-bs-target="#education-campaigns" type="button" role="tab" aria-controls="education-campaigns" aria-selected="false">הדרכות</button>
-                        </li>
-                    </ul>
-                </div>
-                <div class="card-body">
-                    <div class="tab-content" id="campaignTabsContent">
-                        <div class="tab-pane fade show active" id="all-campaigns" role="tabpanel" aria-labelledby="all-tab">
-                            {% include 'partials/campaign_table.html' %}
-                        </div>
-                        <div class="tab-pane fade" id="realestate-campaigns" role="tabpanel" aria-labelledby="realestate-tab">
-                            {% with campaigns = campaigns|selectattr('campaign_type', 'equalto', 'real_estate')|list %}
-                                {% include 'partials/campaign_table.html' %}
-                            {% endwith %}
-                        </div>
-                        <div class="tab-pane fade" id="webdev-campaigns" role="tabpanel" aria-labelledby="webdev-tab">
-                            {% with campaigns = campaigns|selectattr('campaign_type', 'equalto', 'web_development')|list %}
-                                {% include 'partials/campaign_table.html' %}
-                            {% endwith %}
-                        </div>
-                        <div class="tab-pane fade" id="education-campaigns" role="tabpanel" aria-labelledby="education-tab">
-                            {% with campaigns = campaigns|selectattr('campaign_type', 'equalto', 'education')|list %}
-                                {% include 'partials/campaign_table.html' %}
-                            {% endwith %}
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="card-title">רשימת קמפיינים</h5>
+                    <div class="d-flex gap-2">
+                        <div class="btn-group">
+                            <button class="btn btn-sm btn-outline-secondary dropdown-toggle d-flex justify-content-center gap-1" type="button" data-bs-toggle="dropdown">
+                                <i data-feather="filter"></i> סינון
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item" href="?type=all">כל הקמפיינים</a></li>
+                                <li><a class="dropdown-item" href="?type=real_estate">נדל"ן</a></li>
+                                <li><a class="dropdown-item" href="?type=web_development">פיתוח אתרים</a></li>
+                                <li><a class="dropdown-item" href="?type=education">הדרכות</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="?status=active">פעילים</a></li>
+                                <li><a class="dropdown-item" href="?status=completed">הושלמו</a></li>
+                                <li><a class="dropdown-item" href="?status=scheduled">מתוזמנים</a></li>
+                                <li><a class="dropdown-item" href="?status=draft">טיוטות</a></li>
+                            </ul>
                         </div>
                     </div>
+                </div>
+                <div class="card-body">
+                    {% include 'partials/campaign_table.html' %}
                 </div>
             </div>
         </div>
