@@ -102,6 +102,22 @@
 
                 <!-- כרטיס הפגישה -->
                 <div class="card appointment-card">
+                    <!-- מידע חברה וברנד -->
+                    {% if appointment.customer and appointment.customer.brand %}
+                    <div class="company-brand-header text-center" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 15px 15px 0 0; padding: 25px; margin: 0; box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);">
+                        {% if appointment.customer.brand.logo_url %}
+                        <img src="{{ appointment.customer.brand.logo_url }}" alt="{{ appointment.customer.brand.name }}" style="max-height: 80px; max-width: 200px; object-fit: contain; background: white; padding: 10px; border-radius: 10px; margin-bottom: 15px;">
+                        {% endif %}
+                        <h3 style="margin-bottom: 10px;">{{ appointment.customer.brand.company_name or appointment.customer.brand.name }}</h3>
+                        {% if appointment.customer.brand.contact_email or appointment.customer.brand.contact_phone %}
+                        <div style="opacity: 0.9; font-size: 0.9em;">
+                            {% if appointment.customer.brand.contact_email %}<span>{{ appointment.customer.brand.contact_email }}</span>{% endif %}
+                            {% if appointment.customer.brand.contact_phone %}<span class="ms-3">{{ appointment.customer.brand.contact_phone }}</span>{% endif %}
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                    
                     <div class="card-header text-center">
                         <div class="d-flex align-items-center justify-content-center">
                             <div class="icon-wrapper">
@@ -240,6 +256,28 @@
                     </div>
                 </div>
 
+                <!-- פוטר עם פרטי החברה -->
+                {% if appointment.customer and appointment.customer.brand %}
+                <div class="company-footer" style="background: #f8f9fa; border-radius: 15px; padding: 25px; margin: 20px 0; border-top: 3px solid #667eea;">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>{{ appointment.customer.brand.company_name or appointment.customer.brand.name }}</h6>
+                            {% if appointment.customer.brand.address_line1 %}
+                            <p class="mb-1">{{ appointment.customer.brand.address_line1 }}</p>
+                            {% if appointment.customer.brand.address_line2 %}<p class="mb-1">{{ appointment.customer.brand.address_line2 }}</p>{% endif %}
+                            <p class="mb-1">{{ appointment.customer.brand.city }}{% if appointment.customer.brand.postal_code %}, {{ appointment.customer.brand.postal_code }}{% endif %}</p>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6 text-end">
+                            {% if appointment.customer.brand.contact_email %}<p class="mb-1">אימייל: {{ appointment.customer.brand.contact_email }}</p>{% endif %}
+                            {% if appointment.customer.brand.contact_phone %}<p class="mb-1">טלפון: {{ appointment.customer.brand.contact_phone }}</p>{% endif %}
+                            {% if appointment.customer.brand.website_url %}<p class="mb-1">אתר: {{ appointment.customer.brand.website_url }}</p>{% endif %}
+                            {% if appointment.customer.brand.tax_id %}<p class="mb-1">ח.פ: {{ appointment.customer.brand.tax_id }}</p>{% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+                
                 <!-- מידע נוסף -->
                 <div class="footer-info">
                     <div class="row">

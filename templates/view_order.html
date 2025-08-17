@@ -2,6 +2,37 @@
 
 {% block additional_head %}
 <link href="{{ url_for('static', filename='css/print-standard.css') }}" rel="stylesheet">
+<style>
+.company-brand-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 15px;
+    padding: 25px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+}
+.brand-logo {
+    background: white;
+    padding: 10px;
+    border-radius: 10px;
+}
+.company-name {
+    margin-bottom: 10px;
+    font-size: 1.5rem;
+    font-weight: bold;
+}
+.company-contact {
+    opacity: 0.9;
+    font-size: 0.9rem;
+}
+.company-footer {
+    background: #f8f9fa;
+    border-radius: 15px;
+    padding: 25px;
+    margin-top: 30px;
+    border-top: 3px solid #667eea;
+}
+</style>
 {% endblock %}
 
 {% block content %}
@@ -10,6 +41,24 @@
         <div class="col-12">
             <div class="d-flex justify-content-between align-items-center mb-4">
                 <div class="document-header print-document-header">
+                    <!-- מידע חברה וברנד -->
+                    {% if order.customer and order.customer.brand %}
+                    <div class="company-brand-header mb-3 d-flex align-items-center">
+                        {% if order.customer.brand.logo_url %}
+                        <img src="{{ order.customer.brand.logo_url }}" alt="{{ order.customer.brand.name }}" class="brand-logo me-3" style="height: 60px; max-width: 150px; object-fit: contain;">
+                        {% endif %}
+                        <div>
+                            <h2 class="company-name">{{ order.customer.brand.company_name or order.customer.brand.name }}</h2>
+                            {% if order.customer.brand.contact_email or order.customer.brand.contact_phone %}
+                            <div class="company-contact">
+                                {% if order.customer.brand.contact_email %}<span>{{ order.customer.brand.contact_email }}</span>{% endif %}
+                                {% if order.customer.brand.contact_phone %}<span class="me-2">{{ order.customer.brand.contact_phone }}</span>{% endif %}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endif %}
+                    
                     <h1>פרטי הזמנה #{{ order.order_number }}</h1>
                     <div class="document-details">
                         {{ order.created_at.strftime('%d/%m/%Y') }}
@@ -206,6 +255,33 @@
             </div>
         </div>
     </div>
+    
+    <!-- פוטר עם פרטי החברה -->
+    {% if order.customer and order.customer.brand %}
+    <div class="company-footer print-company-footer mt-5 pt-4 border-top">
+        <div class="row">
+            <div class="col-md-6">
+                <h6>{{ order.customer.brand.company_name or order.customer.brand.name }}</h6>
+                {% if order.customer.brand.address_line1 %}
+                <p class="mb-1">{{ order.customer.brand.address_line1 }}</p>
+                {% if order.customer.brand.address_line2 %}<p class="mb-1">{{ order.customer.brand.address_line2 }}</p>{% endif %}
+                <p class="mb-1">{{ order.customer.brand.city }}{% if order.customer.brand.postal_code %}, {{ order.customer.brand.postal_code }}{% endif %}</p>
+                {% endif %}
+            </div>
+            <div class="col-md-6 text-end">
+                {% if order.customer.brand.contact_email %}<p class="mb-1">אימייל: {{ order.customer.brand.contact_email }}</p>{% endif %}
+                {% if order.customer.brand.contact_phone %}<p class="mb-1">טלפון: {{ order.customer.brand.contact_phone }}</p>{% endif %}
+                {% if order.customer.brand.website_url %}<p class="mb-1">אתר: {{ order.customer.brand.website_url }}</p>{% endif %}
+                {% if order.customer.brand.tax_id %}<p class="mb-1">ח.פ: {{ order.customer.brand.tax_id }}</p>{% endif %}
+            </div>
+        </div>
+        {% if order.customer.brand.payment_terms %}
+        <div class="mt-3 pt-3 border-top">
+            <small class="text-muted">{{ order.customer.brand.payment_terms }}</small>
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
 </div>
 
 <!-- Delete Order Modal -->
