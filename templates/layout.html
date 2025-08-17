@@ -434,7 +434,19 @@
             z-index: 1001;
             border: 1px solid rgba(255, 255, 255, 0.2);
             padding: 8px 0;
-            margin-top: 8px;
+            margin-top: 2px;
+            pointer-events: auto;
+        }
+        
+        /* מניעת רווח בין התפריט לתפריט הנפתח */
+        .nav-dropdown:before {
+            content: '';
+            position: absolute;
+            top: 100%;
+            right: 0;
+            width: 100%;
+            height: 10px;
+            z-index: 1000;
         }
 
         .dropdown-content a {
@@ -455,10 +467,35 @@
             color: #667eea;
             transform: translateX(-2px);
         }
+        
+        /* הוספת מעבר חלק */
+        .nav-dropdown {
+            transition: all 0.3s ease;
+        }
+        
+        .nav-dropdown:hover {
+            position: relative;
+        }
 
-        .nav-dropdown:hover .dropdown-content {
+        .nav-dropdown:hover .dropdown-content,
+        .dropdown-content:hover {
             display: block;
             animation: fadeInDown 0.3s ease;
+        }
+        
+        /* מניעת סגירת התפריט כשהעכבר עובר לתפריט הנפתח */
+        .nav-dropdown {
+            position: relative;
+        }
+        
+        .nav-dropdown .dropdown-content {
+            pointer-events: auto;
+        }
+        
+        /* שמירה על התפריט פתוח כשהעכבר בתוך התפריט */
+        .nav-dropdown:hover .dropdown-content,
+        .nav-dropdown .dropdown-content:hover {
+            display: block;
         }
 
         @keyframes fadeInDown {
@@ -849,22 +886,7 @@
             }
         }
 
-        // Search on Enter
-        document.addEventListener('DOMContentLoaded', function() {
-            loadSavedTheme();
-            
-            const searchInput = document.getElementById('globalSearchInput');
-            if (searchInput) {
-                searchInput.addEventListener('keypress', function(e) {
-                    if (e.key === 'Enter') {
-                        performGlobalSearch();
-                    }
-                });
-            }
-
-            // Update time every minute
-            setInterval(updateTime, 60000);
-        });
+        // This function is now integrated above in the enhanced dropdown system
 
         // Update current time
         function updateTime() {
@@ -965,6 +987,64 @@
         }
 
         console.log('🎨 Universal header loaded successfully');
+
+        // Enhanced dropdown navigation system
+        function initializeDropdownSystem() {
+            const dropdowns = document.querySelectorAll('.nav-dropdown');
+            
+            dropdowns.forEach(dropdown => {
+                const content = dropdown.querySelector('.dropdown-content');
+                let hideTimeout;
+                
+                // Show dropdown on hover
+                dropdown.addEventListener('mouseenter', () => {
+                    clearTimeout(hideTimeout);
+                    if (content) {
+                        content.style.display = 'block';
+                    }
+                });
+                
+                // Hide dropdown with delay
+                dropdown.addEventListener('mouseleave', () => {
+                    hideTimeout = setTimeout(() => {
+                        if (content) {
+                            content.style.display = 'none';
+                        }
+                    }, 200); // 200ms delay
+                });
+                
+                // Keep dropdown open when hovering over content
+                if (content) {
+                    content.addEventListener('mouseenter', () => {
+                        clearTimeout(hideTimeout);
+                    });
+                    
+                    content.addEventListener('mouseleave', () => {
+                        hideTimeout = setTimeout(() => {
+                            content.style.display = 'none';
+                        }, 200);
+                    });
+                }
+            });
+        }
+
+        // Initialize dropdown system after DOM is loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            loadSavedTheme();
+            initializeDropdownSystem();
+            
+            const searchInput = document.getElementById('globalSearchInput');
+            if (searchInput) {
+                searchInput.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        performGlobalSearch();
+                    }
+                });
+            }
+
+            // Update time every minute
+            setInterval(updateTime, 60000);
+        });
     </script>
 
     {% block scripts %}{% endblock %}
