@@ -1,0 +1,103 @@
+{% extends "layout.html" %}
+
+{% block title %}מספרי טלפון{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <header class="page-header">
+        <div class="header-content">
+            <div class="header-text">
+                <h1><i data-feather="phone"></i> מספרי טלפון</h1>
+                <p>ניהול מספרי הטלפון במערכת</p>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-primary" onclick="addPhoneNumber()">
+                    <i data-feather="plus"></i>
+                    הוסף מספר חדש
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- סטטיסטיקות -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-value">{{ stats.total }}</div>
+            <div class="stat-label">סה"כ מספרים</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ stats.active }}</div>
+            <div class="stat-label">מספרים פעילים</div>
+        </div>
+    </div>
+
+    {% if error_message %}
+    <div class="alert alert-warning">
+        <i data-feather="alert-triangle"></i>
+        {{ error_message }}
+    </div>
+    {% endif %}
+
+    <!-- רשימת מספרי טלפון -->
+    <div class="content-card">
+        <div class="card-header">
+            <h3>רשימת מספרי טלפון</h3>
+        </div>
+        <div class="card-body">
+            {% if phone_numbers %}
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>מספר טלפון</th>
+                            <th>סטטוס</th>
+                            <th>הודעות</th>
+                            <th>תאריך יצירה</th>
+                            <th>פעולות</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for phone in phone_numbers %}
+                        <tr>
+                            <td>{{ phone.number }}</td>
+                            <td>
+                                <span class="badge badge-success">פעיל</span>
+                            </td>
+                            <td>{{ phone.messages|length if phone.messages else 0 }}</td>
+                            <td>{{ phone.created_at.strftime('%d/%m/%Y %H:%M') if phone.created_at else 'לא ידוע' }}</td>
+                            <td>
+                                <button class="btn btn-sm btn-outline-primary" onclick="viewPhone({{ phone.id }})">
+                                    <i data-feather="eye"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <i data-feather="phone" style="font-size: 3rem; color: var(--secondary-color);"></i>
+                <h3>אין מספרי טלפון</h3>
+                <p>לא נמצאו מספרי טלפון במערכת</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+function addPhoneNumber() {
+    // כאן יהיה הקוד להוספת מספר טלפון חדש
+    alert('תכונה זו תהיה זמינה בקרוב');
+}
+
+function viewPhone(phoneId) {
+    // כאן יהיה הקוד לצפייה במספר טלפון
+    alert('תכונה זו תהיה זמינה בקרוב');
+}
+
+// Initialize Feather icons
+feather.replace();
+</script>
+{% endblock %}

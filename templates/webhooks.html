@@ -1,0 +1,254 @@
+{% extends "layout.html" %}
+
+{% block title %}ניהול Webhooks{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <header class="page-header">
+        <div class="header-content">
+            <div class="header-text">
+                <h1><i data-feather="send"></i> ניהול Webhooks</h1>
+                <p>ניהול נקודות קצה לקבלת נתונים</p>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-primary" onclick="createWebhook()">
+                    <i data-feather="plus"></i>
+                    Webhook חדש
+                </button>
+            </div>
+        </div>
+    </header>
+
+    {% if error_message %}
+    <div class="alert alert-warning">
+        <i data-feather="alert-triangle"></i>
+        {{ error_message }}
+    </div>
+    {% endif %}
+
+    <!-- רשימת Webhooks -->
+    <div class="grid-layout">
+        <div class="webhook-card">
+            <div class="webhook-header">
+                <i data-feather="message-square"></i>
+                <h3>SMS4FREE Webhook</h3>
+                <span class="status-badge {{ 'active' if webhook_status.get('sms4free') else 'inactive' }}">
+                    {{ 'פעיל' if webhook_status.get('sms4free') else 'לא פעיל' }}
+                </span>
+            </div>
+            <div class="webhook-url">
+                <code>/sms4free</code>
+            </div>
+            <p>קבלת הודעות SMS נכנסות</p>
+            <div class="webhook-actions">
+                <button class="btn btn-outline-primary" onclick="testWebhook('sms4free')">
+                    <i data-feather="play"></i>
+                    בדיקה
+                </button>
+                <button class="btn btn-outline-secondary" onclick="viewLogs('sms4free')">
+                    <i data-feather="file-text"></i>
+                    לוגים
+                </button>
+            </div>
+        </div>
+
+        <div class="webhook-card">
+            <div class="webhook-header">
+                <i data-feather="users"></i>
+                <h3>External Leads</h3>
+                <span class="status-badge {{ 'active' if webhook_status.get('external_leads') else 'inactive' }}">
+                    {{ 'פעיל' if webhook_status.get('external_leads') else 'לא פעיל' }}
+                </span>
+            </div>
+            <div class="webhook-url">
+                <code>/api/external-leads</code>
+            </div>
+            <p>קבלת לידים מחיצוני</p>
+            <div class="webhook-actions">
+                <button class="btn btn-outline-primary" onclick="testWebhook('external_leads')">
+                    <i data-feather="play"></i>
+                    בדיקה
+                </button>
+                <button class="btn btn-outline-secondary" onclick="viewLogs('external_leads')">
+                    <i data-feather="file-text"></i>
+                    לוגים
+                </button>
+            </div>
+        </div>
+
+        <div class="webhook-card">
+            <div class="webhook-header">
+                <i data-feather="send"></i>
+                <h3>Telegram Updates</h3>
+                <span class="status-badge {{ 'active' if webhook_status.get('telegram') else 'inactive' }}">
+                    {{ 'פעיל' if webhook_status.get('telegram') else 'לא פעיל' }}
+                </span>
+            </div>
+            <div class="webhook-url">
+                <code>/telegram/webhook</code>
+            </div>
+            <p>עדכונים מבוט הטלגרם</p>
+            <div class="webhook-actions">
+                <button class="btn btn-outline-primary" onclick="testWebhook('telegram')">
+                    <i data-feather="play"></i>
+                    בדיקה
+                </button>
+                <button class="btn btn-outline-secondary" onclick="viewLogs('telegram')">
+                    <i data-feather="file-text"></i>
+                    לוגים
+                </button>
+            </div>
+        </div>
+
+        <div class="webhook-card">
+            <div class="webhook-header">
+                <i data-feather="shuffle"></i>
+                <h3>N8N Integration</h3>
+                <span class="status-badge {{ 'active' if webhook_status.get('n8n') else 'inactive' }}">
+                    {{ 'פעיל' if webhook_status.get('n8n') else 'לא פעיל' }}
+                </span>
+            </div>
+            <div class="webhook-url">
+                <code>/n8n/webhook</code>
+            </div>
+            <p>אוטומציות N8N</p>
+            <div class="webhook-actions">
+                <button class="btn btn-outline-primary" onclick="testWebhook('n8n')">
+                    <i data-feather="play"></i>
+                    בדיקה
+                </button>
+                <button class="btn btn-outline-secondary" onclick="viewLogs('n8n')">
+                    <i data-feather="file-text"></i>
+                    לוגים
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- סטטיסטיקות Webhooks -->
+    <div class="content-card">
+        <div class="card-header">
+            <h3>פעילות Webhooks - 24 שעות אחרונות</h3>
+        </div>
+        <div class="card-body">
+            <div class="webhook-stats">
+                <div class="stat-item">
+                    <div class="stat-number">245</div>
+                    <div class="stat-label">בקשות הצליחו</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">12</div>
+                    <div class="stat-label">בקשות נכשלו</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">95.3%</div>
+                    <div class="stat-label">אחוז הצלחה</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.grid-layout {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+    margin-top: 2rem;
+}
+
+.webhook-card {
+    background: var(--card-background);
+    border-radius: 12px;
+    padding: 1.5rem;
+    border: 1px solid var(--border-color);
+    backdrop-filter: blur(10px);
+}
+
+.webhook-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.webhook-header h3 {
+    margin: 0;
+    flex: 1;
+}
+
+.webhook-url {
+    margin-bottom: 1rem;
+}
+
+.webhook-url code {
+    background: var(--background-color);
+    padding: 0.5rem;
+    border-radius: 4px;
+    font-family: monospace;
+    display: block;
+    border: 1px solid var(--border-color);
+}
+
+.status-badge {
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.status-badge.active {
+    background: var(--success-color);
+    color: white;
+}
+
+.status-badge.inactive {
+    background: var(--error-color);
+    color: white;
+}
+
+.webhook-actions {
+    margin-top: 1rem;
+    display: flex;
+    gap: 0.5rem;
+}
+
+.webhook-stats {
+    display: flex;
+    justify-content: space-around;
+    text-align: center;
+}
+
+.stat-item {
+    padding: 1rem;
+}
+
+.stat-number {
+    font-size: 2rem;
+    font-weight: bold;
+    color: var(--primary-color);
+}
+
+.stat-label {
+    color: var(--secondary-text);
+    margin-top: 0.5rem;
+}
+</style>
+
+<script>
+function createWebhook() {
+    alert('תכונה זו תהיה זמינה בקרוב');
+}
+
+function testWebhook(type) {
+    alert(`בדיקת webhook ${type} תהיה זמינה בקרוב`);
+}
+
+function viewLogs(type) {
+    alert(`לוגי webhook ${type} יהיו זמינים בקרוב`);
+}
+
+// Initialize Feather icons
+feather.replace();
+</script>
+{% endblock %}

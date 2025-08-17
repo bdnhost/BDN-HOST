@@ -1,0 +1,105 @@
+{% extends "layout.html" %}
+
+{% block title %}שיחות ושרשורים{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <header class="page-header">
+        <div class="header-content">
+            <div class="header-text">
+                <h1><i data-feather="message-circle"></i> שיחות ושרשורים</h1>
+                <p>ניהול שיחות והודעות במערכת</p>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-primary" onclick="newThread()">
+                    <i data-feather="plus"></i>
+                    שיחה חדשה
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- סטטיסטיקות -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-value">{{ stats.total }}</div>
+            <div class="stat-label">סה"כ שיחות</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ stats.active }}</div>
+            <div class="stat-label">שיחות פעילות</div>
+        </div>
+    </div>
+
+    {% if error_message %}
+    <div class="alert alert-warning">
+        <i data-feather="alert-triangle"></i>
+        {{ error_message }}
+    </div>
+    {% endif %}
+
+    <!-- רשימת שיחות -->
+    <div class="content-card">
+        <div class="card-header">
+            <h3>שיחות אחרונות</h3>
+        </div>
+        <div class="card-body">
+            {% if threads %}
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>נושא</th>
+                            <th>משתתפים</th>
+                            <th>הודעות</th>
+                            <th>עדכון אחרון</th>
+                            <th>סטטוס</th>
+                            <th>פעולות</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for thread in threads %}
+                        <tr>
+                            <td>{{ thread.subject or 'ללא נושא' }}</td>
+                            <td>{{ thread.participants_count if hasattr(thread, 'participants_count') else 'לא ידוע' }}</td>
+                            <td>{{ thread.messages|length if thread.messages else 0 }}</td>
+                            <td>{{ thread.updated_at.strftime('%d/%m/%Y %H:%M') if thread.updated_at else 'לא ידוע' }}</td>
+                            <td>
+                                <span class="badge badge-success">{{ thread.status if hasattr(thread, 'status') else 'פעיל' }}</span>
+                            </td>
+                            <td>
+                                <button class="btn btn-sm btn-outline-primary" onclick="viewThread({{ thread.id }})">
+                                    <i data-feather="eye"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <i data-feather="message-circle" style="font-size: 3rem; color: var(--secondary-color);"></i>
+                <h3>אין שיחות</h3>
+                <p>לא נמצאו שיחות במערכת</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+function newThread() {
+    // כאן יהיה הקוד ליצירת שיחה חדשה
+    alert('תכונה זו תהיה זמינה בקרוב');
+}
+
+function viewThread(threadId) {
+    // כאן יהיה הקוד לצפייה בשיחה
+    alert('תכונה זו תהיה זמינה בקרוב');
+}
+
+// Initialize Feather icons
+feather.replace();
+</script>
+{% endblock %}

@@ -1,0 +1,162 @@
+{% extends "layout.html" %}
+
+{% block title %}ניהול API{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <header class="page-header">
+        <div class="header-content">
+            <div class="header-text">
+                <h1><i data-feather="key"></i> ניהול API</h1>
+                <p>ניהול מפתחות ובקשות API</p>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-primary" onclick="createApiKey()">
+                    <i data-feather="plus"></i>
+                    מפתח חדש
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- סטטיסטיקות -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-value">{{ api_keys_count }}</div>
+            <div class="stat-label">מפתחות פעילים</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ recent_requests }}</div>
+            <div class="stat-label">בקשות השבוע</div>
+        </div>
+    </div>
+
+    {% if error_message %}
+    <div class="alert alert-warning">
+        <i data-feather="alert-triangle"></i>
+        {{ error_message }}
+    </div>
+    {% endif %}
+
+    <!-- מפתחות API -->
+    <div class="content-card">
+        <div class="card-header">
+            <h3>מפתחות API</h3>
+        </div>
+        <div class="card-body">
+            <div class="api-key-item">
+                <div class="api-key-info">
+                    <h4>External Leads API</h4>
+                    <p>מפתח לקבלת לידים מחיצוני</p>
+                    <code>leads_api_key_***</code>
+                </div>
+                <div class="api-key-actions">
+                    <button class="btn btn-sm btn-outline-primary" onclick="regenerateKey('leads')">
+                        <i data-feather="refresh-cw"></i>
+                        חדש
+                    </button>
+                    <button class="btn btn-sm btn-outline-danger" onclick="revokeKey('leads')">
+                        <i data-feather="trash-2"></i>
+                        בטל
+                    </button>
+                </div>
+            </div>
+
+            <div class="api-key-item">
+                <div class="api-key-info">
+                    <h4>Admin API</h4>
+                    <p>מפתח לניהול מערכת</p>
+                    <code>admin_api_key_***</code>
+                </div>
+                <div class="api-key-actions">
+                    <button class="btn btn-sm btn-outline-primary" onclick="regenerateKey('admin')">
+                        <i data-feather="refresh-cw"></i>
+                        חדש
+                    </button>
+                    <button class="btn btn-sm btn-outline-danger" onclick="revokeKey('admin')">
+                        <i data-feather="trash-2"></i>
+                        בטל
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- נתוני שימוש -->
+    <div class="content-card">
+        <div class="card-header">
+            <h3>נתוני שימוש</h3>
+        </div>
+        <div class="card-body">
+            <div class="usage-chart">
+                <canvas id="apiUsageChart" width="400" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.api-key-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    margin-bottom: 1rem;
+    background: var(--secondary-background);
+}
+
+.api-key-info h4 {
+    margin: 0 0 0.5rem 0;
+}
+
+.api-key-info p {
+    margin: 0 0 0.5rem 0;
+    color: var(--secondary-text);
+}
+
+.api-key-info code {
+    background: var(--background-color);
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    font-family: monospace;
+}
+
+.api-key-actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.usage-chart {
+    height: 300px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--secondary-background);
+    border-radius: 8px;
+    color: var(--secondary-text);
+}
+</style>
+
+<script>
+function createApiKey() {
+    alert('תכונה זו תהיה זמינה בקרוב');
+}
+
+function regenerateKey(type) {
+    if (confirm(`האם אתה בטוח שברצונך ליצור מפתח חדש עבור ${type}?`)) {
+        alert('מפתח חדש יהיה זמין בקרוב');
+    }
+}
+
+function revokeKey(type) {
+    if (confirm(`האם אתה בטוח שברצונך לבטל את המפתח עבור ${type}?`)) {
+        alert('המפתח יבוטל בקרוב');
+    }
+}
+
+// Initialize Feather icons
+feather.replace();
+</script>
+{% endblock %}
