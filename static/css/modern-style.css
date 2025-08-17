@@ -15,12 +15,12 @@
     --gradient-success: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
     --gradient-warning: linear-gradient(135deg, #fc4a1a 0%, #f7b733 100%);
     
-    /* צבעי רקע */
-    --bg-primary: #1a1b23;
-    --bg-secondary: #252631;
-    --bg-tertiary: #2d2e3f;
-    --bg-card: #2a2b3d;
-    --bg-hover: #3d3e52;
+    /* צבעי רקע - בהירים */
+    --bg-primary: #efefef;
+    --bg-secondary: #f8f9fa;
+    --bg-tertiary: #e9ecef;
+    --bg-card: #f8f9fa;
+    --bg-hover: #e9ecef;
     
     /* צבעי טקסט */
     --text-primary: #ffffff;

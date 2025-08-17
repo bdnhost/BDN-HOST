@@ -95,6 +95,59 @@ body, input, textarea, select, button {
     font-family: var(--font-family-hebrew);
 }
 
+/* Bootstrap Dark Background Override */
+.bg-dark {
+    --bs-bg-opacity: 1;
+    background-color: #efefef !important;
+}
+
+.bg-black {
+    background-color: #efefef !important;
+}
+
+.bg-secondary {
+    background-color: #f8f9fa !important;
+}
+
+/* Dark table headers and cards */
+.table-dark {
+    background-color: #f8f9fa !important;
+    color: #333 !important;
+}
+
+.table-dark th,
+.table-dark td {
+    border-color: #dee2e6 !important;
+    color: #333 !important;
+}
+
+.card-dark {
+    background-color: #efefef !important;
+    color: #333 !important;
+}
+
+/* Navigation dark backgrounds */
+.navbar-dark {
+    background-color: #efefef !important;
+}
+
+.nav-dark {
+    background-color: #efefef !important;
+}
+
+/* Button dark variants */
+.btn-dark {
+    background-color: #efefef !important;
+    border-color: #dee2e6 !important;
+    color: #333 !important;
+}
+
+.btn-dark:hover {
+    background-color: #e9ecef !important;
+    border-color: #adb5bd !important;
+    color: #333 !important;
+}
+
 /* Top Navigation Bar */
 .top-nav {
     position: fixed;

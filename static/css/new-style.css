@@ -22,7 +22,7 @@
 /* Global Reset & Base Styles */
 body {
   min-height: 100vh;
-  background-color: #0f172a;
+  background-color: #efefef;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   overflow-x: hidden;
 }
