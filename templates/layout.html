@@ -772,20 +772,38 @@
                     </div>
                 </div>
 
-                <!-- תפריט נפתח - תקשורת ופגישות -->
+                <!-- תפריט נפתח - תקשורת -->
                 <div class="nav-dropdown">
-                    <a href="/appointments" class="nav-link-header {{ 'active' if request.endpoint in ['appointments', 'email'] else '' }}">
-                        <i data-feather="calendar"></i>
+                    <a href="/messages" class="nav-link-header {{ 'active' if request.endpoint in ['messages', 'email', 'campaigns', 'threads'] else '' }}">
+                        <i data-feather="message-circle"></i>
                         תקשורת
                         <i data-feather="chevron-down" style="width: 12px; height: 12px; margin-right: 4px;"></i>
                     </a>
                     <div class="dropdown-content">
-                        <a href="/appointments"><i data-feather="calendar"></i> פגישות ואירועים</a>
-                        <a href="/appointments?action=create"><i data-feather="plus-circle"></i> פגישה חדשה</a>
-                        <a href="/email/dashboard"><i data-feather="mail"></i> דשבורד אימייל</a>
+                        <a href="/messages"><i data-feather="message-square"></i> הודעות SMS</a>
+                        <a href="/messages?action=compose"><i data-feather="plus-circle"></i> הודעה חדשה</a>
+                        <a href="/threads"><i data-feather="message-circle"></i> שיחות ושרשורים</a>
+                        <a href="/phone_numbers"><i data-feather="phone"></i> מספרי טלפון</a>
+                        <a href="/email/dashboard"><i data-feather="mail"></i> מערכת אימייל</a>
                         <a href="/email/templates"><i data-feather="file-text"></i> תבניות אימייל</a>
                         <a href="/email/settings"><i data-feather="settings"></i> הגדרות אימייל</a>
-                        <a href="/templates"><i data-feather="message-circle"></i> תבניות הודעות</a>
+                        <a href="/templates"><i data-feather="edit-3"></i> תבניות הודעות SMS</a>
+                        <a href="/campaigns"><i data-feather="send"></i> קמפיינים</a>
+                    </div>
+                </div>
+
+                <!-- תפריט נפתח - פגישות ואירועים -->
+                <div class="nav-dropdown">
+                    <a href="/appointments" class="nav-link-header {{ 'active' if request.endpoint == 'appointments' else '' }}">
+                        <i data-feather="calendar"></i>
+                        פגישות
+                        <i data-feather="chevron-down" style="width: 12px; height: 12px; margin-right: 4px;"></i>
+                    </a>
+                    <div class="dropdown-content">
+                        <a href="/appointments"><i data-feather="calendar"></i> כל הפגישות</a>
+                        <a href="/appointments?action=create"><i data-feather="plus-circle"></i> פגישה חדשה</a>
+                        <a href="/appointments?status=upcoming"><i data-feather="clock"></i> פגישות קרובות</a>
+                        <a href="/appointments?status=completed"><i data-feather="check-circle"></i> פגישות שהסתיימו</a>
                     </div>
                 </div>
 
