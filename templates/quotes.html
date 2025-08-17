@@ -3,73 +3,173 @@
 {% block content %}
 <div class="container-fluid">
     <div class="row">
-        <div class="col-12">
-            <div class="d-flex justify-content-between align-items-center mb-4">
-                <h1>הצעות מחיר</h1>
-                <a href="{{ url_for('new_quote_page') }}" class="btn btn-primary">
-                    <i data-feather="plus" class="me-2"></i> הצעת מחיר חדשה
+        <div class="col-12 mb-4">
+            <div class="d-flex justify-content-between align-items-center">
+                <h2>הצעות מחיר</h2>
+                <a href="{{ url_for('new_quote_page') }}" class="btn btn-primary d-flex justify-content-center gap-1">
+                    <i data-feather="plus"></i> הצעת מחיר חדשה
                 </a>
             </div>
-            
-            <div class="card">
+        </div>
+    </div>
+    
+    <!-- Quote Stats -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card bg-dark border-info h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="lead-icon-container bg-info-subtle me-3">
+                            <i data-feather="file-text"></i>
+                        </div>
+                        <div>
+                            <h5 class="mb-0">סך הכל הצעות</h5>
+                            <h2 class="mb-0">{{ quotes|length }}</h2>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3 mb-3">
+            <div class="card bg-dark border-warning h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="lead-icon-container bg-warning-subtle me-3">
+                            <i data-feather="clock"></i>
+                        </div>
+                        <div>
+                            <h5 class="mb-0">הצעות ממתינות</h5>
+                            <h2 class="mb-0">{{ quotes|selectattr('status', 'equalto', 'sent')|list|length }}</h2>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3 mb-3">
+            <div class="card bg-dark border-success h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="lead-icon-container bg-success-subtle me-3">
+                            <i data-feather="check-circle"></i>
+                        </div>
+                        <div>
+                            <h5 class="mb-0">הצעות מאושרות</h5>
+                            <h2 class="mb-0">{{ quotes|selectattr('status', 'equalto', 'accepted')|list|length }}</h2>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3 mb-3">
+            <div class="card bg-dark border-secondary h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="lead-icon-container bg-secondary-subtle me-3">
+                            <i data-feather="edit-2"></i>
+                        </div>
+                        <div>
+                            <h5 class="mb-0">טיוטות</h5>
+                            <h2 class="mb-0">{{ quotes|selectattr('status', 'equalto', 'draft')|list|length }}</h2>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Quotes Table -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card bg-dark">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="card-title">רשימת הצעות מחיר</h5>
+                    <div class="d-flex gap-2">
+                        <div class="btn-group">
+                            <button class="btn btn-sm btn-outline-secondary dropdown-toggle d-flex justify-content-center gap-1" type="button" data-bs-toggle="dropdown">
+                                <i data-feather="filter"></i> סינון
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item" href="?status=draft">טיוטות</a></li>
+                                <li><a class="dropdown-item" href="?status=sent">נשלחו</a></li>
+                                <li><a class="dropdown-item" href="?status=accepted">מאושרות</a></li>
+                                <li><a class="dropdown-item" href="?status=rejected">נדחות</a></li>
+                                <li><a class="dropdown-item" href="?status=expired">פג תוקף</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
                 <div class="card-body">
                     {% if quotes %}
-                        <div class="table-responsive">
-                            <table class="table table-striped">
-                                <thead>
-                                    <tr>
-                                        <th>מספר הצעה</th>
-                                        <th>לקוח</th>
-                                        <th>כותרת</th>
-                                        <th>סכום</th>
-                                        <th>סטטוס</th>
-                                        <th>תאריך יצירה</th>
-                                        <th>תוקף עד</th>
-                                        <th>פעולות</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {% for quote in quotes %}
-                                    <tr>
-                                        <td>{{ quote.quote_number or quote.id }}</td>
-                                        <td>{{ quote.customer.name if quote.customer else 'לא ידוע' }}</td>
-                                        <td>{{ quote.title }}</td>
-                                        <td>₪{{ "%.2f"|format(quote.total) }}</td>
-                                        <td>
-                                            {% if quote.status == 'draft' %}
-                                                <span class="badge bg-secondary">טיוטה</span>
-                                            {% elif quote.status == 'sent' %}
-                                                <span class="badge bg-primary">נשלח</span>
-                                            {% elif quote.status == 'accepted' %}
-                                                <span class="badge bg-success">אושר</span>
-                                            {% elif quote.status == 'rejected' %}
-                                                <span class="badge bg-danger">נדחה</span>
-                                            {% elif quote.status == 'expired' %}
-                                                <span class="badge bg-warning">פג תוקף</span>
-                                            {% endif %}
-                                        </td>
-                                        <td>{{ quote.created_at.strftime('%d/%m/%Y') }}</td>
-                                        <td>{{ quote.valid_until.strftime('%d/%m/%Y') if quote.valid_until else 'לא הוגדר' }}</td>
-                                        <td>
-                                            <a href="{{ url_for('view_quote', quote_id=quote.id) }}" class="btn btn-sm btn-outline-primary">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>מספר הצעה</th>
+                                    <th>לקוח</th>
+                                    <th>כותרת</th>
+                                    <th>סכום</th>
+                                    <th>סטטוס</th>
+                                    <th>תאריך יצירה</th>
+                                    <th>תוקף עד</th>
+                                    <th>פעולות</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for quote in quotes %}
+                                <tr>
+                                    <td>{{ quote.quote_number or quote.id }}</td>
+                                    <td>{{ quote.customer.name if quote.customer else 'לא ידוע' }}</td>
+                                    <td>{{ quote.title }}</td>
+                                    <td>₪{{ "%.2f"|format(quote.total) }}</td>
+                                    <td>
+                                        {% if quote.status == 'draft' %}
+                                            <span class="badge bg-secondary">טיוטה</span>
+                                        {% elif quote.status == 'sent' %}
+                                            <span class="badge bg-primary">נשלח</span>
+                                        {% elif quote.status == 'accepted' %}
+                                            <span class="badge bg-success">אושר</span>
+                                        {% elif quote.status == 'rejected' %}
+                                            <span class="badge bg-danger">נדחה</span>
+                                        {% elif quote.status == 'expired' %}
+                                            <span class="badge bg-warning">פג תוקף</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ quote.created_at.strftime('%d/%m/%Y') }}</td>
+                                    <td>{{ quote.valid_until.strftime('%d/%m/%Y') if quote.valid_until else 'לא הוגדר' }}</td>
+                                    <td class="action-buttons">
+                                        <div class="btn-group" role="group">
+                                            <a href="{{ url_for('view_quote', quote_id=quote.id) }}" class="btn btn-sm btn-outline-primary" title="צפייה">
                                                 <i data-feather="eye"></i>
                                             </a>
-                                            <a href="{{ url_for('edit_quote', quote_id=quote.id) }}" class="btn btn-sm btn-outline-secondary">
+                                            <a href="{{ url_for('edit_quote', quote_id=quote.id) }}" class="btn btn-sm btn-outline-secondary" title="עריכה">
                                                 <i data-feather="edit"></i>
+                                            </a>
+                                            {% if quote.status == 'draft' %}
+                                            <button class="btn btn-sm btn-outline-info" onclick="sendQuote({{ quote.id }})" title="שלח">
+                                                <i data-feather="send"></i>
+                                            </button>
+                                            {% endif %}
+                                            <a href="{{ url_for('duplicate_quote', quote_id=quote.id) }}" class="btn btn-sm btn-outline-warning" title="שכפל">
+                                                <i data-feather="copy"></i>
                                             </a>
                                             {% if quote.status != 'accepted' %}
                                             <form method="POST" action="{{ url_for('delete_quote_route', quote_id=quote.id) }}" class="d-inline" onsubmit="return confirm('האם אתה בטוח שברצונך למחוק הצעת מחיר זו?');">
-                                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger" title="מחק">
                                                     <i data-feather="trash"></i>
                                                 </button>
                                             </form>
                                             {% endif %}
-                                        </td>
-                                    </tr>
-                                    {% endfor %}
-                                </tbody>
-                            </table>
-                        </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
                     {% else %}
                         <div class="text-center py-5">
                             <i data-feather="file-text" class="text-muted mb-3" style="width: 64px; height: 64px;"></i>

@@ -280,29 +280,26 @@
                                         <span class="text-muted">-</span>
                                         {% endif %}
                                     </td>
-                                    <td>
-                                        <div class="d-flex justify-content-center gap-1">
-                                            <a href="{{ url_for('view_lead', lead_id=lead.id) }}" class="btn btn-outline-info btn-action-icon d-flex justify-content-center gap-1" data-bs-toggle="tooltip" title="צפה בפרטי הליד">
+                                    <td class="action-buttons">
+                                        <div class="btn-group" role="group">
+                                            <a href="{{ url_for('view_lead', lead_id=lead.id) }}" class="btn btn-sm btn-outline-primary" title="צפה בפרטי הליד">
                                                 <i data-feather="eye"></i>
                                             </a>
-                                            <button class="btn btn-outline-primary btn-action-icon d-flex justify-content-center gap-1" onclick="openEditLeadModal({{ lead.id }})" data-bs-toggle="tooltip" title="ערוך ליד">
+                                            <button class="btn btn-sm btn-outline-secondary" onclick="openEditLeadModal({{ lead.id }})" title="ערוך ליד">
                                                 <i data-feather="edit"></i>
                                             </button>
                                             {% if lead.status != 'converted' %}
-                                            <button class="btn btn-outline-success btn-action-icon d-flex justify-content-center gap-1" onclick="openConvertLeadModal({{ lead.id }})" data-bs-toggle="tooltip" title="המר ללקוח">
-                                                <i data-feather="arrow-right"></i>
-                                            </button>
-                                            <button class="btn btn-success btn-action-icon d-flex justify-content-center gap-1" onclick="convertLeadQuick({{ lead.id }})" data-bs-toggle="tooltip" title="המרה מהירה">
-                                                <i data-feather="zap"></i>
+                                            <button class="btn btn-sm btn-outline-success" onclick="openConvertLeadModal({{ lead.id }})" title="המר ללקוח">
+                                                <i data-feather="user-check"></i>
                                             </button>
                                             {% endif %}
-                                            <button class="btn btn-outline-warning btn-action-icon d-flex justify-content-center gap-1" onclick="scheduleFollowUpModal({{ lead.id }})" data-bs-toggle="tooltip" title="קבע פגישת מעקב">
-                                                <i data-feather="calendar-plus"></i>
-                                            </button>
-                                            <button class="btn btn-outline-secondary btn-action-icon d-flex justify-content-center gap-1" onclick="sendSmsModal({{ lead.id }})" data-bs-toggle="tooltip" title="שלח SMS">
+                                            <button class="btn btn-sm btn-outline-info" onclick="sendSmsModal({{ lead.id }})" title="שלח SMS">
                                                 <i data-feather="message-circle"></i>
                                             </button>
-                                            <button class="btn btn-outline-danger btn-action-icon d-flex justify-content-center gap-1" onclick="confirmDeleteLead({{ lead.id }})" data-bs-toggle="tooltip" title="מחק ליד">
+                                            <button class="btn btn-sm btn-outline-warning" onclick="scheduleFollowUpModal({{ lead.id }})" title="קבע פגישת מעקב">
+                                                <i data-feather="calendar-plus"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-outline-danger" onclick="confirmDeleteLead({{ lead.id }})" title="מחק ליד">
                                                 <i data-feather="trash"></i>
                                             </button>
                                         </div>
