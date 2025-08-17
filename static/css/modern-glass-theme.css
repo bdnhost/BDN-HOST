@@ -11,13 +11,13 @@ Modern Glass Morphism Theme - SMS AI Dashboard
 }
 
 :root {
-    /* Glass Morphism Colors */
-    --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-    --accent-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    /* Glass Morphism Colors - Soft Turquoise Theme */
+    --primary-gradient: linear-gradient(135deg, #26a69a 0%, #4db6ac 100%);
+    --secondary-gradient: linear-gradient(135deg, #80cbc4 0%, #b2dfdb 100%);
+    --accent-gradient: linear-gradient(135deg, #00897b 0%, #26a69a 100%);
     --success-gradient: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
-    --warning-gradient: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
-    --danger-gradient: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+    --warning-gradient: linear-gradient(135deg, #ffa726 0%, #ffcc02 100%);
+    --danger-gradient: linear-gradient(135deg, #ef5350 0%, #ffab91 100%);
 
     /* Glass Colors */
     --glass-white: rgba(255, 255, 255, 0.95);
@@ -51,10 +51,10 @@ Modern Glass Morphism Theme - SMS AI Dashboard
 body {
     font-family: var(--font-family-base);
     background: 
-        radial-gradient(ellipse at top left, rgba(102, 126, 234, 0.15) 0%, transparent 50%),
-        radial-gradient(ellipse at bottom right, rgba(245, 87, 108, 0.15) 0%, transparent 50%),
-        radial-gradient(ellipse at center, rgba(79, 172, 254, 0.1) 0%, transparent 50%),
-        linear-gradient(135deg, #f6f8ff 0%, #e8f4f8 50%, #f0f8ff 100%);
+        radial-gradient(ellipse at top left, rgba(224, 242, 241, 0.8) 0%, transparent 50%),
+        radial-gradient(ellipse at bottom right, rgba(178, 223, 219, 0.8) 0%, transparent 50%),
+        radial-gradient(ellipse at center, rgba(128, 203, 196, 0.6) 0%, transparent 50%),
+        linear-gradient(135deg, #e0f2f1 0%, #b2dfdb 50%, #80cbc4 100%);
     min-height: 100vh;
     direction: rtl;
     overflow-x: hidden;
@@ -71,8 +71,8 @@ body::before {
     width: 100%;
     height: 100%;
     background: 
-        radial-gradient(circle at 20% 50%, rgba(102, 126, 234, 0.08) 0%, transparent 25%),
-        radial-gradient(circle at 80% 20%, rgba(245, 87, 108, 0.08) 0%, transparent 25%),
+        radial-gradient(circle at 20% 50%, rgba(224, 242, 241, 0.4) 0%, transparent 25%),
+        radial-gradient(circle at 80% 20%, rgba(178, 223, 219, 0.4) 0%, transparent 25%),
         radial-gradient(circle at 40% 80%, rgba(79, 172, 254, 0.08) 0%, transparent 25%);
     animation: float-background 20s ease-in-out infinite;
     pointer-events: none;

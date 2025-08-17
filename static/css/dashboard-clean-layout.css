@@ -19,17 +19,17 @@ Minimalist design without sidebar - only top navigation
     max-width: 100% !important;
 }
 
-/* Top Navigation Section - Enhanced */
+/* Top Navigation Section - Enhanced with Soft Turquoise Theme */
 .top-navigation-section {
-    background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+    background: linear-gradient(135deg, rgba(224, 242, 241, 0.8), rgba(178, 223, 219, 0.8));
     backdrop-filter: blur(20px);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
     padding: 15px 20px;
     margin-bottom: 20px;
     position: sticky;
     top: 0;
     z-index: 1000;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 4px 20px rgba(0, 150, 136, 0.1);
     display: flex;
     align-items: center;
     justify-content: space-between;
