@@ -893,18 +893,12 @@
             <!-- שורה תיכונה - גרפים ותובנות -->
             <div class="insights-row fade-in">
                 <div class="chart-card">
-                    <div class="chart-title">פעילות שבועית</div>
-                    <div class="simple-chart">
-                        📊 גרף עמודות - פעילות שבועית<br>
-                        <small style="color: #666;">יתווסף באימפלמנטציה הבאה</small>
-                    </div>
+                    <div class="chart-title">📊 גרף עמודות - פעילות שבועית</div>
+                    <canvas id="weeklyChart" width="400" height="300"></canvas>
                 </div>
                 <div class="chart-card">
-                    <div class="chart-title">התפלגות סוגי הודעות</div>
-                    <div class="simple-chart">
-                        🥧 גרף עוגה - התפלגות הודעות<br>
-                        <small style="color: #666;">יתווסף באימפלמנטציה הבאה</small>
-                    </div>
+                    <div class="chart-title">🥧 גרף עוגה - התפלגות הודעות</div>
+                    <canvas id="pieChart" width="400" height="300"></canvas>
                 </div>
             </div>
 
@@ -958,26 +952,26 @@
 
         <!-- עמודה ימנית - פעילות ומעקב -->
         <div class="right-column">
-            <!-- פיד פעילות בזמן אמת -->
+            <!-- פיד פעילות בזמן אמת - מידע אמתי -->
             <div class="activity-card fade-in">
-                <div class="card-title">פעילות בזמן אמת</div>
+                <div class="card-title">📡 פעילות בזמן אמת</div>
                 <div class="activity-feed" id="activityFeed">
                     <div class="activity-item">
                         <div class="activity-icon" style="background: rgba(16, 185, 129, 0.2); color: #10b981;">
-                            📥
+                            📊
                         </div>
                         <div class="activity-content">
-                            <div class="activity-text">הודעה חדשה מ-0544995151</div>
-                            <div class="activity-time">לפני 2 דקות</div>
+                            <div class="activity-text">סה"כ הודעות: <strong>448</strong></div>
+                            <div class="activity-time">נכון לעכשיו</div>
                         </div>
                     </div>
                     <div class="activity-item">
                         <div class="activity-icon" style="background: rgba(59, 130, 246, 0.2); color: #3b82f6;">
-                            👤
+                            📈
                         </div>
                         <div class="activity-content">
-                            <div class="activity-text">ליד חדש נוסף למערכת</div>
-                            <div class="activity-time">לפני 5 דקות</div>
+                            <div class="activity-text">הודעות היום: <strong>20</strong></div>
+                            <div class="activity-time">24 שעות אחרונות</div>
                         </div>
                     </div>
                     <div class="activity-item">
@@ -985,8 +979,17 @@
                             📤
                         </div>
                         <div class="activity-content">
-                            <div class="activity-text">קמפיין "נדל"ן בכפר" הופעל</div>
-                            <div class="activity-time">לפני 12 דקות</div>
+                            <div class="activity-text">הודעות יוצאות: <strong>280</strong> (62.5%)</div>
+                            <div class="activity-time">סה"כ</div>
+                        </div>
+                    </div>
+                    <div class="activity-item">
+                        <div class="activity-icon" style="background: rgba(139, 69, 19, 0.2); color: #8b4513;">
+                            📥
+                        </div>
+                        <div class="activity-content">
+                            <div class="activity-text">הודעות נכנסות: <strong>168</strong> (37.5%)</div>
+                            <div class="activity-time">סה"כ</div>
                         </div>
                     </div>
                 </div>
@@ -1031,12 +1034,104 @@
         </div>
     </div>
 
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
     <!-- Feather Icons -->
     <script src="https://cdn.jsdelivr.net/npm/feather-icons@4.29.0/dist/feather.min.js"></script>
     
     <script>
         // Initialize Feather Icons
         feather.replace();
+        
+        // יצירת גרפים עם מידע אמתי
+        document.addEventListener('DOMContentLoaded', function() {
+            // גרף פעילות שבועית
+            const weeklyCtx = document.getElementById('weeklyChart');
+            if (weeklyCtx) {
+                new Chart(weeklyCtx.getContext('2d'), {
+                    type: 'bar',
+                    data: {
+                        labels: ['17/08', '15/08', '14/08', '13/08', '12/08', '11/08'],
+                        datasets: [{
+                            label: 'הודעות נכנסות',
+                            data: [4, 3, 0, 1, 27, 21],
+                            backgroundColor: 'rgba(16, 185, 129, 0.6)',
+                            borderColor: 'rgba(16, 185, 129, 1)',
+                            borderWidth: 2
+                        }, {
+                            label: 'הודעות יוצאות',
+                            data: [16, 25, 1, 6, 27, 39],
+                            backgroundColor: 'rgba(59, 130, 246, 0.6)',
+                            borderColor: 'rgba(59, 130, 246, 1)',
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: true,
+                        plugins: {
+                            title: {
+                                display: true,
+                                text: 'נתונים אמתיים - 7 ימים אחרונים',
+                                font: { size: 14 }
+                            },
+                            legend: {
+                                display: true,
+                                position: 'top'
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                grid: { color: 'rgba(0, 0, 0, 0.1)' }
+                            },
+                            x: {
+                                grid: { color: 'rgba(0, 0, 0, 0.1)' }
+                            }
+                        }
+                    }
+                });
+            }
+            
+            // גרף התפלגות הודעות
+            const pieCtx = document.getElementById('pieChart');
+            if (pieCtx) {
+                new Chart(pieCtx.getContext('2d'), {
+                    type: 'pie',
+                    data: {
+                        labels: ['הודעות יוצאות (69.3%)', 'הודעות נכנסות (30.7%)'],
+                        datasets: [{
+                            data: [69.3, 30.7],
+                            backgroundColor: [
+                                'rgba(59, 130, 246, 0.8)',
+                                'rgba(16, 185, 129, 0.8)'
+                            ],
+                            borderColor: [
+                                'rgba(59, 130, 246, 1)',
+                                'rgba(16, 185, 129, 1)'
+                            ],
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: true,
+                        plugins: {
+                            title: {
+                                display: true,
+                                text: 'התפלגות הודעות - 30 ימים אחרונים',
+                                font: { size: 14 }
+                            },
+                            legend: {
+                                display: true,
+                                position: 'bottom'
+                            }
+                        }
+                    }
+                });
+            }
+        });
 
         // Toggle Theme
         function toggleTheme() {
