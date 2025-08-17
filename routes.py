@@ -4089,6 +4089,28 @@ https://sms4bizz.top/quote/{quote.quote_number}/reject
         return render_template('new_appointment.html', customer=customer)
     
     
+    @app.route('/appointments', methods=['GET'])
+    def appointments_list():
+        """Display all appointments"""
+        from services.appointment_service import get_all_appointments
+        
+        try:
+            # Get all appointments for the system
+            appointments = get_all_appointments()
+            
+            # Add customer details to each appointment
+            for appointment in appointments:
+                if appointment.customer_id:
+                    from services.customer_service import get_customer_by_id
+                    appointment.customer = get_customer_by_id(appointment.customer_id)
+            
+            return render_template('appointments.html', appointments=appointments)
+            
+        except Exception as e:
+            logger.error(f"Error loading appointments list: {str(e)}")
+            flash('שגיאה בטעינת רשימת הפגישות', 'danger')
+            return render_template('appointments.html', appointments=[])
+    
     @app.route('/appointments', methods=['POST'])
     def create_appointment_from_lead():
         """Create an appointment from a lead"""

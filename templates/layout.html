@@ -772,6 +772,23 @@
                     </div>
                 </div>
 
+                <!-- תפריט נפתח - תקשורת ופגישות -->
+                <div class="nav-dropdown">
+                    <a href="/appointments" class="nav-link-header {{ 'active' if request.endpoint in ['appointments', 'email'] else '' }}">
+                        <i data-feather="calendar"></i>
+                        תקשורת
+                        <i data-feather="chevron-down" style="width: 12px; height: 12px; margin-right: 4px;"></i>
+                    </a>
+                    <div class="dropdown-content">
+                        <a href="/appointments"><i data-feather="calendar"></i> פגישות ואירועים</a>
+                        <a href="/appointments?action=create"><i data-feather="plus-circle"></i> פגישה חדשה</a>
+                        <a href="/email/dashboard"><i data-feather="mail"></i> דשבורד אימייל</a>
+                        <a href="/email/templates"><i data-feather="file-text"></i> תבניות אימייל</a>
+                        <a href="/email/settings"><i data-feather="settings"></i> הגדרות אימייל</a>
+                        <a href="/templates"><i data-feather="message-circle"></i> תבניות הודעות</a>
+                    </div>
+                </div>
+
                 <!-- תפריט נפתח - אינטגרציות ומערכות -->
                 <div class="nav-dropdown">
                     <a href="/integrations" class="nav-link-header {{ 'active' if request.endpoint in ['integrations', 'settings'] else '' }}">
@@ -785,6 +802,7 @@
                         <a href="/api_management"><i data-feather="key"></i> ניהול API</a>
                         <a href="/webhooks"><i data-feather="send"></i> Webhooks</a>
                         <a href="/analytics"><i data-feather="bar-chart-2"></i> ניתוחים</a>
+                        <a href="/user_settings"><i data-feather="user"></i> הגדרות משתמש</a>
                     </div>
                 </div>
             </nav>

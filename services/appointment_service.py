@@ -115,6 +115,15 @@ def update_appointment_status(appointment_id, status):
         return False, str(e)
 
 
+def get_all_appointments():
+    """Get all appointments in the system
+    
+    Returns:
+        list: List of all Appointment objects ordered by start_time
+    """
+    return Appointment.query.order_by(Appointment.start_time.desc()).all()
+
+
 def reschedule_appointment(appointment_id, new_start_time, new_duration_minutes=None):
     """Reschedule an appointment
     
