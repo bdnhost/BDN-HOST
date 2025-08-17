@@ -2775,6 +2775,77 @@ def register_routes(app):
         except Exception as e:
             logger.error(f"Error managing LLM settings: {str(e)}", exc_info=True)
             return jsonify({'status': 'error', 'message': str(e)}), 500
+    
+    @app.route('/email/dashboard')
+    @login_required
+    def email_dashboard():
+        """דשבורד מערכת האימייל - נתיב זמני"""
+        try:
+            from models_email import EmailMessage, EmailTemplate, EmailCampaign, EmailStatus
+            
+            # סטטיסטיקות בסיסיות
+            total_sent = EmailMessage.query.filter_by(status=EmailStatus.SENT).count() if EmailMessage.query.first() else 0
+            total_delivered = EmailMessage.query.filter_by(status=EmailStatus.DELIVERED).count() if EmailMessage.query.first() else 0
+            total_opened = EmailMessage.query.filter_by(status=EmailStatus.OPENED).count() if EmailMessage.query.first() else 0
+            
+            stats = {
+                'total_sent': total_sent,
+                'total_delivered': total_delivered, 
+                'total_opened': total_opened,
+                'open_rate': round((total_opened / total_sent * 100) if total_sent > 0 else 0, 1)
+            }
+            
+            # מיילים אחרונים
+            recent_emails = EmailMessage.query.order_by(
+                EmailMessage.created_at.desc()
+            ).limit(10).all() if EmailMessage.query.first() else []
+            
+            # תבניות פעילות
+            active_templates = EmailTemplate.query.filter_by(
+                is_active=True
+            ).order_by(EmailTemplate.created_at.desc()).limit(5).all() if EmailTemplate.query.first() else []
+            
+            service_available = True  # נניח ששירות זמין
+            
+            return render_template('email/dashboard.html',
+                                 stats=stats,
+                                 recent_emails=recent_emails,
+                                 active_templates=active_templates,
+                                 active_campaigns=[],
+                                 service_available=service_available)
+        except Exception as e:
+            logger.error(f"Error loading email dashboard: {str(e)}")
+            return render_template('email/dashboard.html',
+                                 stats={'total_sent': 0, 'total_delivered': 0, 'total_opened': 0, 'open_rate': 0},
+                                 recent_emails=[],
+                                 active_templates=[],
+                                 active_campaigns=[],
+                                 service_available=False,
+                                 error_message=str(e))
+    
+    @app.route('/email/settings')
+    @login_required 
+    def email_settings():
+        """הגדרות מערכת האימייל - נתיב זמני"""
+        try:
+            from models_email import EmailSettings
+            settings = EmailSettings.get_settings() if hasattr(EmailSettings, 'get_settings') else None
+            return render_template('email/settings.html', settings=settings)
+        except Exception as e:
+            logger.error(f"Error loading email settings: {str(e)}")
+            return render_template('email/settings.html', settings=None, error_message=str(e))
+    
+    @app.route('/email/templates') 
+    @login_required
+    def email_templates():
+        """רשימת תבניות אימייל - נתיב זמני"""
+        try:
+            from models_email import EmailTemplate
+            templates = EmailTemplate.query.order_by(EmailTemplate.created_at.desc()).all() if EmailTemplate.query.first() else []
+            return render_template('email/templates.html', templates=templates)
+        except Exception as e:
+            logger.error(f"Error loading email templates: {str(e)}")
+            return render_template('email/templates.html', templates=[], error_message=str(e))
             
     @app.route('/leads/delete/<int:lead_id>', methods=['POST'])
     def delete_lead(lead_id):
