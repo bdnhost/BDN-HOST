@@ -5467,6 +5467,8 @@ https://sms4bizz.top/quote/{quote.quote_number}/reject
                 'messages': []
             }), 500
 
+
+
     # API endpoint for campaigns (for dropdowns)
     @app.route('/api/campaigns')
     @login_required
