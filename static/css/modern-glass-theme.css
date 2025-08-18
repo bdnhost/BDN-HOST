@@ -579,7 +579,7 @@ body, input, textarea, select, button {
 
 .form-control, .form-select {
     background: var(--glass-light);
-    border: 2px solid rgba(255, 255, 255, 0.3);
+    border: 2px solid rgb(183, 201, 182, 0.3);
     border-radius: var(--radius-md);
     padding: 12px 16px;
     font-size: 1rem;
