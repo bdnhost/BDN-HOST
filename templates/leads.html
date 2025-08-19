@@ -325,6 +325,76 @@
     </div>
 </div>
 
+<!-- Pagination Controls -->
+<div class="d-flex justify-content-between align-items-center mt-4">
+    <!-- Per Page Selector -->
+    <div class="d-flex align-items-center">
+        <label for="per-page-select" class="form-label me-2 mb-0">הצג לידים:</label>
+        <select id="per-page-select" class="form-select form-select-sm" style="width: auto;">
+            <option value="10" {% if request.args.get('per_page', '20') == '10' %}selected{% endif %}>10</option>
+            <option value="20" {% if request.args.get('per_page', '20') == '20' %}selected{% endif %}>20</option>
+            <option value="50" {% if request.args.get('per_page', '20') == '50' %}selected{% endif %}>50</option>
+            <option value="all" {% if request.args.get('per_page') == 'all' %}selected{% endif %}>הכל</option>
+        </select>
+    </div>
+    
+    <!-- Pagination Links -->
+    {% if pagination and pagination.pages > 1 %}
+    <nav aria-label="Lead pagination">
+        <ul class="pagination mb-0">
+            {% if pagination.has_prev %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('leads_page', page=pagination.prev_num, per_page=request.args.get('per_page', 20), status=request.args.get('status'), category=request.args.get('category')) }}">קודם</a>
+                </li>
+            {% else %}
+                <li class="page-item disabled">
+                    <span class="page-link">קודם</span>
+                </li>
+            {% endif %}
+            
+            {% for page_num in pagination.iter_pages() %}
+                {% if page_num %}
+                    {% if page_num != pagination.page %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('leads_page', page=page_num, per_page=request.args.get('per_page', 20), status=request.args.get('status'), category=request.args.get('category')) }}">{{ page_num }}</a>
+                        </li>
+                    {% else %}
+                        <li class="page-item active">
+                            <span class="page-link">{{ page_num }}</span>
+                        </li>
+                    {% endif %}
+                {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link">…</span>
+                    </li>
+                {% endif %}
+            {% endfor %}
+            
+            {% if pagination.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('leads_page', page=pagination.next_num, per_page=request.args.get('per_page', 20), status=request.args.get('status'), category=request.args.get('category')) }}">הבא</a>
+                </li>
+            {% else %}
+                <li class="page-item disabled">
+                    <span class="page-link">הבא</span>
+                </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+</div>
+
+<!-- Results Summary -->
+{% if pagination %}
+<div class="mt-3 text-muted">
+    מציג {{ pagination.per_page * (pagination.page - 1) + 1 }} - {{ pagination.per_page * (pagination.page - 1) + pagination.items|length }} מתוך {{ pagination.total }} לידים
+</div>
+{% elif request.args.get('per_page') == 'all' %}
+<div class="mt-3 text-muted">
+    מציג את כל {{ leads|length }} הלידים
+</div>
+{% endif %}
+
 <!-- Add Lead Modal -->
 <div class="modal fade" id="addLeadModal" tabindex="-1" aria-labelledby="addLeadModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg">
@@ -652,6 +722,15 @@
         });
         updateBulkActions();
     }
+    
+    // טיפול בשינוי כמות הלידים בעמוד
+    document.getElementById('per-page-select').addEventListener('change', function() {
+        const perPage = this.value;
+        const url = new URL(window.location);
+        url.searchParams.set('per_page', perPage);
+        url.searchParams.set('page', '1'); // איפוס לעמוד הראשון
+        window.location.href = url.toString();
+    });
     
     function updateBulkActions() {
         const checkedBoxes = document.querySelectorAll('.lead-checkbox:checked');

@@ -1492,17 +1492,48 @@ def register_routes(app):
     @app.route('/leads')
     @login_required
     def leads_page():
-        """View and manage leads"""
+        """View and manage leads with pagination"""
         today = date.today()
         
-        # Get all leads from database with their brand relationships and campaigns
-        leads = Lead.query.options(
+        # Get pagination parameters
+        page = request.args.get('page', 1, type=int)
+        per_page = request.args.get('per_page', 20, type=int)
+        status_filter = request.args.get('status', None)
+        category_filter = request.args.get('category', None)
+        
+        # Validate per_page to prevent abuse (allow 10, 20, 50, or 'all')
+        valid_per_page = [10, 20, 50]
+        if per_page not in valid_per_page and request.args.get('per_page') != 'all':
+            per_page = 20
+        
+        # Build base query with relationships
+        query = Lead.query.options(
             db.joinedload(Lead.brand),
             db.joinedload(Lead.campaign_recipients).joinedload(CampaignRecipient.campaign)
-        ).order_by(Lead.created_at.desc()).all()
+        )
         
-        # Count stats
-        total_leads = len(leads)
+        # Apply filters
+        if status_filter:
+            query = query.filter(Lead.status == status_filter)
+        if category_filter:
+            query = query.filter(Lead.business_category == category_filter)
+        
+        # Order by creation date
+        query = query.order_by(Lead.created_at.desc())
+        
+        # Apply pagination or get all if requested
+        if request.args.get('per_page') == 'all':
+            leads = query.all()
+            pagination = None
+        else:
+            leads_pagination = query.paginate(
+                page=page, per_page=per_page, error_out=False
+            )
+            leads = leads_pagination.items
+            pagination = leads_pagination
+        
+        # Count stats (total stats, not filtered)
+        total_leads = Lead.query.count()
         new_leads = Lead.query.filter_by(status='new').count()
         contacted_leads = Lead.query.filter_by(status='contacted').count()
         converted_leads = Lead.query.filter_by(status='converted').count()
@@ -1512,6 +1543,7 @@ def register_routes(app):
         
         return render_template('leads.html', 
                               leads=leads, 
+                              pagination=pagination,
                               total_leads=total_leads,
                               new_leads=new_leads,
                               contacted_leads=contacted_leads,
@@ -1519,7 +1551,11 @@ def register_routes(app):
                               real_estate_leads=real_estate_leads,
                               web_dev_leads=web_dev_leads,
                               education_leads=education_leads,
-                              today=today)
+                              today=today,
+                              current_page=page,
+                              per_page=per_page,
+                              status_filter=status_filter,
+                              category_filter=category_filter)
     
     @app.route('/view_lead/<int:lead_id>')
     @login_required
