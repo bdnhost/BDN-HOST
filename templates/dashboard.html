@@ -48,25 +48,86 @@
         </div>
     </div>
 
-    <!-- Simple Stats Grid -->
+    <!-- Simple Stats Grid with Real-Time Data -->
     <div class="stats-grid">
         <div class="stat-card">
             <div class="stat-value">{{ analytics.messages_received or 0 }}</div>
-            <div class="stat-label"><i class="fas fa-inbox"></i> הודעות התקבלו</div>
+            <div class="stat-label"><i class="fas fa-inbox"></i> הודעות התקבלו (סה"כ)</div>
         </div>
         <div class="stat-card">
             <div class="stat-value">{{ analytics.messages_sent or 0 }}</div>
-            <div class="stat-label"><i class="fas fa-paper-plane"></i> הודעות נשלחו</div>
+            <div class="stat-label"><i class="fas fa-paper-plane"></i> הודעות נשלחו (סה"כ)</div>
         </div>
         <div class="stat-card">
-            <div class="stat-value">{{ total_numbers or 0 }}</div>
-            <div class="stat-label"><i class="fas fa-users"></i> לקוחות פעילים</div>
+            <div class="stat-value">{{ real_time_stats.total_leads or 0 }}</div>
+            <div class="stat-label"><i class="fas fa-users"></i> לידים במערכת</div>
         </div>
         <div class="stat-card">
-            <div class="stat-value">{{ unread_messages or 0 }}</div>
-            <div class="stat-label"><i class="fas fa-bell"></i> הודעות חדשות</div>
+            <div class="stat-value">{{ real_time_stats.active_campaigns or 0 }}</div>
+            <div class="stat-label"><i class="fas fa-bullhorn"></i> קמפיינים פעילים</div>
         </div>
     </div>
+
+    <!-- Real-Time Activity Teasers -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="glass-card">
+                <div class="section-title">
+                    <i class="fas fa-chart-line"></i> פעילות בזמן אמת
+                </div>
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="real-time-metric">
+                            <div class="metric-value">{{ real_time_stats.messages_last_hour or 0 }}</div>
+                            <div class="metric-label">הודעות בשעה האחרונה</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="real-time-metric">
+                            <div class="metric-value">{{ real_time_stats.messages_24h or 0 }}</div>
+                            <div class="metric-label">הודעות ב-24 שעות</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="real-time-metric">
+                            <div class="metric-value">{{ real_time_stats.inbound_today or 0 }}</div>
+                            <div class="metric-label">נכנסות היום</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="real-time-metric">
+                            <div class="metric-value">{{ real_time_stats.outbound_today or 0 }}</div>
+                            <div class="metric-label">יוצאות היום</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        /* Real-time metrics styling */
+        .real-time-metric {
+            text-align: center;
+            padding: 15px 10px;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 10px;
+            margin: 10px 0;
+        }
+
+        .metric-value {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #059669;
+            margin-bottom: 5px;
+        }
+
+        .metric-label {
+            font-size: 0.85rem;
+            color: #6b7280;
+            font-weight: 500;
+        }
+    </style>
 
     <!-- System Status and Activities -->
     <div class="row">

@@ -374,8 +374,47 @@ def register_routes(app):
         if auto_response_setting:
             auto_response_enabled = auto_response_setting.value.lower() in ('true', '1', 't')
         
-        # Get comprehensive statistics for dashboard
+        # Get comprehensive statistics for dashboard with real-time data
         from datetime import datetime, timedelta
+        
+        # Get real-time activity metrics (last 24 hours and last hour)
+        last_24h = datetime.now() - timedelta(hours=24)
+        last_hour = datetime.now() - timedelta(hours=1)
+        
+        messages_24h = Message.query.filter(Message.sent_at >= last_24h).count()
+        messages_last_hour = Message.query.filter(Message.sent_at >= last_hour).count()
+        
+        # Get real inbound/outbound counts for today
+        inbound_today = Message.query.filter(
+            Message.direction == 'inbound',
+            Message.sent_at >= datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
+        ).count()
+        
+        outbound_today = Message.query.filter(
+            Message.direction == 'outbound', 
+            Message.sent_at >= datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
+        ).count()
+        
+        # Get real campaign statistics
+        active_campaigns_count = Campaign.query.filter_by(status='active').count()
+        
+        # Get real leads statistics
+        total_leads_count = Lead.query.count()
+        leads_today = Lead.query.filter(
+            Lead.created_at >= datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
+        ).count()
+        
+        # Real-time activity data
+        real_time_stats = {
+            'messages_24h': messages_24h,
+            'messages_last_hour': messages_last_hour,
+            'inbound_today': inbound_today,
+            'outbound_today': outbound_today,
+            'active_campaigns': active_campaigns_count,
+            'total_leads': total_leads_count,
+            'leads_today': leads_today,
+            'conversion_rate': round((total_customers / total_leads_count * 100), 1) if total_leads_count > 0 else 0
+        }
         
         # Messages statistics
         total_messages = Message.query.count()
@@ -444,7 +483,13 @@ def register_routes(app):
         return render_template(
             'dashboard_perfect.html', 
             stats=stats,
+            real_time_stats=real_time_stats,
             recent_leads=recent_leads,
+            recent_messages=recent_messages,
+            analytics=analytics,
+            total_numbers=total_numbers,
+            unread_messages=unread_messages,
+            active_campaigns=active_campaigns,
             current_time=get_current_local_time().strftime('%H:%M'),
             current_date=get_current_local_time().strftime('%d/%m/%Y')
         )
