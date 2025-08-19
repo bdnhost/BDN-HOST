@@ -308,8 +308,9 @@
         .leads-table th,
         .leads-table td {
             text-align: right;
-            padding: 10px;
+            padding: 8px 10px;
             border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+            font-size: 0.9rem;
         }
 
         .leads-table th {
@@ -1138,29 +1139,93 @@
                 <table class="leads-table">
                     <thead>
                         <tr>
-                            <th>שם</th>
+                            <th>שם החברה</th>
                             <th>טלפון</th>
-                            <th>קטגוריה</th>
-                            <th>ניקוד</th>
-                            <th>תאריך</th>
+                            <th>מקור</th>
+                            <th>עניין</th>
+                            <th>תאריך יצירה</th>
+                            <th>פעולות</th>
                         </tr>
                     </thead>
                     <tbody>
                         {% for lead in recent_leads[:5] %}
-                        <tr>
-                            <td>{{ lead.full_name or 'לא צוין' }}</td>
-                            <td>{{ lead.phone_number }}</td>
-                            <td>{{ lead.business_category or 'כללי' }}</td>
-                            <td style="color: #10b981;">{{ lead.score or '85' }}%</td>
-                            <td>{{ lead.created_at.strftime('%d/%m') if lead.created_at else 'היום' }}</td>
+                        <tr style="cursor: pointer;" onmouseover="this.style.backgroundColor='rgba(102, 126, 234, 0.1)'" onmouseout="this.style.backgroundColor=''">
+                            <td>
+                                <a href="/leads/{{ lead.id }}" style="text-decoration: none; color: #667eea; font-weight: 500;">
+                                    {{ lead.name or 'ללא שם' }}
+                                </a>
+                            </td>
+                            <td>
+                                {% if lead.phone_number_id %}
+                                    {% set phone = lead.phone_number %}
+                                    <a href="tel:{{ phone.number if phone else 'N/A' }}" style="text-decoration: none; color: #059669;">
+                                        {{ phone.number if phone else 'ללא טלפון' }}
+                                    </a>
+                                {% else %}
+                                    <span style="color: #6b7280;">ללא טלפון</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if lead.business_category == 'external_api' %}
+                                    <span style="background: #e0f2e9; color: #065f46; padding: 2px 8px; border-radius: 12px; font-size: 0.8rem;">
+                                        API חיצוני
+                                    </span>
+                                {% elif lead.business_category == 'web_development' %}
+                                    <span style="background: #dbeafe; color: #1e40af; padding: 2px 8px; border-radius: 12px; font-size: 0.8rem;">
+                                        פיתוח אתרים
+                                    </span>
+                                {% elif lead.business_category == 'real_estate' %}
+                                    <span style="background: #fef3c7; color: #92400e; padding: 2px 8px; border-radius: 12px; font-size: 0.8rem;">
+                                        נדל"ן
+                                    </span>
+                                {% else %}
+                                    <span style="background: #f3f4f6; color: #374151; padding: 2px 8px; border-radius: 12px; font-size: 0.8rem;">
+                                        {{ lead.business_category or 'כללי' }}
+                                    </span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if lead.interest_level >= 4 %}
+                                    <span style="color: #dc2626; font-weight: 600;">גבוה מאוד</span>
+                                {% elif lead.interest_level == 3 %}
+                                    <span style="color: #f59e0b; font-weight: 600;">בינוני</span>
+                                {% elif lead.interest_level == 2 %}
+                                    <span style="color: #3b82f6; font-weight: 600;">נמוך</span>
+                                {% else %}
+                                    <span style="color: #6b7280;">לא ידוע</span>
+                                {% endif %}
+                            </td>
+                            <td style="color: #6b7280; font-size: 0.9rem;">
+                                {{ lead.created_at.strftime('%d/%m/%Y') if lead.created_at else 'לא ידוע' }}
+                            </td>
+                            <td>
+                                <div style="display: flex; gap: 5px;">
+                                    <a href="/leads/{{ lead.id }}" style="background: #3b82f6; color: white; padding: 3px 8px; border-radius: 4px; text-decoration: none; font-size: 0.75rem;">
+                                        צפה
+                                    </a>
+                                    {% if lead.phone_number_id %}
+                                        {% set phone = lead.phone_number %}
+                                        <a href="/messages?phone={{ phone.number if phone else '' }}" style="background: #059669; color: white; padding: 3px 8px; border-radius: 4px; text-decoration: none; font-size: 0.75rem;">
+                                            הודעה
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            </td>
                         </tr>
                         {% else %}
                         <tr>
-                            <td colspan="5" style="text-align: center; color: #666;">אין לידים חדשים</td>
+                            <td colspan="6" style="text-align: center; color: #666; padding: 20px;">
+                                אין לידים חדשים במערכת
+                            </td>
                         </tr>
                         {% endfor %}
                     </tbody>
                 </table>
+                <div style="margin-top: 15px; text-align: center;">
+                    <a href="/leads" style="background: linear-gradient(135deg, #4facfe, #00f2fe); color: white; padding: 8px 16px; border-radius: 8px; text-decoration: none; font-size: 0.9rem;">
+                        צפה בכל הלידים
+                    </a>
+                </div>
             </div>
 
             <!-- שורה תחתונה - סיכומים מהירים עם קישוריות -->
