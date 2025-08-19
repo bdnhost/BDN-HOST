@@ -240,11 +240,23 @@
 {% endblock %}
 
 {% block scripts %}
+<!-- Feather Icons - Load before any script that uses it -->
+<script src="https://cdn.jsdelivr.net/npm/feather-icons@4.29.0/dist/feather.min.js"></script>
 <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
 <script>
     document.addEventListener('DOMContentLoaded', function() {
-        // Re-initialize feather icons for dynamic content
-        feather.replace();
+        // Ensure feather icons are loaded and initialized
+        if (typeof feather !== 'undefined') {
+            feather.replace();
+            console.log('Feather icons initialized successfully');
+        } else {
+            console.error('Feather icons library not loaded');
+            // Add fallback text for missing icons
+            document.querySelectorAll('[data-feather]').forEach(function(el) {
+                const iconName = el.getAttribute('data-feather');
+                el.textContent = getIconFallback(iconName);
+            });
+        }
         
         // Initialize tooltips
         var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
@@ -321,6 +333,27 @@
             });
         }
     });
+    
+    // Icon fallback function
+    function getIconFallback(iconName) {
+        const fallbacks = {
+            'download': '⬇️',
+            'upload': '⬆️',
+            'list': '📋',
+            'grid': '⊞',
+            'home': '🏠',
+            'code': '💻',
+            'book': '📚',
+            'trash-2': '🗑️',
+            'x': '✖️',
+            'message-square': '💬',
+            'reply': '↩️',
+            'check-circle': '✅',
+            'corner-up-right': '↗️',
+            'trash': '🗑️'
+        };
+        return fallbacks[iconName] || '●';
+    }
     
     // Message action functions
     function markMessageStatus(messageId, status) {
