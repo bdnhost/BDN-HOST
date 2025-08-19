@@ -236,6 +236,33 @@
         color: var(--text-accent);
         font-weight: 600;
     }
+
+    /* תיקון אייקוני פעולות */
+    .btn i[data-feather] {
+        width: 16px;
+        height: 16px;
+        stroke-width: 2;
+        display: inline-block;
+        vertical-align: middle;
+    }
+    
+    .btn-sm i[data-feather] {
+        width: 14px;
+        height: 14px;
+    }
+    
+    /* וידוא שהאייקונים מוצגים */
+    [data-feather] {
+        display: inline-block !important;
+        width: 16px;
+        height: 16px;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        fill: none;
+        vertical-align: middle;
+    }
 </style>
 {% endblock %}
 
@@ -245,18 +272,44 @@
 <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
 <script>
     document.addEventListener('DOMContentLoaded', function() {
-        // Ensure feather icons are loaded and initialized
-        if (typeof feather !== 'undefined') {
-            feather.replace();
-            console.log('Feather icons initialized successfully');
-        } else {
-            console.error('Feather icons library not loaded');
-            // Add fallback text for missing icons
-            document.querySelectorAll('[data-feather]').forEach(function(el) {
-                const iconName = el.getAttribute('data-feather');
-                el.textContent = getIconFallback(iconName);
-            });
+        // Force feather icons initialization with multiple attempts
+        function initializeFeatherIcons() {
+            if (typeof feather !== 'undefined') {
+                feather.replace();
+                console.log('✓ Feather icons initialized successfully');
+                
+                // Double-check and force specific icons if needed
+                setTimeout(() => {
+                    const missingIcons = document.querySelectorAll('[data-feather]:empty, [data-feather] svg:not([width])');
+                    if (missingIcons.length > 0) {
+                        console.log('Re-initializing missing icons:', missingIcons.length);
+                        feather.replace();
+                    }
+                }, 200);
+                
+                return true;
+            } else {
+                console.error('❌ Feather icons library not loaded');
+                // Add fallback text for missing icons
+                document.querySelectorAll('[data-feather]').forEach(function(el) {
+                    const iconName = el.getAttribute('data-feather');
+                    el.innerHTML = getIconFallback(iconName);
+                });
+                return false;
+            }
         }
+        
+        // Try multiple times to initialize
+        let attempts = 0;
+        const maxAttempts = 5;
+        const tryInit = () => {
+            attempts++;
+            if (initializeFeatherIcons() || attempts >= maxAttempts) {
+                return;
+            }
+            setTimeout(tryInit, 100 * attempts);
+        };
+        tryInit();
         
         // Initialize tooltips
         var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))

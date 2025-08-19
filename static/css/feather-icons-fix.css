@@ -1,0 +1,97 @@
+/* 
+ * Feather Icons Global Fix
+ * מתקן בעיות תצוגה של אייקוני Feather Icons בכל האפליקציה
+ */
+
+/* תיקון בסיסי לכל אייקון Feather */
+[data-feather] {
+    display: inline-block !important;
+    width: 16px;
+    height: 16px;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    fill: none;
+    vertical-align: middle;
+    line-height: 1;
+}
+
+/* תיקון אייקונים בכפתורים */
+.btn [data-feather] {
+    width: 16px;
+    height: 16px;
+    margin-right: 4px;
+    margin-left: 4px;
+    vertical-align: text-bottom;
+}
+
+/* תיקון אייקונים בכפתורים קטנים */
+.btn-sm [data-feather] {
+    width: 14px;
+    height: 14px;
+    stroke-width: 2.5;
+}
+
+/* תיקון אייקונים בכפתורים מיני */
+.btn-xs [data-feather] {
+    width: 12px;
+    height: 12px;
+    stroke-width: 2.5;
+}
+
+/* תיקון אייקונים בתפריטים נפתחים */
+.dropdown-menu [data-feather] {
+    width: 14px;
+    height: 14px;
+    margin-left: 6px;
+}
+
+/* תיקון אייקונים בתפריט הניווט */
+.nav-link-header [data-feather] {
+    width: 18px;
+    height: 18px;
+    margin-left: 6px;
+}
+
+/* תיקון אייקונים בטבלאות */
+table [data-feather] {
+    width: 14px;
+    height: 14px;
+    vertical-align: middle;
+}
+
+/* תיקון אייקונים בכרטיסי סטטיסטיקה */
+.card [data-feather] {
+    width: 20px;
+    height: 20px;
+}
+
+/* וידוא שכל אייקון SVG מוצג */
+[data-feather] svg {
+    display: block !important;
+    width: inherit;
+    height: inherit;
+}
+
+/* מניעת התנגשויות CSS */
+[data-feather]:before,
+[data-feather]:after {
+    display: none !important;
+}
+
+/* תיקון לכיוון RTL */
+[dir="rtl"] .btn [data-feather] {
+    margin-right: 4px;
+    margin-left: 0;
+}
+
+[dir="rtl"] .dropdown-menu [data-feather] {
+    margin-right: 6px;
+    margin-left: 0;
+}
+
+[dir="rtl"] .nav-link-header [data-feather] {
+    margin-right: 6px;
+    margin-left: 0;
+}
