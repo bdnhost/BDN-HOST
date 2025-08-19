@@ -712,3 +712,50 @@ with app.app_context():
         import traceback
         logger.error(traceback.format_exc())
 
+    # Register autonomous content generation routes
+    try:
+        from routes_autonomous_content import register_autonomous_content_routes
+        register_autonomous_content_routes(app)
+        logger.info("Autonomous content routes registered successfully")
+    except Exception as e:
+        logger.error(f"Could not register autonomous content routes: {str(e)}")
+
+    # התחלת מערכת טיפול עצמאי בהודעות ברקע
+    try:
+        import subprocess
+        import os
+        
+        # בדיקה אם מערכת הרקע כבר פועלת
+        pid_file = "logs/background_handler.pid"
+        if os.path.exists(pid_file):
+            with open(pid_file, 'r') as f:
+                try:
+                    pid = int(f.read().strip())
+                    # בדיקה אם התהליך עדיין פועל
+                    os.kill(pid, 0)
+                    logger.info(f"✅ Background message handler already running (PID: {pid})")
+                except (ProcessLookupError, ValueError):
+                    # התהליך לא פועל, נמחק את קובץ ה-PID
+                    os.remove(pid_file)
+                    logger.info("🧹 Cleaned up stale PID file")
+        
+        # התחלת מערכת הרקע אם היא לא פועלת
+        if not os.path.exists(pid_file):
+            logger.info("🚀 Starting background message handler...")
+            result = subprocess.run(["./start_background_service.sh"], 
+                                  capture_output=True, text=True)
+            if result.returncode == 0:
+                logger.info("✅ Background message handler started successfully")
+            else:
+                logger.warning(f"⚠️ Failed to start background handler: {result.stderr}")
+    
+    except Exception as e:
+        logger.warning(f"⚠️ Could not start background message handler: {e}")
+        logger.info("ℹ️ Messages will still be processed when app is running")
+
+    logger.info("✨ Flask application fully initialized and ready to serve requests")
+    logger.info("📱 System can now receive and respond to messages even when not running in browser")
+    
+# Create app instance at the module level
+app = create_app() if 'create_app' in locals() else app
+
