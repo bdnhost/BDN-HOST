@@ -408,22 +408,34 @@
             font-size: 14px;
         }
 
-        /* קיצורי דרך */
+        /* קיצורי דרך מורחבים */
         .shortcuts {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
-            gap: 10px;
+            gap: 8px;
+            max-height: 320px;
+            overflow-y: auto;
         }
 
         .shortcut-btn {
             background: rgba(102, 126, 234, 0.1);
             border: 1px solid rgba(102, 126, 234, 0.2);
             border-radius: 8px;
-            padding: 10px;
-            text-align: center;
+            padding: 8px 10px;
+            text-align: right;
             cursor: pointer;
-            font-size: 12px;
+            font-size: 11px;
+            font-weight: 500;
             transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .shortcut-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            border-color: rgba(102, 126, 234, 0.4);
+        }
         }
 
         .shortcut-btn:hover {
@@ -1316,14 +1328,80 @@
                 </div>
             </div>
 
-            <!-- קיצורי דרך אישיים -->
+            <!-- קיצורי דרך מורחבים -->
             <div class="activity-card fade-in">
-                <div class="card-title">קיצורי דרך</div>
-                <div class="shortcuts">
-                    <div class="shortcut-btn" onclick="navigateToSection('messages')">📱 הודעות</div>
-                    <div class="shortcut-btn" onclick="navigateToSection('leads')">👥 לידים</div>
-                    <div class="shortcut-btn" onclick="navigateToSection('campaigns')">🎯 קמפיינים</div>
-                    <div class="shortcut-btn" onclick="navigateToSection('smart-generator')">📈 יוצר לידים</div>
+                <div class="card-title">קיצורי דרך למודולים</div>
+                <div class="shortcuts" style="grid-template-columns: repeat(2, 1fr); gap: 8px;">
+                    <!-- מודולי תקשורת -->
+                    <div class="shortcut-btn" onclick="navigateToSection('messages')" style="background: rgba(59, 130, 246, 0.1); border-left: 3px solid #3b82f6;">
+                        📱 הודעות SMS
+                    </div>
+                    <div class="shortcut-btn" onclick="window.location.href='/email'" style="background: rgba(16, 185, 129, 0.1); border-left: 3px solid #10b981;">
+                        📧 ניהול דואר
+                    </div>
+                    
+                    <!-- מודולי לקוחות ומכירות -->
+                    <div class="shortcut-btn" onclick="navigateToSection('leads')" style="background: rgba(245, 158, 11, 0.1); border-left: 3px solid #f59e0b;">
+                        👥 ניהול לידים
+                    </div>
+                    <div class="shortcut-btn" onclick="navigateToSection('customers')" style="background: rgba(168, 85, 247, 0.1); border-left: 3px solid #a855f7;">
+                        👤 לקוחות
+                    </div>
+                    
+                    <!-- מודולי שיווק -->
+                    <div class="shortcut-btn" onclick="navigateToSection('campaigns')" style="background: rgba(239, 68, 68, 0.1); border-left: 3px solid #ef4444;">
+                        🎯 קמפיינים
+                    </div>
+                    <div class="shortcut-btn" onclick="window.location.href='/smart_lead_generator'" style="background: rgba(34, 197, 94, 0.1); border-left: 3px solid #22c55e;">
+                        🤖 יוצר לידים חכם
+                    </div>
+                    
+                    <!-- מודולי עסקים -->
+                    <div class="shortcut-btn" onclick="navigateToSection('quotes')" style="background: rgba(20, 184, 166, 0.1); border-left: 3px solid #14b8a6;">
+                        💰 הצעות מחיר
+                    </div>
+                    <div class="shortcut-btn" onclick="navigateToSection('orders')" style="background: rgba(99, 102, 241, 0.1); border-left: 3px solid #6366f1;">
+                        🛒 הזמנות
+                    </div>
+                    
+                    <!-- מודולי מוצרים ותשלומים -->
+                    <div class="shortcut-btn" onclick="navigateToSection('products')" style="background: rgba(217, 119, 6, 0.1); border-left: 3px solid #d97706;">
+                        📦 מוצרים ושירותים
+                    </div>
+                    <div class="shortcut-btn" onclick="window.location.href='/invoices'" style="background: rgba(129, 140, 248, 0.1); border-left: 3px solid #818cf8;">
+                        🧾 חשבוניות
+                    </div>
+                    
+                    <!-- מודולי מותגים ודפים -->
+                    <div class="shortcut-btn" onclick="window.location.href='/brands'" style="background: rgba(236, 72, 153, 0.1); border-left: 3px solid #ec4899;">
+                        🏷️ ניהול מותגים
+                    </div>
+                    <div class="shortcut-btn" onclick="window.location.href='/admin/landing-pages'" style="background: rgba(147, 51, 234, 0.1); border-left: 3px solid #9333ea;">
+                        🌐 דפי נחיתה
+                    </div>
+                    
+                    <!-- מודולי מערכת ואדמין -->
+                    <div class="shortcut-btn" onclick="window.location.href='/api_management'" style="background: rgba(75, 85, 99, 0.1); border-left: 3px solid #4b5563;">
+                        🔑 ניהול API
+                    </div>
+                    <div class="shortcut-btn" onclick="navigateToSection('integrations')" style="background: rgba(107, 114, 128, 0.1); border-left: 3px solid #6b7280;">
+                        🔗 אינטגרציות
+                    </div>
+                    
+                    <!-- מודולי ניתוח ודיווחים -->
+                    <div class="shortcut-btn" onclick="window.location.href='/analytics'" style="background: rgba(14, 165, 233, 0.1); border-left: 3px solid #0ea5e9;">
+                        📊 ניתוחים ודוחות
+                    </div>
+                    <div class="shortcut-btn" onclick="navigateToSection('settings')" style="background: rgba(100, 116, 139, 0.1); border-left: 3px solid #64748b;">
+                        ⚙️ הגדרות מערכת
+                    </div>
+                </div>
+                
+                <!-- כפתור הרחבה -->
+                <div style="margin-top: 12px; text-align: center;">
+                    <button onclick="toggleAllShortcuts()" style="background: linear-gradient(135deg, #667eea, #764ba2); color: white; border: none; padding: 6px 12px; border-radius: 6px; font-size: 0.8rem; cursor: pointer;">
+                        הצג עוד מודולים
+                    </button>
                 </div>
             </div>
         </div>
@@ -1432,6 +1510,20 @@
             
             if (routes[section]) {
                 window.location.href = routes[section];
+            }
+        }
+
+        // Toggle shortcuts visibility
+        function toggleAllShortcuts() {
+            const shortcuts = document.querySelector('.shortcuts');
+            const btn = event.target;
+            
+            if (shortcuts.style.maxHeight === '320px' || !shortcuts.style.maxHeight) {
+                shortcuts.style.maxHeight = '600px';
+                btn.textContent = 'הסתר מודולים נוספים';
+            } else {
+                shortcuts.style.maxHeight = '320px';
+                btn.textContent = 'הצג עוד מודולים';
             }
         }
 
