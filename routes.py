@@ -6199,3 +6199,75 @@ https://sms4bizz.top/quote/{quote.quote_number}/reject
                 'success': False,
                 'error': 'שגיאה בהוספת לקוחות לקמפיין'
             }), 500
+
+    # Lead Categorization Routes
+    @app.route('/lead-categorization')
+    @login_required
+    def lead_categorization():
+        """עמוד מערכת סיווג לידים"""
+        # סטטיסטיקות בסיסיות
+        total_leads = Lead.query.filter_by(is_active=True).count()
+        categorized_leads = Lead.query.filter(
+            Lead.business_category != 'general',
+            Lead.business_category.isnot(None),
+            Lead.is_active == True
+        ).count()
+        
+        # לידים בעדיפות גבוהה (על בסיס custom_fields)
+        high_priority = Lead.query.filter(
+            Lead.custom_fields.contains({'priority': 'high'}),
+            Lead.is_active == True
+        ).count()
+        
+        # מקורות ייחודיים
+        unique_sources = db.session.query(Lead.source).distinct().count()
+        
+        stats = {
+            'total_leads': total_leads,
+            'categorized_leads': categorized_leads,
+            'high_priority': high_priority,
+            'unique_sources': unique_sources
+        }
+        
+        return render_template('lead_categorization.html', stats=stats)
+    
+    @app.route('/api/lead-categorization/analyze', methods=['POST'])
+    @login_required
+    def analyze_leads():
+        """API לניתוח וסיווג לידים"""
+        try:
+            from lead_categorization_system import LeadCategorizationSystem
+            
+            data = request.get_json() or {}
+            limit = data.get('limit', 50)
+            
+            system = LeadCategorizationSystem()
+            results = system.categorize_all_leads(limit=limit)
+            
+            return jsonify(results)
+            
+        except Exception as e:
+            logger.error(f"Error in lead categorization analysis: {str(e)}")
+            return jsonify({'error': str(e)}), 500
+    
+    @app.route('/api/lead-categorization/update', methods=['POST'])
+    @login_required
+    def update_lead_categories():
+        """API לעדכון קטגוריות בבסיס הנתונים"""
+        try:
+            from lead_categorization_system import LeadCategorizationSystem
+            
+            data = request.get_json() or {}
+            apply_changes = data.get('apply_changes', False)
+            
+            system = LeadCategorizationSystem()
+            results = system.update_lead_categories(apply_changes=apply_changes)
+            
+            if apply_changes:
+                flash(f'עודכנו {results["updated"]} לידים בהצלחה!', 'success')
+            
+            return jsonify(results)
+            
+        except Exception as e:
+            logger.error(f"Error in lead categorization update: {str(e)}")
+            return jsonify({'error': str(e)}), 500
