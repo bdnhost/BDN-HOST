@@ -735,6 +735,127 @@ def add_filtered_recipients_to_campaign(campaign_id, recipient_type='leads', bus
     return added_count
 
 
+def add_individual_leads_to_campaign(campaign_id, lead_ids):
+    """
+    Add specific leads to a campaign by their IDs
+    
+    Args:
+        campaign_id (int): The campaign ID
+        lead_ids (list): List of lead IDs to add
+        
+    Returns:
+        int: Number of recipients added
+    """
+    campaign = Campaign.query.get(campaign_id)
+    if not campaign:
+        raise ValueError(f"Campaign {campaign_id} not found")
+    
+    # Get existing recipient phone numbers to avoid duplicates
+    existing_recipients = CampaignRecipient.query.filter_by(campaign_id=campaign_id).all()
+    existing_phone_ids = [r.phone_number_id for r in existing_recipients]
+    
+    added_count = 0
+    
+    for lead_id in lead_ids:
+        lead = Lead.query.get(lead_id)
+        if not lead or not lead.phone_number_id:
+            continue
+        
+        # Skip if this phone is already a recipient
+        if lead.phone_number_id in existing_phone_ids:
+            continue
+        
+        # Create a new recipient
+        recipient = CampaignRecipient(
+            campaign_id=campaign_id,
+            phone_number_id=lead.phone_number_id,
+            lead_id=lead.id,
+            status='pending',
+            current_sequence=0
+        )
+        
+        # Add custom fields for template rendering
+        custom_fields = {
+            'name': lead.name,
+            'lead_name': lead.name,
+            'business_category': lead.business_category
+        }
+        recipient.custom_fields = safe_json_data(custom_fields)
+        
+        db.session.add(recipient)
+        added_count += 1
+    
+    # Update campaign tracking data
+    tracking_data = json.loads(campaign.tracking_data) if isinstance(campaign.tracking_data, str) else campaign.tracking_data if campaign.tracking_data else {}
+    tracking_data['total_recipients'] = tracking_data.get('total_recipients', 0) + added_count
+    campaign.tracking_data = json.dumps(tracking_data)
+    
+    db.session.commit()
+    logger.info(f"Added {added_count} individual leads to campaign {campaign_id}")
+    return added_count
+
+
+def add_individual_customers_to_campaign(campaign_id, customer_ids):
+    """
+    Add specific customers to a campaign by their IDs
+    
+    Args:
+        campaign_id (int): The campaign ID
+        customer_ids (list): List of customer IDs to add
+        
+    Returns:
+        int: Number of recipients added
+    """
+    campaign = Campaign.query.get(campaign_id)
+    if not campaign:
+        raise ValueError(f"Campaign {campaign_id} not found")
+    
+    # Get existing recipient phone numbers to avoid duplicates
+    existing_recipients = CampaignRecipient.query.filter_by(campaign_id=campaign_id).all()
+    existing_phone_ids = [r.phone_number_id for r in existing_recipients]
+    
+    added_count = 0
+    
+    for customer_id in customer_ids:
+        customer = Customer.query.get(customer_id)
+        if not customer or not customer.phone_number_id:
+            continue
+        
+        # Skip if this phone is already a recipient
+        if customer.phone_number_id in existing_phone_ids:
+            continue
+        
+        # Create a new recipient
+        recipient = CampaignRecipient(
+            campaign_id=campaign_id,
+            phone_number_id=customer.phone_number_id,
+            customer_id=customer.id,
+            status='pending',
+            current_sequence=0
+        )
+        
+        # Add custom fields for template rendering
+        custom_fields = {
+            'name': customer.name,
+            'customer_name': customer.name,
+            'company': customer.company_name,
+            'business_category': customer.business_category
+        }
+        recipient.custom_fields = safe_json_data(custom_fields)
+        
+        db.session.add(recipient)
+        added_count += 1
+    
+    # Update campaign tracking data
+    tracking_data = json.loads(campaign.tracking_data) if isinstance(campaign.tracking_data, str) else campaign.tracking_data if campaign.tracking_data else {}
+    tracking_data['total_recipients'] = tracking_data.get('total_recipients', 0) + added_count
+    campaign.tracking_data = json.dumps(tracking_data)
+    
+    db.session.commit()
+    logger.info(f"Added {added_count} individual customers to campaign {campaign_id}")
+    return added_count
+
+
 def add_manual_recipients_to_campaign(campaign_id, phone_numbers, custom_fields=None):
     """
     Add recipients to a campaign by manually entering phone numbers

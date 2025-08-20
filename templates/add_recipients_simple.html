@@ -1,0 +1,310 @@
+{% extends 'layout.html' %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('campaigns_page') }}">קמפיינים</a></li>
+                    <li class="breadcrumb-item"><a href="{{ url_for('view_campaign', campaign_id=campaign.id) }}">{{ campaign.name }}</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">הוספת נמענים</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+    
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2 class="mb-4">הוסף נמענים לקמפיין: {{ campaign.name }}</h2>
+            
+            <div class="card glass-card mb-4">
+                <div class="card-header">
+                    <ul class="nav nav-tabs card-header-tabs" id="recipient-tabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="leads-tab" data-bs-toggle="tab" data-bs-target="#leads-list" 
+                                    type="button" role="tab" aria-controls="leads-list" aria-selected="true">
+                                <i data-feather="users"></i> לידים ({{ leads|length }})
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="customers-tab" data-bs-toggle="tab" data-bs-target="#customers-list" 
+                                    type="button" role="tab" aria-controls="customers-list" aria-selected="false">
+                                <i data-feather="user-check"></i> לקוחות ({{ customers|length }})
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="manual-tab" data-bs-toggle="tab" data-bs-target="#manual" 
+                                    type="button" role="tab" aria-controls="manual" aria-selected="false">
+                                <i data-feather="edit"></i> הוספה ידנית
+                            </button>
+                        </li>
+                    </ul>
+                </div>
+                <div class="card-body">
+                    <div class="tab-content" id="recipient-tab-content">
+                        <!-- רשימת לידים -->
+                        <div class="tab-pane fade show active" id="leads-list" role="tabpanel" aria-labelledby="leads-tab">
+                            <form action="/add_recipients_simple/{{ campaign.id }}" method="post" id="leads-form">
+                                <input type="hidden" name="recipient_type" value="leads">
+                                
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <button type="button" class="btn btn-primary" onclick="selectAllLeads()">
+                                            <i data-feather="check-square"></i> בחר הכל
+                                        </button>
+                                        <button type="button" class="btn btn-secondary ms-2" onclick="clearAllLeads()">
+                                            <i data-feather="square"></i> נקה הכל
+                                        </button>
+                                    </div>
+                                    <div class="col-md-6 text-end">
+                                        <button type="submit" class="btn btn-success">
+                                            <i data-feather="plus"></i> הוסף לידים נבחרים
+                                        </button>
+                                    </div>
+                                </div>
+                                
+                                {% if leads %}
+                                <div class="table-responsive">
+                                    <table class="table table-hover">
+                                        <thead>
+                                            <tr>
+                                                <th width="50">
+                                                    <div class="form-check">
+                                                        <input class="form-check-input" type="checkbox" id="selectAllLeadsCheckbox" onchange="toggleAllLeads(this)">
+                                                    </div>
+                                                </th>
+                                                <th>שם</th>
+                                                <th>טלפון</th>
+                                                <th>קטגוריה עסקית</th>
+                                                <th>סטטוס</th>
+                                                <th>תאריך יצירה</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for lead in leads %}
+                                            <tr>
+                                                <td>
+                                                    <div class="form-check">
+                                                        <input class="form-check-input lead-checkbox" type="checkbox" 
+                                                               name="selected_leads[]" value="{{ lead.id }}">
+                                                    </div>
+                                                </td>
+                                                <td>{{ lead.name or 'לא צוין' }}</td>
+                                                <td>
+                                                    {% if lead.phone_number %}
+                                                        {{ lead.phone_number.number }}
+                                                    {% else %}
+                                                        <span class="text-muted">אין טלפון</span>
+                                                    {% endif %}
+                                                </td>
+                                                <td>
+                                                    <span class="badge bg-secondary">
+                                                        {% if lead.business_category == 'real_estate' %}נדל"ן
+                                                        {% elif lead.business_category == 'web_development' %}פיתוח אתרים
+                                                        {% elif lead.business_category == 'education' %}הדרכות
+                                                        {% elif lead.business_category == 'external_api' %}API חיצוני
+                                                        {% else %}{{ lead.business_category or 'כללי' }}
+                                                        {% endif %}
+                                                    </span>
+                                                </td>
+                                                <td>
+                                                    <span class="badge 
+                                                        {% if lead.status == 'new' %}bg-info
+                                                        {% elif lead.status == 'contacted' %}bg-warning
+                                                        {% elif lead.status == 'qualified' %}bg-success
+                                                        {% elif lead.status == 'unqualified' %}bg-danger
+                                                        {% else %}bg-secondary
+                                                        {% endif %}">
+                                                        {% if lead.status == 'new' %}חדש
+                                                        {% elif lead.status == 'contacted' %}נוצר קשר
+                                                        {% elif lead.status == 'qualified' %}מקוואליפייד
+                                                        {% elif lead.status == 'unqualified' %}לא מתאים
+                                                        {% else %}{{ lead.status or 'לא צוין' }}
+                                                        {% endif %}
+                                                    </span>
+                                                </td>
+                                                <td>
+                                                    {% if lead.created_at %}
+                                                        {{ lead.created_at.strftime('%d/%m/%Y') }}
+                                                    {% else %}
+                                                        -
+                                                    {% endif %}
+                                                </td>
+                                            </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                                {% else %}
+                                <div class="alert alert-info">
+                                    <i data-feather="info"></i>
+                                    אין לידים זמינים במערכת
+                                </div>
+                                {% endif %}
+                            </form>
+                        </div>
+                        
+                        <!-- רשימת לקוחות -->
+                        <div class="tab-pane fade" id="customers-list" role="tabpanel" aria-labelledby="customers-tab">
+                            <form action="/add_recipients_simple/{{ campaign.id }}" method="post" id="customers-form">
+                                <input type="hidden" name="recipient_type" value="customers">
+                                
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <button type="button" class="btn btn-primary" onclick="selectAllCustomers()">
+                                            <i data-feather="check-square"></i> בחר הכל
+                                        </button>
+                                        <button type="button" class="btn btn-secondary ms-2" onclick="clearAllCustomers()">
+                                            <i data-feather="square"></i> נקה הכל
+                                        </button>
+                                    </div>
+                                    <div class="col-md-6 text-end">
+                                        <button type="submit" class="btn btn-success">
+                                            <i data-feather="plus"></i> הוסף לקוחות נבחרים
+                                        </button>
+                                    </div>
+                                </div>
+                                
+                                {% if customers %}
+                                <div class="table-responsive">
+                                    <table class="table table-hover">
+                                        <thead>
+                                            <tr>
+                                                <th width="50">
+                                                    <div class="form-check">
+                                                        <input class="form-check-input" type="checkbox" id="selectAllCustomersCheckbox" onchange="toggleAllCustomers(this)">
+                                                    </div>
+                                                </th>
+                                                <th>שם</th>
+                                                <th>טלפון</th>
+                                                <th>חברה</th>
+                                                <th>קטגוריה עסקית</th>
+                                                <th>סטטוס</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for customer in customers %}
+                                            <tr>
+                                                <td>
+                                                    <div class="form-check">
+                                                        <input class="form-check-input customer-checkbox" type="checkbox" 
+                                                               name="selected_customers[]" value="{{ customer.id }}">
+                                                    </div>
+                                                </td>
+                                                <td>{{ customer.name or 'לא צוין' }}</td>
+                                                <td>
+                                                    {% if customer.phone_number %}
+                                                        {{ customer.phone_number.number }}
+                                                    {% else %}
+                                                        <span class="text-muted">אין טלפון</span>
+                                                    {% endif %}
+                                                </td>
+                                                <td>{{ customer.company_name or '-' }}</td>
+                                                <td>
+                                                    <span class="badge bg-secondary">
+                                                        {% if customer.business_category == 'real_estate' %}נדל"ן
+                                                        {% elif customer.business_category == 'web_development' %}פיתוח אתרים
+                                                        {% elif customer.business_category == 'education' %}הדרכות
+                                                        {% else %}{{ customer.business_category or 'כללי' }}
+                                                        {% endif %}
+                                                    </span>
+                                                </td>
+                                                <td>
+                                                    <span class="badge 
+                                                        {% if customer.status == 'active' %}bg-success
+                                                        {% elif customer.status == 'inactive' %}bg-danger
+                                                        {% else %}bg-secondary
+                                                        {% endif %}">
+                                                        {% if customer.status == 'active' %}פעיל
+                                                        {% elif customer.status == 'inactive' %}לא פעיל
+                                                        {% else %}{{ customer.status or 'לא צוין' }}
+                                                        {% endif %}
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                                {% else %}
+                                <div class="alert alert-info">
+                                    <i data-feather="info"></i>
+                                    אין לקוחות זמינים במערכת
+                                </div>
+                                {% endif %}
+                            </form>
+                        </div>
+                        
+                        <!-- הוספה ידנית -->
+                        <div class="tab-pane fade" id="manual" role="tabpanel" aria-labelledby="manual-tab">
+                            <form action="/add_recipients_simple/{{ campaign.id }}" method="post">
+                                <input type="hidden" name="recipient_type" value="manual">
+                                
+                                <div class="mb-3">
+                                    <label for="phone_numbers" class="form-label">מספרי טלפון (אחד בכל שורה)</label>
+                                    <textarea class="form-control" id="phone_numbers" name="phone_numbers" rows="10" 
+                                              placeholder="0501234567&#10;0521234567&#10;0531234567"></textarea>
+                                    <div class="form-text">הכנס מספר טלפון אחד בכל שורה</div>
+                                </div>
+                                
+                                <button type="submit" class="btn btn-success">
+                                    <i data-feather="plus"></i> הוסף מספרים
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function toggleAllLeads(checkbox) {
+    const leadCheckboxes = document.querySelectorAll('.lead-checkbox');
+    leadCheckboxes.forEach(cb => cb.checked = checkbox.checked);
+}
+
+function selectAllLeads() {
+    const leadCheckboxes = document.querySelectorAll('.lead-checkbox');
+    const selectAllCheckbox = document.getElementById('selectAllLeadsCheckbox');
+    leadCheckboxes.forEach(cb => cb.checked = true);
+    selectAllCheckbox.checked = true;
+}
+
+function clearAllLeads() {
+    const leadCheckboxes = document.querySelectorAll('.lead-checkbox');
+    const selectAllCheckbox = document.getElementById('selectAllLeadsCheckbox');
+    leadCheckboxes.forEach(cb => cb.checked = false);
+    selectAllCheckbox.checked = false;
+}
+
+function toggleAllCustomers(checkbox) {
+    const customerCheckboxes = document.querySelectorAll('.customer-checkbox');
+    customerCheckboxes.forEach(cb => cb.checked = checkbox.checked);
+}
+
+function selectAllCustomers() {
+    const customerCheckboxes = document.querySelectorAll('.customer-checkbox');
+    const selectAllCheckbox = document.getElementById('selectAllCustomersCheckbox');
+    customerCheckboxes.forEach(cb => cb.checked = true);
+    selectAllCheckbox.checked = true;
+}
+
+function clearAllCustomers() {
+    const customerCheckboxes = document.querySelectorAll('.customer-checkbox');
+    const selectAllCheckbox = document.getElementById('selectAllCustomersCheckbox');
+    customerCheckboxes.forEach(cb => cb.checked = false);
+    selectAllCheckbox.checked = false;
+}
+
+// Initialize feather icons after page load
+document.addEventListener('DOMContentLoaded', function() {
+    if (typeof feather !== 'undefined') {
+        feather.replace();
+    }
+});
+</script>
+
+{% endblock %}

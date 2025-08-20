@@ -2101,12 +2101,67 @@ def register_routes(app):
         return redirect(url_for('campaign_detail', campaign_id=campaign.id))
     
     @app.route('/add_recipients/<int:campaign_id>')
+    @login_required
     def add_recipients(campaign_id):
-        """Add recipients to a campaign"""
+        """Show add recipients page with simple selection"""
         campaign = Campaign.query.get_or_404(campaign_id)
-        return render_template('add_recipients.html', campaign=campaign)
         
+        # Get leads with phone numbers
+        leads = Lead.query.join(PhoneNumber).filter(Lead.phone_number_id == PhoneNumber.id).all()
+        
+        # Get customers with phone numbers
+        customers = Customer.query.join(PhoneNumber).filter(Customer.phone_number_id == PhoneNumber.id).all()
+        
+        return render_template('add_recipients_simple.html', 
+                             campaign=campaign, 
+                             leads=leads, 
+                             customers=customers)
+        
+    @app.route('/add_recipients_simple/<int:campaign_id>', methods=['POST'])
+    @login_required
+    def add_recipients_simple(campaign_id):
+        """Add recipients to campaign using simple selection"""
+        try:
+            campaign = Campaign.query.get_or_404(campaign_id)
+            recipient_type = request.form.get('recipient_type')
+            added_count = 0
+            
+            if recipient_type == 'leads':
+                # Get selected lead IDs
+                selected_leads = request.form.getlist('selected_leads[]')
+                if selected_leads:
+                    from services.campaign_service import add_individual_leads_to_campaign
+                    added_count = add_individual_leads_to_campaign(campaign_id, [int(id) for id in selected_leads])
+            
+            elif recipient_type == 'customers':
+                # Get selected customer IDs
+                selected_customers = request.form.getlist('selected_customers[]')
+                if selected_customers:
+                    from services.campaign_service import add_individual_customers_to_campaign
+                    added_count = add_individual_customers_to_campaign(campaign_id, [int(id) for id in selected_customers])
+            
+            elif recipient_type == 'manual':
+                # Get phone numbers from textarea
+                phone_numbers_text = request.form.get('phone_numbers', '')
+                phone_numbers = [pn.strip() for pn in phone_numbers_text.split('\n') if pn.strip()]
+                if phone_numbers:
+                    from services.campaign_service import add_manual_recipients_to_campaign
+                    added_count = add_manual_recipients_to_campaign(campaign_id, phone_numbers)
+            
+            if added_count > 0:
+                flash(f'{added_count} נמענים נוספו לקמפיין בהצלחה', 'success')
+            else:
+                flash('לא נבחרו נמענים להוספה', 'warning')
+                
+            return redirect(url_for('view_campaign', campaign_id=campaign_id))
+            
+        except Exception as e:
+            logger.error(f"Error adding recipients: {str(e)}")
+            flash(f'שגיאה בהוספת נמענים: {str(e)}', 'danger')
+            return redirect(url_for('add_recipients', campaign_id=campaign_id))
+    
     @app.route('/add_recipients_filter/<int:campaign_id>', methods=['POST'])
+    @login_required
     def add_recipients_filter(campaign_id):
         """Add recipients to a campaign using filters"""
         from services.campaign_service import add_filtered_recipients_to_campaign
