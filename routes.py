@@ -2112,10 +2112,28 @@ def register_routes(app):
         # Get customers with phone numbers
         customers = Customer.query.join(PhoneNumber).filter(Customer.phone_number_id == PhoneNumber.id).all()
         
+        # Find duplicate phone numbers
+        from collections import Counter
+        all_phones = []
+        
+        # Collect all phone numbers from leads and customers
+        for lead in leads:
+            if lead.phone_number:
+                all_phones.append(lead.phone_number.number)
+        
+        for customer in customers:
+            if customer.phone_number:
+                all_phones.append(customer.phone_number.number)
+        
+        # Count phone occurrences and find duplicates
+        phone_counts = Counter(all_phones)
+        duplicate_phones = {phone for phone, count in phone_counts.items() if count > 1}
+        
         return render_template('add_recipients_simple.html', 
                              campaign=campaign, 
                              leads=leads, 
-                             customers=customers)
+                             customers=customers,
+                             duplicate_phones=duplicate_phones)
         
     @app.route('/add_recipients_simple/<int:campaign_id>', methods=['POST'])
     @login_required
