@@ -187,7 +187,7 @@ class LeadCategorizationSystem:
     def _analyze_business_category(self, lead: Lead) -> CategoryMatch:
         """ניתוח קטגוריית העסק"""
         text_to_analyze = ' '.join(filter(None, [
-            lead.business_name or '',
+            lead.name or '',
             lead.notes or '',
             lead.custom_fields.get('description', '') if lead.custom_fields else ''
         ])).lower()
@@ -225,7 +225,7 @@ class LeadCategorizationSystem:
         factors = []
         
         # מידע בסיסי
-        if lead.business_name:
+        if lead.name:
             score += 20
             factors.append("שם עסק")
         
@@ -237,7 +237,7 @@ class LeadCategorizationSystem:
             score += 15
             factors.append("אימייל")
         
-        if lead.address:
+        if hasattr(lead, 'address') and lead.address:
             score += 10
             factors.append("כתובת")
         
@@ -310,10 +310,10 @@ class LeadCategorizationSystem:
 
     def _analyze_geographic_region(self, lead: Lead) -> str:
         """ניתוח אזור גאוגרפי"""
-        if not lead.address:
+        if not hasattr(lead, 'address') or not lead.address:
             return 'unknown'
         
-        address_lower = lead.address.lower()
+        address_lower = (lead.address if hasattr(lead, 'address') and lead.address else "").lower()
         
         for region, cities in self.geographic_regions.items():
             for city in cities:
@@ -368,14 +368,14 @@ class LeadCategorizationSystem:
         if not lead.email:
             actions.append('📧 חפש כתובת אימייל')
         
-        if not lead.address:
+        if not hasattr(lead, 'address') or not lead.address:
             actions.append('📍 אתר כתובת מדויקת')
         
         return actions
 
     def categorize_all_leads(self, limit: int = None) -> Dict:
         """סיווג כל הלידים במערכת"""
-        query = Lead.query.filter(Lead.is_active == True)
+        query = Lead.query
         if limit:
             query = query.limit(limit)
         

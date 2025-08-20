@@ -6206,17 +6206,15 @@ https://sms4bizz.top/quote/{quote.quote_number}/reject
     def lead_categorization():
         """עמוד מערכת סיווג לידים"""
         # סטטיסטיקות בסיסיות
-        total_leads = Lead.query.filter_by(is_active=True).count()
+        total_leads = Lead.query.count()
         categorized_leads = Lead.query.filter(
             Lead.business_category != 'general',
-            Lead.business_category.isnot(None),
-            Lead.is_active == True
+            Lead.business_category.isnot(None)
         ).count()
         
         # לידים בעדיפות גבוהה (על בסיס custom_fields)
         high_priority = Lead.query.filter(
-            Lead.custom_fields.contains({'priority': 'high'}),
-            Lead.is_active == True
+            Lead.custom_fields.contains({'priority': 'high'})
         ).count()
         
         # מקורות ייחודיים
