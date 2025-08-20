@@ -45,10 +45,33 @@
                                 <div class="mb-3">
                                     <label for="businessCategory" class="form-label">תחום עסקי (ברירת מחדל)</label>
                                     <select class="form-select" id="businessCategory" name="business_category">
-                                        <option value="real_estate">נדל"ן</option>
-                                        <option value="web_development">פיתוח אתרים</option>
-                                        <option value="education">הדרכות</option>
                                         <option value="general" selected>כללי</option>
+                                        <optgroup label="תחומים עיקריים">
+                                            <option value="real_estate">נדל״ן ומקרקעין</option>
+                                            <option value="web_development">פיתוח אתרים ודיגיטל</option>
+                                            <option value="education">חינוך והדרכות</option>
+                                            <option value="technology">טכנולוגיה וחדשנות</option>
+                                        </optgroup>
+                                        <optgroup label="שירותים">
+                                            <option value="professional_services">שירותים מקצועיים</option>
+                                            <option value="health_beauty">בריאות ויופי</option>
+                                            <option value="finance_insurance">פיננסים וביטוח</option>
+                                            <option value="construction">בנייה ושיפוצים</option>
+                                        </optgroup>
+                                        <optgroup label="מסחר ועסקים">
+                                            <option value="retail_commerce">קמעונאות ומסחר</option>
+                                            <option value="food_service">מזון ומסעדנות</option>
+                                            <option value="automotive">רכב ואוטומוטיב</option>
+                                            <option value="logistics_transportation">לוגיסטיקה והובלות</option>
+                                        </optgroup>
+                                        <optgroup label="פנאי ותרבות">
+                                            <option value="entertainment_events">בידור ואירועים</option>
+                                            <option value="sports_fitness">ספורט וכושר</option>
+                                            <option value="travel_tourism">תיירות ונסיעות</option>
+                                        </optgroup>
+                                        <optgroup label="תחומים נוספים">
+                                            <option value="agriculture">חקלאות וגידולים</option>
+                                        </optgroup>
                                     </select>
                                     <small class="form-text text-muted">יוחל רק אם אין ערך בקובץ המקור</small>
                                 </div>

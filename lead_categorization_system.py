@@ -124,6 +124,96 @@ class LeadCategorizationSystem:
                 'title': 'שירותים מקצועיים',
                 'brand_code': 'bdnhost',
                 'priority_multiplier': 1.0
+            },
+            'automotive': {
+                'keywords': [
+                    'רכב', 'רכבים', 'מכונית', 'מכוניות', 'מוסך', 'מוסכים', 'צמיגים',
+                    'שמן', 'תיקונים', 'מכירת רכב', 'יד שנייה', 'automotive', 'car', 'cars',
+                    'garage', 'mechanic', 'vehicle', 'automobile', 'auto'
+                ],
+                'title': 'רכב ואוטומוטיב',
+                'brand_code': 'bdnhost',
+                'priority_multiplier': 0.9
+            },
+            'technology': {
+                'keywords': [
+                    'טכנולוגיה', 'חדשנות', 'הייטק', 'סטארטאפ', 'אפליקציה', 'אפליקציות',
+                    'מובייל', 'טכנולוגי', 'technology', 'innovation', 'startup', 'app',
+                    'mobile', 'tech', 'software', 'hitech', 'AI', 'בינה מלאכותית'
+                ],
+                'title': 'טכנולוגיה וחדשנות',
+                'brand_code': 'bdnhost',
+                'priority_multiplier': 1.3
+            },
+            'finance_insurance': {
+                'keywords': [
+                    'כספים', 'פיננסים', 'ביטוח', 'ביטוחים', 'הלוואה', 'הלוואות',
+                    'בנק', 'בנקים', 'השקעות', 'פנסיה', 'finance', 'insurance',
+                    'loan', 'bank', 'investment', 'pension', 'financial'
+                ],
+                'title': 'פיננסים וביטוח',
+                'brand_code': 'bdnhost',
+                'priority_multiplier': 1.1
+            },
+            'construction': {
+                'keywords': [
+                    'בנייה', 'בניין', 'קבלן', 'קבלנים', 'שיפוצים', 'שיפוץ', 'הקמה',
+                    'אדריכל', 'אדריכלים', 'מהנדס', 'עבודות', 'construction', 'building',
+                    'contractor', 'renovation', 'architect', 'engineer'
+                ],
+                'title': 'בנייה ושיפוצים',
+                'brand_code': 'bdnhost',
+                'priority_multiplier': 1.0
+            },
+            'agriculture': {
+                'keywords': [
+                    'חקלאות', 'חקלאי', 'חקלאים', 'חווה', 'חוות', 'גידולים', 'זרעים',
+                    'הדברה', 'אורגני', 'agriculture', 'farming', 'farm', 'organic',
+                    'crops', 'seeds', 'greenhouse', 'חממה', 'חממות'
+                ],
+                'title': 'חקלאות וגידולים',
+                'brand_code': 'bdnhost',
+                'priority_multiplier': 0.7
+            },
+            'entertainment_events': {
+                'keywords': [
+                    'בידור', 'אירועים', 'אירוע', 'חתונה', 'חתונות', 'בר מצווה',
+                    'הפקה', 'הפקות', 'DJ', 'דיג׳יי', 'entertainment', 'events',
+                    'wedding', 'party', 'celebration', 'production'
+                ],
+                'title': 'בידור ואירועים',
+                'brand_code': 'bdnhost',
+                'priority_multiplier': 0.8
+            },
+            'sports_fitness': {
+                'keywords': [
+                    'ספורט', 'כושר', 'חדר כושר', 'אימון', 'אימונים', 'מאמן',
+                    'יוגה', 'פילאטיס', 'ריצה', 'sports', 'fitness', 'gym',
+                    'training', 'coach', 'yoga', 'pilates', 'running'
+                ],
+                'title': 'ספורט וכושר',
+                'brand_code': 'bdnhost',
+                'priority_multiplier': 0.8
+            },
+            'travel_tourism': {
+                'keywords': [
+                    'תיירות', 'נסיעות', 'טיולים', 'מלון', 'מלונות', 'צימר', 'צימרים',
+                    'טיסות', 'חופשה', 'travel', 'tourism', 'hotel', 'vacation',
+                    'flight', 'trip', 'tours', 'holiday'
+                ],
+                'title': 'תיירות ונסיעות',
+                'brand_code': 'bdnhost',
+                'priority_multiplier': 0.9
+            },
+            'logistics_transportation': {
+                'keywords': [
+                    'הובלות', 'הובלה', 'משאיות', 'משאית', 'שילוח', 'מסירה',
+                    'לוגיסטיקה', 'הפצה', 'logistics', 'transportation', 'delivery',
+                    'shipping', 'freight', 'trucking', 'courier'
+                ],
+                'title': 'לוגיסטיקה והובלות',
+                'brand_code': 'bdnhost',
+                'priority_multiplier': 0.9
             }
         }
         
