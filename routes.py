@@ -1981,29 +1981,15 @@ def register_routes(app):
                               campaign_templates=campaign_templates)
     
     @app.route('/view_campaign/<int:campaign_id>')
+    @login_required
     def view_campaign(campaign_id):
         """View a specific campaign"""
         try:
             campaign = Campaign.query.get_or_404(campaign_id)
         except Exception as e:
             logger.error(f"Error loading campaign: {str(e)}")
-            
-            # Try to rollback any failed transactions
-            try:
-                db.session.rollback()
-                logger.info("Successfully rolled back failed transaction in view_campaign")
-                
-                # Try again after rollback
-                try:
-                    campaign = Campaign.query.get_or_404(campaign_id)
-                except Exception as retry_error:
-                    logger.error(f"Still failed to load campaign after rollback: {str(retry_error)}")
-                    flash('שגיאה בטעינת הקמפיין. אנא נסה שוב מאוחר יותר.', 'danger')
-                    return redirect(url_for('campaigns_page'))
-            except Exception as rollback_error:
-                logger.error(f"Error rolling back transaction in view_campaign: {str(rollback_error)}")
-                flash('שגיאה בטעינת הקמפיין. אנא נסה שוב מאוחר יותר.', 'danger')
-                return redirect(url_for('campaigns_page'))
+            flash('שגיאה בטעינת הקמפיין.', 'danger')
+            return redirect(url_for('campaigns_page'))
         
         # Get campaign messages
         campaign_messages = CampaignMessage.query.filter_by(campaign_id=campaign_id).order_by(CampaignMessage.sequence_order).all()
@@ -2028,11 +2014,21 @@ def register_routes(app):
         
         # Update campaign tracking data for consistency
         try:
-            tracking_data = json.loads(campaign.tracking_data) if isinstance(campaign.tracking_data, str) else campaign.tracking_data
-            tracking_data['messages_sent'] = len(sent_messages)
-            tracking_data['responses_received'] = responses_received
-            if len(sent_messages) > 0:
-                tracking_data['response_rate'] = (responses_received / len(sent_messages)) * 100
+            # Safely handle tracking data
+            if isinstance(campaign.tracking_data, str):
+                tracking_data = json.loads(campaign.tracking_data)
+            elif isinstance(campaign.tracking_data, dict):
+                tracking_data = campaign.tracking_data
+            else:
+                tracking_data = {}
+            
+            # Update stats in tracking data
+            tracking_data.update({
+                'total_recipients': stats['total_recipients'],
+                'messages_sent': stats['messages_sent'],
+                'responses_received': stats['total_responses']
+            })
+            
             campaign.tracking_data = json.dumps(tracking_data)
             db.session.commit()
         except Exception as e:
