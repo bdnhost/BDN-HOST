@@ -423,6 +423,82 @@ def process_campaigns():
     
     # Add newly activated campaigns to processing list
     active_campaigns.extend(scheduled_campaigns)
+
+def add_individual_leads_to_campaign(campaign_id, lead_ids):
+    """Add specific leads to campaign by their IDs"""
+    try:
+        campaign = Campaign.query.get(campaign_id)
+        if not campaign:
+            return 0
+        
+        added_count = 0
+        
+        for lead_id in lead_ids:
+            lead = Lead.query.get(lead_id)
+            if not lead or not lead.phone_number_id:
+                continue
+            
+            # Check if lead is already in campaign
+            existing = CampaignRecipient.query.filter_by(
+                campaign_id=campaign_id,
+                phone_number_id=lead.phone_number_id
+            ).first()
+            
+            if not existing:
+                recipient = CampaignRecipient(
+                    campaign_id=campaign_id,
+                    phone_number_id=lead.phone_number_id,
+                    recipient_type='lead',
+                    lead_id=lead.id
+                )
+                db.session.add(recipient)
+                added_count += 1
+        
+        db.session.commit()
+        return added_count
+        
+    except Exception as e:
+        db.session.rollback()
+        logger.error(f"Error adding individual leads to campaign {campaign_id}: {str(e)}")
+        return 0
+
+def add_individual_customers_to_campaign(campaign_id, customer_ids):
+    """Add specific customers to campaign by their IDs"""
+    try:
+        campaign = Campaign.query.get(campaign_id)
+        if not campaign:
+            return 0
+        
+        added_count = 0
+        
+        for customer_id in customer_ids:
+            customer = Customer.query.get(customer_id)
+            if not customer or not customer.phone_number_id:
+                continue
+            
+            # Check if customer is already in campaign
+            existing = CampaignRecipient.query.filter_by(
+                campaign_id=campaign_id,
+                phone_number_id=customer.phone_number_id
+            ).first()
+            
+            if not existing:
+                recipient = CampaignRecipient(
+                    campaign_id=campaign_id,
+                    phone_number_id=customer.phone_number_id,
+                    recipient_type='customer',
+                    customer_id=customer.id
+                )
+                db.session.add(recipient)
+                added_count += 1
+        
+        db.session.commit()
+        return added_count
+        
+    except Exception as e:
+        db.session.rollback()
+        logger.error(f"Error adding individual customers to campaign {campaign_id}: {str(e)}")
+        return 0
     
     messages_sent = 0
     

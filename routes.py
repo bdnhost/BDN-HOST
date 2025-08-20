@@ -2134,49 +2134,103 @@ def register_routes(app):
                              leads=leads, 
                              customers=customers,
                              duplicate_phones=duplicate_phones)
-        
-    @app.route('/add_recipients_simple/<int:campaign_id>', methods=['POST'])
+
+    @app.route('/add_recipients_simple/<int:campaign_id>', methods=['GET', 'POST'])
     @login_required
     def add_recipients_simple(campaign_id):
-        """Add recipients to campaign using simple selection"""
-        try:
-            campaign = Campaign.query.get_or_404(campaign_id)
+        """Add recipients to campaign with simple interface"""
+        campaign = Campaign.query.get_or_404(campaign_id)
+        
+        if request.method == 'POST':
             recipient_type = request.form.get('recipient_type')
-            added_count = 0
             
-            if recipient_type == 'leads':
-                # Get selected lead IDs
-                selected_leads = request.form.getlist('selected_leads[]')
-                if selected_leads:
-                    from services.campaign_service import add_individual_leads_to_campaign
-                    added_count = add_individual_leads_to_campaign(campaign_id, [int(id) for id in selected_leads])
-            
-            elif recipient_type == 'customers':
-                # Get selected customer IDs
-                selected_customers = request.form.getlist('selected_customers[]')
-                if selected_customers:
-                    from services.campaign_service import add_individual_customers_to_campaign
-                    added_count = add_individual_customers_to_campaign(campaign_id, [int(id) for id in selected_customers])
-            
-            elif recipient_type == 'manual':
-                # Get phone numbers from textarea
-                phone_numbers_text = request.form.get('phone_numbers', '')
-                phone_numbers = [pn.strip() for pn in phone_numbers_text.split('\n') if pn.strip()]
-                if phone_numbers:
-                    from services.campaign_service import add_manual_recipients_to_campaign
-                    added_count = add_manual_recipients_to_campaign(campaign_id, phone_numbers)
-            
-            if added_count > 0:
-                flash(f'{added_count} נמענים נוספו לקמפיין בהצלחה', 'success')
-            else:
-                flash('לא נבחרו נמענים להוספה', 'warning')
+            try:
+                if recipient_type == 'leads':
+                    selected_leads = request.form.getlist('selected_leads[]')
+                    if selected_leads:
+                        from services.campaign_service import add_individual_leads_to_campaign
+                        added_count = add_individual_leads_to_campaign(campaign_id, [int(lead_id) for lead_id in selected_leads])
+                        flash(f'נוספו {added_count} לידים לקמפיין בהצלחה!', 'success')
+                    else:
+                        flash('לא נבחרו לידים להוספה', 'warning')
                 
-            return redirect(url_for('view_campaign', campaign_id=campaign_id))
+                elif recipient_type == 'customers':
+                    selected_customers = request.form.getlist('selected_customers[]')
+                    if selected_customers:
+                        from services.campaign_service import add_individual_customers_to_campaign
+                        added_count = add_individual_customers_to_campaign(campaign_id, [int(customer_id) for customer_id in selected_customers])
+                        flash(f'נוספו {added_count} לקוחות לקמפיין בהצלחה!', 'success')
+                    else:
+                        flash('לא נבחרו לקוחות להוספה', 'warning')
+                
+                elif recipient_type == 'manual':
+                    phone_numbers = request.form.get('phone_numbers', '').strip()
+                    if phone_numbers:
+                        lines = [line.strip() for line in phone_numbers.split('\n') if line.strip()]
+                        added_count = 0
+                        for phone in lines:
+                            # Create or get phone number
+                            phone_obj = PhoneNumber.query.filter_by(number=phone).first()
+                            if not phone_obj:
+                                phone_obj = PhoneNumber(number=phone)
+                                db.session.add(phone_obj)
+                                db.session.flush()
+                            
+                            # Check if already exists in campaign
+                            existing = CampaignRecipient.query.filter_by(
+                                campaign_id=campaign_id,
+                                phone_number_id=phone_obj.id
+                            ).first()
+                            
+                            if not existing:
+                                recipient = CampaignRecipient(
+                                    campaign_id=campaign_id,
+                                    phone_number_id=phone_obj.id,
+                                    recipient_type='manual'
+                                )
+                                db.session.add(recipient)
+                                added_count += 1
+                        
+                        db.session.commit()
+                        flash(f'נוספו {added_count} מספרי טלפון לקמפיין בהצלחה!', 'success')
+                    else:
+                        flash('לא הוזנו מספרי טלפון', 'warning')
+                
+            except Exception as e:
+                db.session.rollback()
+                flash(f'שגיאה בהוספת נמענים: {str(e)}', 'error')
             
-        except Exception as e:
-            logger.error(f"Error adding recipients: {str(e)}")
-            flash(f'שגיאה בהוספת נמענים: {str(e)}', 'danger')
-            return redirect(url_for('add_recipients', campaign_id=campaign_id))
+            return redirect(url_for('campaign_detail', campaign_id=campaign_id))
+        
+        # GET request - show the form
+        # Get leads with phone numbers
+        leads = Lead.query.join(PhoneNumber).filter(Lead.phone_number_id == PhoneNumber.id).all()
+        
+        # Get customers with phone numbers
+        customers = Customer.query.join(PhoneNumber).filter(Customer.phone_number_id == PhoneNumber.id).all()
+        
+        # Find duplicate phone numbers
+        from collections import Counter
+        all_phones = []
+        
+        # Collect all phone numbers from leads and customers
+        for lead in leads:
+            if lead.phone_number:
+                all_phones.append(lead.phone_number.number)
+        
+        for customer in customers:
+            if customer.phone_number:
+                all_phones.append(customer.phone_number.number)
+        
+        # Count phone occurrences and find duplicates
+        phone_counts = Counter(all_phones)
+        duplicate_phones = {phone for phone, count in phone_counts.items() if count > 1}
+        
+        return render_template('add_recipients_simple.html', 
+                             campaign=campaign, 
+                             leads=leads, 
+                             customers=customers,
+                             duplicate_phones=duplicate_phones)
     
     @app.route('/add_recipients_filter/<int:campaign_id>', methods=['POST'])
     @login_required
