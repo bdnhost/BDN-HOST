@@ -97,7 +97,8 @@ with app.app_context():
     import models  # noqa: F401
     import models_landing_pages  # noqa: F401
     import models_email  # noqa: F401
-    from routes import register_routes  # noqa: F401
+    # Import routes function to avoid circular import
+    import routes  # noqa: F401
     from integration_routes_landing import register_landing_routes  # נתיבים לטפסים מדפי נחיתה
     from routes_notifications import register_notification_routes  # נתיבים להתראות
     from sms_receiver import register_sms_receiver  # SMS receiver endpoints
@@ -115,7 +116,7 @@ with app.app_context():
     logger.info("Started notification processor thread")
     
     db.create_all()
-    register_routes(app)
+    routes.register_routes(app)
     
     # Register price quote routes
     from routes_price_quotes import register_price_quote_routes
