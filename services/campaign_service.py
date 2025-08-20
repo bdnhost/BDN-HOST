@@ -229,9 +229,15 @@ def add_recipients_by_filter(campaign_id, audience_filter):
             recipients_added += 1
     
     # Update campaign tracking data
-    tracking_data = json.loads(campaign.tracking_data) if isinstance(campaign.tracking_data, str) else campaign.tracking_data if isinstance(campaign.tracking_data, str) else campaign.tracking_data
-    tracking_data['total_recipients'] = recipients_added
-    campaign.tracking_data = json.dumps(tracking_data)
+    if isinstance(campaign.tracking_data, str):
+        tracking_data = json.loads(campaign.tracking_data)
+    elif isinstance(campaign.tracking_data, dict):
+        tracking_data = campaign.tracking_data
+    else:
+        tracking_data = {}
+    
+    tracking_data['total_recipients'] = tracking_data.get('total_recipients', 0) + recipients_added
+    campaign.tracking_data = tracking_data
     
     db.session.commit()
     logger.info(f"Added {recipients_added} recipients to campaign {campaign_id}")
@@ -292,9 +298,15 @@ def add_individual_recipients(campaign_id, phone_numbers, custom_fields=None):
             recipients_added += 1
     
     # Update campaign tracking data
-    tracking_data = json.loads(campaign.tracking_data) if isinstance(campaign.tracking_data, str) else campaign.tracking_data if isinstance(campaign.tracking_data, str) else campaign.tracking_data
-    tracking_data['total_recipients'] += recipients_added
-    campaign.tracking_data = json.dumps(tracking_data)
+    if isinstance(campaign.tracking_data, str):
+        tracking_data = json.loads(campaign.tracking_data)
+    elif isinstance(campaign.tracking_data, dict):
+        tracking_data = campaign.tracking_data
+    else:
+        tracking_data = {}
+    
+    tracking_data['total_recipients'] = tracking_data.get('total_recipients', 0) + recipients_added
+    campaign.tracking_data = tracking_data
     
     db.session.commit()
     logger.info(f"Added {recipients_added} individual recipients to campaign {campaign_id}")
@@ -1160,7 +1172,7 @@ def run_campaign_batch(campaign, batch_size=None):
             responses_received = tracking_data.get("responses_received", 0)
             tracking_data["response_rate"] = int(round((responses_received / messages_sent) * 100))
         
-        campaign.tracking_data = json.dumps(tracking_data)
+        campaign.tracking_data = tracking_data
         db.session.commit()
         
         # Log update for debugging
@@ -1246,7 +1258,13 @@ def handle_campaign_response(message):
             campaign = Campaign.query.get(recipient.campaign_id)
             if campaign:
                 try:
-                    tracking_data = json.loads(campaign.tracking_data) if isinstance(campaign.tracking_data, str) else campaign.tracking_data if isinstance(campaign.tracking_data, str) else campaign.tracking_data
+                    if isinstance(campaign.tracking_data, str):
+                        tracking_data = json.loads(campaign.tracking_data)
+                    elif isinstance(campaign.tracking_data, dict):
+                        tracking_data = campaign.tracking_data
+                    else:
+                        tracking_data = {}
+                    
                     tracking_data['responses_received'] = tracking_data.get('responses_received', 0) + 1
                     
                     # Calculate response rate
@@ -1254,7 +1272,7 @@ def handle_campaign_response(message):
                     if messages_sent > 0:
                         tracking_data['response_rate'] = int(round((tracking_data.get('responses_received', 0) / messages_sent) * 100))
                     
-                    campaign.tracking_data = json.dumps(tracking_data)
+                    campaign.tracking_data = tracking_data
                     
                     # Also update the recipient status to indicate engagement
                     recipient.last_activity = datetime.utcnow()

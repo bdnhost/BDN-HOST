@@ -2098,7 +2098,7 @@ def register_routes(app):
         db.session.commit()
         flash('הקמפיין עודכן בהצלחה!', 'success')
         
-        return redirect(url_for('campaign_detail', campaign_id=campaign.id))
+        return redirect(url_for('view_campaign', campaign_id=campaign.id))
     
     @app.route('/add_recipients/<int:campaign_id>')
     @login_required
@@ -2200,7 +2200,7 @@ def register_routes(app):
                 db.session.rollback()
                 flash(f'שגיאה בהוספת נמענים: {str(e)}', 'error')
             
-            return redirect(url_for('campaign_detail', campaign_id=campaign_id))
+            return redirect(url_for('view_campaign', campaign_id=campaign_id))
         
         # GET request - show the form
         # Get leads with phone numbers

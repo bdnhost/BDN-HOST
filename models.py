@@ -21,6 +21,10 @@ class PhoneNumber(db.Model):
     created_at = db.Column(db.DateTime, default=local_now)
     is_blocked = db.Column(db.Boolean, default=False)
     
+    def __init__(self, **kwargs):
+        """Initialize phone number"""
+        super(PhoneNumber, self).__init__(**kwargs)
+    
     # Relationships
     messages_sent = db.relationship('Message', backref='sender', foreign_keys='Message.sender_id')
     threads = db.relationship('Thread', backref='phone_number')
@@ -1519,6 +1523,12 @@ class Campaign(db.Model):
     test_recipients = db.Column(db.JSON)  # List of test recipient numbers
     send_test_message = db.Column(db.Boolean, default=False)  # Send a test message first
     
+    def __init__(self, **kwargs):
+        """Initialize campaign with default values"""
+        super(Campaign, self).__init__(**kwargs)
+        if not self.tracking_data:
+            self.initialize_tracking_data()
+    
     # Relationships
     brand = db.relationship('Brand', backref='campaigns', foreign_keys=[brand_id])
     template = db.relationship('Template', backref='campaigns')
@@ -1647,6 +1657,10 @@ class CampaignMessage(db.Model):
     custom_variables = db.Column(db.JSON)  # Additional variables specific to this message
     track_link_clicks = db.Column(db.Boolean, default=False)  # Future feature for link tracking
     notes = db.Column(db.Text)  # Internal notes about this message
+    
+    def __init__(self, **kwargs):
+        """Initialize campaign message"""
+        super(CampaignMessage, self).__init__(**kwargs)
     
     # Relationships
     template = db.relationship('Template', backref='campaign_messages')
@@ -1778,6 +1792,10 @@ class CampaignRecipient(db.Model):
     custom_tags = db.Column(db.JSON)  # Tags for segmentation
     unsubscribed = db.Column(db.Boolean, default=False)  # If recipient has opted out
     unsubscribe_reason = db.Column(db.String(255))  # Why they opted out
+    
+    def __init__(self, **kwargs):
+        """Initialize campaign recipient"""
+        super(CampaignRecipient, self).__init__(**kwargs)
     
     # Relationships
     phone_number = db.relationship('PhoneNumber', backref='campaign_recipients')
