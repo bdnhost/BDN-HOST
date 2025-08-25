@@ -4,39 +4,39 @@ Clean Minimal Theme - SMS AI Dashboard - Enhanced Professional Version
 */
 
 :root {
-    /* --- Core Colors --- */
-    --primary-color: #ff8838;       /* Charcoal Black */
-    --primary-light: #f9fafb;       /* Clean Off-White */
-    --primary-dark: #e0cd52;        /* Graphite */
+    /* --- Core (Monochrome Blue) --- */
+    --primary-color: #2563eb;       /* Base Blue */
+    --primary-light: #dbeafe;       /* Very Light Blue */
+    --primary-dark: #1e3a8a;        /* Deep Navy Blue */
 
-    --secondary-color: #6b7280;     /* Neutral Gray */
-    --secondary-light: #d1d5db;     /* Light Slate */
+    --secondary-color: #3b82f6;     /* Mid Blue */
+    --secondary-light: #93c5fd;     /* Soft Sky Blue */
 
-    --success-color: #16a34a;       /* Fresh Green */
-    --warning-color: #f59e0b;       /* Amber */
-    --danger-color: #ef4444;        /* Punchy Red */
-    --info-color: #0ea5e9;          /* Clear Cyan */
+    --success-color: #1d4ed8;       /* Darker Blue */
+    --warning-color: #3b82f6;       /* Mid Blue (repurposed) */
+    --danger-color: #1e40af;        /* Indigo */
+    --info-color: #60a5fa;          /* Lighter Accent */
 
-    /* --- Backgrounds (airy, minimal) --- */
-    --bg-primary: #ffffff;          /* Pure White */
-    --bg-secondary: #f5f5f4;        /* Warm Neutral */
-    --bg-tertiary: #e5e7eb;         /* Soft Gray */
-    --bg-light: #fafafa;            /* Extra Light */
+    /* --- Backgrounds --- */
+    --bg-primary: #ffffff;          
+    --bg-secondary: #f0f9ff;        
+    --bg-tertiary: #e0f2fe;        
+    --bg-light: #f8fafc;            
 
-    /* --- Text (professional + rebel accent) --- */
-    --text-primary: #111827;        /* Rich Black */
-    --text-secondary: #374151;      /* Cool Gray */
-    --text-muted: #6b7280;          /* Neutral */
-    --text-light: #10b981;          /* Neon Green Accent */
+    /* --- Text --- */
+    --text-primary: #0f172a;        /* Almost Black */
+    --text-secondary: #1e3a8a;      /* Navy Blue */
+    --text-muted: #475569;          /* Slate Gray-Blue */
+    --text-light: #2563eb;          /* Main Blue Accent */
 
     /* --- Borders --- */
-    --border-color: #a9bada;
-    --border-light: #f3f4f6;
+    --border-color: #93c5fd;
+    --border-light: #e0f2fe;
 
-    /* --- Shadows (subtle + edgy glow) --- */
-    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
-    --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.08);
-    --shadow-lg: 0 0 25px rgba(16, 185, 129, 0.25); /* Neon Green Edge */
+    /* --- Shadows --- */
+    --shadow-sm: 0 1px 2px rgba(37, 99, 235, 0.1);
+    --shadow-md: 0 4px 6px rgba(37, 99, 235, 0.15);
+    --shadow-lg: 0 8px 24px rgba(37, 99, 235, 0.25);
 
     /* --- Radius --- */
     --radius-sm: 6px;
@@ -51,9 +51,12 @@ Clean Minimal Theme - SMS AI Dashboard - Enhanced Professional Version
     --space-xl: 2.25rem;
 
     /* --- Transitions --- */
-    --transition-fast: 0.15s cubic-bezier(0.4, 0, 0.2, 1);
-    --transition-normal: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-fast: 0.15s ease-in-out;
+    --transition-normal: 0.3s ease;
 }
+
+
+
 
 
 
