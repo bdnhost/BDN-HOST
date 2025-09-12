@@ -26,6 +26,37 @@ from models import Lead, Brand, PhoneNumber
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
+# Helper functions for safe data access
+def _get_location_text(lead):
+    """חלץ מידע מיקום מהשדות הקיימים"""
+    location_parts = []
+    
+    # בדוק שדות שונים שעלולים להכיל מידע מיקום
+    possible_fields = ['notes', 'source']
+    
+    for field_name in possible_fields:
+        field_value = getattr(lead, field_name, None)
+        if field_value:
+            location_parts.append(str(field_value))
+    
+    # בדוק custom_fields למידע נוסף
+    if hasattr(lead, 'custom_fields') and lead.custom_fields:
+        if isinstance(lead.custom_fields, dict):
+            for key in ['address', 'city', 'location', 'region']:
+                if key in lead.custom_fields and lead.custom_fields[key]:
+                    location_parts.append(str(lead.custom_fields[key]))
+    
+    return ' '.join(location_parts)
+
+def _to_int(value, default=0):
+    """המרה בטוחה לint"""
+    if value is None:
+        return default
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return default
+
 class LeadQuality(Enum):
     """רמות איכות ליד"""
     PREMIUM = "premium"      # מידע מלא + פוטנציאל גבוה
@@ -327,9 +358,10 @@ class LeadCategorizationSystem:
             score += 15
             factors.append("אימייל")
         
-        if hasattr(lead, 'address') and lead.address:
+        location_text = _get_location_text(lead)
+        if location_text:
             score += 10
-            factors.append("כתובת")
+            factors.append("מידע מיקום")
         
         # מידע מתקדם
         if lead.custom_fields:
@@ -400,10 +432,11 @@ class LeadCategorizationSystem:
 
     def _analyze_geographic_region(self, lead: Lead) -> str:
         """ניתוח אזור גאוגרפי"""
-        if not hasattr(lead, 'address') or not lead.address:
+        location_text = _get_location_text(lead)
+        if not location_text:
             return 'unknown'
         
-        address_lower = (lead.address if hasattr(lead, 'address') and lead.address else "").lower()
+        address_lower = location_text.lower()
         
         for region, cities in self.geographic_regions.items():
             for city in cities:
@@ -458,16 +491,16 @@ class LeadCategorizationSystem:
         if not lead.email:
             actions.append('📧 חפש כתובת אימייל')
         
-        if not hasattr(lead, 'address') or not lead.address:
+        if not _get_location_text(lead):
             actions.append('📍 אתר כתובת מדויקת')
         
         return actions
 
-    def categorize_all_leads(self, limit: int = None) -> Dict:
+    def categorize_all_leads(self, limit: Optional[int] = None) -> Dict:
         """סיווג כל הלידים במערכת"""
         query = Lead.query
         if limit:
-            query = query.limit(limit)
+            query = query.limit(_to_int(limit))
         
         leads = query.all()
         results = []
