@@ -453,6 +453,17 @@ class ThemeManager {
         const themes = this.getThemes();
         const currentTheme = this.getCurrentTheme();
         
+        // יצירת תצוגות מקדימות עם CSS במקום תמונות
+        const getPreviewStyle = (themeId) => {
+            const previewStyles = {
+                'glass-morphism': 'background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.05) 100%), linear-gradient(135deg, #667eea 0%, #764ba2 100%); backdrop-filter: blur(10px);',
+                'dark-professional': 'background: linear-gradient(135deg, #1a1a1a 0%, #2d3748 100%);',
+                'minimal-clean': 'background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%); border: 1px solid #e2e8f0;',
+                'colorful-creative': 'background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 25%, #fecfef 75%, #ffc3a0 100%);'
+            };
+            return previewStyles[themeId] || 'background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);';
+        };
+        
         const selectorHTML = `
             <div class="theme-selector">
                 <h3>בחר תבנית עיצוב</h3>
@@ -460,10 +471,11 @@ class ThemeManager {
                     ${themes.map(theme => `
                         <div class="theme-option ${currentTheme?.id === theme.id ? 'active' : ''}" 
                              data-theme-id="${theme.id}">
-                            <div class="theme-preview">
-                                <img src="${theme.previewImage}" alt="${theme.name}" />
+                            <div class="theme-preview" style="${getPreviewStyle(theme.id)}">
                                 <div class="theme-overlay">
-                                    <button class="theme-select-btn">בחר</button>
+                                    <button class="theme-select-btn" onclick="event.stopPropagation()">
+                                        <i data-feather="check"></i> בחר תבנית
+                                    </button>
                                 </div>
                             </div>
                             <div class="theme-info">
@@ -471,6 +483,9 @@ class ThemeManager {
                                 <p>${theme.description}</p>
                                 <div class="theme-features">
                                     ${theme.features.map(feature => `<span class="feature-tag">${feature}</span>`).join('')}
+                                </div>
+                                <div class="theme-status">
+                                    ${currentTheme?.id === theme.id ? '<span class="current-theme"><i data-feather="check-circle"></i> פעילה כעת</span>' : ''}
                                 </div>
                             </div>
                         </div>
@@ -483,15 +498,47 @@ class ThemeManager {
         
         // הוספת מאזיני אירועים
         container.querySelectorAll('.theme-option').forEach(option => {
-            option.addEventListener('click', async () => {
+            option.addEventListener('click', async (e) => {
                 const themeId = option.dataset.themeId;
-                await this.loadTheme(themeId);
                 
-                // עדכון המחלקה הפעילה
-                container.querySelectorAll('.theme-option').forEach(opt => opt.classList.remove('active'));
-                option.classList.add('active');
+                // הצגת אינדיקטור טעינה
+                option.classList.add('loading');
+                
+                try {
+                    // טעינת התבנית ושמירתה
+                    await this.loadTheme(themeId);
+                    
+                    // עדכון המחלקה הפעילה
+                    container.querySelectorAll('.theme-option').forEach(opt => {
+                        opt.classList.remove('active');
+                        opt.querySelector('.theme-status').innerHTML = '';
+                    });
+                    option.classList.add('active');
+                    
+                    // עדכון סטטוס
+                    const statusElement = option.querySelector('.theme-status');
+                    statusElement.innerHTML = '<span class="current-theme"><i data-feather="check-circle"></i> פעילה כעת</span>';
+                    
+                    // עדכון אייקונים
+                    if (window.feather) {
+                        feather.replace();
+                    }
+                    
+                    console.log(`✅ Theme switched to: ${themeId}`);
+                } catch (error) {
+                    console.error('Failed to switch theme:', error);
+                } finally {
+                    option.classList.remove('loading');
+                }
             });
         });
+        
+        // עדכון אייקונים אחרי יצירת הממשק
+        setTimeout(() => {
+            if (window.feather) {
+                feather.replace();
+            }
+        }, 100);
     }
     
     /**

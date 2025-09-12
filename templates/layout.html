@@ -474,16 +474,21 @@
             background: var(--color-primary, #3b82f6);
             color: white;
             border: none;
-            padding: 10px 20px;
-            border-radius: 6px;
+            padding: 12px 24px;
+            border-radius: 8px;
             font-weight: 600;
             cursor: pointer;
             transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 14px;
         }
         
         .theme-select-btn:hover {
             background: var(--color-primary-600, #2563eb);
             transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
         }
         
         .theme-info {
@@ -518,6 +523,45 @@
             font-size: 11px;
             font-weight: 500;
             text-transform: capitalize;
+        }
+        
+        .theme-status {
+            margin-top: 8px;
+        }
+        
+        .current-theme {
+            color: var(--color-success, #22c55e);
+            font-size: 12px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        
+        .theme-option.loading {
+            opacity: 0.7;
+            transform: scale(0.98);
+        }
+        
+        .theme-option.loading .theme-overlay {
+            opacity: 1;
+            background: rgba(0, 0, 0, 0.8);
+        }
+        
+        .theme-option.loading .theme-select-btn {
+            background: var(--color-warning, #f59e0b);
+            cursor: not-allowed;
+        }
+        
+        .theme-option.loading .theme-select-btn:after {
+            content: '\2026';
+            animation: loading-dots 1s infinite;
+        }
+        
+        @keyframes loading-dots {
+            0%, 33% { content: '\2022'; }
+            34%, 66% { content: '\2022\2022'; }
+            67%, 100% { content: '\2022\2022\2022'; }
         }
         
         /* Responsive adjustments */
