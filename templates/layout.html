@@ -1043,7 +1043,7 @@
 
             <!-- תפריט משתמש -->
             <div class="nav-dropdown">
-                <div class="user-menu" onclick="toggleUserMenu()">
+                <div class="user-menu" onclick="toggleUserMenu(event)">
                     <div class="user-avatar">
                         {{ current_user.username[0].upper() if current_user.is_authenticated else 'G' }}
                     </div>
@@ -1182,15 +1182,64 @@
         }
 
         // User Menu Toggle
-        function toggleUserMenu() {
-            console.log('Opening user menu...');
+        function toggleUserMenu(event) {
+            if (event) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            
+            console.log('🔧 Opening user menu...');
             const dropdown = document.getElementById('userDropdown');
-            if (dropdown) {
-                if (dropdown.style.display === 'none' || dropdown.style.display === '') {
-                    dropdown.style.display = 'block';
-                } else {
+            const userMenuButton = document.querySelector('.user-menu');
+            
+            if (dropdown && userMenuButton) {
+                console.log('✅ Elements found:', { dropdown, userMenuButton });
+                const isCurrentlyVisible = dropdown.style.display === 'block' || dropdown.offsetHeight > 0;
+                
+                // Close all other dropdowns first
+                document.querySelectorAll('.dropdown-content').forEach(dd => {
+                    if (dd !== dropdown) {
+                        dd.style.display = 'none';
+                    }
+                });
+                
+                if (isCurrentlyVisible) {
                     dropdown.style.display = 'none';
+                    dropdown.style.opacity = '0';
+                    dropdown.style.visibility = 'hidden';
+                    userMenuButton.classList.remove('active');
+                    console.log('🙈 User menu hidden');
+                } else {
+                    // Force show the dropdown
+                    dropdown.style.display = 'block';
+                    dropdown.style.opacity = '1';
+                    dropdown.style.visibility = 'visible';
+                    dropdown.style.zIndex = '9999';
+                    dropdown.style.position = 'absolute';
+                    dropdown.style.top = '100%';
+                    dropdown.style.right = '0';
+                    userMenuButton.classList.add('active');
+                    console.log('👁️ User menu shown with styles:', {
+                        display: dropdown.style.display,
+                        opacity: dropdown.style.opacity,
+                        visibility: dropdown.style.visibility,
+                        zIndex: dropdown.style.zIndex
+                    });
+                    
+                    // Auto-hide after 10 seconds
+                    setTimeout(() => {
+                        if (dropdown.style.display === 'block') {
+                            dropdown.style.display = 'none';
+                            dropdown.style.opacity = '0';
+                            dropdown.style.visibility = 'hidden';
+                            userMenuButton.classList.remove('active');
+                            console.log('⏰ Auto-hidden user menu');
+                        }
+                    }, 10000);
                 }
+            } else {
+                console.error('❌ Elements not found!', { dropdown, userMenuButton });
+                console.error('Available elements:', document.querySelectorAll('#userDropdown, .user-menu'));
             }
         }
 
