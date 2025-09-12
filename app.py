@@ -658,23 +658,26 @@ with app.app_context():
     self_ping_thread.start()
     logger.info("Started self-ping mechanism to keep application alive")
     
-    # Start Enhanced Telegram Bot with better management
-    try:
-        from telegram_bot_manager import start_enhanced_telegram_bot
-        
-        if start_enhanced_telegram_bot():
-            logger.info("🚀 Enhanced Telegram Bot started successfully")
-        else:
-            logger.warning("⚠️ Failed to start enhanced Telegram bot - check token")
-    except Exception as e:
-        logger.error(f"❌ Enhanced Telegram bot initialization error: {str(e)}")
-        # Fallback to original bot thread
-        try:
-            from telegram_bot_thread import start_telegram_bot_thread
-            if start_telegram_bot_thread():
-                logger.info("🔄 Fallback: Started original Telegram bot")
-        except Exception as fallback_e:
-            logger.error(f"❌ Fallback bot also failed: {str(fallback_e)}")
+    # Telegram Bot startup disabled to prevent conflicts
+    # Multiple bot instances were causing polling conflicts
+    logger.info("📱 Telegram Bot startup disabled to prevent conflicts")
+    # # Start Enhanced Telegram Bot with better management
+    # try:
+    #     from telegram_bot_manager import start_enhanced_telegram_bot
+    #     
+    #     if start_enhanced_telegram_bot():
+    #         logger.info("🚀 Enhanced Telegram Bot started successfully")
+    #     else:
+    #         logger.warning("⚠️ Failed to start enhanced Telegram bot - check token")
+    # except Exception as e:
+    #     logger.error(f"❌ Enhanced Telegram bot initialization error: {str(e)}")
+    #     # Fallback to original bot thread
+    #     try:
+    #         from telegram_bot_thread import start_telegram_bot_thread
+    #         if start_telegram_bot_thread():
+    #             logger.info("🔄 Fallback: Started original Telegram bot")
+    #     except Exception as fallback_e:
+    #         logger.error(f"❌ Fallback bot also failed: {str(fallback_e)}")
     
     # Start the webhook server and message processor in separate processes for better reliability
     try:
