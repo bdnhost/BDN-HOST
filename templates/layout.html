@@ -921,8 +921,13 @@
         // Global Search Function
         function performGlobalSearch() {
             const query = document.getElementById('globalSearchInput').value.trim();
-            if (query.length > 2) {
+            console.log('🔍 Search triggered with query:', query, 'Length:', query.length);
+            if (query.length > 0) {
+                console.log('✅ Redirecting to search:', `/search?q=${encodeURIComponent(query)}`);
                 window.location.href = `/search?q=${encodeURIComponent(query)}`;
+            } else {
+                console.log('❌ Query too short or empty');
+                alert('נא להזין מילות חיפוש');
             }
         }
 
