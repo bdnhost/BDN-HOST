@@ -74,6 +74,109 @@
                 </div>
             </div>
         </div>
+
+        <!-- External Leads API Settings -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">🔗 External Leads API</h5>
+                <small class="text-muted">מערכת לקבלת לידים ממקורות חיצוניים</small>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-success">
+                    <i data-feather="check-circle" class="feather-sm me-2"></i>
+                    <strong>מערכת פעילה!</strong> המערכת מוכנה לקבל לידים ממקורות חיצוניים.
+                </div>
+
+                <!-- API Endpoints -->
+                <div class="mb-4">
+                    <h6 class="fw-bold">📡 נקודות קצה זמינות:</h6>
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Method</th>
+                                    <th>Endpoint</th>
+                                    <th>Description</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><span class="badge bg-success">POST</span></td>
+                                    <td><code>{{ request.host_url }}api/leads/create</code></td>
+                                    <td>יצירת ליד בודד</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="badge bg-primary">POST</span></td>
+                                    <td><code>{{ request.host_url }}api/leads/bulk</code></td>
+                                    <td>יצירת מספר לידים (עד 100)</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="badge bg-info">GET</span></td>
+                                    <td><code>{{ request.host_url }}api/leads/status</code></td>
+                                    <td>בדיקת סטטוס המערכת</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- API Keys -->
+                <div class="mb-4">
+                    <h6 class="fw-bold">🔑 מפתחות API זמינים:</h6>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <ul class="list-group list-group-flush">
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    Facebook Leads
+                                    <span class="badge bg-primary rounded-pill">fb_leads_2024_secure_key</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    Google Ads
+                                    <span class="badge bg-warning rounded-pill">ga_leads_2024_secure_key</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    Website Forms
+                                    <span class="badge bg-success rounded-pill">web_forms_2024_secure_key</span>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <ul class="list-group list-group-flush">
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    Landing Pages
+                                    <span class="badge bg-info rounded-pill">lp_forms_2024_secure_key</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    General API
+                                    <span class="badge bg-secondary rounded-pill">general_api_2024_secure_key</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Usage Example -->
+                <div class="mb-4">
+                    <h6 class="fw-bold">⚡ דוגמה לשימוש:</h6>
+                    <pre class="bg-dark p-3 rounded text-light"><code>curl -X POST -H "Content-Type: application/json" \
+     -H "X-API-Key: general_api_2024_secure_key" \
+     -d '{"name":"חדשה לידה","phone":"0501234567","source":"website","notes":"פנייה מהאתר"}' \
+     {{ request.host_url }}api/leads/create</code></pre>
+                </div>
+
+                <!-- Required Fields -->
+                <div class="mb-3">
+                    <h6 class="fw-bold">📋 שדות נדרשים:</h6>
+                    <div class="alert alert-light">
+                        <ul class="mb-0">
+                            <li><strong>source</strong> - מקור הליד (חובה)</li>
+                            <li><strong>לפחות אחד מהבאים:</strong> name, phone, או email</li>
+                            <li><strong>שדות נוספים:</strong> notes, business_category, brand, custom_fields</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
     
     <div class="col-md-6">
