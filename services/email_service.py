@@ -137,8 +137,14 @@ class EmailService:
         Returns:
             Tuple[bool, str]: (success, message/error)
         """
-        # אם יש SendGrid API Key - השתמש בו קודם (עם HTTP)
-        if self.sendgrid_api_key:
+        # בדיקה אם יש הגדרות SendGrid SMTP במסד הנתונים
+        if (self.smtp_settings and 
+            self.smtp_settings.get('smtp_server') == 'smtp.sendgrid.net' and
+            self.smtp_settings.get('smtp_username') == 'apikey'):
+            # השתמש ב-SendGrid SMTP (עדיף על HTTP API)
+            pass  # נמשיך לקוד SMTP למטה
+        elif self.sendgrid_api_key:
+            # אם יש SendGrid API Key אבל לא SMTP - השתמש ב-HTTP
             return self._send_via_sendgrid_http(recipient_email, subject, html_content, text_content, 
                                          sender_name, sender_email, recipient_name,
                                          customer_id, lead_id, brand_id, campaign_id)
