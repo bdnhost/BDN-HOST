@@ -1,0 +1,320 @@
+{% extends "base_header.html" %}
+
+{% block title %}תוצאות חיפוש: {{ query }}{% endblock %}
+
+{% block additional_styles %}
+<style>
+    .search-results-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        border-radius: 20px;
+        box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+        margin-top: 80px;
+    }
+
+    .search-header {
+        text-align: center;
+        margin-bottom: 30px;
+        padding-bottom: 20px;
+        border-bottom: 2px solid #e5e7eb;
+    }
+
+    .search-header h1 {
+        color: #667eea;
+        font-size: 28px;
+        margin-bottom: 10px;
+    }
+
+    .search-stats {
+        color: #6b7280;
+        font-size: 16px;
+    }
+
+    .results-section {
+        margin-bottom: 40px;
+    }
+
+    .section-title {
+        font-size: 20px;
+        font-weight: 600;
+        color: #374151;
+        margin-bottom: 15px;
+        padding: 10px 0;
+        border-bottom: 2px solid #f3f4f6;
+    }
+
+    .results-grid {
+        display: grid;
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+
+    .result-card {
+        background: rgba(255, 255, 255, 0.9);
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        padding: 20px;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .result-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+        border-color: #667eea;
+    }
+
+    .result-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: start;
+        margin-bottom: 10px;
+    }
+
+    .result-title {
+        font-size: 18px;
+        font-weight: 600;
+        color: #111827;
+        margin-bottom: 5px;
+    }
+
+    .result-subtitle {
+        color: #6b7280;
+        font-size: 14px;
+    }
+
+    .result-actions {
+        display: flex;
+        gap: 10px;
+    }
+
+    .result-btn {
+        padding: 6px 12px;
+        border: none;
+        border-radius: 8px;
+        font-size: 12px;
+        text-decoration: none;
+        color: white;
+        transition: all 0.2s ease;
+    }
+
+    .btn-view {
+        background: #667eea;
+    }
+
+    .btn-view:hover {
+        background: #5a67d8;
+        color: white;
+    }
+
+    .btn-edit {
+        background: #10b981;
+    }
+
+    .btn-edit:hover {
+        background: #059669;
+        color: white;
+    }
+
+    .no-results {
+        text-align: center;
+        padding: 40px;
+        color: #6b7280;
+        font-size: 16px;
+    }
+
+    .back-to-search {
+        text-align: center;
+        margin-top: 30px;
+    }
+
+    .back-to-search a {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        padding: 12px 24px;
+        border-radius: 12px;
+        text-decoration: none;
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }
+
+    .back-to-search a:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        color: white;
+    }
+
+    /* אייקונים לסוגי תוצאות שונים */
+    .leads-icon { color: #f59e0b; }
+    .customers-icon { color: #10b981; }
+    .messages-icon { color: #3b82f6; }
+    .products-icon { color: #8b5cf6; }
+    .campaigns-icon { color: #ef4444; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="search-results-container">
+    <div class="search-header">
+        <h1>🔍 תוצאות חיפוש עבור: "{{ query }}"</h1>
+        <div class="search-stats">
+            נמצאו {{ total_results }} תוצאות בכל המערכת
+        </div>
+    </div>
+
+    {% if total_results > 0 %}
+        <!-- תוצאות לידים -->
+        {% if leads %}
+        <div class="results-section">
+            <div class="section-title">
+                <i class="fas fa-user-plus leads-icon"></i> לידים ({{ leads|length }})
+            </div>
+            <div class="results-grid">
+                {% for lead in leads %}
+                <div class="result-card">
+                    <div class="result-header">
+                        <div>
+                            <div class="result-title">{{ lead.company_name or lead.contact_name or 'ללא שם' }}</div>
+                            <div class="result-subtitle">
+                                📞 {{ lead.phone_number }} | 
+                                📧 {{ lead.email or 'ללא אימייל' }} | 
+                                📍 {{ lead.source or 'מקור לא ידוע' }}
+                            </div>
+                        </div>
+                        <div class="result-actions">
+                            <a href="{{ url_for('lead_detail', lead_id=lead.id) }}" class="result-btn btn-view">צפייה</a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- תוצאות לקוחות -->
+        {% if customers %}
+        <div class="results-section">
+            <div class="section-title">
+                <i class="fas fa-users customers-icon"></i> לקוחות ({{ customers|length }})
+            </div>
+            <div class="results-grid">
+                {% for customer in customers %}
+                <div class="result-card">
+                    <div class="result-header">
+                        <div>
+                            <div class="result-title">{{ customer.name or 'ללא שם' }}</div>
+                            <div class="result-subtitle">
+                                📞 {{ customer.phone_number }} | 
+                                📧 {{ customer.email or 'ללא אימייל' }}
+                            </div>
+                        </div>
+                        <div class="result-actions">
+                            <a href="{{ url_for('customers') }}?highlight={{ customer.id }}" class="result-btn btn-view">צפייה</a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- תוצאות הודעות -->
+        {% if messages %}
+        <div class="results-section">
+            <div class="section-title">
+                <i class="fas fa-comments messages-icon"></i> הודעות ({{ messages|length }})
+            </div>
+            <div class="results-grid">
+                {% for message in messages %}
+                <div class="result-card">
+                    <div class="result-header">
+                        <div>
+                            <div class="result-title">{{ message.contact_name or message.phone_number }}</div>
+                            <div class="result-subtitle">
+                                {{ message.content[:100] }}{% if message.content|length > 100 %}...{% endif %}
+                            </div>
+                            <div class="result-subtitle">
+                                📅 {{ message.sent_at.strftime('%d/%m/%Y %H:%M') if message.sent_at }}
+                            </div>
+                        </div>
+                        <div class="result-actions">
+                            <a href="{{ url_for('messages') }}?highlight={{ message.id }}" class="result-btn btn-view">צפייה</a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- תוצאות מוצרים -->
+        {% if products %}
+        <div class="results-section">
+            <div class="section-title">
+                <i class="fas fa-box products-icon"></i> מוצרים ({{ products|length }})
+            </div>
+            <div class="results-grid">
+                {% for product in products %}
+                <div class="result-card">
+                    <div class="result-header">
+                        <div>
+                            <div class="result-title">{{ product.name }}</div>
+                            <div class="result-subtitle">
+                                💰 {{ "₪{:,.0f}".format(product.price) if product.price }} | 
+                                🏷️ {{ product.category or 'ללא קטגוריה' }}
+                            </div>
+                        </div>
+                        <div class="result-actions">
+                            <a href="{{ url_for('products') }}?highlight={{ product.id }}" class="result-btn btn-view">צפייה</a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- תוצאות קמפיינים -->
+        {% if campaigns %}
+        <div class="results-section">
+            <div class="section-title">
+                <i class="fas fa-bullhorn campaigns-icon"></i> קמפיינים ({{ campaigns|length }})
+            </div>
+            <div class="results-grid">
+                {% for campaign in campaigns %}
+                <div class="result-card">
+                    <div class="result-header">
+                        <div>
+                            <div class="result-title">{{ campaign.name }}</div>
+                            <div class="result-subtitle">
+                                📊 {{ campaign.status }} | 
+                                📅 {{ campaign.created_at.strftime('%d/%m/%Y') if campaign.created_at }}
+                            </div>
+                        </div>
+                        <div class="result-actions">
+                            <a href="{{ url_for('campaigns') }}?highlight={{ campaign.id }}" class="result-btn btn-view">צפייה</a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+    {% else %}
+        <div class="no-results">
+            <i class="fas fa-search" style="font-size: 48px; color: #d1d5db; margin-bottom: 20px;"></i>
+            <h3>לא נמצאו תוצאות</h3>
+            <p>לא נמצאו תוצאות לחיפוש "{{ query }}"</p>
+            <p>נסה מילות חיפוש אחרות או ביטול חלק מהפילטרים</p>
+        </div>
+    {% endif %}
+
+    <div class="back-to-search">
+        <a href="{{ url_for('index') }}">חזור לדשבורד</a>
+    </div>
+</div>
+{% endblock %}

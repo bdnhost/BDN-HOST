@@ -6269,3 +6269,76 @@ https://sms4bizz.top/quote/{quote.quote_number}/reject
         except Exception as e:
             logger.error(f"Error in lead categorization update: {str(e)}")
             return jsonify({'error': str(e)}), 500
+
+    @app.route('/search')
+    @login_required
+    def global_search():
+        """חיפוש גלובלי במערכת"""
+        query = request.args.get('q', '').strip()
+        
+        if not query:
+            flash('נא להזין מילות חיפוש', 'warning')
+            return redirect(url_for('index'))
+        
+        try:
+            # חיפוש בלידים
+            leads = Lead.query.filter(
+                db.or_(
+                    Lead.company_name.ilike(f'%{query}%'),
+                    Lead.contact_name.ilike(f'%{query}%'),
+                    Lead.phone_number.ilike(f'%{query}%'),
+                    Lead.email.ilike(f'%{query}%'),
+                    Lead.source.ilike(f'%{query}%')
+                )
+            ).limit(10).all()
+            
+            # חיפוש בלקוחות
+            customers = Customer.query.filter(
+                db.or_(
+                    Customer.name.ilike(f'%{query}%'),
+                    Customer.phone_number.ilike(f'%{query}%'),
+                    Customer.email.ilike(f'%{query}%')
+                )
+            ).limit(10).all()
+            
+            # חיפוש בהודעות
+            messages = Message.query.filter(
+                db.or_(
+                    Message.content.ilike(f'%{query}%'),
+                    Message.phone_number.ilike(f'%{query}%'),
+                    Message.contact_name.ilike(f'%{query}%')
+                )
+            ).order_by(Message.sent_at.desc()).limit(10).all()
+            
+            # חיפוש במוצרים
+            products = Product.query.filter(
+                db.or_(
+                    Product.name.ilike(f'%{query}%'),
+                    Product.description.ilike(f'%{query}%')
+                )
+            ).filter_by(is_active=True).limit(10).all()
+            
+            # חיפוש בקמפיינים
+            campaigns = Campaign.query.filter(
+                db.or_(
+                    Campaign.name.ilike(f'%{query}%'),
+                    Campaign.description.ilike(f'%{query}%')
+                )
+            ).limit(10).all()
+            
+            # ספירה של סה"כ תוצאות
+            total_results = len(leads) + len(customers) + len(messages) + len(products) + len(campaigns)
+            
+            return render_template('search_results.html',
+                                 query=query,
+                                 leads=leads,
+                                 customers=customers,
+                                 messages=messages,
+                                 products=products,
+                                 campaigns=campaigns,
+                                 total_results=total_results)
+                                 
+        except Exception as e:
+            logger.error(f"Error in global search: {str(e)}")
+            flash('שגיאה בחיפוש', 'error')
+            return redirect(url_for('index'))
