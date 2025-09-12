@@ -275,34 +275,82 @@ function useTemplate(templateId) {
 }
 
 function submitTestEmail() {
-    const form = document.getElementById('testEmailForm');
-    const formData = new FormData(form);
+    console.log('🚀 submitTestEmail started');
     
-    fetch('/email/send-single', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
+    // הוספת אינדיקטור טעינה
+    const submitBtn = document.querySelector('button[onclick="submitTestEmail()"]');
+    const originalText = submitBtn.innerHTML;
+    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>שולח...';
+    submitBtn.disabled = true;
+    
+    try {
+        const form = document.getElementById('testEmailForm');
+        if (!form) {
+            console.error('❌ Form not found');
+            alert('שגיאה: טופס לא נמצא');
+            return;
+        }
+        
+        const formData = new FormData(form);
+        const emailData = {
             recipient_email: formData.get('recipient_email'),
             subject: formData.get('subject'),
             text_content: formData.get('text_content')
+        };
+        
+        console.log('📧 Email data:', emailData);
+        
+        fetch('/email/send-single', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(emailData)
         })
-    })
-    .then(response => response.json())
-    .then(data => {
-        if (data.success) {
-            alert('המייל נשלח בהצלחה!');
-            $('#testEmailModal').modal('hide');
-            location.reload();
-        } else {
-            alert('שגיאה בשליחת המייל: ' + data.error);
-        }
-    })
-    .catch(error => {
-        console.error('Error:', error);
-        alert('שגיאה בשליחת המייל');
-    });
+        .then(response => {
+            console.log('📡 Response status:', response.status);
+            return response.json();
+        })
+        .then(data => {
+            console.log('📨 Response data:', data);
+            
+            // החזרת הכפתור למצב רגיל
+            submitBtn.innerHTML = originalText;
+            submitBtn.disabled = false;
+            
+            if (data.success) {
+                alert('המייל נשלח בהצלחה!');
+                // סגירת החלון באמצעות Bootstrap
+                const modal = bootstrap.Modal.getInstance(document.getElementById('testEmailModal'));
+                if (modal) {
+                    modal.hide();
+                } else {
+                    document.getElementById('testEmailModal').style.display = 'none';
+                }
+                location.reload();
+            } else {
+                alert('שגיאה בשליחת המייל: ' + (data.error || 'שגיאה לא ידועה'));
+            }
+        })
+        .catch(error => {
+            console.error('❌ Fetch error:', error);
+            
+            // החזרת הכפתור למצב רגיל
+            submitBtn.innerHTML = originalText;
+            submitBtn.disabled = false;
+            
+            alert('שגיאה בשליחת המייל: ' + error.message);
+        });
+        
+    } catch (error) {
+        console.error('❌ General error:', error);
+        
+        // החזרת הכפתור למצב רגיל
+        submitBtn.innerHTML = originalText;
+        submitBtn.disabled = false;
+        
+        alert('שגיאה: ' + error.message);
+    }
 }
 
 function showSmtpGuide() {
