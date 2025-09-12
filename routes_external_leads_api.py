@@ -93,7 +93,10 @@ def create_lead_from_api_data(data: Dict[str, Any]) -> Optional[Lead]:
             if brand:
                 brand_id = brand.id
         elif data.get('brand_id'):
-            brand_id = int(data.get('brand_id'))
+            try:
+                brand_id = int(data.get('brand_id'))
+            except (ValueError, TypeError):
+                brand_id = None
         
         # טיפול במספר טלפון
         phone_obj = None
@@ -112,17 +115,17 @@ def create_lead_from_api_data(data: Dict[str, Any]) -> Optional[Lead]:
                 db.session.flush()
         
         # יצירת הליד
-        new_lead = Lead(
-            name=name or f"ליד מ-{source}" if source else "ליד חיצוני",
-            phone_number_id=phone_obj.id if phone_obj else None,
-            email=email if email else None,
-            source=source,
-            business_category=business_category,
-            status=status,
-            notes=notes if notes else None,
-            brand_id=brand_id,
-            created_at=local_now()
-        )
+        lead_name = name or (f"ליד מ-{source}" if source else "ליד חיצוני")
+        new_lead = Lead()
+        new_lead.name = lead_name
+        new_lead.phone_number_id = phone_obj.id if phone_obj else None
+        new_lead.email = email if email else None
+        new_lead.source = source
+        new_lead.business_category = business_category
+        new_lead.status = status
+        new_lead.notes = notes if notes else None
+        new_lead.brand_id = brand_id
+        new_lead.created_at = local_now()
         
         # הוספת שדות נוספים
         custom_fields = {}
