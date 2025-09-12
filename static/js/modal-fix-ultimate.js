@@ -16,20 +16,32 @@ function fixModalInputs() {
         input.removeAttribute('disabled');
         input.style.pointerEvents = 'auto';
         input.style.userSelect = 'auto';
+        input.style.cursor = 'text';
         
         // וודא שהשדה זמין לעריכה
-        if (input.hasAttribute('tabindex')) {
-            input.setAttribute('tabindex', '0');
-        }
+        input.setAttribute('tabindex', '0');
         
-        // הוסף אירועים לוודא פעילות
-        input.addEventListener('focus', function() {
+        // הסר כל CSS שעלול לחסום
+        input.style.opacity = '1';
+        input.style.visibility = 'visible';
+        input.style.zIndex = 'auto';
+        
+        // הוסף אירועים לוודא פעילות - ללא preventDefault
+        input.addEventListener('focus', function(e) {
+            console.log('📝 Input focused:', this.name || this.id);
             this.style.backgroundColor = '#ffffff';
             this.style.border = '2px solid #007bff';
         });
         
-        input.addEventListener('click', function() {
+        input.addEventListener('click', function(e) {
+            console.log('👆 Input clicked:', this.name || this.id);
+            e.stopPropagation();
             this.focus();
+        });
+        
+        // וודא שהשדה מקבל מיקוד במקלדת
+        input.addEventListener('keydown', function(e) {
+            console.log('⌨️ Key pressed:', e.key, 'in', this.name || this.id);
         });
     });
     
