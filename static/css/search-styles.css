@@ -1,0 +1,85 @@
+/* עיצוב לכפתור החיפוש */
+.search-container {
+    position: relative;
+    width: 100%;
+    max-width: 400px;
+    display: flex;
+    align-items: center;
+}
+
+.global-search {
+    width: 100%;
+    padding: 8px 40px 8px 16px;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+    font-size: 14px;
+    backdrop-filter: blur(10px);
+    transition: all 0.3s ease;
+}
+
+.global-search:focus {
+    outline: none;
+    border-color: rgba(255, 255, 255, 0.5);
+    background: rgba(255, 255, 255, 0.15);
+}
+
+.global-search::placeholder {
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.search-btn {
+    position: absolute;
+    right: 4px;
+    background: rgba(102, 126, 234, 0.8);
+    border: none;
+    border-radius: 50%;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    color: white;
+    z-index: 10;
+}
+
+.search-btn:hover {
+    background: rgba(102, 126, 234, 1);
+    transform: scale(1.1);
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+}
+
+.search-btn:active {
+    transform: scale(0.95);
+}
+
+.search-btn i, .search-btn svg {
+    width: 16px;
+    height: 16px;
+}
+
+/* עיצוב responsive */
+@media (max-width: 768px) {
+    .search-container {
+        max-width: 280px;
+    }
+    
+    .global-search {
+        padding: 6px 35px 6px 12px;
+        font-size: 13px;
+    }
+    
+    .search-btn {
+        width: 28px;
+        height: 28px;
+        right: 3px;
+    }
+    
+    .search-btn i, .search-btn svg {
+        width: 14px;
+        height: 14px;
+    }
+}

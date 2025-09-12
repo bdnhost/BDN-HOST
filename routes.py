@@ -6284,11 +6284,10 @@ https://sms4bizz.top/quote/{quote.quote_number}/reject
             # חיפוש בלידים
             leads = Lead.query.filter(
                 db.or_(
-                    Lead.company_name.ilike(f'%{query}%'),
-                    Lead.contact_name.ilike(f'%{query}%'),
-                    Lead.phone_number.ilike(f'%{query}%'),
+                    Lead.name.ilike(f'%{query}%'),
                     Lead.email.ilike(f'%{query}%'),
-                    Lead.source.ilike(f'%{query}%')
+                    Lead.source.ilike(f'%{query}%'),
+                    Lead.notes.ilike(f'%{query}%')
                 )
             ).limit(10).all()
             
@@ -6296,18 +6295,14 @@ https://sms4bizz.top/quote/{quote.quote_number}/reject
             customers = Customer.query.filter(
                 db.or_(
                     Customer.name.ilike(f'%{query}%'),
-                    Customer.phone_number.ilike(f'%{query}%'),
-                    Customer.email.ilike(f'%{query}%')
+                    Customer.email.ilike(f'%{query}%'),
+                    Customer.company_name.ilike(f'%{query}%')
                 )
             ).limit(10).all()
             
             # חיפוש בהודעות
             messages = Message.query.filter(
-                db.or_(
-                    Message.content.ilike(f'%{query}%'),
-                    Message.phone_number.ilike(f'%{query}%'),
-                    Message.contact_name.ilike(f'%{query}%')
-                )
+                Message.content.ilike(f'%{query}%')
             ).order_by(Message.sent_at.desc()).limit(10).all()
             
             # חיפוש במוצרים

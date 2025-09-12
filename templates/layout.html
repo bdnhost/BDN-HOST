@@ -14,6 +14,7 @@
     
     <!-- Modern glass theme -->
     <link rel="stylesheet" href="{{ url_for('static', filename='css/modern-glass-theme.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/search-styles.css') }}">
     
     <!-- Essential fixes only -->
     <link href="{{ url_for('static', filename='css/input-fix.css') }}" rel="stylesheet">
@@ -831,7 +832,12 @@
 
         <!-- חיפוש מרכזי -->
         <div class="header-center">
-            <input type="text" class="global-search" placeholder="חיפוש גלובלי בכל המערכת..." id="globalSearchInput">
+            <div class="search-container">
+                <input type="text" class="global-search" placeholder="חיפוש גלובלי בכל המערכת..." id="globalSearchInput">
+                <button type="button" class="search-btn" onclick="performGlobalSearch()" title="חפש">
+                    <i data-feather="search"></i>
+                </button>
+            </div>
         </div>
 
         <!-- פעולות ומשתמש -->
