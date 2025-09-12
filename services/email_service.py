@@ -97,15 +97,15 @@ class EmailService:
     
     def is_available(self) -> bool:
         """בדיקה אם שירות המייל זמין"""
-        # בדיקה ראשונה - SendGrid
+        # בדיקה ראשונה - SendGrid (רק אם החבילה מותקנת)
         if self.sendgrid_api_key and SENDGRID_AVAILABLE:
             return True
             
-        # בדיקה שנייה - SMTP
+        # בדיקה שנייה - SMTP (אם SendGrid לא זמין או לא מותקן)
         if self.smtp_settings is None:
             return False
         
-        # בדיקה מהירה של חיבור לשרת (אופציונלי)
+        # בדיקה מהירה של חיבור לשרת SMTP
         try:
             import socket
             with socket.create_connection((self.smtp_settings['smtp_server'], self.smtp_settings['smtp_port']), timeout=3):
@@ -133,20 +133,27 @@ class EmailService:
         Returns:
             Tuple[bool, str]: (success, message/error)
         """
-        # בדיקה אם השירות זמין
-        if not self.is_available():
-            if self.sendgrid_api_key and not SENDGRID_AVAILABLE:
-                return False, "SendGrid API זמין אבל החבילה לא מותקנת. אנא התקן את חבילת SendGrid."
-            elif not self.smtp_settings and not self.sendgrid_api_key:
-                return False, "שירות המייל לא זמין - יש להגדיר SendGrid API או שרת SMTP תקין."
-            else:
-                return False, f"שרת SMTP {self.smtp_settings['smtp_server']}:{self.smtp_settings['smtp_port']} לא נגיש. ייתכן שReplit חוסם חיבורי SMTP יוצאים."
-        
-        # אם יש SendGrid - השתמש בו קודם
-        if self.sendgrid_api_key:
+        # אם יש SendGrid וזמין - השתמש בו קודם
+        if self.sendgrid_api_key and SENDGRID_AVAILABLE:
             return self._send_via_sendgrid(recipient_email, subject, html_content, text_content, 
                                          sender_name, sender_email, recipient_name,
                                          customer_id, lead_id, brand_id, campaign_id)
+        
+        # אחרת, השתמש ב-SMTP
+        if self.sendgrid_api_key and not SENDGRID_AVAILABLE:
+            logger.warning("SendGrid API key found but package not installed - using SMTP fallback")
+        
+        # בדיקה אם SMTP זמין
+        if not self.smtp_settings:
+            return False, "שירות המייל לא זמין - יש להגדיר שרת SMTP תקין או להתקין חבילת SendGrid."
+            
+        # בדיקת חיבור SMTP
+        try:
+            import socket
+            with socket.create_connection((self.smtp_settings['smtp_server'], self.smtp_settings['smtp_port']), timeout=3):
+                pass
+        except:
+            return False, f"שרת SMTP {self.smtp_settings['smtp_server']}:{self.smtp_settings['smtp_port']} לא נגיש. ייתכן שReplit חוסם חיבורי SMTP יוצאים."
         
         # בדיקת ביטול הרשמה
         if EmailUnsubscribe.is_unsubscribed(recipient_email):
