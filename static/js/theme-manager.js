@@ -901,9 +901,484 @@ function initializeThemeImport() {
     console.log('✅ Theme import functionality initialized');
 }
 
+/**
+ * Generate custom theme CSS based on user inputs
+ */
+function generateCustomTheme() {
+    const primaryColorEl = document.getElementById('primaryColor');
+    const bgColorEl = document.getElementById('bgColor');
+    const textColorEl = document.getElementById('textColor');
+    const designStyleEl = document.getElementById('designStyle');
+    const borderRadiusEl = document.getElementById('borderRadius');
+    
+    // Check if elements exist
+    if (!primaryColorEl || !bgColorEl || !textColorEl || !designStyleEl || !borderRadiusEl) {
+        alert('יוצר התבניות לא זמין בדף זה');
+        return;
+    }
+    
+    const primaryColor = primaryColorEl.value;
+    const bgColor = bgColorEl.value;
+    const textColor = textColorEl.value;
+    const designStyle = designStyleEl.value;
+    const borderRadius = borderRadiusEl.value;
+    
+    // Create theme name based on colors
+    const themeName = `Custom ${designStyle.charAt(0).toUpperCase() + designStyle.slice(1)} Theme`;
+    const themeId = `custom-${designStyle}-${Date.now()}`;
+    
+    // Generate CSS content based on selected style
+    const cssContent = generateThemeCSS(primaryColor, bgColor, textColor, designStyle, borderRadius);
+    
+    // Create downloadable file
+    const blob = new Blob([cssContent], { type: 'text/css' });
+    const url = URL.createObjectURL(blob);
+    
+    // Create download link
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${themeId}.css`;
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    
+    // Show success message
+    if (typeof showToast === 'function') {
+        showToast(`תבנית ${themeName} נוצרה והורדה בהצלחה! 🎨`, 'success');
+    } else {
+        alert(`תבנית ${themeName} נוצרה והורדה בהצלחה! 🎨`);
+    }
+    
+    console.log('✅ Custom theme generated and downloaded:', themeId);
+}
+
+/**
+ * Generate CSS content for custom theme
+ */
+function generateThemeCSS(primaryColor, bgColor, textColor, designStyle, borderRadius) {
+    const themeName = `Custom ${designStyle.charAt(0).toUpperCase() + designStyle.slice(1)} Theme`;
+    const isDark = isColorDark(bgColor);
+    
+    // Calculate secondary colors based on primary
+    const secondaryColor = adjustColorBrightness(primaryColor, -20);
+    const accentColor = adjustColorBrightness(primaryColor, 30);
+    const surfaceColor = isDark ? adjustColorBrightness(bgColor, 10) : adjustColorBrightness(bgColor, -5);
+    
+    const css = `/*
+===================================================================
+🎨 ${themeName.toUpperCase()} - תבנית מותאמת אישית
+===================================================================
+Generated on: ${new Date().toLocaleDateString('he-IL')}
+Style: ${designStyle}
+Primary Color: ${primaryColor}
+Background: ${bgColor}
+Text: ${textColor}
+*/
+
+:root {
+    /* צבעים עיקריים */
+    --color-primary: ${primaryColor};
+    --color-secondary: ${secondaryColor};
+    --color-accent: ${accentColor};
+    --color-success: #10b981;
+    --color-warning: #f59e0b;
+    --color-error: #ef4444;
+    --color-info: #3b82f6;
+    
+    /* רקעים */
+    --bg-primary: ${bgColor};
+    --bg-secondary: ${surfaceColor};
+    --surface-primary: ${surfaceColor};
+    --surface-secondary: ${adjustColorBrightness(surfaceColor, isDark ? 8 : -8)};
+    
+    /* טקסטים */
+    --text-primary: ${textColor};
+    --text-secondary: ${adjustColorBrightness(textColor, isDark ? -30 : 30)};
+    --text-tertiary: ${adjustColorBrightness(textColor, isDark ? -50 : 50)};
+    --text-muted: ${adjustColorBrightness(textColor, isDark ? -60 : 60)};
+    
+    /* גבולות */
+    --border-primary: ${adjustColorBrightness(textColor, isDark ? -70 : 70)};
+    --border-secondary: ${adjustColorBrightness(textColor, isDark ? -80 : 80)};
+    
+    /* צללים */
+    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, ${isDark ? '0.3' : '0.05'});
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, ${isDark ? '0.4' : '0.1'});
+    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, ${isDark ? '0.5' : '0.1'});
+    --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, ${isDark ? '0.6' : '0.1'});
+    
+    /* רדיוסים */
+    --border-radius: ${borderRadius}px;
+    --border-radius-sm: ${Math.max(2, borderRadius - 2)}px;
+    --border-radius-lg: ${borderRadius + 4}px;
+    --border-radius-xl: ${borderRadius + 8}px;
+    
+    /* מרווחים */
+    --spacing-xs: 0.25rem;
+    --spacing-sm: 0.5rem;
+    --spacing-md: 1rem;
+    --spacing-lg: 1.5rem;
+    --spacing-xl: 2rem;
+}
+
+/* סגנונות בסיסיים */
+body {
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    line-height: 1.6;
+    transition: all 0.3s ease;
+}
+
+/* כרטיסים */
+.card, .theme-card, .modern-card {
+    background: var(--surface-primary);
+    border: 1px solid var(--border-primary);
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow-md);
+    transition: all 0.3s ease;
+}
+
+.card:hover {
+    box-shadow: var(--shadow-lg);
+    transform: translateY(-2px);
+}
+
+/* כפתורים */
+.btn {
+    border-radius: var(--border-radius);
+    font-weight: 500;
+    transition: all 0.2s ease;
+    border: none;
+    padding: var(--spacing-sm) var(--spacing-md);
+}
+
+.btn-primary {
+    background-color: var(--color-primary);
+    color: white;
+}
+
+.btn-primary:hover {
+    background-color: var(--color-secondary);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
+}
+
+.btn-secondary {
+    background-color: var(--surface-secondary);
+    color: var(--text-primary);
+    border: 1px solid var(--border-primary);
+}
+
+.btn-secondary:hover {
+    background-color: var(--border-primary);
+}
+
+/* טפסים */
+.form-control, .form-select {
+    background-color: var(--surface-primary);
+    border: 1px solid var(--border-primary);
+    border-radius: var(--border-radius-sm);
+    color: var(--text-primary);
+    padding: var(--spacing-sm);
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.1);
+}
+
+/* כותרת עליונה */
+.header, .main-header {
+    background: var(--surface-primary);
+    border-bottom: 1px solid var(--border-primary);
+    box-shadow: var(--shadow-sm);
+}
+
+/* תפריטים */
+.nav-link {
+    color: var(--text-secondary);
+    border-radius: var(--border-radius-sm);
+    transition: all 0.2s ease;
+}
+
+.nav-link:hover, .nav-link.active {
+    background-color: var(--color-primary);
+    color: white;
+}
+
+/* Modals */
+.modal-content {
+    background-color: var(--surface-primary);
+    border: 1px solid var(--border-primary);
+    border-radius: var(--border-radius-lg);
+    box-shadow: var(--shadow-xl);
+}
+
+.modal-header {
+    border-bottom: 1px solid var(--border-primary);
+}
+
+.modal-footer {
+    border-top: 1px solid var(--border-primary);
+}
+
+${getDesignStyleSpecificCSS(designStyle, primaryColor, bgColor, isDark, borderRadius)}
+
+/* עיצוב רספונסיבי */
+@media (max-width: 768px) {
+    :root {
+        --border-radius: ${Math.max(4, borderRadius - 2)}px;
+        --spacing-md: 0.75rem;
+        --spacing-lg: 1rem;
+    }
+}
+
+/* הנפשות */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideIn {
+    from { transform: translateX(-20px); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+}
+
+.fade-in {
+    animation: fadeIn 0.3s ease-out;
+}
+
+.slide-in {
+    animation: slideIn 0.3s ease-out;
+}
+
+/* נגישות */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* הדפסה */
+@media print {
+    body {
+        background: white !important;
+        color: black !important;
+    }
+    
+    .card, .theme-card {
+        border: 1px solid #ccc !important;
+        box-shadow: none !important;
+    }
+}`;
+
+    return css;
+}
+
+/**
+ * Get design style specific CSS
+ */
+function getDesignStyleSpecificCSS(style, primaryColor, bgColor, isDark, borderRadius) {
+    switch (style) {
+        case 'glass':
+            return `
+/* Glass Morphism Effects */
+.card, .theme-card {
+    backdrop-filter: blur(10px);
+    background: rgba(255, 255, 255, ${isDark ? '0.1' : '0.8'});
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.btn-primary {
+    backdrop-filter: blur(10px);
+    background: linear-gradient(135deg, ${primaryColor}80, ${primaryColor}60);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.header, .main-header {
+    backdrop-filter: blur(20px);
+    background: rgba(255, 255, 255, ${isDark ? '0.05' : '0.9'});
+}`;
+        
+        case 'minimal':
+            return `
+/* Minimal Clean Style */
+.card, .theme-card {
+    border: 1px solid var(--border-primary);
+    box-shadow: none;
+    background: var(--surface-primary);
+}
+
+.btn {
+    border-radius: 2px;
+    font-weight: 400;
+}
+
+.nav-link {
+    border-radius: 0;
+}
+
+.modal-content {
+    border-radius: 4px;
+}`;
+        
+        case 'dark':
+            return `
+/* Dark Professional Style */
+body {
+    background: linear-gradient(135deg, #1a1a1a 0%, #2d3748 100%);
+}
+
+.card, .theme-card {
+    background: linear-gradient(135deg, #2d3748 0%, #4a5568 100%);
+    border: 1px solid #4a5568;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, ${primaryColor} 0%, ${adjustColorBrightness(primaryColor, -20)} 100%);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+}
+
+.header, .main-header {
+    background: linear-gradient(135deg, #1a202c 0%, #2d3748 100%);
+    border-bottom: 1px solid #4a5568;
+}`;
+        
+        default: // modern
+            return `
+/* Modern Style */
+.card, .theme-card {
+    background: var(--surface-primary);
+    box-shadow: var(--shadow-md);
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, ${primaryColor} 0%, ${adjustColorBrightness(primaryColor, -10)} 100%);
+}
+
+.header, .main-header {
+    background: var(--surface-primary);
+    box-shadow: var(--shadow-sm);
+}`;
+    }
+}
+
+/**
+ * Update theme preview in real-time
+ */
+function updateThemePreview() {
+    const primaryColor = document.getElementById('primaryColor');
+    const bgColor = document.getElementById('bgColor');
+    const textColor = document.getElementById('textColor');
+    const borderRadius = document.getElementById('borderRadius');
+    const previewContainer = document.getElementById('themePreviewContainer');
+    
+    // Check if elements exist (page may not have theme creator)
+    if (!primaryColor || !bgColor || !textColor || !borderRadius || !previewContainer) {
+        console.log('📝 Theme preview elements not found - skipping update');
+        return;
+    }
+    
+    // Apply preview styles using .value to get actual values
+    previewContainer.style.cssText = `
+        background: ${bgColor.value};
+        color: ${textColor.value};
+        border-radius: ${borderRadius.value}px;
+        padding: 20px;
+        border: 1px solid ${adjustColorBrightness(textColor.value, 70)};
+    `;
+    
+    const previewCard = previewContainer.querySelector('.preview-card');
+    if (previewCard) {
+        previewCard.style.cssText = `
+            background: ${adjustColorBrightness(bgColor.value, isColorDark(bgColor.value) ? 10 : -5)};
+            color: ${textColor.value};
+            border-radius: ${borderRadius.value}px;
+            padding: 15px;
+            margin: 10px 0;
+            border: 1px solid ${adjustColorBrightness(textColor.value, 70)};
+        `;
+    }
+    
+    const previewButton = previewContainer.querySelector('.preview-button');
+    if (previewButton) {
+        previewButton.style.cssText = `
+            background: ${primaryColor.value};
+            color: white;
+            border: none;
+            border-radius: ${borderRadius.value}px;
+            padding: 8px 16px;
+            margin-top: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        `;
+    }
+}
+
+/**
+ * Helper function to check if color is dark
+ */
+function isColorDark(hexColor) {
+    // Convert hex to RGB
+    const r = parseInt(hexColor.slice(1, 3), 16);
+    const g = parseInt(hexColor.slice(3, 5), 16);
+    const b = parseInt(hexColor.slice(5, 7), 16);
+    
+    // Calculate brightness
+    const brightness = (r * 299 + g * 587 + b * 114) / 1000;
+    return brightness < 128;
+}
+
+/**
+ * Helper function to adjust color brightness
+ */
+function adjustColorBrightness(hexColor, amount) {
+    // Remove # if present
+    const color = hexColor.replace('#', '');
+    
+    // Convert to RGB
+    const r = Math.max(0, Math.min(255, parseInt(color.slice(0, 2), 16) + amount));
+    const g = Math.max(0, Math.min(255, parseInt(color.slice(2, 4), 16) + amount));
+    const b = Math.max(0, Math.min(255, parseInt(color.slice(4, 6), 16) + amount));
+    
+    // Convert back to hex
+    return `#${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${b.toString(16).padStart(2, '0')}`;
+}
+
+/**
+ * Initialize theme creator controls
+ */
+function initializeThemeCreator() {
+    console.log('🎨 Initializing theme creator controls...');
+    
+    // Add event listeners for real-time preview
+    const controls = ['primaryColor', 'bgColor', 'textColor', 'designStyle', 'borderRadius'];
+    controls.forEach(controlId => {
+        const element = document.getElementById(controlId);
+        if (element) {
+            element.addEventListener('input', updateThemePreview);
+            element.addEventListener('change', updateThemePreview);
+        }
+    });
+    
+    // Initialize with default preview
+    setTimeout(updateThemePreview, 100);
+    
+    console.log('✅ Theme creator controls initialized');
+}
+
 // Auto-initialize when the script loads
 if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initializeThemeImport);
+    document.addEventListener('DOMContentLoaded', function() {
+        initializeThemeImport();
+        initializeThemeCreator();
+    });
 } else {
     initializeThemeImport();
+    initializeThemeCreator();
 }

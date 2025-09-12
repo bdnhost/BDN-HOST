@@ -7,7 +7,7 @@
     
     <!-- Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/feather-icons@4.29.0/dist/feather.min.css">
+    <!-- Feather Icons moved to JS section -->
     
     <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -1102,6 +1102,11 @@
                             </button>
                         </li>
                         <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="create-tab" data-bs-toggle="tab" data-bs-target="#create-pane" type="button" role="tab">
+                                <i data-feather="plus-circle"></i> צור תבנית
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
                             <button class="nav-link" id="example-tab" data-bs-toggle="tab" data-bs-target="#example-pane" type="button" role="tab">
                                 <i data-feather="code"></i> דוגמה
                             </button>
@@ -1148,6 +1153,71 @@
                                     <button class="btn btn-primary mt-3" onclick="installCustomTheme()">
                                         <i data-feather="save"></i> התקן תבנית
                                     </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- טאב יוצר תבניות אינטראקטיבי -->
+                        <div class="tab-pane fade" id="create-pane" role="tabpanel">
+                            <div class="theme-creator-section">
+                                <h6><i data-feather="palette"></i> יוצר תבניות אינטראקטיבי</h6>
+                                <div class="creator-controls">
+                                    <div class="row">
+                                        <div class="col-md-4">
+                                            <label class="form-label">צבע ראשי</label>
+                                            <input type="color" class="form-control form-control-color" id="primaryColor" value="#3b82f6">
+                                            <small class="text-muted">צבע הכפתורים והקישורים</small>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label">צבע רקע</label>
+                                            <input type="color" class="form-control form-control-color" id="bgColor" value="#ffffff">
+                                            <small class="text-muted">צבע הרקע הראשי</small>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label">צבע טקסט</label>
+                                            <input type="color" class="form-control form-control-color" id="textColor" value="#1e293b">
+                                            <small class="text-muted">צבע הטקסט הראשי</small>
+                                        </div>
+                                    </div>
+                                    <div class="row mt-3">
+                                        <div class="col-md-6">
+                                            <label class="form-label">סגנון עיצוב</label>
+                                            <select class="form-select" id="designStyle">
+                                                <option value="modern">מודרני</option>
+                                                <option value="minimal">מינימליסטי</option>
+                                                <option value="glass">זכוכית (Glass)</option>
+                                                <option value="dark">כהה מקצועי</option>
+                                            </select>
+                                            <small class="text-muted">בחר את סגנון העיצוב הכללי</small>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label">רדיוס פינות: <span id="radiusValue">8</span>px</label>
+                                            <input type="range" class="form-range" id="borderRadius" min="0" max="20" value="8" oninput="document.getElementById('radiusValue').textContent = this.value">
+                                            <small class="text-muted">עגלות הפינות של הכרטיסים</small>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="theme-preview mt-4">
+                                    <h6><i data-feather="eye"></i> תצוגה מקדימה בזמן אמת</h6>
+                                    <div class="preview-container border rounded p-3" id="themePreviewContainer">
+                                        <div class="preview-card">
+                                            <div class="preview-header" style="font-weight: bold; margin-bottom: 10px;">כותרת דוגמה</div>
+                                            <div class="preview-content" style="margin-bottom: 15px;">זה תוכן לדוגמה שמציג איך התבנית שלך תיראה. הטקסט הזה יוצג עם הצבעים והסגנון שבחרת.</div>
+                                            <div class="preview-button" style="display: inline-block; padding: 8px 16px; border-radius: 6px; cursor: pointer;">כפתור דוגמה</div>
+                                        </div>
+                                    </div>
+                                    <small class="text-muted mt-2 d-block">התצוגה מתעדכנת בזמן אמת כשאתה משנה את ההגדרות</small>
+                                </div>
+                                
+                                <div class="mt-4">
+                                    <button class="btn btn-success" onclick="generateCustomTheme()">
+                                        <i data-feather="download"></i> צור וייצא תבנית
+                                    </button>
+                                    <button class="btn btn-info ms-2" onclick="updateThemePreview()">
+                                        <i data-feather="refresh-cw"></i> רענן תצוגה
+                                    </button>
+                                    <small class="text-muted d-block mt-2">הקובץ יירד כקובץ CSS מוכן לשימוש</small>
                                 </div>
                             </div>
                         </div>
@@ -1581,8 +1651,7 @@ body {
             }
         }
         
-        // Force dark theme as default
-        localStorage.setItem('selectedTheme', 'dark-professional');
+        // Initialize theme system without forcing theme
         
         // Initialize dropdown system after DOM is loaded
         document.addEventListener('DOMContentLoaded', function() {
