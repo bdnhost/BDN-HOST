@@ -225,27 +225,28 @@
     </div>
 </div>
 
-<!-- Modal שליחת מייל בדיקה -->
-<div class="modal fade" id="testEmailModal" tabindex="-1">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">שליחת מייל בדיקה</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+<!-- Modal שליחת מייל בדיקה - חלון פשוט חדש -->
+<div id="testEmailModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 9999;">
+    <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; padding: 30px; border-radius: 10px; width: 500px; max-width: 90vw;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid #eee; padding-bottom: 15px;">
+            <h5 style="margin: 0; color: #333;">שליחת מייל בדיקה</h5>
+            <button type="button" onclick="closeTestEmailModal()" style="background: none; border: none; font-size: 24px; cursor: pointer; color: #999;">&times;</button>
+        </div>
+        <form id="testEmailForm" style="margin-bottom: 20px;">
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; margin-bottom: 5px; color: #333; font-weight: 500;">כתובת מייל:</label>
+                <input type="email" id="recipient_email" name="recipient_email" required 
+                       style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 14px; background: white; color: black;">
             </div>
-            <div class="modal-body">
-                <form id="testEmailForm">
-                    <div class="mb-3">
-                        <label class="form-label">כתובת מייל:</label>
-                        <input type="email" class="form-control" name="recipient_email" required>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">נושא:</label>
-                        <input type="text" class="form-control" name="subject" value="בדיקת מערכת מייל - BDNHOST">
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">תוכן:</label>
-                        <textarea class="form-control" name="text_content" rows="4">שלום,
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; margin-bottom: 5px; color: #333; font-weight: 500;">נושא:</label>
+                <input type="text" id="subject" name="subject" value="בדיקת מערכת מייל - BDNHOST"
+                       style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 14px; background: white; color: black;">
+            </div>
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; margin-bottom: 5px; color: #333; font-weight: 500;">תוכן:</label>
+                <textarea id="text_content" name="text_content" rows="4"
+                          style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 14px; resize: vertical; background: white; color: black;">שלום,
 
 זהו מייל בדיקה ממערכת המייל של BDNHOST.
 
@@ -253,20 +254,30 @@
 
 בברכה,
 צוות BDNHOST</textarea>
-                    </div>
-                </form>
             </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ביטול</button>
-                <button type="button" class="btn btn-primary" onclick="submitTestEmail()">שלח</button>
-            </div>
+        </form>
+        <div style="text-align: left; border-top: 1px solid #eee; padding-top: 15px;">
+            <button type="button" onclick="closeTestEmailModal()" 
+                    style="background: #6c757d; color: white; padding: 8px 16px; border: none; border-radius: 5px; margin-left: 10px; cursor: pointer;">ביטול</button>
+            <button type="button" onclick="submitTestEmail()" 
+                    style="background: #007bff; color: white; padding: 8px 16px; border: none; border-radius: 5px; cursor: pointer;">שלח</button>
         </div>
     </div>
 </div>
 
 <script>
 function sendTestEmail() {
-    $('#testEmailModal').modal('show');
+    console.log('🚀 Opening simple email modal');
+    document.getElementById('testEmailModal').style.display = 'block';
+    // מיקוד אוטומטי על השדה הראשון
+    setTimeout(() => {
+        document.getElementById('recipient_email').focus();
+    }, 100);
+}
+
+function closeTestEmailModal() {
+    console.log('❌ Closing email modal');
+    document.getElementById('testEmailModal').style.display = 'none';
 }
 
 function useTemplate(templateId) {
@@ -277,10 +288,23 @@ function useTemplate(templateId) {
 function submitTestEmail() {
     console.log('🚀 submitTestEmail started');
     
+    // קבלת הערכים מהשדות החדשים
+    const recipient_email = document.getElementById('recipient_email').value;
+    const subject = document.getElementById('subject').value;
+    const text_content = document.getElementById('text_content').value;
+    
+    console.log('📧 Email data:', { recipient_email, subject, text_content });
+    
+    // בדיקת תקינות
+    if (!recipient_email || !subject || !text_content) {
+        alert('אנא מלא את כל השדות');
+        return;
+    }
+    
     // הוספת אינדיקטור טעינה
     const submitBtn = document.querySelector('button[onclick="submitTestEmail()"]');
     const originalText = submitBtn.innerHTML;
-    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>שולח...';
+    submitBtn.innerHTML = 'שולח...';
     submitBtn.disabled = true;
     
     try {
@@ -320,13 +344,8 @@ function submitTestEmail() {
             
             if (data.success) {
                 alert('המייל נשלח בהצלחה!');
-                // סגירת החלון באמצעות Bootstrap
-                const modal = bootstrap.Modal.getInstance(document.getElementById('testEmailModal'));
-                if (modal) {
-                    modal.hide();
-                } else {
-                    document.getElementById('testEmailModal').style.display = 'none';
-                }
+                // סגירת החלון הפשוט החדש
+                closeTestEmailModal();
                 location.reload();
             } else {
                 alert('שגיאה בשליחת המייל: ' + (data.error || 'שגיאה לא ידועה'));
