@@ -177,15 +177,15 @@
                 <div class="result-card">
                     <div class="result-header">
                         <div>
-                            <div class="result-title">{{ lead.company_name or lead.contact_name or 'ללא שם' }}</div>
+                            <div class="result-title">{{ lead.name or 'ללא שם' }}</div>
                             <div class="result-subtitle">
-                                📞 {{ lead.phone_number }} | 
+                                📞 {{ lead.phone_number.number if lead.phone_number else 'ללא טלפון' }} | 
                                 📧 {{ lead.email or 'ללא אימייל' }} | 
                                 📍 {{ lead.source or 'מקור לא ידוע' }}
                             </div>
                         </div>
                         <div class="result-actions">
-                            <a href="{{ url_for('lead_detail', lead_id=lead.id) }}" class="result-btn btn-view">צפייה</a>
+                            <a href="{{ url_for('view_lead', lead_id=lead.id) }}" class="result-btn btn-view">צפייה</a>
                         </div>
                     </div>
                 </div>
@@ -207,7 +207,7 @@
                         <div>
                             <div class="result-title">{{ customer.name or 'ללא שם' }}</div>
                             <div class="result-subtitle">
-                                📞 {{ customer.phone_number }} | 
+                                📞 {{ customer.phone_number.number if customer.phone_number else 'ללא טלפון' }} | 
                                 📧 {{ customer.email or 'ללא אימייל' }}
                             </div>
                         </div>
@@ -232,7 +232,7 @@
                 <div class="result-card">
                     <div class="result-header">
                         <div>
-                            <div class="result-title">{{ message.contact_name or message.phone_number }}</div>
+                            <div class="result-title">{{ message.sender.number if message.sender else 'מספר לא ידוע' }}</div>
                             <div class="result-subtitle">
                                 {{ message.content[:100] }}{% if message.content|length > 100 %}...{% endif %}
                             </div>
