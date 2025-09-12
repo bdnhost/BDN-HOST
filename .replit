@@ -41,5 +41,9 @@ externalPort = 3000
 localPort = 8443
 externalPort = 3001
 
+[[ports]]
+localPort = 33307
+externalPort = 3002
+
 [agent]
 integrations = ["web_scraper==1.0.0", "python_sendgrid==1.0.0", "flask_google_oauth==1.0.0"]
