@@ -70,11 +70,8 @@ function fixModalButtons() {
         button.style.userSelect = 'auto';
         button.removeAttribute('disabled');
         
-        // וודא שהכפתור מגיב ללחיצה
-        button.addEventListener('click', function(e) {
-            // אל תמנע את הפעולה הרגילה
-            e.stopPropagation();
-        });
+        // אל תוסיף event listener נוסף שעלול להפריע
+        // הכפתור צריך לעבוד עם האירועים המקוריים שלו (onclick)
     });
     
     console.log('✅ Fixed modal buttons');
