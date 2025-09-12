@@ -153,6 +153,11 @@
     --border-secondary: var(--color-neutral-300);
     --border-focus: var(--color-primary);
     
+    /* Dashboard Compatibility Variables - Aliases for consistent theming */
+    --card-bg: var(--surface-primary);
+    --border-color: var(--border-primary);
+    --primary-color: var(--color-primary);
+    
     /* Glass Effect Variables (for Glass Morphism themes) */
     --glass-opacity: 0.95;
     --glass-blur: 20px;

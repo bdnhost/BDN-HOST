@@ -106,19 +106,20 @@
     </div>
 
     <style>
-        /* Real-time metrics styling */
+        /* Real-time metrics styling - theme-aware */
         .real-time-metric {
             text-align: center;
             padding: 15px 10px;
-            background: rgba(255, 255, 255, 0.8);
-            border-radius: 10px;
+            background: var(--card-bg, rgba(255, 255, 255, 0.8));
+            border-radius: var(--border-radius-md, 10px);
             margin: 10px 0;
+            border: 1px solid var(--border-color, rgba(0, 0, 0, 0.1));
         }
 
         .metric-value {
             font-size: 1.8rem;
             font-weight: 600;
-            color: #059669;
+            color: var(--primary-color, #059669);
             margin-bottom: 5px;
         }
 

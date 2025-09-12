@@ -15,8 +15,10 @@
     <!-- 🎨 ADVANCED THEME SYSTEM - מערכת תבניות מתקדמת -->
     <!-- Core Theme System -->
     <link rel="stylesheet" href="{{ url_for('static', filename='css/core/theme-core.css') }}">
-    <!-- Force Dark Professional Theme -->
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/themes/dark-professional.css') }}" id="forced-dark-theme">
+    <!-- Dynamic Theme Loading - Managed by ThemeManager.js -->
+    
+    <!-- 🎨 Load ThemeManager.js early to ensure availability during initialization -->
+    <script src="{{ url_for('static', filename='js/theme-manager.js') }}"></script>
     
     <!-- Additional Styles -->
     <link rel="stylesheet" href="{{ url_for('static', filename='css/search-styles.css') }}">
@@ -31,19 +33,19 @@
             box-sizing: border-box;
         }
 
+        /* Body styles will be overridden by selected theme */
         body {
             font-family: 'Rubik', sans-serif;
-            background: linear-gradient(135deg, #e0f2f1 0%, #b2dfdb 50%, #80cbc4 100%);
             min-height: 100vh;
-            color: #333;
             direction: rtl;
+            /* Background and colors will be set by theme */
         }
 
-        /* פס עליון אוניברסלי */
+        /* פס עליון אוניברסלי - theme-aware */
         .universal-header {
-            background: rgba(255, 255, 255, 0.95);
+            background: var(--header-bg, rgba(255, 255, 255, 0.95));
             backdrop-filter: blur(10px);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            border-bottom: 1px solid var(--border-color, rgba(255, 255, 255, 0.2));
             padding: 8px 20px;
             display: flex;
             justify-content: space-between;
@@ -54,7 +56,7 @@
             right: 0;
             z-index: 1000;
             height: 60px;
-            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+            box-shadow: var(--shadow-lg, 0 2px 20px rgba(0, 0, 0, 0.1));
         }
 
         .header-left {
@@ -1675,8 +1677,7 @@ body {
         });
     </script>
 
-    <!-- 🎨 Advanced Theme System JavaScript -->
-    <script src="{{ url_for('static', filename='js/theme-manager.js') }}"></script>
+    <!-- 🎨 ThemeManager.js already loaded in head section for early availability -->
     
     <!-- תיקון חזק לשדות קפואים במודלים -->
     <script src="{{ url_for('static', filename='js/modal-input-fix.js') }}"></script>
