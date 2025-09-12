@@ -14,6 +14,14 @@ from email.mime.multipart import MIMEMultipart
 from email.utils import formataddr
 from flask import current_app
 
+# SendGrid support - blueprint:python_sendgrid integration
+try:
+    from sendgrid import SendGridAPIClient
+    from sendgrid.helpers.mail import Mail, Email, To, Content
+    SENDGRID_AVAILABLE = True
+except ImportError:
+    SENDGRID_AVAILABLE = False
+
 from models import Customer, Lead, Brand, db
 from models_email import EmailTemplate, EmailCampaign, EmailMessage, EmailUnsubscribe, EmailSettings, EmailStatus
 from services.datetime_service import now as local_now
@@ -26,12 +34,21 @@ class EmailService:
     
     def __init__(self):
         self.smtp_settings = None
+        self.sendgrid_api_key = None
         self.settings = None
-        self._init_smtp()
+        self._init_email_service()
     
-    def _init_smtp(self):
-        """אתחול הגדרות SMTP"""
+    def _init_email_service(self):
+        """אתחול שירותי מייל - SendGrid או SMTP"""
         try:
+            # בדיקה ראשונה - האם יש SendGrid API Key?
+            self.sendgrid_api_key = os.environ.get('SENDGRID_API_KEY')
+            if self.sendgrid_api_key and SENDGRID_AVAILABLE:
+                logger.info("✅ SendGrid API detected and available")
+                return
+            elif self.sendgrid_api_key and not SENDGRID_AVAILABLE:
+                logger.warning("⚠️ SendGrid API key found but package not installed")
+                
             # קבלת הגדרות מהמסד
             self.settings = EmailSettings.get_settings()
             
@@ -74,11 +91,17 @@ class EmailService:
             logger.info("SMTP settings initialized successfully")
                 
         except Exception as e:
-            logger.error(f"Failed to initialize SMTP: {str(e)}")
+            logger.error(f"Failed to initialize email service: {str(e)}")
             self.smtp_settings = None
+            self.sendgrid_api_key = None
     
     def is_available(self) -> bool:
         """בדיקה אם שירות המייל זמין"""
+        # בדיקה ראשונה - SendGrid
+        if self.sendgrid_api_key and SENDGRID_AVAILABLE:
+            return True
+            
+        # בדיקה שנייה - SMTP
         if self.smtp_settings is None:
             return False
         
@@ -105,17 +128,25 @@ class EmailService:
                    brand_id: int = None,
                    campaign_id: int = None) -> Tuple[bool, str]:
         """
-        שליחת מייל בודד באמצעות SMTP
+        שליחת מייל בודד באמצעות SendGrid או SMTP
         
         Returns:
             Tuple[bool, str]: (success, message/error)
         """
-        if not self.smtp_settings:
-            return False, "שירות המייל לא זמין - יש להגדיר שרת SMTP תקין. לך להגדרות המייל כדי להגדיר שרת SMTP."
-        
-        # אם השרת לא נגיש, תן הודעה מפורטת יותר
+        # בדיקה אם השירות זמין
         if not self.is_available():
-            return False, f"שרת SMTP {self.smtp_settings['smtp_server']}:{self.smtp_settings['smtp_port']} לא נגיש. ייתכן שReplit חוסם חיבורי SMTP יוצאים. נסה להשתמש בשירות מייל חלופי כמו Gmail או SendGrid."
+            if self.sendgrid_api_key and not SENDGRID_AVAILABLE:
+                return False, "SendGrid API זמין אבל החבילה לא מותקנת. אנא התקן את חבילת SendGrid."
+            elif not self.smtp_settings and not self.sendgrid_api_key:
+                return False, "שירות המייל לא זמין - יש להגדיר SendGrid API או שרת SMTP תקין."
+            else:
+                return False, f"שרת SMTP {self.smtp_settings['smtp_server']}:{self.smtp_settings['smtp_port']} לא נגיש. ייתכן שReplit חוסם חיבורי SMTP יוצאים."
+        
+        # אם יש SendGrid - השתמש בו קודם
+        if self.sendgrid_api_key:
+            return self._send_via_sendgrid(recipient_email, subject, html_content, text_content, 
+                                         sender_name, sender_email, recipient_name,
+                                         customer_id, lead_id, brand_id, campaign_id)
         
         # בדיקת ביטול הרשמה
         if EmailUnsubscribe.is_unsubscribed(recipient_email):
@@ -217,6 +248,107 @@ class EmailService:
             
             logger.error(f"Email sending failed: {str(e)}")
             return False, f"שגיאה בשליחת המייל: {str(e)}"
+    
+    def _send_via_sendgrid(self, 
+                          recipient_email: str,
+                          subject: str,
+                          html_content: str = None,
+                          text_content: str = None,
+                          sender_name: str = None,
+                          sender_email: str = None,
+                          recipient_name: str = None,
+                          customer_id: int = None,
+                          lead_id: int = None,
+                          brand_id: int = None,
+                          campaign_id: int = None) -> Tuple[bool, str]:
+        """שליחת מייל דרך SendGrid API - blueprint:python_sendgrid integration"""
+        
+        # בדיקת ביטול הרשמה
+        if EmailUnsubscribe.is_unsubscribed(recipient_email):
+            logger.info(f"Email {recipient_email} is unsubscribed - skipping")
+            return False, "הכתובת מבוטלת מההרשמה"
+        
+        try:
+            # הגדרות ברירת מחדל
+            if not sender_name:
+                sender_name = "BDNHOST"
+            if not sender_email:
+                sender_email = "info@bdnhost.net"
+            
+            # שליחה דרך HTTP API (יציב יותר מהחבילה)
+            import requests
+            import json
+            
+            url = "https://api.sendgrid.com/v3/mail/send"
+            headers = {
+                "Authorization": f"Bearer {self.sendgrid_api_key}",
+                "Content-Type": "application/json"
+            }
+            
+            # יצירת תוכן המייל
+            content = []
+            if text_content:
+                content.append({"type": "text/plain", "value": text_content})
+            if html_content:
+                content.append({"type": "text/html", "value": html_content})
+            if not content:  # אם אין תוכן, השתמש בנושא
+                content.append({"type": "text/plain", "value": subject})
+            
+            data = {
+                "personalizations": [{
+                    "to": [{
+                        "email": recipient_email,
+                        "name": recipient_name or recipient_email
+                    }]
+                }],
+                "from": {
+                    "email": sender_email,
+                    "name": sender_name
+                },
+                "subject": subject,
+                "content": content
+            }
+            
+            # רישום המייל במסד הנתונים
+            email_message = EmailMessage(
+                recipient_email=recipient_email,
+                recipient_name=recipient_name,
+                subject=subject,
+                html_content=html_content,
+                text_content=text_content,
+                sender_email=sender_email,
+                sender_name=sender_name,
+                customer_id=customer_id,
+                lead_id=lead_id,
+                brand_id=brand_id,
+                campaign_id=campaign_id,
+                status=EmailStatus.PENDING,
+                provider='sendgrid'
+            )
+            db.session.add(email_message)
+            db.session.commit()
+            
+            # שליחת המייל
+            response = requests.post(url, headers=headers, json=data)
+            
+            if response.status_code == 202:  # SendGrid success code
+                email_message.mark_as_sent()
+                db.session.commit()
+                logger.info(f"✅ SendGrid email sent successfully to {recipient_email}")
+                return True, f"מייל נשלח בהצלחה ל-{recipient_email} דרך SendGrid"
+            else:
+                error_msg = f"SendGrid error: {response.status_code} - {response.text}"
+                email_message.mark_as_failed(error_msg)
+                db.session.commit()
+                logger.error(error_msg)
+                return False, f"שגיאה בשליחת מייל: {response.status_code}"
+                
+        except Exception as e:
+            if 'email_message' in locals():
+                email_message.mark_as_failed(str(e))
+                db.session.commit()
+            logger.error(f"SendGrid error: {str(e)}")
+            return False, f"שגיאה בשליחת מייל דרך SendGrid: {str(e)}"
     
     def send_template_email(self, 
                            recipient_email: str,
