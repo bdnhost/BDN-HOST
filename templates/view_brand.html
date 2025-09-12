@@ -222,10 +222,19 @@
                             </div>
                             <div class="item-meta">
                                 <span class="item-date">{{ page.created_at.strftime('%d/%m/%Y') if page.created_at else 'לא זמין' }}</span>
-                                <span class="page-status status-{{ (page.status.name.lower() if hasattr(page.status, 'name') else page.status.lower()) if page.status else 'draft' }}">
-                                    {% set is_published = (page.status.name == 'PUBLISHED' if hasattr(page.status, 'name') else page.status == 'PUBLISHED') if page.status else False %}
-                                    {{ 'פורסם' if is_published else 'טיוטה' }}
-                                </span>
+                                {% if page.status %}
+                                    {% if page.status.name is defined %}
+                                        <span class="page-status status-{{ page.status.name.lower() }}">
+                                            {{ 'פורסם' if page.status.name == 'PUBLISHED' else 'טיוטה' }}
+                                        </span>
+                                    {% else %}
+                                        <span class="page-status status-{{ page.status.lower() }}">
+                                            {{ 'פורסם' if page.status == 'PUBLISHED' else 'טיוטה' }}
+                                        </span>
+                                    {% endif %}
+                                {% else %}
+                                    <span class="page-status status-draft">טיוטה</span>
+                                {% endif %}
                             </div>
                         </div>
                         {% endfor %}
