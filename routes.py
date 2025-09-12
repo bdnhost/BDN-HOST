@@ -6213,9 +6213,14 @@ https://sms4bizz.top/quote/{quote.quote_number}/reject
         ).count()
         
         # לידים בעדיפות גבוהה (על בסיס custom_fields)
-        high_priority = Lead.query.filter(
-            Lead.custom_fields.contains({'priority': 'high'})
-        ).count()
+        try:
+            high_priority = Lead.query.filter(
+                Lead.custom_fields.isnot(None),
+                Lead.custom_fields.contains({'priority': 'high'})
+            ).count()
+        except Exception:
+            # Fallback if JSON query fails
+            high_priority = Lead.query.filter(Lead.interest_level >= 4).count()
         
         # מקורות ייחודיים
         unique_sources = db.session.query(Lead.source).distinct().count()
