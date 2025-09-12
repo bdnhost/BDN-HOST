@@ -970,7 +970,6 @@
                         <a href="/email/templates"><i data-feather="file-text"></i> תבניות אימייל</a>
                         <a href="/email/settings"><i data-feather="settings"></i> הגדרות אימייל</a>
                         <a href="/templates"><i data-feather="edit-3"></i> תבניות הודעות SMS</a>
-                        <a href="#" onclick="openThemeModal(event)"><i data-feather="palette"></i> ניהול תבניות עיצוב</a>
                         <a href="/campaigns"><i data-feather="send"></i> קמפיינים</a>
                     </div>
                 </div>
@@ -1000,6 +999,7 @@
                     <div class="dropdown-content">
                         <a href="/integrations_dashboard"><i data-feather="link"></i> אינטגרציות</a>
                         <a href="/settings"><i data-feather="settings"></i> הגדרות כלליות</a>
+                        <a href="#" onclick="openThemeModal(event)"><i data-feather="palette"></i> ניהול תבניות עיצוב</a>
                         <a href="/admin/ai-settings"><i data-feather="cpu"></i> הגדרות AI</a>
                         <a href="/api_management"><i data-feather="key"></i> ניהול API</a>
                         <a href="/webhooks"><i data-feather="send"></i> Webhooks</a>
@@ -1432,6 +1432,9 @@
                 console.error('❌ Theme system error:', error);
             }
         }
+        
+        // Force dark theme as default
+        localStorage.setItem('selectedTheme', 'dark-professional');
         
         // Initialize dropdown system after DOM is loaded
         document.addEventListener('DOMContentLoaded', function() {
