@@ -583,3 +583,327 @@ if (typeof module !== 'undefined' && module.exports) {
 }
 
 console.log('🎨 Theme Manager loaded successfully');
+
+// ===================================================================
+// 🔧 THEME IMPORT & EXPORT UTILITIES
+// ===================================================================
+
+/**
+ * Copy example theme code to clipboard
+ */
+function copyExampleCode() {
+    const codeElement = document.getElementById('themeExampleCode');
+    if (codeElement) {
+        const codeText = codeElement.textContent;
+        
+        // Create temporary textarea to copy text
+        const textarea = document.createElement('textarea');
+        textarea.value = codeText;
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+        
+        // Show success message
+        if (typeof showToast === 'function') {
+            showToast('קוד הדוגמה הועתק בהצלחה! 📋', 'success');
+        } else {
+            alert('קוד הדוגמה הועתק בהצלחה! 📋');
+        }
+        
+        console.log('📋 Theme example code copied to clipboard');
+    }
+}
+
+/**
+ * Initialize file upload handling for theme import
+ */
+function initializeFileUpload() {
+    const fileInput = document.getElementById('themeFileInput');
+    const uploadArea = document.getElementById('themeUploadArea');
+    
+    if (!fileInput || !uploadArea) return;
+    
+    // Handle file selection
+    fileInput.addEventListener('change', function(event) {
+        const file = event.target.files[0];
+        if (file && (file.type === 'text/css' || file.name.endsWith('.css'))) {
+            handleThemeFile(file);
+        } else {
+            alert('נא להעלות קובץ CSS בלבד');
+        }
+    });
+    
+    // Handle drag and drop
+    uploadArea.addEventListener('dragover', function(event) {
+        event.preventDefault();
+        uploadArea.style.backgroundColor = 'rgba(59, 130, 246, 0.1)';
+        uploadArea.style.borderColor = '#3b82f6';
+    });
+    
+    uploadArea.addEventListener('dragleave', function(event) {
+        event.preventDefault();
+        uploadArea.style.backgroundColor = '';
+        uploadArea.style.borderColor = '';
+    });
+    
+    uploadArea.addEventListener('drop', function(event) {
+        event.preventDefault();
+        uploadArea.style.backgroundColor = '';
+        uploadArea.style.borderColor = '';
+        
+        const files = event.dataTransfer.files;
+        if (files.length > 0) {
+            const file = files[0];
+            if (file.type === 'text/css' || file.name.endsWith('.css')) {
+                handleThemeFile(file);
+            } else {
+                alert('נא להעלות קובץ CSS בלבד');
+            }
+        }
+    });
+    
+    console.log('📁 File upload handling initialized');
+}
+
+/**
+ * Handle uploaded theme file
+ */
+function handleThemeFile(file) {
+    console.log('📁 Processing theme file:', file.name);
+    
+    // Validate file size (1MB max)
+    if (file.size > 1024 * 1024) {
+        alert('קובץ גדול מדי! גודל מקסימלי: 1MB');
+        return;
+    }
+    
+    // Read file content
+    const reader = new FileReader();
+    reader.onload = function(event) {
+        const cssContent = event.target.result;
+        
+        // Basic validation - check for CSS syntax
+        if (cssContent.includes(':root') || cssContent.includes('body') || cssContent.includes('.') || cssContent.includes('#')) {
+            displayThemeInfo(file.name, cssContent);
+            
+            if (typeof showToast === 'function') {
+                showToast(`קובץ ${file.name} נטען בהצלחה! ✅`, 'success');
+            } else {
+                alert(`קובץ ${file.name} נטען בהצלחה! ✅`);
+            }
+        } else {
+            alert('קובץ CSS לא תקין');
+        }
+    };
+    
+    reader.onerror = function() {
+        alert('שגיאה בקריאת הקובץ');
+    };
+    
+    reader.readAsText(file);
+}
+
+/**
+ * Display theme information form after file upload
+ */
+function displayThemeInfo(fileName, cssContent) {
+    const themeInfoForm = document.getElementById('themeInfoForm');
+    const themeNameInput = document.getElementById('themeName');
+    const themeIdInput = document.getElementById('themeId');
+    
+    if (themeInfoForm && themeNameInput && themeIdInput) {
+        // Auto-fill form based on filename
+        const baseName = fileName.replace('.css', '').replace(/[-_]/g, ' ');
+        const themeId = fileName.replace('.css', '').toLowerCase().replace(/[^a-z0-9]/g, '-');
+        
+        themeNameInput.value = baseName.charAt(0).toUpperCase() + baseName.slice(1);
+        themeIdInput.value = themeId;
+        
+        // Store CSS content for installation
+        window.uploadedThemeCSS = cssContent;
+        
+        // Show the form
+        themeInfoForm.style.display = 'block';
+        
+        console.log('📝 Theme info form displayed with auto-filled data');
+    }
+}
+
+/**
+ * Install custom uploaded theme
+ */
+function installCustomTheme() {
+    const themeName = document.getElementById('themeName').value.trim();
+    const themeId = document.getElementById('themeId').value.trim();
+    const themeDescription = document.getElementById('themeDescription').value.trim();
+    const cssContent = window.uploadedThemeCSS;
+    
+    if (!themeName || !themeId || !cssContent) {
+        alert('נא למלא את כל השדות הנדרשים');
+        return;
+    }
+    
+    // Validate theme ID format
+    if (!/^[a-z0-9-]+$/.test(themeId)) {
+        alert('מזהה התבנית צריך לכלול רק אותיות באנגלית, מספרים ומקפים');
+        return;
+    }
+    
+    try {
+        // Create a style element with the custom CSS
+        const styleElement = document.createElement('style');
+        styleElement.id = `custom-theme-${themeId}`;
+        styleElement.innerHTML = cssContent;
+        document.head.appendChild(styleElement);
+        
+        // Save theme info to localStorage for future use
+        const customThemes = JSON.parse(localStorage.getItem('customThemes') || '{}');
+        customThemes[themeId] = {
+            name: themeName,
+            description: themeDescription,
+            css: cssContent,
+            created: new Date().toISOString(),
+            type: 'custom'
+        };
+        localStorage.setItem('customThemes', JSON.stringify(customThemes));
+        
+        // Try to register with ThemeManager if available
+        if (window.ThemeManager && typeof window.ThemeManager.registerTheme === 'function') {
+            try {
+                window.ThemeManager.registerTheme({
+                    id: themeId,
+                    name: themeName,
+                    nameHe: themeName,
+                    description: themeDescription || 'תבנית מותאמת אישית',
+                    cssFiles: [], // Custom CSS is already loaded as <style>
+                    category: 'custom',
+                    features: ['custom'],
+                    isDark: cssContent.toLowerCase().includes('dark') || cssContent.toLowerCase().includes('#1a1a1a') || cssContent.toLowerCase().includes('#000'),
+                    type: 'custom'
+                });
+                
+                console.log('✅ Custom theme registered with ThemeManager:', themeId);
+            } catch (error) {
+                console.warn('Could not register with ThemeManager:', error);
+            }
+        }
+        
+        // Show success message
+        if (typeof showToast === 'function') {
+            showToast(`התבנית "${themeName}" הותקנה בהצלחה! 🎨`, 'success');
+        } else {
+            alert(`התבנית "${themeName}" הותקנה בהצלחה! 🎨`);
+        }
+        
+        // Switch to select tab to show the theme selector
+        const selectTab = document.getElementById('select-tab');
+        if (selectTab) {
+            selectTab.click();
+        }
+        
+        // Refresh theme selector if function exists
+        if (typeof loadThemeSystem === 'function') {
+            loadThemeSystem();
+        }
+        
+        console.log('✅ Custom theme installed:', themeId, themeName);
+        
+    } catch (error) {
+        console.error('❌ Failed to install custom theme:', error);
+        alert('שגיאה בהתקנת התבנית');
+    }
+}
+
+/**
+ * Initialize theme import functionality
+ */
+function initializeThemeImport() {
+    console.log('🔧 Initializing theme import functionality...');
+    
+    // Initialize file upload when DOM is ready
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initializeFileUpload);
+    } else {
+        initializeFileUpload();
+    }
+    
+    // Add required CSS styles for theme import
+    const importStyles = `
+        .upload-area {
+            transition: all 0.3s ease;
+            cursor: pointer;
+            min-height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .upload-area:hover {
+            background-color: rgba(59, 130, 246, 0.05) !important;
+            border-color: #3b82f6 !important;
+        }
+        
+        .code-example pre {
+            font-size: 12px;
+            line-height: 1.4;
+            overflow-x: auto;
+            direction: ltr;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .nav-tabs .nav-link {
+            color: #64748b;
+            border: none;
+            background: transparent;
+            padding: 8px 16px;
+        }
+        
+        .nav-tabs .nav-link.active {
+            color: #3b82f6;
+            background: rgba(59, 130, 246, 0.1);
+            border-radius: 6px;
+        }
+        
+        .nav-tabs .nav-link:hover {
+            background: rgba(59, 130, 246, 0.05);
+            border-radius: 6px;
+            color: #3b82f6;
+        }
+        
+        .theme-info-form {
+            background: rgba(248, 250, 252, 0.5);
+            border-radius: 8px;
+            padding: 20px;
+            border: 1px solid #e2e8f0;
+        }
+        
+        .upload-placeholder {
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .upload-placeholder i {
+            margin-bottom: 10px;
+            opacity: 0.6;
+        }
+    `;
+    
+    // Add styles to head if not already present
+    if (!document.querySelector('style[data-theme-import]')) {
+        const styleElement = document.createElement('style');
+        styleElement.setAttribute('data-theme-import', 'true');
+        styleElement.innerHTML = importStyles;
+        document.head.appendChild(styleElement);
+    }
+    
+    console.log('✅ Theme import functionality initialized');
+}
+
+// Auto-initialize when the script loads
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initializeThemeImport);
+} else {
+    initializeThemeImport();
+}

@@ -1084,12 +1084,160 @@
             <div class="modal-content theme-card">
                 <div class="modal-header">
                     <h5 class="modal-title" id="themeModalLabel">
-                        <i data-feather="palette"></i> בחר תבנית עיצוב
+                        <i data-feather="palette"></i> ניהול תבניות עיצוב
                     </h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <div id="themeSelector"></div>
+                    <!-- טאבים לניהול תבניות -->
+                    <ul class="nav nav-tabs mb-4" id="themeManagementTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="select-tab" data-bs-toggle="tab" data-bs-target="#select-pane" type="button" role="tab">
+                                <i data-feather="grid"></i> בחר תבנית
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="import-tab" data-bs-toggle="tab" data-bs-target="#import-pane" type="button" role="tab">
+                                <i data-feather="upload"></i> ייבא תבנית
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="example-tab" data-bs-toggle="tab" data-bs-target="#example-pane" type="button" role="tab">
+                                <i data-feather="code"></i> דוגמה
+                            </button>
+                        </li>
+                    </ul>
+                    
+                    <div class="tab-content" id="themeManagementContent">
+                        <!-- טאב בחירת תבנית -->
+                        <div class="tab-pane fade show active" id="select-pane" role="tabpanel">
+                            <div id="themeSelector"></div>
+                        </div>
+                        
+                        <!-- טאב ייבוא תבנית -->
+                        <div class="tab-pane fade" id="import-pane" role="tabpanel">
+                            <div class="theme-import-section">
+                                <h6><i data-feather="upload"></i> העלה קובץ תבנית CSS</h6>
+                                <div class="upload-area border rounded p-4 text-center" id="themeUploadArea">
+                                    <input type="file" id="themeFileInput" accept=".css" style="display: none;">
+                                    <div class="upload-placeholder">
+                                        <i data-feather="upload-cloud" style="font-size: 48px; color: #666;"></i>
+                                        <p class="mt-2">גרור קובץ CSS לכאן או <a href="#" onclick="document.getElementById('themeFileInput').click()">בחר קובץ</a></p>
+                                        <small class="text-muted">תמיכה בקבצי CSS עד 1MB</small>
+                                    </div>
+                                </div>
+                                
+                                <div class="theme-info-form mt-4" style="display: none;" id="themeInfoForm">
+                                    <h6><i data-feather="info"></i> פרטי התבנית</h6>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <label class="form-label">שם התבנית</label>
+                                            <input type="text" class="form-control" id="themeName" placeholder="התבנית החדשה שלי">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label">מזהה התבנית</label>
+                                            <input type="text" class="form-control" id="themeId" placeholder="my-custom-theme">
+                                        </div>
+                                    </div>
+                                    <div class="row mt-3">
+                                        <div class="col-12">
+                                            <label class="form-label">תיאור</label>
+                                            <textarea class="form-control" id="themeDescription" rows="2" placeholder="תיאור קצר של התבנית..."></textarea>
+                                        </div>
+                                    </div>
+                                    <button class="btn btn-primary mt-3" onclick="installCustomTheme()">
+                                        <i data-feather="save"></i> התקן תבנית
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- טאב דוגמה -->
+                        <div class="tab-pane fade" id="example-pane" role="tabpanel">
+                            <div class="theme-example-section">
+                                <h6><i data-feather="code"></i> דוגמה למבנה תבנית CSS</h6>
+                                <div class="code-example bg-dark text-light p-3 rounded">
+                                    <pre id="themeExampleCode">/*
+===================================================================
+🎨 MY CUSTOM THEME - התבנית המותאמת שלי
+===================================================================
+*/
+
+:root {
+    /* צבעים עיקריים */
+    --color-primary: #3b82f6;
+    --color-secondary: #64748b;
+    --color-success: #10b981;
+    --color-warning: #f59e0b;
+    --color-error: #ef4444;
+    
+    /* רקעים */
+    --bg-primary: #ffffff;
+    --bg-secondary: #f8fafc;
+    --surface-primary: #ffffff;
+    
+    /* טקסטים */
+    --text-primary: #1e293b;
+    --text-secondary: #475569;
+    --text-tertiary: #64748b;
+    
+    /* גבולות */
+    --border-primary: #e2e8f0;
+    --border-secondary: #cbd5e1;
+    
+    /* צללים */
+    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    
+    /* רדיוסים */
+    --border-radius: 8px;
+    --border-radius-lg: 12px;
+}
+
+/* סגנונות בסיסיים */
+body {
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.card {
+    background: var(--surface-primary);
+    border: 1px solid var(--border-primary);
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow-sm);
+}
+
+.btn {
+    border-radius: var(--border-radius);
+    font-weight: 500;
+}
+
+.btn-primary {
+    background-color: var(--color-primary);
+    border-color: var(--color-primary);
+}
+
+/* הוסף עוד סגנונות לפי הצורך... */</pre>
+                                </div>
+                                <div class="example-instructions mt-3">
+                                    <h6><i data-feather="info"></i> הוראות שימוש</h6>
+                                    <ol>
+                                        <li>צור קובץ CSS חדש עם המבנה המוצג למעלה</li>
+                                        <li>התאם את המשתנים (--color-primary וכו') לצבעים שלך</li>
+                                        <li>שמור את הקובץ עם שם תיאורי</li>
+                                        <li>העלה את הקובץ דרך הטאב "ייבא תבנית"</li>
+                                        <li>התבנית החדשה תופיע ברשימת התבניות הזמינות</li>
+                                    </ol>
+                                </div>
+                                
+                                <button class="btn btn-info" onclick="copyExampleCode()">
+                                    <i data-feather="copy"></i> העתק קוד לדוגמה
+                                </button>
+                            </div>
+                        </div>
+                    </div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
