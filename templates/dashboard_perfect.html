@@ -1108,28 +1108,28 @@
             <!-- שורה עליונה - מדדי KPI עם קישוריות -->
             <div class="kpi-row fade-in">
                 <div class="kpi-card" onclick="navigateToQuickStats('messages')" style="cursor: pointer;">
-                    <div class="kpi-number" style="color: #667eea;">{{ stats.messages_received or 168 }}</div>
+                    <div class="kpi-number" style="color: #667eea;">{{ stats.messages_received|default(0) }}</div>
                     <div class="kpi-label">הודעות התקבלו</div>
                     <div class="kpi-trend trend-up">
                         ↗️ +12%
                     </div>
                 </div>
                 <div class="kpi-card" onclick="navigateToQuickStats('messages')" style="cursor: pointer;">
-                    <div class="kpi-number" style="color: #10b981;">{{ stats.messages_sent or 280 }}</div>
+                    <div class="kpi-number" style="color: #10b981;">{{ stats.messages_sent|default(0) }}</div>
                     <div class="kpi-label">הודעות נשלחו</div>
                     <div class="kpi-trend trend-up">
                         ↗️ 94% הצלחה
                     </div>
                 </div>
                 <div class="kpi-card" onclick="navigateToSection('customers')" style="cursor: pointer;">
-                    <div class="kpi-number" style="color: #f59e0b;">{{ stats.active_customers or 6 }}</div>
+                    <div class="kpi-number" style="color: #f59e0b;">{{ stats.active_customers|default(0) }}</div>
                     <div class="kpi-label">לקוחות פעילים</div>
                     <div class="kpi-trend trend-up">
                         ↗️ +2 השבוע
                     </div>
                 </div>
                 <div class="kpi-card" onclick="navigateToQuickStats('leads')" style="cursor: pointer;">
-                    <div class="kpi-number" style="color: #ef4444;">{{ stats.conversion_rate or '7.2%' }}</div>
+                    <div class="kpi-number" style="color: #ef4444;">{{ stats.conversion_rate|default('0%') }}</div>
                     <div class="kpi-label">שיעור המרה</div>
                     <div class="kpi-trend trend-down">
                         ↘️ -1.1%
@@ -1243,15 +1243,15 @@
             <!-- שורה תחתונה - סיכומים מהירים עם קישוריות -->
             <div class="summary-row fade-in">
                 <div class="summary-card" onclick="navigateToQuickStats('quotes')" style="cursor: pointer;">
-                    <div class="summary-number">{{ stats.pending_quotes or 3 }}</div>
+                    <div class="summary-number">{{ stats.pending_quotes|default(0) }}</div>
                     <div>הצעות מחיר ממתינות לאישור</div>
                 </div>
                 <div class="summary-card" onclick="navigateToSection('orders')" style="cursor: pointer;">
-                    <div class="summary-number">{{ stats.daily_orders or 12 }}</div>
+                    <div class="summary-number">{{ stats.daily_orders|default(0) }}</div>
                     <div>הזמנות יומיות</div>
                 </div>
                 <div class="summary-card" onclick="navigateToQuickStats('campaigns')" style="cursor: pointer;">
-                    <div class="summary-number">{{ stats.active_campaigns or 4 }}</div>
+                    <div class="summary-number">{{ stats.active_campaigns|default(0) }}</div>
                     <div>קמפיינים פעילים</div>
                 </div>
             </div>
@@ -1268,7 +1268,7 @@
                             📊
                         </div>
                         <div class="activity-content">
-                            <div class="activity-text">סה"כ הודעות: <strong>448</strong></div>
+                            <div class="activity-text">סה"כ הודעות: <strong>{{ (stats.messages_received|default(0) + stats.messages_sent|default(0)) }}</strong></div>
                             <div class="activity-time">נכון לעכשיו</div>
                         </div>
                     </div>
@@ -1277,7 +1277,7 @@
                             📈
                         </div>
                         <div class="activity-content">
-                            <div class="activity-text">הודעות היום: <strong>20</strong></div>
+                            <div class="activity-text">הודעות ב-24 שעות: <strong>{{ real_time_stats.messages_24h|default(0) }}</strong></div>
                             <div class="activity-time">24 שעות אחרונות</div>
                         </div>
                     </div>
@@ -1286,8 +1286,8 @@
                             📤
                         </div>
                         <div class="activity-content">
-                            <div class="activity-text">הודעות יוצאות: <strong>280</strong> (62.5%)</div>
-                            <div class="activity-time">סה"כ</div>
+                            <div class="activity-text">הודעות יוצאות היום: <strong>{{ real_time_stats.outbound_today|default(0) }}</strong></div>
+                            <div class="activity-time">יוצאות היום</div>
                         </div>
                     </div>
                     <div class="activity-item">
@@ -1295,8 +1295,8 @@
                             📥
                         </div>
                         <div class="activity-content">
-                            <div class="activity-text">הודעות נכנסות: <strong>168</strong> (37.5%)</div>
-                            <div class="activity-time">סה"כ</div>
+                            <div class="activity-text">הודעות נכנסות היום: <strong>{{ real_time_stats.inbound_today|default(0) }}</strong></div>
+                            <div class="activity-time">נכנסות היום</div>
                         </div>
                     </div>
                 </div>
