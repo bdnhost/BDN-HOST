@@ -571,9 +571,7 @@ class EmailService:
                 html_content=html_content or "",
                 text_content=text_content or "",
                 status=EmailStatus.PENDING,
-                tracking_id=tracking_id,
-                created_at=local_now(),
-                scheduled_at=local_now()
+                tracking_id=tracking_id
             )
             
             db.session.add(email_message)
