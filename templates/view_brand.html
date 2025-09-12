@@ -122,18 +122,20 @@
                     {% if leads %}
                         {% for lead in leads %}
                         <div class="data-item">
-                            <div class="item-info">
-                                <h4>{{ lead.name or 'ללא שם' }}</h4>
-                                <p class="item-contact">
-                                    {% if lead.phone %}📱 {{ lead.phone }}{% endif %}
-                                    {% if lead.email %} | ✉️ {{ lead.email }}{% endif %}
-                                </p>
-                                <p class="item-category">קטגוריה: {{ lead.business_category or 'לא צוין' }}</p>
-                            </div>
-                            <div class="item-meta">
-                                <span class="item-date">{{ lead.created_at.strftime('%d/%m/%Y') if lead.created_at else 'לא זמין' }}</span>
-                                <span class="lead-status status-{{ lead.status or 'new' }}">{{ lead.status or 'חדש' }}</span>
-                            </div>
+                            <a href="/leads/{{ lead.id }}" class="item-link">
+                                <div class="item-info">
+                                    <h4>{{ lead.name or 'ללא שם' }}</h4>
+                                    <p class="item-contact">
+                                        {% if lead.phone %}📱 {{ lead.phone }}{% endif %}
+                                        {% if lead.email %} | ✉️ {{ lead.email }}{% endif %}
+                                    </p>
+                                    <p class="item-category">קטגוריה: {{ lead.business_category or 'לא צוין' }}</p>
+                                </div>
+                                <div class="item-meta">
+                                    <span class="item-date">{{ lead.created_at.strftime('%d/%m/%Y') if lead.created_at else 'לא זמין' }}</span>
+                                    <span class="lead-status status-{{ lead.status or 'new' }}">{{ lead.status or 'חדש' }}</span>
+                                </div>
+                            </a>
                         </div>
                         {% endfor %}
                     {% else %}
@@ -155,14 +157,16 @@
                     {% if campaigns %}
                         {% for campaign in campaigns %}
                         <div class="data-item">
-                            <div class="item-info">
-                                <h4>{{ campaign.name }}</h4>
-                                <p class="item-description">{{ campaign.description or 'ללא תיאור' }}</p>
-                            </div>
-                            <div class="item-meta">
-                                <span class="item-date">{{ campaign.created_at.strftime('%d/%m/%Y') if campaign.created_at else 'לא זמין' }}</span>
-                                <span class="campaign-status status-{{ campaign.status }}">{{ campaign.status }}</span>
-                            </div>
+                            <a href="/campaigns/{{ campaign.id }}" class="item-link">
+                                <div class="item-info">
+                                    <h4>{{ campaign.name }}</h4>
+                                    <p class="item-description">{{ campaign.description or 'ללא תיאור' }}</p>
+                                </div>
+                                <div class="item-meta">
+                                    <span class="item-date">{{ campaign.created_at.strftime('%d/%m/%Y') if campaign.created_at else 'לא זמין' }}</span>
+                                    <span class="campaign-status status-{{ campaign.status }}">{{ campaign.status }}</span>
+                                </div>
+                            </a>
                         </div>
                         {% endfor %}
                     {% else %}
@@ -187,16 +191,18 @@
                     {% if customers %}
                         {% for customer in customers %}
                         <div class="data-item">
-                            <div class="item-info">
-                                <h4>{{ customer.name or 'ללא שם' }}</h4>
-                                <p class="item-contact">
-                                    {% if customer.phone %}📱 {{ customer.phone }}{% endif %}
-                                    {% if customer.email %} | ✉️ {{ customer.email }}{% endif %}
-                                </p>
-                            </div>
-                            <div class="item-meta">
-                                <span class="item-date">{{ customer.created_at.strftime('%d/%m/%Y') if customer.created_at else 'לא זמין' }}</span>
-                            </div>
+                            <a href="/customers/{{ customer.id }}" class="item-link">
+                                <div class="item-info">
+                                    <h4>{{ customer.name or 'ללא שם' }}</h4>
+                                    <p class="item-contact">
+                                        {% if customer.phone %}📱 {{ customer.phone }}{% endif %}
+                                        {% if customer.email %} | ✉️ {{ customer.email }}{% endif %}
+                                    </p>
+                                </div>
+                                <div class="item-meta">
+                                    <span class="item-date">{{ customer.created_at.strftime('%d/%m/%Y') if customer.created_at else 'לא זמין' }}</span>
+                                </div>
+                            </a>
                         </div>
                         {% endfor %}
                     {% else %}
@@ -219,8 +225,8 @@
                         {% for page in landing_pages %}
                         <div class="data-item">
                             <div class="item-info">
-                                <h4>{{ page.title }}</h4>
-                                <p class="item-url">/lp/{{ page.slug }}</p>
+                                <h4><a href="/admin/landing-pages/{{ page.id }}/edit" class="item-link">{{ page.title }}</a></h4>
+                                <p class="item-url"><a href="/lp/{{ page.slug }}" target="_blank" class="external-link">/lp/{{ page.slug }}</a></p>
                                 {% if page.views_count %}
                                     <p class="item-stats">👁️ {{ page.views_count }} צפיות | 🎯 {{ page.conversions_count or 0 }} המרות</p>
                                 {% endif %}
@@ -266,11 +272,13 @@
             <div class="products-grid">
                 {% for product in products %}
                 <div class="product-card">
-                    <h4>{{ product.name }}</h4>
-                    <p class="product-price">₪{{ product.price if product.price else 'ללא מחיר' }}</p>
-                    {% if product.description %}
-                        <p class="product-description">{{ product.description[:100] }}...</p>
-                    {% endif %}
+                    <a href="/admin/products/{{ product.id }}" class="product-link">
+                        <h4>{{ product.name }}</h4>
+                        <p class="product-price">₪{{ product.price if product.price else 'ללא מחיר' }}</p>
+                        {% if product.description %}
+                            <p class="product-description">{{ product.description[:100] }}...</p>
+                        {% endif %}
+                    </a>
                 </div>
                 {% endfor %}
             </div>
@@ -287,14 +295,16 @@
             <div class="data-list">
                 {% for quote in price_quotes %}
                 <div class="data-item">
-                    <div class="item-info">
-                        <h4>הצעה #{{ quote.quote_id }}</h4>
-                        <p class="quote-total">סכום: ₪{{ quote.total_amount if quote.total_amount else 'לא זמין' }}</p>
-                    </div>
-                    <div class="item-meta">
-                        <span class="item-date">{{ quote.created_at.strftime('%d/%m/%Y') if quote.created_at else 'לא זמין' }}</span>
-                        <span class="quote-status status-{{ quote.status or 'draft' }}">{{ quote.status or 'טיוטה' }}</span>
-                    </div>
+                    <a href="/admin/quote/{{ quote.id }}" class="item-link">
+                        <div class="item-info">
+                            <h4>הצעה #{{ quote.quote_id }}</h4>
+                            <p class="quote-total">סכום: ₪{{ quote.total_amount if quote.total_amount else 'לא זמין' }}</p>
+                        </div>
+                        <div class="item-meta">
+                            <span class="item-date">{{ quote.created_at.strftime('%d/%m/%Y') if quote.created_at else 'לא זמין' }}</span>
+                            <span class="quote-status status-{{ quote.status or 'draft' }}">{{ quote.status or 'טיוטה' }}</span>
+                        </div>
+                    </a>
                 </div>
                 {% endfor %}
             </div>

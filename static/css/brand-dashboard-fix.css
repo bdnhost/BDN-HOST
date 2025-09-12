@@ -263,6 +263,94 @@ body.page-brand::after {
     transform: translateX(2px);
 }
 
+/* קישורי פריטים */
+.item-link {
+    color: inherit;
+    text-decoration: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    width: 100%;
+    transition: all 0.3s ease;
+}
+
+.item-link:hover {
+    text-decoration: none;
+    color: inherit;
+    background: var(--glass-light, rgba(255, 255, 255, 0.1));
+    border-radius: 12px;
+    padding: 0.5rem;
+    margin: -0.5rem;
+    transform: translateX(4px);
+}
+
+.item-link h4 {
+    color: var(--text-primary, #ffffff);
+    margin: 0 0 0.25rem 0;
+    font-size: 1rem;
+    transition: color 0.3s ease;
+}
+
+.item-link:hover h4 {
+    color: var(--color-primary, #4f46e5);
+}
+
+/* קישורי מוצרים */
+.product-link {
+    color: inherit;
+    text-decoration: none;
+    display: block;
+    width: 100%;
+    transition: all 0.3s ease;
+}
+
+.product-link:hover {
+    text-decoration: none;
+    color: inherit;
+    transform: scale(1.02);
+}
+
+.product-link h4 {
+    color: var(--text-primary, #ffffff);
+    margin: 0 0 0.5rem 0;
+    transition: color 0.3s ease;
+}
+
+.product-link:hover h4 {
+    color: var(--color-primary, #4f46e5);
+}
+
+/* קישורים חיצוניים */
+.external-link {
+    color: var(--color-primary, #4f46e5);
+    text-decoration: none;
+    direction: ltr;
+    unicode-bidi: bidi-override;
+    display: inline-block;
+    transition: all 0.3s ease;
+}
+
+.external-link:hover {
+    color: var(--color-primary-light, #6366f1);
+    text-decoration: underline;
+    transform: translateX(2px);
+}
+
+/* סגנון נוסף לכותרות דף נחיתה */
+.data-item h4 a.item-link {
+    display: inline-block;
+    width: auto;
+    margin: 0;
+    padding: 0;
+}
+
+.data-item h4 a.item-link:hover {
+    margin: 0;
+    padding: 0;
+    background: none;
+    transform: none;
+}
+
 /* מעברים חלקים */
 * {
     transition: all 0.3s ease;
