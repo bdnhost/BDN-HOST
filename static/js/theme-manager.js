@@ -356,6 +356,18 @@ class ThemeManager {
      * יצירת אינדיקטור טעינה
      */
     createLoadingIndicator() {
+        // וידוא שה-DOM נטען לפני יצירת האלמנט
+        if (!document.body) {
+            // אם document.body לא זמין, נחכה לטעינת ה-DOM
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', () => this.createLoadingIndicator());
+                return;
+            } else {
+                console.warn('Document body not available for loading indicator');
+                return;
+            }
+        }
+        
         this.loadingElement = document.createElement('div');
         this.loadingElement.className = 'theme-loading';
         this.loadingElement.innerHTML = `

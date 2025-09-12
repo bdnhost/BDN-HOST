@@ -10,6 +10,14 @@ try:
     logging.info("Autonomous content routes registered successfully")
 except Exception as e:
     logging.error(f"Could not register autonomous content routes: {e}")
+
+# רישום נתיבי ניהול תבניות עיצוב
+try:
+    from routes_theme_management import register_theme_management_routes
+    register_theme_management_routes(app)
+    logging.info("Theme management routes registered successfully")
+except Exception as e:
+    logging.error(f"Could not register theme management routes: {e}")
 # Webhook registration happens in app.py
 from flask import request, jsonify, Blueprint
 from datetime import datetime

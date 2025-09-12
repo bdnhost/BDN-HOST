@@ -1,0 +1,501 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <!-- Header Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="glass-card p-4">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h1 class="mb-2">
+                            <i class="fas fa-palette me-2"></i>
+                            ניהול תבניות עיצוב
+                        </h1>
+                        <p class="text-muted mb-0">נהל, צור וייבא תבניות עיצוב למערכת</p>
+                    </div>
+                    <div>
+                        <button class="btn btn-primary" onclick="showThemeCreator()">
+                            <i class="fas fa-plus me-2"></i>
+                            צור תבנית חדשה
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Theme Management Tabs -->
+    <div class="row">
+        <div class="col-12">
+            <div class="glass-card">
+                <!-- Nav tabs -->
+                <ul class="nav nav-tabs" id="themeManagerTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="theme-selection-tab" data-bs-toggle="tab" 
+                                data-bs-target="#theme-selection" type="button" role="tab">
+                            <i class="fas fa-swatchbook me-2"></i>
+                            בחירת תבניות
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="theme-import-tab" data-bs-toggle="tab" 
+                                data-bs-target="#theme-import" type="button" role="tab">
+                            <i class="fas fa-download me-2"></i>
+                            יבוא תבניות
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="theme-creator-tab" data-bs-toggle="tab" 
+                                data-bs-target="#theme-creator" type="button" role="tab">
+                            <i class="fas fa-paint-brush me-2"></i>
+                            יוצר תבניות
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="theme-examples-tab" data-bs-toggle="tab" 
+                                data-bs-target="#theme-examples" type="button" role="tab">
+                            <i class="fas fa-eye me-2"></i>
+                            דוגמאות
+                        </button>
+                    </li>
+                </ul>
+
+                <!-- Tab content -->
+                <div class="tab-content" id="themeManagerTabContent">
+                    <!-- Theme Selection Tab -->
+                    <div class="tab-pane fade show active" id="theme-selection" role="tabpanel">
+                        <div class="p-4">
+                            <h3 class="mb-4">
+                                <i class="fas fa-swatchbook text-primary me-2"></i>
+                                בחר תבנית עיצוב
+                            </h3>
+                            
+                            <div class="row" id="theme-grid">
+                                <!-- Themes will be loaded here by JavaScript -->
+                                <div class="col-12 text-center py-5">
+                                    <div class="spinner-border text-primary" role="status">
+                                        <span class="visually-hidden">טוען תבניות...</span>
+                                    </div>
+                                    <p class="mt-3 text-muted">טוען תבניות זמינות...</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Theme Import Tab -->
+                    <div class="tab-pane fade" id="theme-import" role="tabpanel">
+                        <div class="p-4">
+                            <h3 class="mb-4">
+                                <i class="fas fa-download text-success me-2"></i>
+                                יבוא תבנית עיצוב
+                            </h3>
+                            
+                            <div class="row">
+                                <div class="col-md-8">
+                                    <!-- File Upload Area -->
+                                    <div class="upload-area border border-dashed border-primary rounded p-5 text-center mb-4"
+                                         id="file-drop-zone" 
+                                         ondrop="dropHandler(event);" 
+                                         ondragover="dragOverHandler(event);"
+                                         ondragenter="dragEnterHandler(event);"
+                                         ondragleave="dragLeaveHandler(event);">
+                                        <i class="fas fa-cloud-upload-alt fa-3x text-primary mb-3"></i>
+                                        <h5>גרור קובץ תבנית לכאן או לחץ לבחירה</h5>
+                                        <p class="text-muted">קבצים נתמכים: .css, .json, .zip</p>
+                                        <input type="file" id="theme-file-input" accept=".css,.json,.zip" 
+                                               style="display: none;" onchange="handleFileSelect(event)">
+                                        <button class="btn btn-outline-primary mt-3" onclick="document.getElementById('theme-file-input').click()">
+                                            <i class="fas fa-folder-open me-2"></i>
+                                            בחר קובץ
+                                        </button>
+                                    </div>
+
+                                    <!-- Import Progress -->
+                                    <div id="import-progress" class="d-none">
+                                        <div class="progress mb-3">
+                                            <div class="progress-bar" role="progressbar" style="width: 0%"></div>
+                                        </div>
+                                        <p class="text-center text-muted">מעבד קובץ...</p>
+                                    </div>
+
+                                    <!-- Theme Info Form -->
+                                    <div id="theme-info-form" class="d-none">
+                                        <h5>פרטי התבנית</h5>
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <div class="mb-3">
+                                                    <label class="form-label">שם התבנית</label>
+                                                    <input type="text" class="form-control" id="theme-name" required>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="mb-3">
+                                                    <label class="form-label">מחבר</label>
+                                                    <input type="text" class="form-control" id="theme-author">
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">תיאור</label>
+                                            <textarea class="form-control" id="theme-description" rows="3"></textarea>
+                                        </div>
+                                        <div class="text-end">
+                                            <button class="btn btn-secondary me-2" onclick="cancelImport()">
+                                                <i class="fas fa-times me-2"></i>
+                                                ביטול
+                                            </button>
+                                            <button class="btn btn-success" onclick="confirmImport()">
+                                                <i class="fas fa-check me-2"></i>
+                                                יבא תבנית
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <!-- Import Instructions -->
+                                    <div class="glass-card p-3">
+                                        <h6 class="text-primary">
+                                            <i class="fas fa-info-circle me-2"></i>
+                                            הוראות יבוא
+                                        </h6>
+                                        <ul class="list-unstyled small text-muted mb-0">
+                                            <li class="mb-2">
+                                                <i class="fas fa-check text-success me-2"></i>
+                                                קבצי CSS עצמאיים
+                                            </li>
+                                            <li class="mb-2">
+                                                <i class="fas fa-check text-success me-2"></i>
+                                                קבצי JSON עם הגדרות
+                                            </li>
+                                            <li class="mb-2">
+                                                <i class="fas fa-check text-success me-2"></i>
+                                                קבצי ZIP עם תבנית מלאה
+                                            </li>
+                                            <li class="mb-2">
+                                                <i class="fas fa-exclamation-triangle text-warning me-2"></i>
+                                                גודל מקסימלי: 5MB
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Theme Creator Tab -->
+                    <div class="tab-pane fade" id="theme-creator" role="tabpanel">
+                        <div class="p-4">
+                            <h3 class="mb-4">
+                                <i class="fas fa-paint-brush text-warning me-2"></i>
+                                יוצר תבניות אישי
+                            </h3>
+                            
+                            <div class="row">
+                                <div class="col-md-8">
+                                    <!-- Theme Creation Form -->
+                                    <div class="glass-card p-4">
+                                        <h5 class="mb-3">הגדרות בסיסיות</h5>
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <div class="mb-3">
+                                                    <label class="form-label">שם התבנית</label>
+                                                    <input type="text" class="form-control" id="creator-theme-name" 
+                                                           placeholder="התבנית שלי">
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="mb-3">
+                                                    <label class="form-label">קטגוריה</label>
+                                                    <select class="form-select" id="creator-category">
+                                                        <option value="modern">מודרני</option>
+                                                        <option value="classic">קלאסי</option>
+                                                        <option value="dark">כהה</option>
+                                                        <option value="colorful">צבעוני</option>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Color Controls -->
+                                        <h5 class="mb-3 mt-4">בחירת צבעים</h5>
+                                        <div class="row">
+                                            <div class="col-md-3">
+                                                <label class="form-label">צבע ראשי</label>
+                                                <input type="color" class="form-control form-control-color" 
+                                                       id="primary-color" value="#007bff">
+                                            </div>
+                                            <div class="col-md-3">
+                                                <label class="form-label">צבע משני</label>
+                                                <input type="color" class="form-control form-control-color" 
+                                                       id="secondary-color" value="#6c757d">
+                                            </div>
+                                            <div class="col-md-3">
+                                                <label class="form-label">צבע רקע</label>
+                                                <input type="color" class="form-control form-control-color" 
+                                                       id="background-color" value="#ffffff">
+                                            </div>
+                                            <div class="col-md-3">
+                                                <label class="form-label">צבע טקסט</label>
+                                                <input type="color" class="form-control form-control-color" 
+                                                       id="text-color" value="#333333">
+                                            </div>
+                                        </div>
+
+                                        <!-- Style Options -->
+                                        <h5 class="mb-3 mt-4">אפשרויות עיצוב</h5>
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <div class="mb-3">
+                                                    <label class="form-label">רדיוס פינות</label>
+                                                    <input type="range" class="form-range" id="border-radius" 
+                                                           min="0" max="25" value="8" 
+                                                           oninput="updatePreview()">
+                                                    <small class="text-muted">0px - 25px</small>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="mb-3">
+                                                    <label class="form-label">שקיפות כרטיסים</label>
+                                                    <input type="range" class="form-range" id="card-opacity" 
+                                                           min="50" max="100" value="95"
+                                                           oninput="updatePreview()">
+                                                    <small class="text-muted">50% - 100%</small>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Generate Button -->
+                                        <div class="text-center mt-4">
+                                            <button class="btn btn-warning btn-lg" onclick="generateCustomTheme()">
+                                                <i class="fas fa-magic me-2"></i>
+                                                צור תבנית
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <!-- Live Preview -->
+                                    <div class="glass-card p-3">
+                                        <h6 class="text-warning mb-3">
+                                            <i class="fas fa-eye me-2"></i>
+                                            תצוגה מקדימה
+                                        </h6>
+                                        <div id="theme-preview" class="preview-container">
+                                            <!-- Preview elements -->
+                                            <div class="preview-card mb-3">
+                                                <div class="preview-header">כרטיס דוגמא</div>
+                                                <div class="preview-content">
+                                                    <p class="mb-2">זהו טקסט דוגמא</p>
+                                                    <button class="preview-btn">כפתור דוגמא</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Theme Examples Tab -->
+                    <div class="tab-pane fade" id="theme-examples" role="tabpanel">
+                        <div class="p-4">
+                            <h3 class="mb-4">
+                                <i class="fas fa-eye text-info me-2"></i>
+                                דוגמאות תבניות
+                            </h3>
+                            
+                            <div class="row">
+                                <div class="col-md-6 col-lg-4 mb-4">
+                                    <div class="glass-card">
+                                        <img src="/static/images/themes/glass-morphism-example.jpg" 
+                                             class="card-img-top" alt="Glass Morphism" style="height: 200px; object-fit: cover;">
+                                        <div class="card-body">
+                                            <h5 class="card-title">Glass Morphism</h5>
+                                            <p class="card-text small text-muted">עיצוב מודרני עם אפקטי זכוכית ושקיפות</p>
+                                            <button class="btn btn-outline-primary btn-sm" onclick="previewTheme('glass-morphism')">
+                                                <i class="fas fa-eye me-1"></i>
+                                                תצוגה מקדימה
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-6 col-lg-4 mb-4">
+                                    <div class="glass-card">
+                                        <img src="/static/images/themes/dark-professional-example.jpg" 
+                                             class="card-img-top" alt="Dark Professional" style="height: 200px; object-fit: cover;">
+                                        <div class="card-body">
+                                            <h5 class="card-title">Dark Professional</h5>
+                                            <p class="card-text small text-muted">עיצוב כהה מקצועי לעבודה ממושכת</p>
+                                            <button class="btn btn-outline-primary btn-sm" onclick="previewTheme('dark-professional')">
+                                                <i class="fas fa-eye me-1"></i>
+                                                תצוגה מקדימה
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6 col-lg-4 mb-4">
+                                    <div class="glass-card">
+                                        <img src="/static/images/themes/minimal-clean-example.jpg" 
+                                             class="card-img-top" alt="Minimal Clean" style="height: 200px; object-fit: cover;">
+                                        <div class="card-body">
+                                            <h5 class="card-title">Minimal Clean</h5>
+                                            <p class="card-text small text-muted">עיצוב נקי ומינימליסטי</p>
+                                            <button class="btn btn-outline-primary btn-sm" onclick="previewTheme('minimal-clean')">
+                                                <i class="fas fa-eye me-1"></i>
+                                                תצוגה מקדימה
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Theme Creation Modal -->
+<div class="modal fade" id="themeCreatorModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-plus me-2"></i>
+                    צור תבנית חדשה
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>בחר איך תרצה ליצור תבנית חדשה:</p>
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="card text-center h-100">
+                            <div class="card-body">
+                                <i class="fas fa-paint-brush fa-3x text-warning mb-3"></i>
+                                <h6>יוצר גרפי</h6>
+                                <p class="small text-muted">צור תבנית בעזרת כלי ויזואלי</p>
+                                <button class="btn btn-warning" onclick="switchToCreatorTab()">בחר</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card text-center h-100">
+                            <div class="card-body">
+                                <i class="fas fa-download fa-3x text-success mb-3"></i>
+                                <h6>יבוא קובץ</h6>
+                                <p class="small text-muted">יבא תבנית מקובץ חיצוני</p>
+                                <button class="btn btn-success" onclick="switchToImportTab()">בחר</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card text-center h-100">
+                            <div class="card-body">
+                                <i class="fas fa-code fa-3x text-info mb-3"></i>
+                                <h6>קוד ידני</h6>
+                                <p class="small text-muted">כתוב CSS באופן ישיר</p>
+                                <button class="btn btn-info" onclick="openCodeEditor()">בחר</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Theme Management Specific Styles */
+.upload-area {
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.upload-area:hover,
+.upload-area.dragover {
+    background-color: rgba(0, 123, 255, 0.1);
+    border-color: #007bff !important;
+}
+
+.theme-card {
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.theme-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+}
+
+.theme-card.selected {
+    border-color: #007bff;
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
+
+.preview-container {
+    background: #f8f9fa;
+    border-radius: 8px;
+    padding: 15px;
+    min-height: 200px;
+}
+
+.preview-card {
+    background: white;
+    border-radius: var(--preview-border-radius, 8px);
+    padding: 15px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    opacity: var(--preview-card-opacity, 0.95);
+}
+
+.preview-header {
+    font-weight: 600;
+    color: var(--preview-text-color, #333);
+    margin-bottom: 10px;
+}
+
+.preview-content p {
+    color: var(--preview-text-color, #666);
+    margin-bottom: 10px;
+}
+
+.preview-btn {
+    background: var(--preview-primary-color, #007bff);
+    color: white;
+    border: none;
+    padding: 5px 15px;
+    border-radius: var(--preview-border-radius, 8px);
+    font-size: 14px;
+}
+
+/* Tab styling */
+.nav-tabs .nav-link {
+    border: none;
+    border-radius: 0;
+    color: #666;
+    font-weight: 500;
+    padding: 12px 20px;
+}
+
+.nav-tabs .nav-link.active {
+    background: var(--glass-light, rgba(255, 255, 255, 0.8));
+    color: var(--primary-color, #007bff);
+    border-bottom: 3px solid var(--primary-color, #007bff);
+}
+
+.tab-content {
+    background: var(--glass-light, rgba(255, 255, 255, 0.8));
+    backdrop-filter: blur(10px);
+    border-radius: 0 0 16px 16px;
+}
+</style>
+
+<!-- Load comprehensive theme management JavaScript -->
+<script src="{{ url_for('static', filename='js/theme-management-page.js') }}"></script>
+{% endblock %}
