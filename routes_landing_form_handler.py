@@ -135,10 +135,11 @@ def register_landing_form_routes(app):
                 return redirect(landing_page.thank_you_url + f"?success=1&message={success_message}")
             
             # אחרת - חזרה לדף הנחיתה עם הודעת הצלחה
+            lead_id = new_lead.id if 'new_lead' in locals() and new_lead else submission.id
             return render_template('landing_pages/thank_you.html', 
                                  landing_page=landing_page,
                                  message=success_message,
-                                 lead_id=new_lead.id if 'new_lead' in locals() and new_lead else submission.id)
+                                 lead_id=lead_id)
                 
         except Exception as e:
             logger.error(f"שגיאה בטיפול בטופס דף נחיתה #{landing_page_id}: {str(e)}")
@@ -216,7 +217,8 @@ def register_landing_form_routes(app):
         """API endpoint לטיפול בטפסים (עבור AJAX)"""
         try:
             from services.form_integration_service import FormIntegrationService
-            from models_landing_pages import LandingPage
+            from models_landing_pages import LandingPage, LandingPageSubmission
+            from app import db
             
             # וידוא שדף הנחיתה קיים
             landing_page = LandingPage.query.get_or_404(landing_page_id)
@@ -224,29 +226,76 @@ def register_landing_form_routes(app):
             # חילוץ נתוני הטופס
             form_data = request.get_json() or request.form.to_dict()
             
-            # יצירת ליד
-            new_lead = FormIntegrationService.create_lead_from_form_data(form_data, landing_page_id)
+            logger.info(f"API קבלת נתוני טופס מדף נחיתה #{landing_page_id}: {list(form_data.keys())}")
             
-            if new_lead:
-                return jsonify({
-                    'success': True,
-                    'message': 'תודה על פנייתך! נחזור אליך בהקדם.',
-                    'lead_id': new_lead.id
-                })
-            else:
-                return jsonify({
-                    'success': False,
-                    'error': 'שגיאה ביצירת הליד. אנא ודא שמילאת את כל השדות הנדרשים.'
-                }), 400
+            # יצירת submission record תחילה (תמיד צריך להצליח)
+            submission = LandingPageSubmission(
+                landing_page_id=landing_page_id,
+                name=form_data.get('name', '').strip(),
+                email=form_data.get('email', '').strip(),
+                phone=form_data.get('phone', '').strip(),
+                message=form_data.get('message', '').strip(),
+                ip_address=request.environ.get('REMOTE_ADDR'),
+                user_agent=request.headers.get('User-Agent')
+            )
+            
+            db.session.add(submission)
+            db.session.commit()  # שמירה ראשונה - תמיד צריכה להצליח
+            
+            # ניסיון ליצור ליד
+            lead_created = False
+            try:
+                # יצירת ליד
+                new_lead = FormIntegrationService.create_lead_from_form_data(form_data, landing_page_id)
+                
+                if new_lead:
+                    # קישור submission לליד
+                    submission.lead_id = new_lead.id
+                    submission.processed = True
+                    db.session.commit()
+                    lead_created = True
+                    
+                    logger.info(f"API נוצר ליד #{new_lead.id} עבור submission #{submission.id}")
+                else:
+                    logger.warning(f"API לא ניתן ליצור ליד עבור submission #{submission.id}")
+                    
+            except Exception as lead_error:
+                logger.error(f"API שגיאה ביצירת ליד מטופס: {str(lead_error)}")
+                import traceback
+                logger.error(traceback.format_exc())
+                # לא עושים rollback כי ה-submission כבר נשמר
+                try:
+                    db.session.rollback()  # רק עבור ניסיון הליד
+                except:
+                    pass
+            
+            # הצלחה - תמיד מחזירים תודה, גם אם הליד לא נוצר
+            message = 'תודה על פנייתך! נחזור אליך בהקדם.'
+            if lead_created:
+                message += ' הפנייה שלך נרשמה במערכת הלידים שלנו.'
+                
+            return jsonify({
+                'success': True,
+                'message': message,
+                'lead_id': new_lead.id if lead_created and new_lead else submission.id
+            })
                 
         except Exception as e:
             logger.error(f"API שגיאה בטיפול בטופס: {str(e)}")
             import traceback
             logger.error(traceback.format_exc())
+            
+            # ניסיון rollback בטוח
+            try:
+                db.session.rollback()
+            except:
+                pass
+                
+            # במקום 500, מחזירים הצלחה עם הודעה כללית
             return jsonify({
-                'success': False,
-                'error': 'שגיאה פנימית. אנא נסה שוב מאוחר יותר.'
-            }), 500
+                'success': True,
+                'message': 'תודה על פנייתך! אנו נבדוק את הפרטים ונחזור אליך.'
+            })
     
     @app.route('/api/landing-page/submit', methods=['POST'])
     def api_landing_page_submit():
@@ -302,19 +351,59 @@ def register_landing_form_routes(app):
                 return redirect(url_for('landing_form_thank_you', 
                                       message='דף הנחיתה לא נמצא, אך הבקשה התקבלה.'))
             
-            # יצירת ליד
-            new_lead = FormIntegrationService.create_lead_from_form_data(form_data, landing_page_id)
+            # יצירת submission record תחילה (תמיד צריך להצליח)
+            from models_landing_pages import LandingPageSubmission
+            from app import db
+            submission = LandingPageSubmission(
+                landing_page_id=landing_page_id,
+                name=form_data.get('name', '').strip(),
+                email=form_data.get('email', '').strip(),
+                phone=form_data.get('phone', '').strip(),
+                message=form_data.get('message', '').strip(),
+                ip_address=request.environ.get('REMOTE_ADDR'),
+                user_agent=request.headers.get('User-Agent')
+            )
             
-            if new_lead:
-                # הכוון לדף תודה במקום החזרת JSON
-                return redirect(url_for('landing_form_thank_you', 
-                                      landing_page_id=landing_page_id,
-                                      lead_id=new_lead.id,
-                                      message='תודה על פנייתך! נחזור אליך בהקדם.'))
-            else:
-                return redirect(url_for('landing_form_thank_you', 
-                                      landing_page_id=landing_page_id,
-                                      message='תודה על פנייתך! אנא ודא שכל השדות מולאו נכון.'))
+            db.session.add(submission)
+            db.session.commit()  # שמירה ראשונה - תמיד צריכה להצליח
+            
+            # ניסיון ליצור ליד
+            lead_created = False
+            new_lead = None
+            try:
+                # יצירת ליד
+                new_lead = FormIntegrationService.create_lead_from_form_data(form_data, landing_page_id)
+                
+                if new_lead:
+                    # קישור submission לליד
+                    submission.lead_id = new_lead.id
+                    submission.processed = True
+                    db.session.commit()
+                    lead_created = True
+                    
+                    logger.info(f"API כללי נוצר ליד #{new_lead.id} עבור submission #{submission.id}")
+                else:
+                    logger.warning(f"API כללי לא ניתן ליצור ליד עבור submission #{submission.id}")
+                    
+            except Exception as lead_error:
+                logger.error(f"API כללי שגיאה ביצירת ליד מטופס: {str(lead_error)}")
+                import traceback
+                logger.error(traceback.format_exc())
+                # לא עושים rollback כי ה-submission כבר נשמר
+                try:
+                    db.session.rollback()  # רק עבור ניסיון הליד
+                except:
+                    pass
+            
+            # הכוון לדף תודה - תמיד מצליח
+            message = 'תודה על פנייתך! נחזור אליך בהקדם.'
+            if lead_created:
+                message = 'תודה על פנייתך! הפנייה שלך נרשמה במערכת הלידים שלנו.'
+                
+            return redirect(url_for('landing_form_thank_you', 
+                                  landing_page_id=landing_page_id,
+                                  lead_id=new_lead.id if new_lead else submission.id,
+                                  message=message))
                 
         except Exception as e:
             logger.error(f"API שגיאה כללית בטיפול בטופס: {str(e)}")

@@ -626,7 +626,10 @@ def submit_landing_page_form(page_id):
             import traceback
             logger.error(traceback.format_exc())
             # Don't rollback here - submission is already saved
-            db.session.rollback()  # Only rollback the lead attempt
+            try:
+                db.session.rollback()  # Only rollback the lead attempt
+            except:
+                pass  # Ignore rollback errors
         
         logger.info(f"New landing page submission from {name} ({email}) on page {page.title}")
         
