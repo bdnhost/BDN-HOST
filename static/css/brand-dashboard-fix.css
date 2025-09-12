@@ -1,0 +1,289 @@
+/* Brand Dashboard CSS Override - תיקונים לדף המותג */
+
+/* יישור עם מערכת Glass Morphism */
+.glass-card, .section-card {
+    background: var(--glass-white, rgba(255, 255, 255, 0.1));
+    backdrop-filter: blur(var(--glass-blur, 20px));
+    -webkit-backdrop-filter: blur(var(--glass-blur, 20px));
+    border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.2));
+    box-shadow: var(--shadow-glass, 0 8px 32px rgba(31, 38, 135, 0.37));
+    border-radius: 16px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.glass-card:hover, .section-card:hover {
+    background: var(--glass-white-hover, rgba(255, 255, 255, 0.15));
+    box-shadow: var(--shadow-glass-hover, 0 8px 32px rgba(31, 38, 135, 0.5));
+    transform: translateY(-2px);
+}
+
+/* כפתורים יפים */
+.brand-actions .btn.btn-primary {
+    background: linear-gradient(135deg, var(--color-primary, #4f46e5), var(--color-primary-600, #3730a3));
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    box-shadow: var(--shadow-glass, 0 8px 32px rgba(31, 38, 135, 0.37));
+    padding: 0.5rem 1rem;
+    border-radius: 12px;
+    transition: all 0.3s ease;
+}
+
+.btn.btn-secondary {
+    background: var(--glass-medium, rgba(255, 255, 255, 0.08));
+    border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.2));
+    color: var(--text-primary, #ffffff);
+    padding: 0.5rem 1rem;
+    border-radius: 12px;
+    transition: all 0.3s ease;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 32px rgba(31, 38, 135, 0.5);
+}
+
+/* פריסה רספונסיבית */
+.dashboard-container {
+    max-width: 1200px;
+    margin: 24px auto;
+    padding: 16px;
+}
+
+.brand-header {
+    display: flex;
+    gap: 2rem;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.main-content-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    margin-bottom: 2rem;
+}
+
+/* רספונסיביות */
+@media (max-width: 992px) {
+    .main-content-grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+    
+    .brand-header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 1rem;
+    }
+    
+    .stats-grid {
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 1rem;
+    }
+    
+    .dashboard-container {
+        padding: 12px;
+    }
+}
+
+@media (max-width: 768px) {
+    .stats-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+    
+    .brand-header {
+        padding: 1rem;
+    }
+    
+    .section-card {
+        padding: 1rem;
+    }
+}
+
+/* פריטי נתונים */
+.data-list .data-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px;
+    border-radius: 12px;
+    background: var(--glass-medium, rgba(255, 255, 255, 0.08));
+    margin-bottom: 0.5rem;
+    transition: all 0.3s ease;
+}
+
+.data-item:hover {
+    background: var(--glass-light, rgba(255, 255, 255, 0.12));
+    transform: translateX(4px);
+}
+
+/* תמונות ולוגו */
+.brand-logo-img, .brand-logo-placeholder {
+    width: 80px;
+    height: 80px;
+    border-radius: 12px;
+    object-fit: cover;
+    display: block;
+    flex-shrink: 0;
+}
+
+/* טיפול ב-RTL ו-overflow */
+.item-url, .brand-contact a {
+    direction: ltr;
+    unicode-bidi: bidi-override;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 260px;
+    display: inline-block;
+}
+
+/* status badges מעוצבים */
+.page-status, .lead-status, .campaign-status, .quote-status {
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+    background: var(--glass-light, rgba(255, 255, 255, 0.1));
+    border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.2));
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+}
+
+.status-published, .status-PUBLISHED, .status-active {
+    background: rgba(16, 185, 129, 0.15);
+    color: #10b981;
+    border-color: rgba(16, 185, 129, 0.3);
+}
+
+.status-draft, .status-DRAFT, .status-new {
+    background: rgba(245, 158, 11, 0.15);
+    color: #f59e0b;
+    border-color: rgba(245, 158, 11, 0.3);
+}
+
+.status-paused {
+    background: rgba(239, 68, 68, 0.15);
+    color: #ef4444;
+    border-color: rgba(239, 68, 68, 0.3);
+}
+
+.status-completed {
+    background: rgba(59, 130, 246, 0.15);
+    color: #3b82f6;
+    border-color: rgba(59, 130, 246, 0.3);
+}
+
+/* קלפי מוצרים */
+.products-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 1rem;
+}
+
+.product-card {
+    padding: 1rem;
+    background: var(--glass-medium, rgba(255, 255, 255, 0.08));
+    border-radius: 12px;
+    border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.1));
+    transition: all 0.3s ease;
+}
+
+.product-card:hover {
+    background: var(--glass-light, rgba(255, 255, 255, 0.12));
+    transform: translateY(-2px);
+}
+
+/* מצב ריק מעוצב */
+.empty-state {
+    text-align: center;
+    padding: 3rem 2rem;
+    color: var(--text-muted, rgba(255, 255, 255, 0.6));
+    background: var(--glass-medium, rgba(255, 255, 255, 0.05));
+    border-radius: 12px;
+    border: 2px dashed var(--glass-border, rgba(255, 255, 255, 0.1));
+}
+
+.empty-state i {
+    width: 48px;
+    height: 48px;
+    opacity: 0.5;
+    margin-bottom: 1rem;
+    color: var(--text-muted, rgba(255, 255, 255, 0.4));
+}
+
+/* החלשת אנימציות רקע */
+body.page-brand::before, 
+body.page-brand::after {
+    animation-duration: 30s !important;
+    opacity: 0.3 !important;
+}
+
+/* טיפוגרפיה משופרת */
+.brand-name {
+    background: linear-gradient(135deg, #fff, #e0e7ff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+}
+
+.section-header h2 {
+    color: var(--text-primary, #ffffff);
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+/* שיפור קישורים */
+.view-all-btn {
+    color: var(--color-primary, #4f46e5);
+    text-decoration: none;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    padding: 0.25rem 0.5rem;
+    border-radius: 6px;
+}
+
+.view-all-btn:hover {
+    background: rgba(79, 70, 229, 0.1);
+    transform: translateX(2px);
+}
+
+/* מעברים חלקים */
+* {
+    transition: all 0.3s ease;
+}
+
+/* אופטימיזציה למובייל */
+@media (max-width: 480px) {
+    .brand-header {
+        text-align: center;
+    }
+    
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .data-item {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .item-meta {
+        align-items: flex-start !important;
+    }
+}
