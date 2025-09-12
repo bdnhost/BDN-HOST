@@ -4603,9 +4603,80 @@ https://sms4bizz.top/quote/{quote.quote_number}/reject
     @app.route('/brands/<int:brand_id>')
     @login_required
     def view_brand(brand_id):
-        """הצגת פרטי מותג מקיף"""
+        """הצגת דשבורד מקיף למותג עם כל הפריטים הקשורים"""
         brand = Brand.query.get_or_404(brand_id)
-        return render_template('view_brand.html', brand=brand)
+        
+        # בדיקת הרשאות - בסיסי (ניתן להרחיב לבדיקות מורכבות יותר)
+        # כרגע כל משתמש מחובר יכול לראות כל מותג, אבל זה המקום להוסיף לוגיקה
+        # לדוגמה: if not brand.is_accessible_by(current_user): abort(403)
+        if not brand.is_active:
+            flash('מותג זה אינו פעיל', 'warning')
+            return redirect(url_for('manage_brands'))
+        
+        # טעינת כל הנתונים הקשורים למותג
+        try:
+            # לידים קשורים למותג
+            leads = Lead.query.filter_by(brand_id=brand_id).order_by(desc(Lead.created_at)).limit(10).all()
+            total_leads = Lead.query.filter_by(brand_id=brand_id).count()
+            
+            # לקוחות קשורים למותג
+            customers = Customer.query.filter_by(brand_id=brand_id).order_by(desc(Customer.created_at)).limit(10).all()
+            total_customers = Customer.query.filter_by(brand_id=brand_id).count()
+            
+            # קמפיינים קשורים למותג
+            campaigns = Campaign.query.filter_by(brand_id=brand_id).order_by(desc(Campaign.created_at)).all()
+            
+            # דפי נחיתה קשורים למותג
+            from models_landing_pages import LandingPage
+            landing_pages = LandingPage.query.filter_by(brand_id=brand_id).order_by(desc(LandingPage.created_at)).all()
+            
+            # הצעות מחיר קשורות למותג
+            price_quotes = PriceQuote.query.filter_by(brand_id=brand_id).order_by(desc(PriceQuote.created_at)).limit(5).all()
+            total_quotes = PriceQuote.query.filter_by(brand_id=brand_id).count()
+            
+            # מוצרים קשורים למותג
+            products = Product.query.filter_by(brand_id=brand_id).all()
+            
+            # סטטיסטיקות מותג
+            stats = {
+                'total_leads': total_leads,
+                'total_customers': total_customers, 
+                'total_campaigns': len(campaigns),
+                'total_landing_pages': len(landing_pages),
+                'total_quotes': total_quotes,
+                'total_products': len(products),
+                'active_campaigns': len([c for c in campaigns if c.status == 'active']),
+                'published_landing_pages': len([lp for lp in landing_pages if (hasattr(lp.status, 'name') and lp.status.name == 'PUBLISHED') or (isinstance(lp.status, str) and lp.status == 'PUBLISHED')]),
+            }
+            
+            # נתונים לגרפים
+            recent_leads = Lead.query.filter_by(brand_id=brand_id).filter(
+                Lead.created_at >= datetime.now() - timedelta(days=30)
+            ).all()
+            
+            # חלוקת לידים לפי חודש אחרון
+            leads_by_day = {}
+            for lead in recent_leads:
+                day = lead.created_at.strftime('%Y-%m-%d')
+                leads_by_day[day] = leads_by_day.get(day, 0) + 1
+                
+        except Exception as e:
+            logging.error(f"Error loading brand data: {str(e)}")
+            # נתונים ברירת מחדל במקרה של שגיאה
+            leads = customers = campaigns = landing_pages = price_quotes = products = []
+            stats = {}
+            leads_by_day = {}
+        
+        return render_template('view_brand.html', 
+                             brand=brand,
+                             leads=leads,
+                             customers=customers,
+                             campaigns=campaigns,
+                             landing_pages=landing_pages,
+                             price_quotes=price_quotes,
+                             products=products,
+                             stats=stats,
+                             leads_by_day=leads_by_day)
     
     @app.route('/brands/<int:brand_id>/edit', methods=['GET', 'POST'])
     @login_required

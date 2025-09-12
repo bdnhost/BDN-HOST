@@ -1,367 +1,662 @@
 {% extends "layout.html" %}
 
-{% block title %}{{ brand.name }} - פרטי מותג{% endblock %}
+{% block title %}{{ brand.name }} - דשבורד מותג{% endblock %}
 
 {% block content %}
-<div class="container-fluid">
-    <div class="row">
-        <div class="col-md-12">
-            <div class="d-flex justify-content-between align-items-center mb-4">
-                <h1 class="h3">{{ brand.name }}</h1>
-                <div>
-                    <a href="{{ url_for('manage_brands') }}" class="btn btn-secondary">
-                        <i class="fas fa-arrow-right"></i> חזור לרשימת המותגים
-                    </a>
-                    <button class="btn btn-primary" onclick="editBrand({{ brand.id }})">
-                        <i class="fas fa-edit"></i> עריכה
-                    </button>
-                    <button class="btn btn-success" onclick="exportBrandJson({{ brand.id }})">
-                        <i class="fas fa-download"></i> יצוא JSON
-                    </button>
+<div class="dashboard-container">
+    <!-- כותרת המותג -->
+    <div class="brand-header glass-card">
+        <div class="brand-info">
+            <div class="brand-logo">
+                {% if brand.logo_url %}
+                    <img src="{{ brand.logo_url }}" alt="{{ brand.name }}" class="brand-logo-img">
+                {% else %}
+                    <div class="brand-logo-placeholder" style="background: linear-gradient(135deg, {{ brand.primary_color or '#007bff' }}, {{ brand.secondary_color or '#6c757d' }});">
+                        {{ brand.name[0] }}
+                    </div>
+                {% endif %}
+            </div>
+            <div class="brand-details">
+                <h1 class="brand-name">{{ brand.name }}</h1>
+                <p class="brand-code">קוד מותג: {{ brand.code }}</p>
+                {% if brand.description %}
+                    <p class="brand-description">{{ brand.description }}</p>
+                {% endif %}
+                {% if brand.slogan %}
+                    <p class="brand-slogan">"{{ brand.slogan }}"</p>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- פרטי יצירת קשר -->
+        <div class="brand-contact">
+            {% if brand.contact_email %}
+                <div class="contact-item">
+                    <i data-feather="mail"></i>
+                    <span>{{ brand.contact_email }}</span>
+                </div>
+            {% endif %}
+            {% if brand.contact_phone %}
+                <div class="contact-item">
+                    <i data-feather="phone"></i>
+                    <span>{{ brand.contact_phone }}</span>
+                </div>
+            {% endif %}
+            {% if brand.website_url %}
+                <div class="contact-item">
+                    <i data-feather="globe"></i>
+                    <a href="{{ brand.website_url }}" target="_blank">{{ brand.website_url }}</a>
+                </div>
+            {% endif %}
+            <!-- כפתור עריכה -->
+            <div class="brand-actions">
+                <a href="/brands/{{ brand.id }}/edit" class="btn btn-primary btn-sm">
+                    <i data-feather="edit"></i> עריכה
+                </a>
+                <a href="/brands" class="btn btn-secondary btn-sm">
+                    <i data-feather="arrow-right"></i> חזור
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- סטטיסטיקות עיקריות -->
+    <div class="stats-grid">
+        <div class="stat-card glass-card">
+            <div class="stat-icon leads-icon">
+                <i data-feather="users"></i>
+            </div>
+            <div class="stat-content">
+                <h3>{{ stats.total_leads or 0 }}</h3>
+                <p>לידים כולל</p>
+            </div>
+        </div>
+        
+        <div class="stat-card glass-card">
+            <div class="stat-icon customers-icon">
+                <i data-feather="user-check"></i>
+            </div>
+            <div class="stat-content">
+                <h3>{{ stats.total_customers or 0 }}</h3>
+                <p>לקוחות פעילים</p>
+            </div>
+        </div>
+        
+        <div class="stat-card glass-card">
+            <div class="stat-icon campaigns-icon">
+                <i data-feather="send"></i>
+            </div>
+            <div class="stat-content">
+                <h3>{{ stats.active_campaigns or 0 }}</h3>
+                <p>קמפיינים פעילים</p>
+            </div>
+        </div>
+        
+        <div class="stat-card glass-card">
+            <div class="stat-icon pages-icon">
+                <i data-feather="globe"></i>
+            </div>
+            <div class="stat-content">
+                <h3>{{ stats.published_landing_pages or 0 }}</h3>
+                <p>דפי נחיתה פעילים</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- תוכן ראשי - שתי עמודות -->
+    <div class="main-content-grid">
+        <!-- עמודה שמאל -->
+        <div class="left-column">
+            <!-- לידים אחרונים -->
+            <div class="section-card glass-card">
+                <div class="section-header">
+                    <h2><i data-feather="users"></i> לידים אחרונים</h2>
+                    <a href="/leads?brand_id={{ brand.id }}" class="view-all-btn">צפה בכל הלידים</a>
+                </div>
+                <div class="data-list">
+                    {% if leads %}
+                        {% for lead in leads %}
+                        <div class="data-item">
+                            <div class="item-info">
+                                <h4>{{ lead.name or 'ללא שם' }}</h4>
+                                <p class="item-contact">
+                                    {% if lead.phone %}📱 {{ lead.phone }}{% endif %}
+                                    {% if lead.email %} | ✉️ {{ lead.email }}{% endif %}
+                                </p>
+                                <p class="item-category">קטגוריה: {{ lead.business_category or 'לא צוין' }}</p>
+                            </div>
+                            <div class="item-meta">
+                                <span class="item-date">{{ lead.created_at.strftime('%d/%m/%Y') if lead.created_at else 'לא זמין' }}</span>
+                                <span class="lead-status status-{{ lead.status or 'new' }}">{{ lead.status or 'חדש' }}</span>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="empty-state">
+                            <i data-feather="users"></i>
+                            <p>אין לידים קשורים למותג זה</p>
+                        </div>
+                    {% endif %}
                 </div>
             </div>
-            
-            <!-- Brand Status -->
-            <div class="row mb-4">
-                <div class="col-md-12">
-                    <div class="card">
-                        <div class="card-body">
-                            <div class="d-flex justify-content-between">
-                                <h5 class="card-title">{{ brand.name }}</h5>
-                                <span class="badge badge-{{ 'success' if brand.is_active else 'secondary' }}">
-                                    {{ 'פעיל' if brand.is_active else 'לא פעיל' }}
+
+            <!-- קמפיינים -->
+            <div class="section-card glass-card">
+                <div class="section-header">
+                    <h2><i data-feather="send"></i> קמפיינים</h2>
+                    <a href="/campaigns?brand_id={{ brand.id }}" class="view-all-btn">צפה בכל הקמפיינים</a>
+                </div>
+                <div class="data-list">
+                    {% if campaigns %}
+                        {% for campaign in campaigns %}
+                        <div class="data-item">
+                            <div class="item-info">
+                                <h4>{{ campaign.name }}</h4>
+                                <p class="item-description">{{ campaign.description or 'ללא תיאור' }}</p>
+                            </div>
+                            <div class="item-meta">
+                                <span class="item-date">{{ campaign.created_at.strftime('%d/%m/%Y') if campaign.created_at else 'לא זמין' }}</span>
+                                <span class="campaign-status status-{{ campaign.status }}">{{ campaign.status }}</span>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="empty-state">
+                            <i data-feather="send"></i>
+                            <p>אין קמפיינים קשורים למותג זה</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- עמודה ימין -->
+        <div class="right-column">
+            <!-- לקוחות אחרונים -->
+            <div class="section-card glass-card">
+                <div class="section-header">
+                    <h2><i data-feather="user-check"></i> לקוחות אחרונים</h2>
+                    <a href="/customers?brand_id={{ brand.id }}" class="view-all-btn">צפה בכל הלקוחות</a>
+                </div>
+                <div class="data-list">
+                    {% if customers %}
+                        {% for customer in customers %}
+                        <div class="data-item">
+                            <div class="item-info">
+                                <h4>{{ customer.name or 'ללא שם' }}</h4>
+                                <p class="item-contact">
+                                    {% if customer.phone %}📱 {{ customer.phone }}{% endif %}
+                                    {% if customer.email %} | ✉️ {{ customer.email }}{% endif %}
+                                </p>
+                            </div>
+                            <div class="item-meta">
+                                <span class="item-date">{{ customer.created_at.strftime('%d/%m/%Y') if customer.created_at else 'לא זמין' }}</span>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="empty-state">
+                            <i data-feather="user-check"></i>
+                            <p>אין לקוחות קשורים למותג זה</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- דפי נחיתה -->
+            <div class="section-card glass-card">
+                <div class="section-header">
+                    <h2><i data-feather="globe"></i> דפי נחיתה</h2>
+                    <a href="/admin/landing-pages?brand_id={{ brand.id }}" class="view-all-btn">צפה בכל הדפים</a>
+                </div>
+                <div class="data-list">
+                    {% if landing_pages %}
+                        {% for page in landing_pages %}
+                        <div class="data-item">
+                            <div class="item-info">
+                                <h4>{{ page.title }}</h4>
+                                <p class="item-url">/lp/{{ page.slug }}</p>
+                                {% if page.views_count %}
+                                    <p class="item-stats">👁️ {{ page.views_count }} צפיות | 🎯 {{ page.conversions_count or 0 }} המרות</p>
+                                {% endif %}
+                            </div>
+                            <div class="item-meta">
+                                <span class="item-date">{{ page.created_at.strftime('%d/%m/%Y') if page.created_at else 'לא זמין' }}</span>
+                                <span class="page-status status-{{ (page.status.name.lower() if hasattr(page.status, 'name') else page.status.lower()) if page.status else 'draft' }}">
+                                    {% set is_published = (page.status.name == 'PUBLISHED' if hasattr(page.status, 'name') else page.status == 'PUBLISHED') if page.status else False %}
+                                    {{ 'פורסם' if is_published else 'טיוטה' }}
                                 </span>
                             </div>
-                            <p class="card-text">{{ brand.description or 'אין תיאור' }}</p>
-                            <small class="text-muted">קוד מותג: {{ brand.code }}</small>
                         </div>
-                    </div>
-                </div>
-            </div>
-            
-            <!-- Brand Identity -->
-            <div class="row mb-4">
-                <div class="col-md-6">
-                    <div class="card">
-                        <div class="card-header">
-                            <h5 class="mb-0">זהות המותג</h5>
+                        {% endfor %}
+                    {% else %}
+                        <div class="empty-state">
+                            <i data-feather="globe"></i>
+                            <p>אין דפי נחיתה קשורים למותג זה</p>
                         </div>
-                        <div class="card-body">
-                            <div class="row mb-3">
-                                <div class="col-sm-4"><strong>תעשייה:</strong></div>
-                                <div class="col-sm-8">{{ brand.industry or 'לא מוגדר' }}</div>
-                            </div>
-                            <div class="row mb-3">
-                                <div class="col-sm-4"><strong>קהל יעד:</strong></div>
-                                <div class="col-sm-8">{{ brand.target_audience or 'לא מוגדר' }}</div>
-                            </div>
-                            <div class="row mb-3">
-                                <div class="col-sm-4"><strong>אישיות המותג:</strong></div>
-                                <div class="col-sm-8">{{ brand.brand_personality or 'לא מוגדר' }}</div>
-                            </div>
-                            <div class="row mb-3">
-                                <div class="col-sm-4"><strong>טון דיבור:</strong></div>
-                                <div class="col-sm-8">{{ brand.tone_of_voice or 'לא מוגדר' }}</div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="col-md-6">
-                    <div class="card">
-                        <div class="card-header">
-                            <h5 class="mb-0">חזון ומשימה</h5>
-                        </div>
-                        <div class="card-body">
-                            <div class="mb-3">
-                                <strong>משימה:</strong>
-                                <p>{{ brand.mission or 'לא מוגדר' }}</p>
-                            </div>
-                            <div class="mb-3">
-                                <strong>חזון:</strong>
-                                <p>{{ brand.vision or 'לא מוגדר' }}</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            
-            <!-- Specialties -->
-            {% if brand.specialties %}
-            <div class="row mb-4">
-                <div class="col-md-12">
-                    <div class="card">
-                        <div class="card-header">
-                            <h5 class="mb-0">התמחויות</h5>
-                        </div>
-                        <div class="card-body">
-                            <div class="row">
-                                {% for specialty in brand.specialties %}
-                                    <div class="col-md-6 mb-2">
-                                        <span class="badge badge-info me-1"><i class="fas fa-star me-1"></i>{{ specialty }}</span>
-                                    </div>
-                                {% endfor %}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            {% endif %}
-            
-            <!-- Keywords and Values -->
-            <div class="row mb-4">
-                <div class="col-md-6">
-                    <div class="card">
-                        <div class="card-header">
-                            <h5 class="mb-0">מילות מפתח</h5>
-                        </div>
-                        <div class="card-body">
-                            {% if brand.keywords %}
-                                {% for keyword in brand.keywords %}
-                                    <span class="badge badge-primary me-1 mb-1">{{ keyword }}</span>
-                                {% endfor %}
-                            {% else %}
-                                <p class="text-muted">לא הוגדרו מילות מפתח</p>
-                            {% endif %}
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="col-md-6">
-                    <div class="card">
-                        <div class="card-header">
-                            <h5 class="mb-0">ערכי המותג</h5>
-                        </div>
-                        <div class="card-body">
-                            {% if brand.brand_values %}
-                                <ul class="list-unstyled">
-                                    {% for value in brand.brand_values %}
-                                        <li><i class="fas fa-check text-success me-2"></i>{{ value }}</li>
-                                    {% endfor %}
-                                </ul>
-                            {% else %}
-                                <p class="text-muted">לא הוגדרו ערכי מותג</p>
-                            {% endif %}
-                        </div>
-                    </div>
-                </div>
-            </div>
-            
-            <!-- Content Guidelines -->
-            {% if brand.content_guidelines %}
-            <div class="row mb-4">
-                <div class="col-md-12">
-                    <div class="card">
-                        <div class="card-header">
-                            <h5 class="mb-0">הנחיות תוכן</h5>
-                        </div>
-                        <div class="card-body">
-                            <div class="row">
-                                {% if brand.content_guidelines.get('doList') %}
-                                <div class="col-md-6">
-                                    <h6 class="text-success">מה לעשות:</h6>
-                                    <ul>
-                                        {% for item in brand.content_guidelines.doList %}
-                                            <li>{{ item }}</li>
-                                        {% endfor %}
-                                    </ul>
-                                </div>
-                                {% endif %}
-                                
-                                {% if brand.content_guidelines.get('dontList') %}
-                                <div class="col-md-6">
-                                    <h6 class="text-danger">מה לא לעשות:</h6>
-                                    <ul>
-                                        {% for item in brand.content_guidelines.dontList %}
-                                            <li>{{ item }}</li>
-                                        {% endfor %}
-                                    </ul>
-                                </div>
-                                {% endif %}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            {% endif %}
-            
-            <!-- Visual Style -->
-            {% if brand.visual_style %}
-            <div class="row mb-4">
-                <div class="col-md-12">
-                    <div class="card">
-                        <div class="card-header">
-                            <h5 class="mb-0">עיצוב ויזואלי</h5>
-                        </div>
-                        <div class="card-body">
-                            <div class="row">
-                                {% if brand.visual_style.get('primaryColors') %}
-                                <div class="col-md-4">
-                                    <h6>צבעים עיקריים:</h6>
-                                    <div class="d-flex flex-wrap">
-                                        {% for color in brand.visual_style.primaryColors %}
-                                            <div class="me-2 mb-2">
-                                                <div style="width: 30px; height: 30px; background-color: {{ color }}; border: 1px solid #ccc; border-radius: 3px;"></div>
-                                                <small class="d-block text-center">{{ color }}</small>
-                                            </div>
-                                        {% endfor %}
-                                    </div>
-                                </div>
-                                {% endif %}
-                                
-                                {% if brand.visual_style.get('secondaryColors') %}
-                                <div class="col-md-4">
-                                    <h6>צבעים משניים:</h6>
-                                    <div class="d-flex flex-wrap">
-                                        {% for color in brand.visual_style.secondaryColors %}
-                                            <div class="me-2 mb-2">
-                                                <div style="width: 30px; height: 30px; background-color: {{ color }}; border: 1px solid #ccc; border-radius: 3px;"></div>
-                                                <small class="d-block text-center">{{ color }}</small>
-                                            </div>
-                                        {% endfor %}
-                                    </div>
-                                </div>
-                                {% endif %}
-                                
-                                {% if brand.visual_style.get('fontFamily') %}
-                                <div class="col-md-4">
-                                    <h6>גופן:</h6>
-                                    <p style="font-family: {{ brand.visual_style.fontFamily }}">{{ brand.visual_style.fontFamily }}</p>
-                                </div>
-                                {% endif %}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            {% endif %}
-            
-            <!-- Social Media Strategy -->
-            {% if brand.social_media_strategy %}
-            <div class="row mb-4">
-                <div class="col-md-12">
-                    <div class="card">
-                        <div class="card-header">
-                            <h5 class="mb-0">אסטרטגיית רשתות חברתיות</h5>
-                        </div>
-                        <div class="card-body">
-                            <div class="row">
-                                {% if brand.social_media_strategy.get('platforms') %}
-                                <div class="col-md-6">
-                                    <h6>פלטפורמות:</h6>
-                                    <ul class="list-unstyled">
-                                        {% for platform in brand.social_media_strategy.platforms %}
-                                            <li><i class="fas fa-globe me-2"></i>{{ platform }}</li>
-                                        {% endfor %}
-                                    </ul>
-                                </div>
-                                {% endif %}
-                                
-                                <div class="col-md-6">
-                                    <h6>פרטים:</h6>
-                                    <ul class="list-unstyled">
-                                        {% if brand.social_media_strategy.get('postingFrequency') %}
-                                            <li><strong>תדירות פרסום:</strong> {{ brand.social_media_strategy.postingFrequency }}</li>
-                                        {% endif %}
-                                        {% if brand.social_media_strategy.get('hashtagStrategy') %}
-                                            <li><strong>אסטרטגיית האשטגים:</strong> {{ brand.social_media_strategy.hashtagStrategy }}</li>
-                                        {% endif %}
-                                    </ul>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            {% endif %}
-            
-            <!-- Sample Content -->
-            {% if brand.sample_content %}
-            <div class="row mb-4">
-                <div class="col-md-12">
-                    <div class="card">
-                        <div class="card-header">
-                            <h5 class="mb-0">דוגמאות תוכן</h5>
-                        </div>
-                        <div class="card-body">
-                            <div class="row">
-                                {% for platform, content in brand.sample_content.items() %}
-                                <div class="col-md-6 mb-3">
-                                    <h6>{{ platform.title() }}:</h6>
-                                    <div class="card bg-light">
-                                        <div class="card-body">
-                                            <p class="card-text">{{ content }}</p>
-                                        </div>
-                                    </div>
-                                </div>
-                                {% endfor %}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            {% endif %}
-            
-            <!-- Contact Information -->
-            <div class="row mb-4">
-                <div class="col-md-12">
-                    <div class="card">
-                        <div class="card-header">
-                            <h5 class="mb-0">פרטי יצירת קשר</h5>
-                        </div>
-                        <div class="card-body">
-                            <div class="row">
-                                <div class="col-md-6">
-                                    <ul class="list-unstyled">
-                                        <li><strong>טלפון:</strong> {{ brand.contact_phone or 'לא מוגדר' }}</li>
-                                        <li><strong>דוא"ל:</strong> {{ brand.contact_email or 'לא מוגדר' }}</li>
-                                        <li><strong>אתר:</strong> {{ brand.website_url or 'לא מוגדר' }}</li>
-                                    </ul>
-                                </div>
-                                <div class="col-md-6">
-                                    <ul class="list-unstyled">
-                                        <li><strong>כתובת:</strong> {{ brand.address_line1 or 'לא מוגדר' }}</li>
-                                        <li><strong>עיר:</strong> {{ brand.city or 'לא מוגדר' }}</li>
-                                        <li><strong>תנאי תשלום:</strong> {{ brand.payment_terms or 'לא מוגדר' }}</li>
-                                    </ul>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                    {% endif %}
                 </div>
             </div>
         </div>
     </div>
+
+    <!-- שורה נוספת עם מוצרים והצעות מחיר -->
+    <div class="bottom-section">
+        <!-- מוצרים -->
+        {% if products %}
+        <div class="section-card glass-card">
+            <div class="section-header">
+                <h2><i data-feather="package"></i> מוצרים</h2>
+                <span class="item-count">{{ stats.total_products }} מוצרים</span>
+            </div>
+            <div class="products-grid">
+                {% for product in products %}
+                <div class="product-card">
+                    <h4>{{ product.name }}</h4>
+                    <p class="product-price">₪{{ product.price if product.price else 'ללא מחיר' }}</p>
+                    {% if product.description %}
+                        <p class="product-description">{{ product.description[:100] }}...</p>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- הצעות מחיר אחרונות -->
+        {% if price_quotes %}
+        <div class="section-card glass-card">
+            <div class="section-header">
+                <h2><i data-feather="file-text"></i> הצעות מחיר אחרונות</h2>
+                <span class="item-count">{{ stats.total_quotes }} הצעות כולל</span>
+            </div>
+            <div class="data-list">
+                {% for quote in price_quotes %}
+                <div class="data-item">
+                    <div class="item-info">
+                        <h4>הצעה #{{ quote.quote_id }}</h4>
+                        <p class="quote-total">סכום: ₪{{ quote.total_amount if quote.total_amount else 'לא זמין' }}</p>
+                    </div>
+                    <div class="item-meta">
+                        <span class="item-date">{{ quote.created_at.strftime('%d/%m/%Y') if quote.created_at else 'לא זמין' }}</span>
+                        <span class="quote-status status-{{ quote.status or 'draft' }}">{{ quote.status or 'טיוטה' }}</span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
 </div>
 
-<script>
-function editBrand(brandId) {
-    window.location.href = `/brands/${brandId}/edit`;
+<style>
+/* סגנונות מותאמים לדשבורד מותג */
+.dashboard-container {
+    padding: 2rem;
+    max-width: 1200px;
+    margin: 0 auto;
 }
 
-function exportBrandJson(brandId) {
-    fetch(`/api/brands/${brandId}/export`)
-        .then(response => response.json())
-        .then(data => {
-            if (data.success) {
-                const jsonData = JSON.stringify(data.brand_data, null, 2);
-                const blob = new Blob([jsonData], { type: 'application/json' });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = `brand_${brandId}.json`;
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-                URL.revokeObjectURL(url);
-            } else {
-                alert('שגיאה ביצוא המותג: ' + data.error);
-            }
-        })
-        .catch(error => {
-            console.error('Error:', error);
-            alert('שגיאה ביצוא המותג');
-        });
+.brand-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 2rem;
+    margin-bottom: 2rem;
+    border-radius: 16px;
 }
+
+.brand-info {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+}
+
+.brand-logo-img {
+    width: 80px;
+    height: 80px;
+    border-radius: 12px;
+    object-fit: cover;
+}
+
+.brand-logo-placeholder {
+    width: 80px;
+    height: 80px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 2rem;
+    font-weight: bold;
+}
+
+.brand-name {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0 0 0.5rem 0;
+}
+
+.brand-code {
+    color: var(--text-muted);
+    font-size: 1rem;
+    margin: 0;
+}
+
+.brand-description {
+    color: var(--text-secondary);
+    margin: 0.5rem 0;
+}
+
+.brand-slogan {
+    color: var(--primary-color);
+    font-style: italic;
+    margin: 0.5rem 0 0 0;
+}
+
+.brand-contact {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.contact-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+}
+
+.contact-item i {
+    width: 18px;
+    height: 18px;
+}
+
+.contact-item a {
+    color: var(--primary-color);
+    text-decoration: none;
+}
+
+.contact-item a:hover {
+    text-decoration: underline;
+}
+
+.brand-actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 1rem;
+}
+
+.btn {
+    padding: 0.5rem 1rem;
+    border-radius: 8px;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+    transition: all 0.3s ease;
+}
+
+.btn-primary {
+    background: var(--primary-color);
+    color: white;
+    border: none;
+}
+
+.btn-secondary {
+    background: var(--text-muted);
+    color: white;
+    border: none;
+}
+
+.btn:hover {
+    opacity: 0.9;
+    transform: translateY(-1px);
+}
+
+/* סטטיסטיקות */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.stat-card {
+    display: flex;
+    align-items: center;
+    padding: 1.5rem;
+    border-radius: 12px;
+    gap: 1rem;
+}
+
+.stat-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+}
+
+.leads-icon { background: linear-gradient(135deg, #4f46e5, #7c3aed); }
+.customers-icon { background: linear-gradient(135deg, #059669, #0d9488); }
+.campaigns-icon { background: linear-gradient(135deg, #dc2626, #ea580c); }
+.pages-icon { background: linear-gradient(135deg, #2563eb, #3b82f6); }
+
+.stat-content h3 {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin: 0;
+    color: var(--text-primary);
+}
+
+.stat-content p {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.95rem;
+}
+
+/* תוכן ראשי */
+.main-content-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    margin-bottom: 2rem;
+}
+
+.section-card {
+    padding: 1.5rem;
+    border-radius: 12px;
+    margin-bottom: 1.5rem;
+}
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.section-header h2 {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    color: var(--text-primary);
+    font-size: 1.25rem;
+}
+
+.view-all-btn, .item-count {
+    color: var(--primary-color);
+    text-decoration: none;
+    font-size: 0.9rem;
+    transition: color 0.3s ease;
+}
+
+.view-all-btn:hover {
+    color: var(--primary-hover);
+    text-decoration: underline;
+}
+
+/* רשימות נתונים */
+.data-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.data-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 1rem;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 8px;
+    transition: background 0.3s ease;
+}
+
+.data-item:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.item-info h4 {
+    margin: 0 0 0.25rem 0;
+    color: var(--text-primary);
+    font-size: 1rem;
+}
+
+.item-info p {
+    margin: 0.25rem 0;
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    line-height: 1.4;
+}
+
+.item-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.5rem;
+    flex-shrink: 0;
+}
+
+.item-date {
+    color: var(--text-muted);
+    font-size: 0.8rem;
+}
+
+/* סטטוסים */
+.lead-status, .campaign-status, .page-status, .quote-status {
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    text-transform: capitalize;
+}
+
+.status-new, .status-draft { background: rgba(156, 163, 175, 0.2); color: #9ca3af; }
+.status-active, .status-published { background: rgba(34, 197, 94, 0.2); color: #22c55e; }
+.status-paused { background: rgba(245, 158, 11, 0.2); color: #f59e0b; }
+.status-completed { background: rgba(59, 130, 246, 0.2); color: #3b82f6; }
+
+/* מוצרים */
+.products-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 1rem;
+}
+
+.product-card {
+    padding: 1rem;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 8px;
+}
+
+.product-card h4 {
+    margin: 0 0 0.5rem 0;
+    color: var(--text-primary);
+}
+
+.product-price {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--primary-color);
+    margin: 0.5rem 0;
+}
+
+.product-description {
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    line-height: 1.4;
+    margin: 0;
+}
+
+/* מצב ריק */
+.empty-state {
+    text-align: center;
+    padding: 2rem;
+    color: var(--text-muted);
+}
+
+.empty-state i {
+    width: 48px;
+    height: 48px;
+    opacity: 0.5;
+    margin-bottom: 1rem;
+}
+
+/* רספונסיב */
+@media (max-width: 768px) {
+    .dashboard-container {
+        padding: 1rem;
+    }
+    
+    .brand-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1.5rem;
+    }
+    
+    .brand-info {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+    
+    .main-content-grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+    
+    .stats-grid {
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+    }
+    
+    .products-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .brand-actions {
+        flex-direction: column;
+        width: 100%;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // אתחול Feather Icons
+    feather.replace();
+    
+    console.log('דשבורד מותג {{ brand.name }} נטען בהצלחה');
+});
 </script>
 {% endblock %}
