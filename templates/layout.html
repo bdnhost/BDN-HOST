@@ -398,6 +398,138 @@
             min-height: calc(100vh - 60px);
             padding: 20px;
         }
+        
+        /* 🎨 Theme Selector Styles */
+        .theme-selector {
+            padding: 20px 0;
+        }
+        
+        .theme-selector h3 {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: var(--text-primary, #333);
+            text-align: center;
+        }
+        
+        .theme-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        
+        .theme-option {
+            border: 2px solid transparent;
+            border-radius: 12px;
+            overflow: hidden;
+            background: var(--surface-primary, #fff);
+            box-shadow: var(--shadow-sm, 0 2px 4px rgba(0,0,0,0.1));
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .theme-option:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg, 0 8px 25px rgba(0,0,0,0.15));
+        }
+        
+        .theme-option.active {
+            border-color: var(--color-primary, #3b82f6);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1), var(--shadow-lg, 0 8px 25px rgba(0,0,0,0.15));
+        }
+        
+        .theme-preview {
+            position: relative;
+            height: 160px;
+            overflow: hidden;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .theme-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .theme-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .theme-option:hover .theme-overlay {
+            opacity: 1;
+        }
+        
+        .theme-select-btn {
+            background: var(--color-primary, #3b82f6);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .theme-select-btn:hover {
+            background: var(--color-primary-600, #2563eb);
+            transform: scale(1.05);
+        }
+        
+        .theme-info {
+            padding: 16px;
+        }
+        
+        .theme-info h4 {
+            font-size: 18px;
+            font-weight: 600;
+            margin: 0 0 8px 0;
+            color: var(--text-primary, #333);
+        }
+        
+        .theme-info p {
+            font-size: 14px;
+            color: var(--text-secondary, #666);
+            margin: 0 0 12px 0;
+            line-height: 1.4;
+        }
+        
+        .theme-features {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        
+        .feature-tag {
+            background: var(--bg-secondary, #f8f9fa);
+            color: var(--text-tertiary, #888);
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 500;
+            text-transform: capitalize;
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .theme-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .theme-preview {
+                height: 120px;
+            }
+        }
 
         @media (max-width: 768px) {
             .main-content {
@@ -1150,14 +1282,32 @@
         function openThemeModal(event) {
             event.preventDefault();
             
-            // Create theme selector in modal
-            if (window.ThemeManager) {
-                window.ThemeManager.createThemeSelector('themeSelector');
+            // בדיקה אם ThemeManager קיים
+            if (!window.ThemeManager) {
+                console.error('❌ ThemeManager not available');
+                alert('מערכת העיצוב לא זמינה כרגע');
+                return;
             }
             
-            // Show modal
-            const modal = new bootstrap.Modal(document.getElementById('themeModal'));
-            modal.show();
+            try {
+                // יצירת בורר תבניות במודל
+                window.ThemeManager.createThemeSelector('themeSelector');
+                
+                // עדכון אייקונים לאחר יצירת הבורר
+                setTimeout(() => {
+                    if (window.feather) {
+                        feather.replace();
+                    }
+                }, 100);
+                
+                // הצגת המודל
+                const modal = new bootstrap.Modal(document.getElementById('themeModal'));
+                modal.show();
+                
+            } catch (error) {
+                console.error('❌ Error opening theme modal:', error);
+                alert('שגיאה בפתיחת חלון בחירת תבנית');
+            }
         }
         
         function resetThemes() {
@@ -1172,13 +1322,19 @@
         // Enhanced theme loading with default fallback
         async function loadThemeSystem() {
             try {
+                // המתנה לטעינת ThemeManager
+                let attempts = 0;
+                const maxAttempts = 10;
+                
+                while (!window.ThemeManager && attempts < maxAttempts) {
+                    await new Promise(resolve => setTimeout(resolve, 100));
+                    attempts++;
+                }
+                
                 if (window.ThemeManager) {
-                    console.log('🎨 Loading theme system...');
-                    // Load saved theme or default to glass-morphism
-                    await window.ThemeManager.init();
-                    console.log('✅ Theme system loaded successfully');
+                    console.log('🎨 Theme Manager found, system ready');
                 } else {
-                    console.warn('⚠️ Theme Manager not available');
+                    console.warn('⚠️ Theme Manager not available after waiting');
                 }
             } catch (error) {
                 console.error('❌ Theme system error:', error);
