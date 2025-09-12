@@ -6205,34 +6205,58 @@ https://sms4bizz.top/quote/{quote.quote_number}/reject
     @login_required
     def lead_categorization():
         """עמוד מערכת סיווג לידים"""
-        # סטטיסטיקות בסיסיות
-        total_leads = Lead.query.count()
-        categorized_leads = Lead.query.filter(
-            Lead.business_category != 'general',
-            Lead.business_category.isnot(None)
-        ).count()
-        
-        # לידים בעדיפות גבוהה (על בסיס custom_fields)
         try:
-            high_priority = Lead.query.filter(
-                Lead.custom_fields.isnot(None),
-                Lead.custom_fields.contains({'priority': 'high'})
+            logger.info("Starting lead categorization page request")
+            
+            # סטטיסטיקות בסיסיות
+            logger.info("Querying total leads count")
+            total_leads = Lead.query.count()
+            logger.info(f"Total leads: {total_leads}")
+            
+            logger.info("Querying categorized leads count")
+            categorized_leads = Lead.query.filter(
+                Lead.business_category != 'general',
+                Lead.business_category.isnot(None)
             ).count()
-        except Exception:
-            # Fallback if JSON query fails
-            high_priority = Lead.query.filter(Lead.interest_level >= 4).count()
-        
-        # מקורות ייחודיים
-        unique_sources = db.session.query(Lead.source).distinct().count()
-        
-        stats = {
-            'total_leads': total_leads,
-            'categorized_leads': categorized_leads,
-            'high_priority': high_priority,
-            'unique_sources': unique_sources
-        }
-        
-        return render_template('lead_categorization.html', stats=stats)
+            logger.info(f"Categorized leads: {categorized_leads}")
+            
+            # לידים בעדיפות גבוהה (על בסיס custom_fields)
+            logger.info("Querying high priority leads")
+            try:
+                high_priority = Lead.query.filter(
+                    Lead.custom_fields.isnot(None),
+                    Lead.custom_fields.contains({'priority': 'high'})
+                ).count()
+                logger.info(f"High priority leads (from custom_fields): {high_priority}")
+            except Exception as e:
+                # Fallback if JSON query fails
+                logger.warning(f"Custom fields query failed: {str(e)}")
+                high_priority = Lead.query.filter(Lead.interest_level >= 4).count()
+                logger.info(f"High priority leads (from interest_level): {high_priority}")
+            
+            # מקורות ייחודיים
+            logger.info("Querying unique sources count")
+            unique_sources = db.session.query(Lead.source).distinct().count()
+            logger.info(f"Unique sources: {unique_sources}")
+            
+            stats = {
+                'total_leads': total_leads,
+                'categorized_leads': categorized_leads,
+                'high_priority': high_priority,
+                'unique_sources': unique_sources
+            }
+            
+            logger.info(f"Stats calculated successfully: {stats}")
+            logger.info("Rendering lead_categorization.html template")
+            
+            return render_template('lead_categorization.html', stats=stats)
+            
+        except Exception as e:
+            logger.error(f"Error in lead_categorization route: {str(e)}")
+            logger.error(f"Exception type: {type(e).__name__}")
+            import traceback
+            logger.error(f"Full traceback: {traceback.format_exc()}")
+            raise e
     
     @app.route('/api/lead-categorization/analyze', methods=['POST'])
     @login_required
