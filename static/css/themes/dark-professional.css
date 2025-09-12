@@ -1,0 +1,504 @@
+/*
+===================================================================
+🌙 DARK PROFESSIONAL THEME - תבנית מקצועית כהה
+===================================================================
+תבנית אלגנטית כהה למשתמשים מתקדמים עם ניגודיות גבוהה
+*/
+
+/* Dark Theme Variable Overrides */
+:root {
+    /* Dark Professional Primary Colors */
+    --color-primary: #3b82f6;
+    --color-primary-50: #eff6ff;
+    --color-primary-100: #dbeafe;
+    --color-primary-200: #bfdbfe;
+    --color-primary-300: #93c5fd;
+    --color-primary-400: #60a5fa;
+    --color-primary-500: #3b82f6;
+    --color-primary-600: #2563eb;
+    --color-primary-700: #1d4ed8;
+    --color-primary-800: #1e40af;
+    --color-primary-900: #1e3a8a;
+    
+    /* Dark Color Palette */
+    --dark-50: #f8fafc;
+    --dark-100: #f1f5f9;
+    --dark-200: #e2e8f0;
+    --dark-300: #cbd5e1;
+    --dark-400: #94a3b8;
+    --dark-500: #64748b;
+    --dark-600: #475569;
+    --dark-700: #334155;
+    --dark-800: #1e293b;
+    --dark-850: #172033;
+    --dark-900: #0f172a;
+    --dark-950: #020617;
+    
+    /* Background & Surface */
+    --bg-primary: var(--dark-900);
+    --bg-secondary: var(--dark-850);
+    --bg-tertiary: var(--dark-800);
+    --surface-primary: var(--dark-800);
+    --surface-secondary: var(--dark-700);
+    --surface-tertiary: var(--dark-600);
+    
+    /* Text Colors */
+    --text-primary: var(--dark-50);
+    --text-secondary: var(--dark-200);
+    --text-tertiary: var(--dark-300);
+    --text-muted: var(--dark-400);
+    --text-inverse: var(--dark-900);
+    
+    /* Border Colors */
+    --border-primary: var(--dark-700);
+    --border-secondary: var(--dark-600);
+    --border-focus: var(--color-primary);
+    
+    /* Semantic Colors - Dark Optimized */
+    --color-success: #10b981;
+    --color-warning: #f59e0b;
+    --color-error: #ef4444;
+    --color-info: #06b6d4;
+    
+    /* Enhanced Shadows for Dark Theme */
+    --shadow-dark-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
+    --shadow-dark-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4), 0 2px 4px -2px rgba(0, 0, 0, 0.4);
+    --shadow-dark-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5), 0 4px 6px -4px rgba(0, 0, 0, 0.5);
+    --shadow-dark-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.6), 0 8px 10px -6px rgba(0, 0, 0, 0.6);
+    
+    /* Glow Effects */
+    --glow-primary: 0 0 20px rgba(59, 130, 246, 0.3);
+    --glow-success: 0 0 20px rgba(16, 185, 129, 0.3);
+    --glow-warning: 0 0 20px rgba(245, 158, 11, 0.3);
+    --glow-error: 0 0 20px rgba(239, 68, 68, 0.3);
+}
+
+/* Dark Body */
+body {
+    background: 
+        radial-gradient(ellipse at top right, rgba(59, 130, 246, 0.1) 0%, transparent 50%),
+        radial-gradient(ellipse at bottom left, rgba(16, 185, 129, 0.05) 0%, transparent 50%),
+        linear-gradient(180deg, var(--dark-900) 0%, var(--dark-950) 100%);
+    color: var(--text-primary);
+    position: relative;
+}
+
+/* Subtle animated background */
+body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: 
+        radial-gradient(circle at 20% 80%, rgba(59, 130, 246, 0.02) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, rgba(16, 185, 129, 0.02) 0%, transparent 50%);
+    animation: dark-float 15s ease-in-out infinite;
+    pointer-events: none;
+    z-index: -1;
+}
+
+/* Dark Components */
+.theme-header {
+    background: var(--surface-primary);
+    border-bottom: 1px solid var(--border-primary);
+    box-shadow: var(--shadow-dark-lg);
+    backdrop-filter: blur(10px);
+}
+
+.theme-sidebar {
+    background: var(--surface-secondary);
+    border-left: 1px solid var(--border-primary);
+    box-shadow: var(--shadow-dark-lg);
+}
+
+.theme-card {
+    background: var(--surface-primary);
+    border: 1px solid var(--border-primary);
+    box-shadow: var(--shadow-dark-md);
+    position: relative;
+}
+
+.theme-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.05), transparent);
+}
+
+.theme-card:hover {
+    background: var(--surface-secondary);
+    border-color: var(--color-primary);
+    box-shadow: var(--shadow-dark-lg), var(--glow-primary);
+    transform: translateY(-2px);
+}
+
+/* Dark Buttons */
+.theme-button-primary {
+    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-600) 100%);
+    color: white;
+    border: 1px solid var(--color-primary-600);
+    box-shadow: var(--shadow-dark-md);
+    position: relative;
+    overflow: hidden;
+}
+
+.theme-button-primary::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+    transition: left 0.5s ease;
+}
+
+.theme-button-primary:hover::before {
+    left: 100%;
+}
+
+.theme-button-primary:hover {
+    background: linear-gradient(135deg, var(--color-primary-400) 0%, var(--color-primary-500) 100%);
+    box-shadow: var(--shadow-dark-lg), var(--glow-primary);
+    transform: translateY(-1px);
+}
+
+.theme-button-secondary {
+    background: var(--surface-secondary);
+    color: var(--text-primary);
+    border: 1px solid var(--border-primary);
+    box-shadow: var(--shadow-dark-sm);
+}
+
+.theme-button-secondary:hover {
+    background: var(--surface-tertiary);
+    border-color: var(--border-secondary);
+    box-shadow: var(--shadow-dark-md);
+    transform: translateY(-1px);
+}
+
+/* Dark Form Elements */
+.form-control,
+.form-select,
+.form-check-input {
+    background: var(--surface-secondary) !important;
+    border: 1px solid var(--border-primary) !important;
+    color: var(--text-primary) !important;
+}
+
+.form-control:focus,
+.form-select:focus {
+    background: var(--surface-primary) !important;
+    border-color: var(--color-primary) !important;
+    box-shadow: 0 0 0 0.2rem rgba(59, 130, 246, 0.25), var(--glow-primary) !important;
+}
+
+.form-control::placeholder {
+    color: var(--text-muted) !important;
+}
+
+/* Dark Modal */
+.modal-content {
+    background: var(--surface-primary);
+    border: 1px solid var(--border-primary);
+    box-shadow: var(--shadow-dark-xl);
+}
+
+.modal-header {
+    border-bottom: 1px solid var(--border-primary);
+}
+
+.modal-footer {
+    border-top: 1px solid var(--border-primary);
+}
+
+/* Dark Tables */
+.table {
+    color: var(--text-primary);
+    background: transparent;
+}
+
+.table > :not(caption) > * > * {
+    background: var(--surface-secondary);
+    border-bottom-color: var(--border-primary);
+    color: var(--text-primary);
+}
+
+.table-striped > tbody > tr:nth-of-type(odd) > * {
+    background: var(--surface-tertiary);
+}
+
+.table-hover > tbody > tr:hover > * {
+    background: var(--surface-primary);
+    color: var(--color-primary);
+}
+
+.table thead th {
+    background: var(--surface-primary);
+    border-bottom: 2px solid var(--border-secondary);
+    color: var(--text-secondary);
+}
+
+/* Dark Navigation */
+.nav-link {
+    color: var(--text-secondary);
+    transition: var(--transition-colors);
+}
+
+.nav-link:hover {
+    color: var(--color-primary);
+    background: var(--surface-tertiary);
+}
+
+.nav-link.active {
+    color: var(--color-primary);
+    background: var(--surface-secondary);
+    box-shadow: var(--glow-primary);
+}
+
+/* Dark Badges */
+.badge {
+    background: var(--surface-secondary) !important;
+    color: var(--text-primary) !important;
+    border: 1px solid var(--border-primary);
+}
+
+.badge.bg-primary {
+    background: var(--color-primary) !important;
+    color: white !important;
+    box-shadow: var(--glow-primary);
+}
+
+.badge.bg-success {
+    background: var(--color-success) !important;
+    color: white !important;
+    box-shadow: var(--glow-success);
+}
+
+.badge.bg-warning {
+    background: var(--color-warning) !important;
+    color: var(--dark-900) !important;
+    box-shadow: var(--glow-warning);
+}
+
+.badge.bg-danger {
+    background: var(--color-error) !important;
+    color: white !important;
+    box-shadow: var(--glow-error);
+}
+
+/* Dark Alerts */
+.alert {
+    background: var(--surface-secondary);
+    border: 1px solid var(--border-primary);
+    color: var(--text-primary);
+    border-left: 4px solid var(--color-primary);
+}
+
+.alert-success {
+    background: rgba(16, 185, 129, 0.1);
+    border-color: var(--color-success);
+    border-left-color: var(--color-success);
+    color: #6ee7b7;
+}
+
+.alert-warning {
+    background: rgba(245, 158, 11, 0.1);
+    border-color: var(--color-warning);
+    border-left-color: var(--color-warning);
+    color: #fcd34d;
+}
+
+.alert-danger {
+    background: rgba(239, 68, 68, 0.1);
+    border-color: var(--color-error);
+    border-left-color: var(--color-error);
+    color: #fca5a5;
+}
+
+/* Dark Dropdowns */
+.dropdown-menu {
+    background: var(--surface-primary);
+    border: 1px solid var(--border-primary);
+    box-shadow: var(--shadow-dark-lg);
+}
+
+.dropdown-item {
+    color: var(--text-primary);
+}
+
+.dropdown-item:hover {
+    background: var(--surface-secondary);
+    color: var(--color-primary);
+}
+
+.dropdown-divider {
+    border-color: var(--border-primary);
+}
+
+/* Dark Progress */
+.progress {
+    background: var(--surface-secondary);
+    border: 1px solid var(--border-primary);
+}
+
+.progress-bar {
+    background: linear-gradient(90deg, var(--color-primary), var(--color-primary-600));
+    box-shadow: var(--glow-primary);
+}
+
+/* Dark Scrollbars */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--surface-secondary);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--border-secondary);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--color-primary);
+}
+
+/* Dark Code Blocks */
+pre,
+code {
+    background: var(--dark-950) !important;
+    color: var(--dark-100) !important;
+    border: 1px solid var(--border-primary);
+}
+
+/* Special Effects */
+.dark-glow {
+    position: relative;
+    overflow: hidden;
+}
+
+.dark-glow::before {
+    content: '';
+    position: absolute;
+    top: -2px;
+    left: -2px;
+    right: -2px;
+    bottom: -2px;
+    background: linear-gradient(45deg, var(--color-primary), transparent, var(--color-primary));
+    border-radius: inherit;
+    z-index: -1;
+    animation: dark-glow 3s ease-in-out infinite alternate;
+    opacity: 0.5;
+}
+
+.neon-text {
+    color: var(--color-primary);
+    text-shadow: 0 0 5px var(--color-primary), 0 0 10px var(--color-primary);
+    animation: neon-flicker 2s ease-in-out infinite alternate;
+}
+
+/* Dark Animations */
+@keyframes dark-float {
+    0%, 100% {
+        transform: scale(1) rotate(0deg);
+        opacity: 0.8;
+    }
+    50% {
+        transform: scale(1.05) rotate(180deg);
+        opacity: 0.6;
+    }
+}
+
+@keyframes dark-glow {
+    0% {
+        opacity: 0.3;
+    }
+    100% {
+        opacity: 0.8;
+    }
+}
+
+@keyframes neon-flicker {
+    0%, 100% {
+        opacity: 1;
+        text-shadow: 0 0 5px var(--color-primary), 0 0 10px var(--color-primary);
+    }
+    50% {
+        opacity: 0.8;
+        text-shadow: 0 0 2px var(--color-primary), 0 0 5px var(--color-primary);
+    }
+}
+
+/* Bootstrap Dark Overrides */
+.bg-light {
+    background-color: var(--surface-secondary) !important;
+}
+
+.bg-white {
+    background-color: var(--surface-primary) !important;
+}
+
+.text-dark {
+    color: var(--text-primary) !important;
+}
+
+.text-muted {
+    color: var(--text-muted) !important;
+}
+
+.border {
+    border-color: var(--border-primary) !important;
+}
+
+.border-light {
+    border-color: var(--border-secondary) !important;
+}
+
+/* Dark Loading States */
+.dark-shimmer {
+    background: linear-gradient(90deg, var(--surface-secondary) 25%, var(--surface-tertiary) 50%, var(--surface-secondary) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+}
+
+@keyframes shimmer {
+    0% {
+        background-position: -200% 0;
+    }
+    100% {
+        background-position: 200% 0;
+    }
+}
+
+/* Responsive Dark Adjustments */
+@media (max-width: 768px) {
+    :root {
+        --shadow-dark-md: var(--shadow-dark-sm);
+        --shadow-dark-lg: var(--shadow-dark-md);
+    }
+}
+
+/* Print Styles */
+@media print {
+    body {
+        background: white !important;
+        color: black !important;
+    }
+    
+    .theme-card,
+    .theme-header,
+    .theme-sidebar {
+        background: white !important;
+        color: black !important;
+        border-color: #ccc !important;
+        box-shadow: none !important;
+    }
+}
