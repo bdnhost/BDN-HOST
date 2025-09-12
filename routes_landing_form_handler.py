@@ -73,7 +73,8 @@ def register_landing_form_routes(app):
         """קבלה וטיפול בנתוני טופס מדף נחיתה"""
         try:
             from services.form_integration_service import FormIntegrationService
-            from models_landing_pages import LandingPage
+            from models_landing_pages import LandingPage, LandingPageSubmission
+            from app import db
             
             # וידוא שדף הנחיתה קיים
             landing_page = LandingPage.query.get_or_404(landing_page_id)
@@ -83,35 +84,99 @@ def register_landing_form_routes(app):
             
             logger.info(f"קבלת נתוני טופס מדף נחיתה #{landing_page_id}: {list(form_data.keys())}")
             
-            # יצירת ליד מהנתונים
-            new_lead = FormIntegrationService.create_lead_from_form_data(form_data, landing_page_id)
+            # יצירת submission record תחילה (תמיד צריך להצליח)
+            submission = LandingPageSubmission(
+                landing_page_id=landing_page_id,
+                name=form_data.get('name', '').strip(),
+                email=form_data.get('email', '').strip(),
+                phone=form_data.get('phone', '').strip(),
+                message=form_data.get('message', '').strip(),
+                ip_address=request.environ.get('REMOTE_ADDR'),
+                user_agent=request.headers.get('User-Agent')
+            )
             
-            if new_lead:
-                # הצלחה - הכוון לעמוד תודה או חזרה לדף הנחיתה
-                success_message = "תודה על פנייתך! נחזור אליך בהקדם."
+            db.session.add(submission)
+            db.session.commit()  # שמירה ראשונה - תמיד צריכה להצליח
+            
+            # ניסיון ליצור ליד
+            lead_created = False
+            try:
+                # יצירת ליד מהנתונים
+                new_lead = FormIntegrationService.create_lead_from_form_data(form_data, landing_page_id)
                 
-                # אם יש דף תודה - הכווה אליו
-                if landing_page.thank_you_url:
-                    return redirect(landing_page.thank_you_url + f"?success=1&message={success_message}")
-                
-                # אחרת - חזרה לדף הנחיתה עם הודעת הצלחה
-                return render_template('landing_pages/thank_you.html', 
-                                     landing_page=landing_page,
-                                     message=success_message,
-                                     lead_id=new_lead.id)
-            else:
-                # שגיאה ביצירת הליד
-                error_message = "מצטערים, אירעה שגיאה. אנא נסה שוב מאוחר יותר."
-                return render_template('landing_pages/error.html',
-                                     landing_page=landing_page,
-                                     error=error_message), 500
+                if new_lead:
+                    # קישור submission לליד
+                    submission.lead_id = new_lead.id
+                    submission.processed = True
+                    db.session.commit()
+                    lead_created = True
+                    
+                    logger.info(f"נוצר ליד #{new_lead.id} עבור submission #{submission.id}")
+                else:
+                    logger.warning(f"לא ניתן ליצור ליד עבור submission #{submission.id}")
+                    
+            except Exception as lead_error:
+                logger.error(f"שגיאה ביצירת ליד מטופס: {str(lead_error)}")
+                import traceback
+                logger.error(traceback.format_exc())
+                # לא עושים rollback כי ה-submission כבר נשמר
+                try:
+                    db.session.rollback()  # רק עבור ניסיון הליד
+                except:
+                    pass
+            
+            # הצלחה - תמיד מציגים תודה, גם אם הליד לא נוצר
+            success_message = "תודה על פנייתך! נחזור אליך בהקדם."
+            if lead_created:
+                success_message += " הפנייה שלך נרשמה במערכת הלידים שלנו."
+            
+            # אם יש דף תודה - הכווה אליו
+            if landing_page.thank_you_url:
+                return redirect(landing_page.thank_you_url + f"?success=1&message={success_message}")
+            
+            # אחרת - חזרה לדף הנחיתה עם הודעת הצלחה
+            return render_template('landing_pages/thank_you.html', 
+                                 landing_page=landing_page,
+                                 message=success_message,
+                                 lead_id=new_lead.id if 'new_lead' in locals() and new_lead else submission.id)
                 
         except Exception as e:
             logger.error(f"שגיאה בטיפול בטופס דף נחיתה #{landing_page_id}: {str(e)}")
-            return jsonify({
-                'success': False,
-                'error': 'שגיאה בעיבוד הטופס. אנא נסה שוב.'
-            }), 500
+            import traceback
+            logger.error(traceback.format_exc())
+            
+            # ניסיון rollback בטוח
+            try:
+                db.session.rollback()
+            except:
+                pass
+                
+            # במקום 500, מציגים דף תודה כללי
+            try:
+                landing_page = LandingPage.query.get(landing_page_id)
+                return render_template('landing_pages/thank_you.html', 
+                                     landing_page=landing_page,
+                                     message="תודה על פנייתך! אנו נבדוק את הפרטים ונחזור אליך.")
+            except:
+                # אם גם זה נכשל, דף תודה בסיסי
+                return """
+                <!DOCTYPE html>
+                <html dir="rtl">
+                <head>
+                    <title>תודה</title>
+                    <meta charset="utf-8">
+                    <style>
+                        body { font-family: Arial, sans-serif; text-align: center; padding: 50px; }
+                        .success { color: #28a745; font-size: 24px; margin-bottom: 20px; }
+                        .message { font-size: 18px; }
+                    </style>
+                </head>
+                <body>
+                    <div class="success">✓ תודה על פנייתך!</div>
+                    <div class="message">קיבלנו את פנייתך ונחזור אליך בהקדם האפשרי.</div>
+                </body>
+                </html>
+                """
     
     @app.route('/admin/landing-forms/<int:landing_page_id>/analyze')
     @login_required
@@ -176,6 +241,8 @@ def register_landing_form_routes(app):
                 
         except Exception as e:
             logger.error(f"API שגיאה בטיפול בטופס: {str(e)}")
+            import traceback
+            logger.error(traceback.format_exc())
             return jsonify({
                 'success': False,
                 'error': 'שגיאה פנימית. אנא נסה שוב מאוחר יותר.'

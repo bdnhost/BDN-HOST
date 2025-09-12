@@ -557,7 +557,7 @@ def submit_landing_page_form(page_id):
                 'error': 'נדרש למלא שם, דוא"ל והודעה'
             }), 400
         
-        # Create submission record
+        # Create submission record first (this should always succeed)
         from models_landing_pages import LandingPageSubmission
         submission = LandingPageSubmission(
             landing_page_id=page_id,
@@ -571,7 +571,11 @@ def submit_landing_page_form(page_id):
         
         db.session.add(submission)
         
+        # Commit submission first to ensure it's saved
+        db.session.commit()
+        
         # Try to create a lead record for CRM integration
+        lead_created = False
         try:
             from models import Lead, PhoneNumber
             
@@ -593,6 +597,7 @@ def submit_landing_page_form(page_id):
                 
                 lead = Lead(
                     phone_number_id=phone_record.id,
+                    brand_id=page.brand_id if page.brand_id else None,  # Connect to correct brand
                     name=name,
                     email=email,
                     business_category=business_cat,
@@ -603,7 +608,16 @@ def submit_landing_page_form(page_id):
                 )
                 
                 db.session.add(lead)
-                logger.info(f"Created lead for landing page submission: {name} ({email})")
+                db.session.flush()  # Get the lead ID
+                
+                # Link submission to lead
+                submission.lead_id = lead.id
+                submission.processed = True
+                
+                db.session.commit()
+                lead_created = True
+                
+                logger.info(f"Created lead #{lead.id} for landing page submission: {name} ({email})")
             else:
                 logger.warning(f"No phone number provided for lead creation: {name} ({email})")
             
@@ -611,20 +625,31 @@ def submit_landing_page_form(page_id):
             logger.warning(f"Could not create lead from landing page submission: {str(lead_error)}")
             import traceback
             logger.error(traceback.format_exc())
-        
-        # Commit all changes
-        db.session.commit()
+            # Don't rollback here - submission is already saved
+            db.session.rollback()  # Only rollback the lead attempt
         
         logger.info(f"New landing page submission from {name} ({email}) on page {page.title}")
         
+        success_message = 'תודה! פנייתך התקבלה בהצלחה ונחזור אליך בקרוב'
+        if lead_created:
+            success_message += ' הפנייה שלך נרשמה במערכת הלידים שלנו.'
+        
         return jsonify({
             'success': True,
-            'message': 'תודה! פנייתך התקבלה בהצלחה ונחזור אליך בקרוב'
+            'message': success_message
         })
         
     except Exception as e:
         logger.error(f"Error handling landing page form submission: {str(e)}")
-        db.session.rollback()
+        import traceback
+        logger.error(traceback.format_exc())
+        
+        # Only rollback if we haven't committed submission yet
+        try:
+            db.session.rollback()
+        except:
+            pass
+            
         return jsonify({
             'success': False,
             'error': 'שגיאה בשליחת הפנייה. אנא נסה שנית'
