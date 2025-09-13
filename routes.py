@@ -6278,7 +6278,8 @@ https://sms4bizz.top/quote/{quote.quote_number}/reject
             }), 500
 
     # Lead Categorization Routes
-    @app.route('/lead-categorization')
+    @app.route('/lead_categorization')
+    @app.route('/lead-categorization')  # תמיכה בשני הפורמטים
     @login_required
     def lead_categorization():
         """עמוד מערכת סיווג לידים"""
