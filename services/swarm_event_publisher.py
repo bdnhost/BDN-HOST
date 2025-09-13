@@ -9,7 +9,7 @@ import secrets
 from datetime import datetime
 from typing import Dict, Any, Optional, List
 
-from app import db
+# Import models but keep db import lazy to avoid circular imports
 from models import SwarmEvent, SwarmAction, UserJourney
 
 logger = logging.getLogger(__name__)
@@ -49,6 +49,9 @@ class SwarmEventPublisher:
             SwarmEvent: האירוע שנוצר
         """
         try:
+            # Lazy import of db to avoid circular dependencies
+            from app import db
+            
             if not correlation_id:
                 correlation_id = self.generate_correlation_id()
                 
