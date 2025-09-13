@@ -128,7 +128,7 @@
                         <button class="btn btn-warning me-2" onclick="exportResults()">
                             <i class="bi bi-download"></i> ייצא תוצאות
                         </button>
-                        <button class="btn btn-info" onclick="showCategoryRules()">
+                        <button class="btn btn-info" onclick="toggleCategoryRules()">
                             <i class="bi bi-gear"></i> חוקי סיווג
                         </button>
                     </div>
@@ -201,43 +201,29 @@
     </div>
 </div>
 
-<!-- Modal חוקי סיווג -->
-<div class="modal fade" id="categoryRulesModal" tabindex="-1">
-    <div class="modal-dialog modal-lg">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">🎯 חוקי סיווג אוטומטי</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+<!-- אזור חוקי סיווג פשוט -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div id="categoryRulesSection" class="card" style="display: none;">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">🎯 חוקי סיווג אוטומטי</h5>
+                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="toggleCategoryRules()">
+                    <i class="bi bi-x"></i> סגור
+                </button>
             </div>
-            <div class="modal-body">
-                <div class="accordion" id="rulesAccordion">
-                    <div class="accordion-item">
-                        <h2 class="accordion-header" id="webDevRules">
-                            <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseWebDev">
-                                💻 פיתוח אתרים ודיגיטל
-                            </button>
-                        </h2>
-                        <div id="collapseWebDev" class="accordion-collapse collapse show" data-bs-parent="#rulesAccordion">
-                            <div class="accordion-body">
-                                <strong>מילות מפתח:</strong> אתר, תכנות, פיתוח, דיגיטל, website, web development
-                                <br><strong>עדיפות:</strong> גבוהה (1.2x)
-                                <br><strong>מותג מועדף:</strong> BDNHOST
-                            </div>
-                        </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>💻 פיתוח אתרים ודיגיטל</h6>
+                        <p><strong>מילות מפתח:</strong> אתר, תכנות, פיתוח, דיגיטל, website, web development</p>
+                        <p><strong>עדיפות:</strong> גבוהה (1.2x)</p>
+                        <p><strong>מותג מועדף:</strong> BDNHOST</p>
                     </div>
-                    <div class="accordion-item">
-                        <h2 class="accordion-header" id="realEstateRules">
-                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseRealEstate">
-                                🏠 נדל״ן ומקרקעין
-                            </button>
-                        </h2>
-                        <div id="collapseRealEstate" class="accordion-collapse collapse" data-bs-parent="#rulesAccordion">
-                            <div class="accordion-body">
-                                <strong>מילות מפתח:</strong> נדלן, דירה, בית, מקרקעין, השקעה, real estate
-                                <br><strong>עדיפות:</strong> גבוהה (1.1x)
-                                <br><strong>מותג מועדף:</strong> נדל״ן בכפר
-                            </div>
-                        </div>
+                    <div class="col-md-6">
+                        <h6>🏠 נדל״ן ומקרקעין</h6>
+                        <p><strong>מילות מפתח:</strong> נדלן, דירה, בית, מקרקעין, השקעה, real estate</p>
+                        <p><strong>עדיפות:</strong> גבוהה (1.1x)</p>
+                        <p><strong>מותג מועדף:</strong> נדל״ן בכפר</p>
                     </div>
                 </div>
             </div>
@@ -532,9 +518,15 @@ function downloadCSV(csv, filename) {
     document.body.removeChild(link);
 }
 
-function showCategoryRules() {
-    const modal = new bootstrap.Modal(document.getElementById('categoryRulesModal'));
-    modal.show();
+function toggleCategoryRules() {
+    const rulesSection = document.getElementById('categoryRulesSection');
+    if (rulesSection.style.display === 'none' || rulesSection.style.display === '') {
+        rulesSection.style.display = 'block';
+        // גלול למטה לראות את החוקים
+        rulesSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else {
+        rulesSection.style.display = 'none';
+    }
 }
 
 function viewLeadDetails(leadId) {
