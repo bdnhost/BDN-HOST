@@ -6347,14 +6347,29 @@ https://sms4bizz.top/quote/{quote.quote_number}/reject
             data = request.get_json() or {}
             limit = data.get('limit', 50)
             
+            logger.info(f"Starting lead categorization analysis with limit: {limit}")
+            
             system = LeadCategorizationSystem()
             results = system.categorize_all_leads(limit=limit)
             
-            return jsonify(results)
+            # וודא שהתוצאה מכילה success field
+            response = {
+                'success': True,
+                'total_leads': results.get('total_leads', 0),
+                'categorized_leads': results.get('categorized_leads', []),
+                'categories_summary': results.get('categories_summary', {}),
+                'category_distribution': results.get('categories_summary', {}),  # עבור הגרף
+                'timestamp': results.get('timestamp')
+            }
+            
+            logger.info(f"Lead categorization analysis completed successfully: {response['total_leads']} leads analyzed")
+            return jsonify(response)
             
         except Exception as e:
             logger.error(f"Error in lead categorization analysis: {str(e)}")
-            return jsonify({'error': str(e)}), 500
+            import traceback
+            logger.error(f"Full traceback: {traceback.format_exc()}")
+            return jsonify({'success': False, 'error': str(e)}), 500
     
     @app.route('/api/lead-categorization/update', methods=['POST'])
     @login_required
@@ -6366,17 +6381,32 @@ https://sms4bizz.top/quote/{quote.quote_number}/reject
             data = request.get_json() or {}
             apply_changes = data.get('apply_changes', False)
             
+            logger.info(f"Starting lead categorization update with apply_changes: {apply_changes}")
+            
             system = LeadCategorizationSystem()
             results = system.update_lead_categories(apply_changes=apply_changes)
             
+            # וודא שהתוצאה מכילה success field
+            response = {
+                'success': True,
+                'analyzed': results.get('analyzed', 0),
+                'updated_leads': results.get('updated', 0),
+                'preview_mode': results.get('preview_mode', True)
+            }
+            
             if apply_changes:
                 flash(f'עודכנו {results["updated"]} לידים בהצלחה!', 'success')
+                logger.info(f"Lead categorization update completed: {results['updated']} leads updated")
+            else:
+                logger.info(f"Lead categorization preview completed: {results['analyzed']} leads analyzed")
             
-            return jsonify(results)
+            return jsonify(response)
             
         except Exception as e:
             logger.error(f"Error in lead categorization update: {str(e)}")
-            return jsonify({'error': str(e)}), 500
+            import traceback
+            logger.error(f"Full traceback: {traceback.format_exc()}")
+            return jsonify({'success': False, 'error': str(e)}), 500
 
     @app.route('/search')
     @login_required
