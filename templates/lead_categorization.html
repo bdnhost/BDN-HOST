@@ -553,8 +553,65 @@ function filterLeads() {
 
 function bulkCategorize() {
     if (confirm('האם אתה בטוח שברצונך לסווג אוטומטית את כל הלידים?')) {
-        // יישום סיווג אוטומטי
         console.log('מסווג אוטומטית...');
+        
+        // הצגת אינדיקטור טעינה
+        const button = event.target;
+        const originalText = button.innerHTML;
+        button.innerHTML = '<i class="bi bi-hourglass-split"></i> מסווג...';
+        button.disabled = true;
+        
+        // קריאה ל-API לניתוח לידים
+        fetch('/api/lead-categorization/analyze', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                limit: 50
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // עדכון התוצאות בעמוד
+                analysisData = data;
+                displayAnalysisResults(data);
+                
+                // הפעלת עדכון בבסיס הנתונים
+                return fetch('/api/lead-categorization/update', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        apply_changes: true
+                    })
+                });
+            } else {
+                throw new Error(data.error || 'שגיאה בסיווג לידים');
+            }
+        })
+        .then(response => response.json())
+        .then(updateData => {
+            if (updateData.success) {
+                alert(`סיווג הושלם בהצלחה! סווגו ${updateData.updated_leads || 0} לידים.`);
+                
+                // רענון הסטטיסטיקות
+                location.reload();
+            } else {
+                throw new Error(updateData.error || 'שגיאה בעדכון הלידים');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('שגיאה בסיווג לידים: ' + error.message);
+        })
+        .finally(() => {
+            // החזרת הכפתור למצב רגיל
+            button.innerHTML = originalText;
+            button.disabled = false;
+        });
     }
 }
 
@@ -600,10 +657,80 @@ function toggleCategoryRules() {
     if (rulesSection.style.display === 'none' || rulesSection.style.display === '') {
         rulesSection.style.display = 'block';
         // גלול למטה לראות את החוקים
-        rulesSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        setTimeout(() => {
+            rulesSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 100);
     } else {
         rulesSection.style.display = 'none';
     }
+}
+
+function displayAnalysisResults(data) {
+    const resultsDiv = document.getElementById('analysisResults');
+    const tableDiv = document.getElementById('resultsTable');
+    
+    if (data.categorized_leads && data.categorized_leads.length > 0) {
+        // הסתר הודעת "לחץ על הפעל ניתוח"
+        resultsDiv.style.display = 'none';
+        
+        // הצג טבלת תוצאות
+        tableDiv.classList.remove('d-none');
+        
+        const tbody = document.getElementById('resultsTableBody');
+        tbody.innerHTML = '';
+        
+        data.categorized_leads.forEach(lead => {
+            const row = tbody.insertRow();
+            row.innerHTML = `
+                <td>${lead.name || 'לא צוין'}</td>
+                <td><span class="badge bg-primary">${lead.business_category || 'כללי'}</span></td>
+                <td>${Math.round((lead.confidence || 0) * 100)}%</td>
+                <td><span class="badge ${getQualityBadgeClass(lead.quality)}">${lead.quality || 'לא נבדק'}</span></td>
+                <td><span class="priority-${lead.priority || 'medium'}">${getPriorityText(lead.priority)}</span></td>
+                <td>${lead.potential_score || 'N/A'}</td>
+                <td>
+                    <button class="btn btn-sm btn-outline-primary" onclick="viewLeadDetails(${lead.id})">
+                        <i class="bi bi-eye"></i> צפה
+                    </button>
+                </td>
+            `;
+        });
+        
+        // עדכון הסטטיסטיקות
+        updateStats(data);
+    }
+}
+
+function getQualityBadgeClass(quality) {
+    switch(quality) {
+        case 'premium': return 'bg-success';
+        case 'good': return 'bg-info';
+        case 'basic': return 'bg-warning';
+        case 'poor': return 'bg-danger';
+        default: return 'bg-secondary';
+    }
+}
+
+function getPriorityText(priority) {
+    switch(priority) {
+        case 'urgent': return 'דחוף';
+        case 'high': return 'גבוה';
+        case 'medium': return 'בינוני';
+        case 'low': return 'נמוך';
+        default: return 'בינוני';
+    }
+}
+
+function updateStats(data) {
+    // עדכון תרשים ההתפלגות אם נדרש
+    if (data.category_distribution) {
+        updateCategoryChart(data.category_distribution);
+    }
+}
+
+function updateCategoryChart(distribution) {
+    // יישום פשוט לעדכון התרשים
+    console.log('מעדכן תרשים התפלגות:', distribution);
 }
 
 function viewLeadDetails(leadId) {

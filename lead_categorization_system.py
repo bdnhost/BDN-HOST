@@ -536,6 +536,17 @@ class LeadCategorizationSystem:
                     old_category = lead.business_category
                     lead.business_category = result['business_category']
                     
+                    # עדכון brand_id לפי הקטגוריה החדשה
+                    category_data = self.business_categories.get(result['business_category'])
+                    if category_data and category_data.get('brand_code'):
+                        brand_code = category_data['brand_code']
+                        # חיפוש המותג לפי הקוד
+                        brand = Brand.query.filter_by(code=brand_code, is_active=True).first()
+                        if brand:
+                            old_brand_id = lead.brand_id
+                            lead.brand_id = brand.id
+                            logger.info(f"ליד #{lead.id} הוקצה למותג '{brand.name}' (קוד: {brand_code})")
+                    
                     # עדכון מידע נוסף ב-custom_fields
                     if not lead.custom_fields:
                         lead.custom_fields = {}
@@ -547,7 +558,8 @@ class LeadCategorizationSystem:
                         'region': result['region'],
                         'potential_score': result['potential_score'],
                         'categorized_at': datetime.utcnow().isoformat(),
-                        'old_category': old_category
+                        'old_category': old_category,
+                        'assigned_brand_code': category_data.get('brand_code') if category_data else None
                     })
                     
                     if apply_changes:
