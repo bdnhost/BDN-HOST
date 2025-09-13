@@ -649,6 +649,23 @@ def add_individual_customers_to_campaign(campaign_id, customer_ids):
                 
                 messages_sent += 1
                 logger.info(f"Sent campaign message to {phone.number} for campaign {campaign.id}")
+                
+                # 🤖 SWARM: Publish campaign_message_sent event
+                try:
+                    from services.swarm_event_publisher import swarm_event_publisher
+                    swarm_event_publisher.publish_campaign_message_sent(
+                        campaign_id=campaign.id,
+                        campaign_data={
+                            "campaign_name": campaign.name,
+                            "campaign_type": campaign.type.value if hasattr(campaign.type, 'value') else str(campaign.type),
+                            "recipient_phone": phone.number,
+                            "message_content": message_content[:100] + "..." if len(message_content) > 100 else message_content,
+                            "sequence_order": campaign_message.sequence_order,
+                            "business_category": campaign.business_category if hasattr(campaign, 'business_category') else "general"
+                        }
+                    )
+                except Exception as e:
+                    logger.warning(f"Failed to publish swarm event for campaign message: {str(e)}")
     
     db.session.commit()
     return messages_sent

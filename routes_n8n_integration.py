@@ -248,6 +248,23 @@ def send_automated_response():
                             'response_type': data.get('response_type', 'automated')
                         })
                         
+                        # 🤖 SWARM: Publish n8n_response_sent event
+                        try:
+                            from services.swarm_event_publisher import swarm_event_publisher
+                            swarm_event_publisher.publish_auto_response_sent(
+                                message_id=outbound_message.id,
+                                response_data={
+                                    "content": message_content,
+                                    "direction": "outbound",
+                                    "recipient_phone": phone_number,
+                                    "source": "n8n",
+                                    "response_type": data.get('response_type', 'automated'),
+                                    "business_category": data.get('business_category', 'general')
+                                }
+                            )
+                        except Exception as e:
+                            logger.warning(f"Failed to publish swarm event for N8N response: {str(e)}")
+                        
             except Exception as db_error:
                 logger.warning(f"Error saving response to database: {str(db_error)}")
                 # ממשיכים גם אם נכשל השמירה למסד הנתונים

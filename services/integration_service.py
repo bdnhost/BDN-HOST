@@ -153,6 +153,23 @@ def receive_external_message(phone_number, message_content, source=None, metadat
             db.session.add(message)
             db.session.commit()
             
+            # 🤖 SWARM: Publish message_received event
+            try:
+                from services.swarm_event_publisher import swarm_event_publisher
+                swarm_event_publisher.publish_message_received(
+                    message_id=message.id,
+                    message_data={
+                        "content": message_content,
+                        "direction": "inbound",
+                        "sender_id": phone_obj.id,
+                        "thread_id": thread.id,
+                        "business_category": getattr(message, 'business_category', None),
+                        "phone_number": phone_number
+                    }
+                )
+            except Exception as e:
+                logger.warning(f"Failed to publish swarm event for message: {str(e)}")
+            
             # Process the message through the lead service
             from services.lead_service import process_incoming_message
             process_incoming_message(message, phone_obj)
@@ -273,6 +290,23 @@ def receive_external_message(phone_number, message_content, source=None, metadat
                         )
                         db.session.add(outbound_message)
                         db.session.commit()
+                        
+                        # 🤖 SWARM: Publish auto_response_sent event
+                        try:
+                            from services.swarm_event_publisher import swarm_event_publisher
+                            swarm_event_publisher.publish_auto_response_sent(
+                                message_id=outbound_message.id,
+                                response_data={
+                                    "content": ai_response_text,
+                                    "direction": "outbound",
+                                    "recipient_phone": phone_obj.number,
+                                    "trigger_message_id": message.id,
+                                    "business_category": message.business_category,
+                                    "ticket_id": message.ticket_id
+                                }
+                            )
+                        except Exception as e:
+                            logger.warning(f"Failed to publish swarm event for auto-response: {str(e)}")
                         
                         logger.info(f"Auto-response sent successfully to {phone_obj.number}: {ai_response_text[:50]}...")
                     else:

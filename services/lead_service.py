@@ -58,6 +58,22 @@ def process_incoming_message(message, phone_number=None):
         logger.info(f"Creating new lead for {phone_number.number}")
         lead = create_lead_from_message(message, phone_number)
         
+        # 🤖 SWARM: Publish lead_created event
+        try:
+            from services.swarm_event_publisher import swarm_event_publisher
+            swarm_event_publisher.publish_lead_created(
+                lead_id=lead.id,
+                lead_data={
+                    "name": lead.name or "לא צוין",
+                    "phone_number": phone_number.number,
+                    "source": "message_processing",
+                    "business_category": lead.business_category,
+                    "status": lead.status.value if hasattr(lead.status, 'value') else str(lead.status)
+                }
+            )
+        except Exception as e:
+            logger.warning(f"Failed to publish swarm event for new lead: {str(e)}")
+        
         # Send Telegram notification about new lead
         try:
             from services.telegram_notification_service import notify_new_lead
