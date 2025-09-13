@@ -96,32 +96,28 @@ function ultimateModalFix() {
     }, 500);
 }
 
-// הרץ את התיקון מיד כשהעמוד נטען
-if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', ultimateModalFix);
-} else {
-    ultimateModalFix();
-}
+// ביטול זמני של תיקונים אוטומטיים להבנת הבעיה
+console.log('🔧 Modal fix disabled temporarily for debugging...');
 
-// הרץ את התיקון גם כאשר מודל נפתח
-document.addEventListener('shown.bs.modal', function(e) {
-    console.log('🔧 Modal opened, applying fixes...');
-    setTimeout(() => {
-        fixModalInputs();
-        fixModalButtons();
-    }, 100);
-});
+// ביטול זמני - נבדוק אם המודל עובד ללא תיקונים
+// document.addEventListener('shown.bs.modal', function(e) {
+//     console.log('🔧 Modal opened, applying fixes...');
+//     setTimeout(() => {
+//         fixModalInputs();
+//         fixModalButtons();
+//     }, 100);
+// });
 
-// הרץ תיקון קל בלבד כשמודל נפתח
-document.addEventListener('click', function(e) {
-    if (e.target.getAttribute('data-bs-toggle') === 'modal' || 
-        e.target.closest('[data-bs-toggle="modal"]')) {
-        console.log('🔧 Modal trigger clicked, preparing fixes...');
-        setTimeout(() => {
-            fixModalInputs();
-            fixModalButtons();
-        }, 300);
-    }
-});
+// ביטול זמני - בודקים אם המודל עובד ללא תיקונים
+// document.addEventListener('click', function(e) {
+//     if (e.target.getAttribute('data-bs-toggle') === 'modal' || 
+//         e.target.closest('[data-bs-toggle="modal"]')) {
+//         console.log('🔧 Modal trigger clicked, preparing fixes...');
+//         setTimeout(() => {
+//             fixModalInputs();
+//             fixModalButtons();
+//         }, 300);
+//     }
+// });
 
 console.log('✅ Modal Fix Ultimate loaded and ready!');
