@@ -724,6 +724,14 @@ with app.app_context():
     except Exception as e:
         logger.error(f"Could not register autonomous content routes: {str(e)}")
 
+    # Register swarm control routes (AI Swarm Management)
+    try:
+        from routes_swarm_control import register_swarm_control_routes
+        register_swarm_control_routes(app)
+        logger.info("🤖 Swarm control routes registered successfully")
+    except Exception as e:
+        logger.error(f"Could not register swarm control routes: {str(e)}")
+
     # התחלת מערכת טיפול עצמאי בהודעות ברקע
     try:
         import subprocess
