@@ -418,21 +418,40 @@ function updateLiveEvents() {
 
 function updateLiveActions() {
     fetch('/api/swarm/actions?per_page=5')
-    .then(response => response.json())
+    .then(response => {
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        }
+        // Check if response is JSON
+        const contentType = response.headers.get('content-type');
+        if (contentType && contentType.includes('application/json')) {
+            return response.json();
+        } else {
+            throw new Error('Response is not JSON - possibly redirected to login');
+        }
+    })
     .then(data => {
         const liveActions = document.getElementById('liveActions');
         let html = '';
         
-        data.actions.forEach(action => {
-            const timestamp = new Date(action.created_at).toLocaleTimeString('he-IL');
-            const statusColor = getStatusColor(action.status);
-            html += `<div class="${statusColor}">[${timestamp}] ${action.action_type} - ${action.status}</div>`;
-        });
+        if (data && data.actions && data.actions.length > 0) {
+            data.actions.forEach(action => {
+                const timestamp = new Date(action.created_at).toLocaleTimeString('he-IL');
+                const statusColor = getStatusColor(action.status);
+                html += `<div class="${statusColor}">[${timestamp}] ${action.action_type} - ${action.status}</div>`;
+            });
+        } else {
+            html = '<div class="text-muted">אין פעולות חדשות</div>';
+        }
         
-        liveActions.innerHTML = html || '<div class="text-muted">אין פעולות חדשות</div>';
+        liveActions.innerHTML = html;
     })
     .catch(error => {
         console.error('Error updating live actions:', error);
+        const liveActions = document.getElementById('liveActions');
+        if (liveActions) {
+            liveActions.innerHTML = '<div class="text-warning">⚠️ שגיאה בטעינת נתונים</div>';
+        }
     });
 }
 
