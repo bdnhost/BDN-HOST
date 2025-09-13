@@ -399,22 +399,22 @@ body::after {
     }
 }
 
-/* Dark Mode Glass Adjustments */
+/* Light Mode Glass Adjustments - Force Light Theme */
 @media (prefers-color-scheme: dark) {
     :root {
-        --glass-white: rgba(30, 41, 59, 0.95);
-        --glass-light: rgba(30, 41, 59, 0.85);
-        --glass-medium: rgba(30, 41, 59, 0.7);
-        --glass-dark: rgba(30, 41, 59, 0.5);
-        --glass-border: rgba(255, 255, 255, 0.1);
+        --glass-white: rgba(255, 255, 255, 0.95);
+        --glass-light: rgba(255, 255, 255, 0.85);
+        --glass-medium: rgba(255, 255, 255, 0.7);
+        --glass-dark: rgba(255, 255, 255, 0.5);
+        --glass-border: rgba(255, 255, 255, 0.3);
     }
     
     body {
         background: 
-            radial-gradient(ellipse at top left, rgba(15, 23, 42, 0.8) 0%, transparent 50%),
-            radial-gradient(ellipse at bottom right, rgba(30, 41, 59, 0.8) 0%, transparent 50%),
-            radial-gradient(ellipse at center, rgba(38, 166, 154, 0.3) 0%, transparent 50%),
-            linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
+            radial-gradient(ellipse at top left, rgba(255, 255, 255, 0.8) 0%, transparent 50%),
+            radial-gradient(ellipse at bottom right, rgba(248, 250, 252, 0.8) 0%, transparent 50%),
+            radial-gradient(ellipse at center, rgba(224, 242, 241, 0.6) 0%, transparent 50%),
+            linear-gradient(135deg, #ffffff 0%, #f8fafc 50%, #f1f5f9 100%) !important;
     }
 }
 
