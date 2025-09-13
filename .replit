@@ -46,7 +46,7 @@ localPort = 33307
 externalPort = 3002
 
 [[ports]]
-localPort = 39159
+localPort = 39433
 externalPort = 3003
 
 [agent]
