@@ -65,9 +65,10 @@
     --letter-spacing-wide: 0.025em;
 }
 
-/* Clean Body */
+/* Clean Body - Force White Background */
 body {
-    background: var(--bg-primary);
+    background: #ffffff !important;
+    background-color: #ffffff !important;
     color: var(--text-primary);
     font-weight: var(--font-weight-normal);
     -webkit-font-smoothing: antialiased;
