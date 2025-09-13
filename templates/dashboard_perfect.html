@@ -1163,7 +1163,7 @@
                         {% for lead in recent_leads[:5] %}
                         <tr style="cursor: pointer;" onmouseover="this.style.backgroundColor='rgba(102, 126, 234, 0.1)'" onmouseout="this.style.backgroundColor=''">
                             <td>
-                                <a href="/leads/{{ lead.id }}" style="text-decoration: none; color: #667eea; font-weight: 500;">
+                                <a href="/view_lead/{{ lead.id }}" style="text-decoration: none; color: #667eea; font-weight: 500;">
                                     {{ lead.name or 'ללא שם' }}
                                 </a>
                             </td>
@@ -1212,7 +1212,7 @@
                             </td>
                             <td>
                                 <div style="display: flex; gap: 5px;">
-                                    <a href="/leads/{{ lead.id }}" style="background: #3b82f6; color: white; padding: 3px 8px; border-radius: 4px; text-decoration: none; font-size: 0.75rem;">
+                                    <a href="/view_lead/{{ lead.id }}" style="background: #3b82f6; color: white; padding: 3px 8px; border-radius: 4px; text-decoration: none; font-size: 0.75rem;">
                                         צפה
                                     </a>
                                     {% if lead.phone_number_id %}
