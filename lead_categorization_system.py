@@ -90,7 +90,7 @@ class LeadCategorizationSystem:
                     'אתר', 'אתרים', 'תכנות', 'פיתוח', 'דיגיטל', 'אונליין', 'תוכנה',
                     'ווב', 'website', 'web', 'development', 'programming', 'digital',
                     'e-commerce', 'חנות אונליין', 'דומיין', 'הוסטינג', 'שרת',
-                    'wordpress', 'wix', 'שופיפיי', 'מגנטו', 'ווקומרס'
+                    'wordpress', 'wix', 'שופיפיי', 'מגנטו', 'ווקומרס', 'bdnhost'
                 ],
                 'title': 'פיתוח אתרים ודיגיטל',
                 'brand_code': 'bdnhost',
@@ -100,7 +100,8 @@ class LeadCategorizationSystem:
                 'keywords': [
                     'נדלן', 'דירה', 'דירות', 'בית', 'בתים', 'מקרקעין', 'השקעה', 'קרקע',
                     'שכירות', 'מכירה', 'תיווך', 'נכס', 'נכסים', 'וילה', 'פנטהאוז',
-                    'real estate', 'property', 'apartment', 'house', 'מתווך', 'רילטור'
+                    'real estate', 'property', 'apartment', 'house', 'מתווך', 'רילטור',
+                    'נדל״ן בכפר', 'בכפר'
                 ],
                 'title': 'נדל״ן ומקרקעין',
                 'brand_code': 'real_estate',
@@ -110,11 +111,22 @@ class LeadCategorizationSystem:
                 'keywords': [
                     'הדרכה', 'הדרכות', 'קורס', 'קורסים', 'לימוד', 'לימודים', 'חינוך',
                     'הוראה', 'מרצה', 'מדריך', 'סדנה', 'סדנאות', 'אוניברסיטה',
-                    'מכללה', 'בית ספר', 'education', 'training', 'course', 'learning'
+                    'מכללה', 'בית ספר', 'education', 'training', 'course', 'learning',
+                    'הדרכות BDNHOST'
                 ],
                 'title': 'חינוך והדרכות',
                 'brand_code': 'education',
                 'priority_multiplier': 1.0
+            },
+            'digital_marketing': {
+                'keywords': [
+                    'שיווק', 'פרסום', 'קידום', 'גוגל', 'פייסבוק', 'digital marketing',
+                    'קמפיין', 'לידים', 'קליקים', 'המרות', 'שיווק דיגיטלי', 'SEM', 'SEO',
+                    'social media', 'רשתות חברתיות', 'תוכן', 'content marketing'
+                ],
+                'title': 'שיווק דיגיטלי',
+                'brand_code': 'digital_marketing',
+                'priority_multiplier': 1.1
             },
             'food_service': {
                 'keywords': [
