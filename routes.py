@@ -6297,19 +6297,16 @@ https://sms4bizz.top/quote/{quote.quote_number}/reject
             ).count()
             logger.info(f"Categorized leads: {categorized_leads}")
             
-            # לידים בעדיפות גבוהה (על בסיס custom_fields)
+            # לידים בעדיפות גבוהה (על בסיס interest_level)
             logger.info("Querying high priority leads")
             try:
-                high_priority = Lead.query.filter(
-                    Lead.custom_fields.isnot(None),
-                    Lead.custom_fields.contains({'priority': 'high'})
-                ).count()
-                logger.info(f"High priority leads (from custom_fields): {high_priority}")
-            except Exception as e:
-                # Fallback if JSON query fails
-                logger.warning(f"Custom fields query failed: {str(e)}")
                 high_priority = Lead.query.filter(Lead.interest_level >= 4).count()
                 logger.info(f"High priority leads (from interest_level): {high_priority}")
+            except Exception as e:
+                # Fallback if query fails
+                logger.warning(f"Interest level query failed: {str(e)}")
+                high_priority = 0
+                logger.info(f"High priority leads (fallback): {high_priority}")
             
             # מקורות ייחודיים
             logger.info("Querying unique sources count")
