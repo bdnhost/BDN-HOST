@@ -50,16 +50,8 @@ function fixModalInputs() {
 
 // פתרון למודלים של Bootstrap שנתקעים
 function fixBootstrapModals() {
-    // הסר כל מודל קיים מה-backdrop
-    document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
-        backdrop.remove();
-    });
-    
-    // אתחל מחדש את כל המודלים
+    // אתחל מחדש את כל המודלים - אבל השאר את fade עבור אנימציות
     document.querySelectorAll('.modal').forEach(modal => {
-        // הסר כל class שעלול לגרום לבעיות
-        modal.classList.remove('fade');
-        
         // וודא שהמודל זמין לאינטראקציה
         modal.style.pointerEvents = 'auto';
         modal.style.userSelect = 'auto';
@@ -97,17 +89,11 @@ function ultimateModalFix() {
     fixModalInputs();
     fixModalButtons();
     
-    // הרץ שוב כל שנייה למשך 5 שניות לוודא שהתיקון עובד
-    let attempts = 0;
-    const fixInterval = setInterval(() => {
-        attempts++;
+    // תיקון מיידי יחיד במקום interval שגורם להקפאה
+    setTimeout(() => {
         fixModalInputs();
-        
-        if (attempts >= 5) {
-            clearInterval(fixInterval);
-            console.log('✅ Ultimate modal fix completed');
-        }
-    }, 1000);
+        console.log('✅ Ultimate modal fix completed');
+    }, 500);
 }
 
 // הרץ את התיקון מיד כשהעמוד נטען
@@ -126,13 +112,14 @@ document.addEventListener('shown.bs.modal', function(e) {
     }, 100);
 });
 
-// הרץ את התיקון גם על כל אירוע click על כפתור שפותח מודל
+// הרץ תיקון קל בלבד כשמודל נפתח
 document.addEventListener('click', function(e) {
     if (e.target.getAttribute('data-bs-toggle') === 'modal' || 
         e.target.closest('[data-bs-toggle="modal"]')) {
         console.log('🔧 Modal trigger clicked, preparing fixes...');
         setTimeout(() => {
-            ultimateModalFix();
+            fixModalInputs();
+            fixModalButtons();
         }, 300);
     }
 });
