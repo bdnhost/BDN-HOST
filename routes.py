@@ -1565,6 +1565,12 @@ def register_routes(app):
         today = date.today()
         return render_template('lead_detail.html', lead=lead, today=today)
     
+    @app.route('/leads/<int:lead_id>')
+    @login_required
+    def leads_redirect(lead_id):
+        """Redirect old /leads/<id> URLs to /view_lead/<id>"""
+        return redirect(url_for('view_lead', lead_id=lead_id))
+    
     @app.route('/landing_form_example')
     def landing_form_example():
         """Display example landing page form templates"""
