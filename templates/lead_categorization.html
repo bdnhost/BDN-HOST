@@ -597,8 +597,8 @@ function bulkCategorize() {
             if (updateData.success) {
                 alert(`סיווג הושלם בהצלחה! סווגו ${updateData.updated_leads || 0} לידים.`);
                 
-                // רענון הסטטיסטיקות
-                location.reload();
+                // רענון הסטטיסטיקות באופן דינמי
+                refreshDashboardStats();
             } else {
                 throw new Error(updateData.error || 'שגיאה בעדכון הלידים');
             }
@@ -722,15 +722,68 @@ function getPriorityText(priority) {
 }
 
 function updateStats(data) {
+    // עדכון הטיזרים בזמן אמת
+    if (data.total_leads !== undefined) {
+        document.getElementById('totalLeads').textContent = data.total_leads;
+    }
+    
+    if (data.categorized_leads !== undefined) {
+        const categorizedCount = Array.isArray(data.categorized_leads) ? data.categorized_leads.length : data.categorized_leads;
+        document.getElementById('categorizedLeads').textContent = categorizedCount;
+    }
+    
+    if (data.categories_summary) {
+        // חישוב לידים בעדיפות גבוהה מהנתונים החדשים
+        let highPriorityCount = 0;
+        if (Array.isArray(data.categorized_leads)) {
+            highPriorityCount = data.categorized_leads.filter(lead => 
+                lead.priority === 'urgent' || lead.priority === 'high'
+            ).length;
+        }
+        document.getElementById('highPriorityLeads').textContent = highPriorityCount;
+        
+        // עדכון מקורות ייחודיים
+        const uniqueSourcesCount = Object.keys(data.categories_summary).length;
+        document.getElementById('uniqueSources').textContent = uniqueSourcesCount;
+    }
+    
     // עדכון תרשים ההתפלגות אם נדרש
     if (data.category_distribution) {
         updateCategoryChart(data.category_distribution);
     }
+    
+    console.log('טיזרים עודכנו בהצלחה:', {
+        total: data.total_leads,
+        categorized: data.categorized_leads,
+        categories: data.categories_summary
+    });
 }
 
 function updateCategoryChart(distribution) {
     // יישום פשוט לעדכון התרשים
     console.log('מעדכן תרשים התפלגות:', distribution);
+}
+
+// פונקציה לרענון הסטטיסטיקות מהשרת
+function refreshDashboardStats() {
+    fetch('/api/lead-categorization/stats')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // עדכון הטיזרים עם הנתונים העדכניים ביותר מהשרת
+                document.getElementById('totalLeads').textContent = data.stats.total_leads || 0;
+                document.getElementById('categorizedLeads').textContent = data.stats.categorized_leads || 0;
+                document.getElementById('highPriorityLeads').textContent = data.stats.high_priority || 0;
+                document.getElementById('uniqueSources').textContent = data.stats.unique_sources || 0;
+                
+                console.log('סטטיסטיקות עודכנו מהשרת:', data.stats);
+            }
+        })
+        .catch(error => {
+            console.error('שגיאה ברענון סטטיסטיקות:', error);
+            // אם השגיאה קריטית, רענן את העמוד
+            setTimeout(() => location.reload(), 1000);
+        });
 }
 
 function viewLeadDetails(leadId) {

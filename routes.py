@@ -6371,6 +6371,50 @@ https://sms4bizz.top/quote/{quote.quote_number}/reject
             logger.error(f"Full traceback: {traceback.format_exc()}")
             return jsonify({'success': False, 'error': str(e)}), 500
     
+    @app.route('/api/lead-categorization/stats', methods=['GET'])
+    @login_required
+    def get_lead_categorization_stats():
+        """API להחזרת סטטיסטיקות סיווג לידים עדכניות"""
+        try:
+            logger.info("Getting updated lead categorization stats")
+            
+            # סטטיסטיקות בסיסיות - אותו חישוב כמו ברוט הראשי
+            total_leads = Lead.query.count()
+            categorized_leads = Lead.query.filter(
+                Lead.business_category != 'general',
+                Lead.business_category.isnot(None)
+            ).count()
+            
+            # לידים בעדיפות גבוהה
+            try:
+                high_priority = Lead.query.filter(Lead.interest_level >= 4).count()
+            except Exception:
+                high_priority = 0
+            
+            # מקורות ייחודיים
+            unique_sources = db.session.query(Lead.source).distinct().count()
+            
+            stats = {
+                'total_leads': total_leads,
+                'categorized_leads': categorized_leads,
+                'high_priority': high_priority,
+                'unique_sources': unique_sources
+            }
+            
+            logger.info(f"Lead categorization stats retrieved: {stats}")
+            
+            return jsonify({
+                'success': True,
+                'stats': stats
+            })
+            
+        except Exception as e:
+            logger.error(f"Error getting lead categorization stats: {str(e)}")
+            return jsonify({
+                'success': False,
+                'error': 'שגיאה בטעינת הסטטיסטיקות'
+            }), 500
+    
     @app.route('/api/lead-categorization/update', methods=['POST'])
     @login_required
     def update_lead_categories():
