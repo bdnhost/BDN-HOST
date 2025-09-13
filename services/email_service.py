@@ -65,10 +65,10 @@ class EmailService:
                 self.smtp_settings = {
                     'smtp_server': self.settings.smtp_server,
                     'smtp_port': self.settings.smtp_port or 587,
-                    'smtp_username': self.settings.smtp_username or 'info@bdnhost.net',
+                    'smtp_username': self.settings.smtp_username or 'yaaqovb@gmail.com',
                     'smtp_password': self.settings.smtp_password or '',
                     'use_tls': self.settings.smtp_use_tls if self.settings.smtp_use_tls is not None else True,
-                    'from_email': self.settings.smtp_from_email or 'info@bdnhost.net',
+                    'from_email': self.settings.smtp_from_email or 'yaaqovb@gmail.com',
                     'from_name': self.settings.smtp_from_name or 'BDNHOST'
                 }
                 logger.info(f"SMTP settings loaded from database: {self.smtp_settings['smtp_server']}:{self.smtp_settings['smtp_port']}")
@@ -78,10 +78,10 @@ class EmailService:
                 self.smtp_settings = {
                     'smtp_server': os.environ.get('SMTP_SERVER'),
                     'smtp_port': int(os.environ.get('SMTP_PORT', '587')),
-                    'smtp_username': os.environ.get('SMTP_USERNAME', 'info@bdnhost.net'),
+                    'smtp_username': os.environ.get('SMTP_USERNAME', 'yaaqovb@gmail.com'),
                     'smtp_password': os.environ.get('SMTP_PASSWORD', ''),
                     'use_tls': os.environ.get('SMTP_USE_TLS', 'True').lower() == 'true',
-                    'from_email': 'info@bdnhost.net',
+                    'from_email': 'yaaqovb@gmail.com',
                     'from_name': 'BDNHOST'
                 }
                 logger.info(f"SMTP settings loaded from environment: {self.smtp_settings['smtp_server']}:{self.smtp_settings['smtp_port']}")
