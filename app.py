@@ -731,6 +731,14 @@ with app.app_context():
         logger.info("🤖 Swarm control routes registered successfully")
     except Exception as e:
         logger.error(f"Could not register swarm control routes: {str(e)}")
+    
+    # Register analytics dashboard routes
+    try:
+        from routes_analytics_dashboard import register_analytics_routes
+        register_analytics_routes(app)
+        logger.info("📊 Advanced analytics dashboard routes registered successfully")
+    except Exception as e:
+        logger.error(f"Could not register analytics dashboard routes: {str(e)}")
 
     # התחלת מערכת טיפול עצמאי בהודעות ברקע
     try:

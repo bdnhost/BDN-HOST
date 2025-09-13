@@ -1,11 +1,126 @@
 import logging
 from datetime import date, datetime, timedelta
-from sqlalchemy import func
+from typing import Dict, List, Optional, Tuple, Any, Union
+from sqlalchemy import func, and_, or_, desc, asc
+from sqlalchemy.orm import joinedload
 
 from app import db
-from models import Analytics, Message, Response
+from models import (
+    Analytics, Message, Response, SwarmEvent, Customer, Lead, PriceQuote, 
+    Order, Invoice, Campaign, CampaignMessage, PhoneNumber, Brand
+)
+from services.timezone_service import israel_now, get_current_local_time
+import json
+from collections import defaultdict, Counter
 
 logger = logging.getLogger(__name__)
+
+
+class AdvancedAnalyticsService:
+    """שירות אנליטיקס מתקדם למערכת Swarm"""
+    
+    def __init__(self):
+        self.logger = logger
+        
+    def get_business_funnel_analytics(
+        self, 
+        business_category: Optional[str] = None,
+        days_back: int = 30
+    ) -> Dict[str, Any]:
+        """
+        🎯 ניתוח משפך המכירות העסקי המלא
+        
+        Args:
+            business_category: קטגוריה עסקית ספציפית או None לכל הקטגוריות
+            days_back: כמה ימים אחורה לנתח
+            
+        Returns:
+            Dict עם מידע מפורט על משפך המכירות
+        """
+        try:
+            cutoff_date = israel_now() - timedelta(days=days_back)
+            base_query = db.session.query
+            
+            # פילטר לפי קטגוריה עסקית אם צוין
+            category_filter = {}
+            if business_category:
+                category_filter['business_category'] = business_category
+            
+            # שלב 1: הודעות נכנסות
+            incoming_messages = base_query(Message).filter(
+                Message.direction == 'incoming',
+                Message.created_at >= cutoff_date,
+                **({Message.business_category: business_category} if business_category else {})
+            ).count()
+            
+            # שלב 2: לידים שנוצרו
+            leads_created = base_query(Lead).filter(
+                Lead.created_at >= cutoff_date,
+                **({Lead.business_category: business_category} if business_category else {})
+            ).count()
+            
+            # שלב 3: הצעות מחיר שנוצרו
+            quotes_created = base_query(PriceQuote).filter(
+                PriceQuote.created_at >= cutoff_date,
+                **({PriceQuote.business_category: business_category} if business_category else {})
+            ).count()
+            
+            # שלב 4: הצעות מחיר שאושרו
+            quotes_approved = base_query(PriceQuote).filter(
+                PriceQuote.created_at >= cutoff_date,
+                PriceQuote.status == 'accepted',
+                **({PriceQuote.business_category: business_category} if business_category else {})
+            ).count()
+            
+            # שלב 5: הזמנות שנוצרו
+            orders_created = base_query(Order).filter(
+                Order.created_at >= cutoff_date,
+                **({Order.business_category: business_category} if business_category else {})
+            ).count()
+            
+            # שלב 6: חשבוניות שהונפקו
+            invoices_issued = base_query(Invoice).filter(
+                Invoice.created_at >= cutoff_date,
+                **({Invoice.business_category: business_category} if business_category else {})
+            ).count()
+            
+            # חישוב שיעורי המרה
+            lead_conversion_rate = (leads_created / incoming_messages * 100) if incoming_messages > 0 else 0
+            quote_conversion_rate = (quotes_created / leads_created * 100) if leads_created > 0 else 0
+            approval_rate = (quotes_approved / quotes_created * 100) if quotes_created > 0 else 0
+            order_conversion_rate = (orders_created / quotes_approved * 100) if quotes_approved > 0 else 0
+            
+            return {
+                'funnel_stages': {
+                    'incoming_messages': incoming_messages,
+                    'leads_created': leads_created,
+                    'quotes_created': quotes_created,
+                    'quotes_approved': quotes_approved,
+                    'orders_created': orders_created,
+                    'invoices_issued': invoices_issued
+                },
+                'conversion_rates': {
+                    'message_to_lead': round(lead_conversion_rate, 2),
+                    'lead_to_quote': round(quote_conversion_rate, 2),
+                    'quote_approval': round(approval_rate, 2),
+                    'quote_to_order': round(order_conversion_rate, 2)
+                },
+                'business_category': business_category,
+                'analysis_period': days_back,
+                'generated_at': israel_now().isoformat()
+            }
+            
+        except Exception as e:
+            logger.error(f"❌ שגיאה בניתוח משפך מכירות: {str(e)}")
+            return {'error': str(e), 'generated_at': israel_now().isoformat()}
+
+
+# יצירת instance גלובלי חדש
+advanced_analytics_service = AdvancedAnalyticsService()
+
+# Backward compatibility alias
+analytics_service = advanced_analytics_service
+
 
 def update_analytics(message_received=False, message_sent=False, 
                      ai_response=False, template_response=False, manual_response=False):

@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📊 דשבורד אנליטיקס מתקדם | SMS AI Dashboard</title>
+    
+    <!-- CSS לייבררי -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/modern-glass-theme.css') }}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.min.css">
+    
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --success-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --warning-gradient: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            --danger-gradient: linear-gradient(135deg, #ff6b6b 0%, #ffa726 100%);
+        }
+        
+        .analytics-header {
+            background: var(--primary-gradient);
+            color: white;
+            padding: 2rem 0;
+            border-radius: 0 0 20px 20px;
+            margin-bottom: 2rem;
+        }
+        
+        .metric-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            transition: all 0.3s ease;
+        }
+        
+        .metric-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        .metric-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+        
+        .metric-label {
+            font-size: 1rem;
+            opacity: 0.8;
+        }
+        
+        .chart-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+        }
+        
+        .insight-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05));
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .insight-critical {
+            border-left: 4px solid #ff4757;
+        }
+        
+        .insight-opportunity {
+            border-left: 4px solid #26de81;
+        }
+        
+        .insight-warning {
+            border-left: 4px solid #ffa726;
+        }
+        
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #3498db;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .performance-score {
+            background: var(--success-gradient);
+            color: white;
+            padding: 1rem;
+            border-radius: 50%;
+            width: 100px;
+            height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin: 0 auto 1rem;
+        }
+        
+        .trend-up {
+            color: #26de81;
+        }
+        
+        .trend-down {
+            color: #ff4757;
+        }
+        
+        .trend-stable {
+            color: #ffa726;
+        }
+        
+        .nav-pills .nav-link {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #333;
+            margin-left: 0.5rem;
+            border-radius: 10px;
+        }
+        
+        .nav-pills .nav-link.active {
+            background: var(--primary-gradient);
+            color: white;
+        }
+    </style>
+</head>
+<body class="bg-light">
+    <!-- Header -->
+    <div class="analytics-header text-center">
+        <div class="container">
+            <h1><i class="fas fa-chart-line me-3"></i>דשבורד אנליטיקס מתקדם</h1>
+            <p class="lead mb-0">מערכת מודיעין עסקי מתקדמת עם AI ותובנות אוטומטיות</p>
+        </div>
+    </div>
+
+    <div class="container-fluid">
+        <!-- Navigation Tabs -->
+        <ul class="nav nav-pills justify-content-center mb-4" id="analyticsTabs" role="tablist">
+            <li class="nav-item">
+                <button class="nav-link active" id="overview-tab" data-bs-toggle="pill" data-bs-target="#overview" type="button">
+                    <i class="fas fa-tachometer-alt me-2"></i>סקירה כללית
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" id="funnel-tab" data-bs-toggle="pill" data-bs-target="#funnel" type="button">
+                    <i class="fas fa-filter me-2"></i>משפך מכירות
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" id="insights-tab" data-bs-toggle="pill" data-bs-target="#insights" type="button">
+                    <i class="fas fa-lightbulb me-2"></i>תובנות חכמות
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" id="predictions-tab" data-bs-toggle="pill" data-bs-target="#predictions" type="button">
+                    <i class="fas fa-crystal-ball me-2"></i>חיזויים
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" id="reports-tab" data-bs-toggle="pill" data-bs-target="#reports" type="button">
+                    <i class="fas fa-file-alt me-2"></i>דוחות מפורטים
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content" id="analyticsContent">
+            <!-- Overview Tab -->
+            <div class="tab-pane fade show active" id="overview" role="tabpanel">
+                <div class="row">
+                    <!-- Performance Score -->
+                    <div class="col-md-3">
+                        <div class="metric-card text-center">
+                            <div class="performance-score" id="performanceScore">
+                                <span class="loading-spinner"></span>
+                            </div>
+                            <h5>ציון ביצועים כללי</h5>
+                            <p class="metric-label" id="performanceGrade">טוען...</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Key Metrics -->
+                    <div class="col-md-3">
+                        <div class="metric-card">
+                            <div class="metric-value text-primary" id="totalEvents">
+                                <span class="loading-spinner"></span>
+                            </div>
+                            <div class="metric-label">אירועי Swarm השבוע</div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-3">
+                        <div class="metric-card">
+                            <div class="metric-value text-success" id="totalRevenue">
+                                <span class="loading-spinner"></span>
+                            </div>
+                            <div class="metric-label">הכנסות החודש (₪)</div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-3">
+                        <div class="metric-card">
+                            <div class="metric-value text-warning" id="conversionRate">
+                                <span class="loading-spinner"></span>
+                            </div>
+                            <div class="metric-label">שיעור המרה כללי</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Charts Row -->
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="chart-container">
+                            <h5><i class="fas fa-chart-area me-2"></i>מגמת פעילות יומית</h5>
+                            <canvas id="activityChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="chart-container">
+                            <h5><i class="fas fa-chart-pie me-2"></i>התפלגות אירועים</h5>
+                            <canvas id="eventsDistribution"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Funnel Tab -->
+            <div class="tab-pane fade" id="funnel" role="tabpanel">
+                <div class="chart-container">
+                    <h4><i class="fas fa-filter me-2"></i>משפך המכירות המלא</h4>
+                    <div id="funnelContent">
+                        <div class="text-center p-4">
+                            <span class="loading-spinner"></span>
+                            <p class="mt-3">טוען נתוני משפך מכירות...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Insights Tab -->
+            <div class="tab-pane fade" id="insights" role="tabpanel">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h4><i class="fas fa-exclamation-triangle me-2 text-danger"></i>תובנות קריטיות</h4>
+                        <div id="criticalInsights">
+                            <div class="text-center p-4">
+                                <span class="loading-spinner"></span>
+                                <p class="mt-3">מנתח תובנות עסקיות...</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <h4><i class="fas fa-rocket me-2 text-success"></i>הזדמנויות צמיחה</h4>
+                        <div id="growthOpportunities">
+                            <div class="text-center p-4">
+                                <span class="loading-spinner"></span>
+                                <p class="mt-3">מזהה הזדמנויות...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <h4><i class="fas fa-users-slash me-2 text-warning"></i>לקוחות בסיכון עזיבה</h4>
+                        <div id="churnAnalysis">
+                            <div class="text-center p-4">
+                                <span class="loading-spinner"></span>
+                                <p class="mt-3">מנתח סיכוני עזיבה...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Predictions Tab -->
+            <div class="tab-pane fade" id="predictions" role="tabpanel">
+                <div class="chart-container">
+                    <h4><i class="fas fa-crystal-ball me-2"></i>חיזויי ביצועים עתידיים</h4>
+                    <div id="predictionsContent">
+                        <div class="text-center p-4">
+                            <span class="loading-spinner"></span>
+                            <p class="mt-3">מייצר חיזויים חכמים...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reports Tab -->
+            <div class="tab-pane fade" id="reports" role="tabpanel">
+                <div class="chart-container">
+                    <h4><i class="fas fa-file-alt me-2"></i>דו"ח תובנות מקיף</h4>
+                    <div id="comprehensiveReport">
+                        <div class="text-center p-4">
+                            <span class="loading-spinner"></span>
+                            <p class="mt-3">מכין דו"ח מקיף...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Libraries -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.min.js"></script>
+    
+    <script>
+        // Analytics Dashboard JavaScript
+        class AnalyticsDashboard {
+            constructor() {
+                this.charts = {};
+                this.data = {};
+                this.init();
+            }
+            
+            init() {
+                this.loadOverviewData();
+                this.setupTabHandlers();
+            }
+            
+            async loadOverviewData() {
+                try {
+                    const response = await fetch('/analytics/api/business_overview?days=30');
+                    const result = await response.json();
+                    
+                    if (result.success) {
+                        this.data.overview = result.data;
+                        this.updateOverviewCards();
+                        this.createActivityChart();
+                        this.createEventsChart();
+                    } else {
+                        console.error('Failed to load overview data:', result.error);
+                        this.showError('שגיאה בטעינת נתונים כלליים');
+                    }
+                } catch (error) {
+                    console.error('Error loading overview:', error);
+                    this.showError('שגיאה בחיבור לשרת');
+                }
+            }
+            
+            updateOverviewCards() {
+                const data = this.data.overview;
+                const funnel = data.funnel_stages || {};
+                const rates = data.conversion_rates || {};
+                
+                // Performance Score (mock calculation)
+                const score = Math.round(
+                    (rates.message_to_lead || 0) * 0.3 + 
+                    (rates.quote_approval || 0) * 0.4 + 
+                    (rates.quote_to_order || 0) * 0.3
+                );
+                
+                document.getElementById('performanceScore').innerHTML = score;
+                document.getElementById('performanceGrade').textContent = 
+                    score >= 80 ? 'מצוין' : score >= 60 ? 'טוב' : 'דורש שיפור';
+                
+                document.getElementById('totalEvents').textContent = 
+                    (funnel.incoming_messages || 0).toLocaleString();
+                document.getElementById('totalRevenue').textContent = '₪0'; // מחכה לנתוני הכנסות
+                document.getElementById('conversionRate').textContent = 
+                    `${rates.message_to_lead || 0}%`;
+            }
+            
+            createActivityChart() {
+                const ctx = document.getElementById('activityChart').getContext('2d');
+                
+                // Mock data for demonstration
+                const labels = ['ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳', 'א׳'];
+                const data = [65, 59, 80, 81, 56, 55, 40];
+                
+                this.charts.activity = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'אירועי Swarm יומיים',
+                            data: data,
+                            borderColor: 'rgb(75, 192, 192)',
+                            backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                            tension: 0.4,
+                            fill: true
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                });
+            }
+            
+            createEventsChart() {
+                const ctx = document.getElementById('eventsDistribution').getContext('2d');
+                
+                this.charts.events = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['הודעות נכנסות', 'מענה אוטומטי', 'הצעות מחיר', 'הזמנות'],
+                        datasets: [{
+                            data: [45, 30, 15, 10],
+                            backgroundColor: [
+                                'rgba(54, 162, 235, 0.8)',
+                                'rgba(255, 99, 132, 0.8)',
+                                'rgba(255, 205, 86, 0.8)',
+                                'rgba(75, 192, 192, 0.8)'
+                            ]
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                            }
+                        }
+                    }
+                });
+            }
+            
+            setupTabHandlers() {
+                const tabButtons = document.querySelectorAll('[data-bs-toggle="pill"]');
+                tabButtons.forEach(button => {
+                    button.addEventListener('shown.bs.tab', (event) => {
+                        const target = event.target.getAttribute('data-bs-target');
+                        this.handleTabChange(target);
+                    });
+                });
+            }
+            
+            async handleTabChange(tabId) {
+                switch(tabId) {
+                    case '#funnel':
+                        await this.loadFunnelData();
+                        break;
+                    case '#insights':
+                        await this.loadInsightsData();
+                        break;
+                    case '#predictions':
+                        await this.loadPredictionsData();
+                        break;
+                    case '#reports':
+                        await this.loadReportsData();
+                        break;
+                }
+            }
+            
+            async loadFunnelData() {
+                const container = document.getElementById('funnelContent');
+                container.innerHTML = '<div class="text-center p-4"><span class="loading-spinner"></span><p class="mt-3">טוען נתוני משפך מכירות...</p></div>';
+                
+                try {
+                    const response = await fetch('/analytics/api/business_overview?days=30');
+                    const result = await response.json();
+                    
+                    if (result.success) {
+                        this.renderFunnelChart(result.data, container);
+                    } else {
+                        container.innerHTML = '<div class="alert alert-danger">שגיאה בטעינת נתוני משפך מכירות</div>';
+                    }
+                } catch (error) {
+                    container.innerHTML = '<div class="alert alert-danger">שגיאה בחיבור לשרת</div>';
+                }
+            }
+            
+            renderFunnelChart(data, container) {
+                const funnel = data.funnel_stages || {};
+                const rates = data.conversion_rates || {};
+                
+                container.innerHTML = `
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>שלבי המשפך</h6>
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between">
+                                    <span>הודעות נכנסות</span>
+                                    <strong>${(funnel.incoming_messages || 0).toLocaleString()}</strong>
+                                </div>
+                                <div class="progress mb-2">
+                                    <div class="progress-bar" style="width: 100%"></div>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between">
+                                    <span>לידים נוצרו</span>
+                                    <strong>${(funnel.leads_created || 0).toLocaleString()}</strong>
+                                </div>
+                                <div class="progress mb-2">
+                                    <div class="progress-bar bg-info" style="width: ${rates.message_to_lead || 0}%"></div>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between">
+                                    <span>הצעות מחיר</span>
+                                    <strong>${(funnel.quotes_created || 0).toLocaleString()}</strong>
+                                </div>
+                                <div class="progress mb-2">
+                                    <div class="progress-bar bg-warning" style="width: ${rates.lead_to_quote || 0}%"></div>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between">
+                                    <span>הזמנות</span>
+                                    <strong>${(funnel.orders_created || 0).toLocaleString()}</strong>
+                                </div>
+                                <div class="progress mb-2">
+                                    <div class="progress-bar bg-success" style="width: ${rates.quote_to_order || 0}%"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>שיעורי המרה</h6>
+                            <ul class="list-group">
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <span>הודעה → ליד</span>
+                                    <span class="badge bg-primary">${rates.message_to_lead || 0}%</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <span>ליד → הצעת מחיר</span>
+                                    <span class="badge bg-info">${rates.lead_to_quote || 0}%</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <span>אישור הצעת מחיר</span>
+                                    <span class="badge bg-warning">${rates.quote_approval || 0}%</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <span>הצעה → הזמנה</span>
+                                    <span class="badge bg-success">${rates.quote_to_order || 0}%</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            async loadInsightsData() {
+                const containers = {
+                    critical: document.getElementById('criticalInsights'),
+                    opportunities: document.getElementById('growthOpportunities'),
+                    churn: document.getElementById('churnAnalysis')
+                };
+                
+                // Show loading state
+                Object.values(containers).forEach(container => {
+                    container.innerHTML = '<div class="text-center p-4"><span class="loading-spinner"></span><p class="mt-3">טוען...</p></div>';
+                });
+                
+                try {
+                    const [insightsResponse, churnResponse, opportunitiesResponse] = await Promise.all([
+                        fetch('/analytics/api/insights?days=30'),
+                        fetch('/analytics/api/churn_analysis?days=30'),
+                        fetch('/analytics/api/growth_opportunities?days=30')
+                    ]);
+                    
+                    const [insights, churn, opportunities] = await Promise.all([
+                        insightsResponse.json(),
+                        churnResponse.json(),
+                        opportunitiesResponse.json()
+                    ]);
+                    
+                    this.renderInsights(insights.data || {}, containers.critical, 'critical_insights', 'insight-critical');
+                    this.renderInsights(opportunities.data || {}, containers.opportunities, 'opportunities', 'insight-opportunity');
+                    this.renderChurnAnalysis(churn.data || {}, containers.churn);
+                    
+                } catch (error) {
+                    Object.values(containers).forEach(container => {
+                        container.innerHTML = '<div class="alert alert-danger">שגיאה בטעינת נתונים</div>';
+                    });
+                }
+            }
+            
+            renderInsights(data, container, key, className) {
+                const items = data[key] || [];
+                
+                if (items.length === 0) {
+                    container.innerHTML = '<div class="alert alert-info">לא נמצאו תובנות בתקופה זו</div>';
+                    return;
+                }
+                
+                const html = items.map(item => `
+                    <div class="insight-card ${className}">
+                        <h6>${item.type || 'תובנה'}</h6>
+                        <p>${item.message || item.recommendation || 'אין מידע זמין'}</p>
+                        ${item.action ? `<small class="text-muted">פעולה מומלצת: ${item.action}</small>` : ''}
+                    </div>
+                `).join('');
+                
+                container.innerHTML = html;
+            }
+            
+            renderChurnAnalysis(data, container) {
+                if (!data || data.total_at_risk === 0) {
+                    container.innerHTML = '<div class="alert alert-success">לא זוהו לקוחות בסיכון עזיבה</div>';
+                    return;
+                }
+                
+                container.innerHTML = `
+                    <div class="insight-card insight-warning">
+                        <h6>סיכון עזיבת לקוחות</h6>
+                        <p><strong>${data.total_at_risk || 0}</strong> לקוחות בסיכון עזיבה</p>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <small>סיכון גבוה: <strong>${data.high_risk_customers?.length || 0}</strong></small>
+                            </div>
+                            <div class="col-md-4">
+                                <small>סיכון בינוני: <strong>${data.medium_risk_customers?.length || 0}</strong></small>
+                            </div>
+                            <div class="col-md-4">
+                                <small>הכנסה פוטנציאלית: <strong>₪${(data.potential_lost_revenue || 0).toLocaleString()}</strong></small>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            async loadPredictionsData() {
+                const container = document.getElementById('predictionsContent');
+                container.innerHTML = '<div class="text-center p-4"><span class="loading-spinner"></span><p class="mt-3">מייצר חיזויים...</p></div>';
+                
+                try {
+                    const response = await fetch('/analytics/api/trend_predictions?forecast_days=14');
+                    const result = await response.json();
+                    
+                    if (result.success) {
+                        this.renderPredictions(result.data, container);
+                    } else {
+                        container.innerHTML = '<div class="alert alert-danger">שגיאה בטעינת חיזויים</div>';
+                    }
+                } catch (error) {
+                    container.innerHTML = '<div class="alert alert-danger">שגיאה בחיבור לשרת</div>';
+                }
+            }
+            
+            renderPredictions(data, container) {
+                const growth = data.growth_indicators || {};
+                const forecast = data.revenue_forecast || [];
+                
+                container.innerHTML = `
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="text-center">
+                                <h5 class="trend-${growth.trend_direction === 'עולה' ? 'up' : growth.trend_direction === 'יורדת' ? 'down' : 'stable'}">
+                                    <i class="fas fa-arrow-${growth.trend_direction === 'עולה' ? 'up' : growth.trend_direction === 'יורדת' ? 'down' : 'right'}"></i>
+                                    ${growth.revenue_growth_rate || 0}%
+                                </h5>
+                                <p>שיעור צמיחה</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="text-center">
+                                <h5>${data.business_predictions?.expected_leads || 0}</h5>
+                                <p>לידים צפויים</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="text-center">
+                                <h5>₪${forecast.reduce((sum, day) => sum + (day.projected_revenue || 0), 0).toLocaleString()}</h5>
+                                <p>הכנסה צפויה (14 ימים)</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <h6>המלצות:</h6>
+                        <ul>
+                            ${(data.recommendations || []).map(rec => `<li>${rec}</li>`).join('')}
+                        </ul>
+                    </div>
+                `;
+            }
+            
+            async loadReportsData() {
+                const container = document.getElementById('comprehensiveReport');
+                container.innerHTML = '<div class="text-center p-4"><span class="loading-spinner"></span><p class="mt-3">מכין דו"ח מקיף...</p></div>';
+                
+                try {
+                    const response = await fetch('/analytics/api/comprehensive_report?days=30');
+                    const result = await response.json();
+                    
+                    if (result.success) {
+                        this.renderReport(result.data, container);
+                    } else {
+                        container.innerHTML = '<div class="alert alert-danger">שגיאה בטעינת דו"ח</div>';
+                    }
+                } catch (error) {
+                    container.innerHTML = '<div class="alert alert-danger">שגיאה בחיבור לשרת</div>';
+                }
+            }
+            
+            renderReport(data, container) {
+                const header = data.report_header || {};
+                const summary = data.executive_summary || {};
+                
+                container.innerHTML = `
+                    <div class="row">
+                        <div class="col-md-12">
+                            <h5>סיכום מנהלים</h5>
+                            <div class="row">
+                                <div class="col-md-3">
+                                    <div class="metric-card text-center">
+                                        <div class="metric-value">${header.performance_score || 0}</div>
+                                        <div class="metric-label">ציון ביצועים</div>
+                                        <small class="badge bg-${header.performance_score >= 80 ? 'success' : header.performance_score >= 60 ? 'warning' : 'danger'}">${header.performance_grade || ''}</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="metric-card text-center">
+                                        <div class="metric-value">${summary.total_insights || 0}</div>
+                                        <div class="metric-label">תובנות זוהו</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="metric-card text-center">
+                                        <div class="metric-value">${summary.opportunities_identified || 0}</div>
+                                        <div class="metric-label">הזדמנויות</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="metric-card text-center">
+                                        <div class="metric-value">${summary.customers_at_risk || 0}</div>
+                                        <div class="metric-label">לקוחות בסיכון</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <h6>פעולות מומלצות:</h6>
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <strong>פעולות דחופות:</strong>
+                                    <ul>
+                                        ${(data.action_items?.immediate_actions || []).slice(0, 3).map(action => 
+                                            `<li>${action.message || action}</li>`
+                                        ).join('')}
+                                    </ul>
+                                </div>
+                                <div class="col-md-4">
+                                    <strong>הזדמנויות אסטרטגיות:</strong>
+                                    <ul>
+                                        ${(data.action_items?.strategic_opportunities || []).slice(0, 3).map(opp => 
+                                            `<li>${opp.message || opp}</li>`
+                                        ).join('')}
+                                    </ul>
+                                </div>
+                                <div class="col-md-4">
+                                    <strong>שימור לקוחות:</strong>
+                                    <ul>
+                                        ${(data.action_items?.customer_retention || []).slice(0, 3).map(ret => 
+                                            `<li>${ret}</li>`
+                                        ).join('')}
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            showError(message) {
+                console.error('Analytics Error:', message);
+                // Show toast notification or other error UI
+            }
+        }
+        
+        // Initialize dashboard when DOM is ready
+        document.addEventListener('DOMContentLoaded', function() {
+            new AnalyticsDashboard();
+        });
+    </script>
+</body>
+</html>

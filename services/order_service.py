@@ -226,6 +226,24 @@ def create_order_from_quote(quote_id, payment_method=None, payment_status="unpai
             quote.accepted_at = datetime.utcnow()
         
         db.session.commit()
+        
+        # 🤖 SWARM: Publish order_created event
+        try:
+            from services.swarm_event_publisher import swarm_event_publisher
+            swarm_event_publisher.publish_order_created(
+                order_id=order.order_number,
+                order_data={
+                    "customer_phone": order.customer.phone_number.number if order.customer and order.customer.phone_number else "לא זמין",
+                    "total_amount": order.total,
+                    "quote_id": getattr(quote, 'quote_id', str(quote_id)),
+                    "business_category": order.business_category
+                }
+            )
+        except Exception as e:
+            import logging
+            logger = logging.getLogger(__name__)
+            logger.warning(f"Failed to publish swarm event for order creation: {str(e)}")
+        
         return order, None
     
     except sqlalchemy.exc.IntegrityError as e:

@@ -322,6 +322,20 @@ def register_price_quote_routes(app):
             
             logger.info(f"הצעת מחיר {quote_id} אושרה על ידי הלקוח")
             
+            # 🤖 SWARM: Publish quote_approved event
+            try:
+                from services.swarm_event_publisher import swarm_event_publisher
+                swarm_event_publisher.publish_quote_approved(
+                    quote_id=quote_id,
+                    approval_data={
+                        "customer_phone": phone_number.number if phone_number else "לא זמין",
+                        "total_amount": quote.total_amount,
+                        "business_category": quote.business_category
+                    }
+                )
+            except Exception as e:
+                logger.warning(f"Failed to publish swarm event for quote approval: {str(e)}")
+            
             # הכנת נתונים לדף התגובה - CRM experience
             brand_info = None
             if quote.customer and quote.customer.business_category:

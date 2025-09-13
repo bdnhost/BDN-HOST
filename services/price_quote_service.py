@@ -577,6 +577,22 @@ class PriceQuoteService:
             
             logger.info(f"נוצרה הצעת מחיר {quote_id} עבור הודעה {message.id}")
             
+            # 🤖 SWARM: Publish quote_created event
+            try:
+                from services.swarm_event_publisher import swarm_event_publisher
+                swarm_event_publisher.publish_quote_created(
+                    quote_id=quote_id,
+                    quote_data={
+                        "customer_phone": phone_number.number,
+                        "total_amount": quote.total_amount,
+                        "business_category": quote.business_category,
+                        "products_count": len(quote_content.get('items', [])),
+                        "message_id": message.id
+                    }
+                )
+            except Exception as e:
+                logger.warning(f"Failed to publish swarm event for quote creation: {str(e)}")
+            
             # NOTE: לא שולחים הודעה כאן כי היא נשלחת ב-sms_auto_response.py
             # כדי למנוע שיכפול הודעות
             logger.info(f"הצעת מחיר {quote_id} נוצרה - תגובת SMS תישלח ב-sms_auto_response.py")

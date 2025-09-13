@@ -99,6 +99,21 @@ class InvoiceService:
             db.session.commit()
             logger.info(f"נוצרה חשבונית {invoice.invoice_number} מהזמנה {order.order_number}")
             
+            # 🤖 SWARM: Publish invoice_issued event
+            try:
+                from services.swarm_event_publisher import swarm_event_publisher
+                swarm_event_publisher.publish_invoice_issued(
+                    invoice_id=invoice.invoice_number,
+                    invoice_data={
+                        "order_id": order.order_number,
+                        "customer_phone": order.customer.phone_number.number if order.customer and order.customer.phone_number else "לא זמין",
+                        "total_amount": invoice.total,
+                        "business_category": invoice.business_category
+                    }
+                )
+            except Exception as e:
+                logger.warning(f"Failed to publish swarm event for invoice issuance: {str(e)}")
+            
             return invoice, None
             
         except Exception as e:

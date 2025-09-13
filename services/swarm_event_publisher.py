@@ -187,6 +187,97 @@ class SwarmEventPublisher:
             source_service="auto_response",
             correlation_id=correlation_id
         )
+    
+    def publish_quote_created(
+        self, 
+        quote_id: str, 
+        quote_data: Dict[str, Any],
+        correlation_id: Optional[str] = None
+    ) -> SwarmEvent:
+        """פרסום אירוע יצירת הצעת מחיר"""
+        return self.publish_event(
+            event_type="quote_created",
+            entity_type="Quote",
+            entity_id=quote_id,
+            event_data={
+                "quote_id": quote_id,
+                "customer_phone": quote_data.get("customer_phone", ""),
+                "total_amount": quote_data.get("total_amount", 0),
+                "business_category": quote_data.get("business_category", "general"),
+                "products_count": quote_data.get("products_count", 0),
+                "timestamp": datetime.utcnow().isoformat()
+            },
+            source_service="price_quote_service",
+            correlation_id=correlation_id
+        )
+    
+    def publish_quote_approved(
+        self, 
+        quote_id: str, 
+        approval_data: Dict[str, Any],
+        correlation_id: Optional[str] = None
+    ) -> SwarmEvent:
+        """פרסום אירוע אישור הצעת מחיר"""
+        return self.publish_event(
+            event_type="quote_approved",
+            entity_type="Quote",
+            entity_id=quote_id,
+            event_data={
+                "quote_id": quote_id,
+                "customer_phone": approval_data.get("customer_phone", ""),
+                "total_amount": approval_data.get("total_amount", 0),
+                "approved_at": datetime.utcnow().isoformat(),
+                "business_category": approval_data.get("business_category", "general")
+            },
+            source_service="price_quote_service",
+            correlation_id=correlation_id
+        )
+    
+    def publish_order_created(
+        self, 
+        order_id: str, 
+        order_data: Dict[str, Any],
+        correlation_id: Optional[str] = None
+    ) -> SwarmEvent:
+        """פרסום אירוע יצירת הזמנה"""
+        return self.publish_event(
+            event_type="order_created",
+            entity_type="Order", 
+            entity_id=order_id,
+            event_data={
+                "order_id": order_id,
+                "customer_phone": order_data.get("customer_phone", ""),
+                "total_amount": order_data.get("total_amount", 0),
+                "quote_id": order_data.get("quote_id", ""),
+                "business_category": order_data.get("business_category", "general"),
+                "timestamp": datetime.utcnow().isoformat()
+            },
+            source_service="order_service",
+            correlation_id=correlation_id
+        )
+    
+    def publish_invoice_issued(
+        self, 
+        invoice_id: str, 
+        invoice_data: Dict[str, Any],
+        correlation_id: Optional[str] = None
+    ) -> SwarmEvent:
+        """פרסום אירוع הנפקת חשבונית"""
+        return self.publish_event(
+            event_type="invoice_issued",
+            entity_type="Invoice",
+            entity_id=invoice_id,
+            event_data={
+                "invoice_id": invoice_id,
+                "order_id": invoice_data.get("order_id", ""),
+                "customer_phone": invoice_data.get("customer_phone", ""),
+                "total_amount": invoice_data.get("total_amount", 0),
+                "business_category": invoice_data.get("business_category", "general"),
+                "timestamp": datetime.utcnow().isoformat()
+            },
+            source_service="invoice_service",
+            correlation_id=correlation_id
+        )
 
 
 # יצירת instance גלובלי
