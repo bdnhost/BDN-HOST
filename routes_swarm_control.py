@@ -54,10 +54,13 @@ def register_swarm_control_routes(app):
             ).limit(10).all()
             
             # התפלגות סוגי אירועים
-            event_types_stats = db.session.query(
+            event_types_query = db.session.query(
                 SwarmEvent.event_type,
                 func.count(SwarmEvent.id).label('count')
             ).group_by(SwarmEvent.event_type).all()
+            
+            # המרת הנתונים לפורמט JSON-serializable
+            event_types_stats = [(row[0], row[1]) for row in event_types_query]
             
             return render_template('admin/swarm_control.html',
                 status=status,
@@ -77,7 +80,7 @@ def register_swarm_control_routes(app):
         except Exception as e:
             logger.error(f"Error in swarm control dashboard: {str(e)}")
             flash('שגיאה בטעינת דשבורד בקרת הנחיל', 'error')
-            return redirect(url_for('dashboard'))
+            return redirect(url_for('show_dashboard'))
     
     @app.route('/api/swarm/status')
     @login_required
