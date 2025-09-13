@@ -1926,5 +1926,98 @@ class SentCampaignMessage(db.Model):
         return f'<SentCampaignMessage {self.id} for Campaign {self.campaign_id}>'
 
 
+# ===================================================================
+# 🤖 AI SWARM EVENT SYSTEM - מערכת אירועי נחיל AI
+# ===================================================================
+# מערכת לניטור ופיקוח על פעילות הנחיל החכם
+
+class SwarmEvent(db.Model):
+    """אירועי מערכת הנחיל - מעקב אחר כל פעולה חכמה"""
+    __tablename__ = 'swarm_events'
+    
+    id = db.Column(db.Integer, primary_key=True)
+    event_type = db.Column(db.String(50), nullable=False)  # message_received, lead_created, campaign_triggered, etc.
+    correlation_id = db.Column(db.String(100), nullable=False)  # מזהה ייחודי לעקיבה
+    entity_type = db.Column(db.String(30), nullable=False)  # Message, Lead, Campaign, etc.
+    entity_id = db.Column(db.Integer, nullable=False)  # ID של הישות
+    
+    # Event metadata
+    event_data = db.Column(db.JSON)  # נתוני האירוע המלאים
+    source_service = db.Column(db.String(50))  # שירות המקור
+    timestamp = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+    
+    # AI Processing
+    ai_processed = db.Column(db.Boolean, default=False)
+    ai_analysis = db.Column(db.JSON)  # תוצאות ניתוח AI
+    actions_triggered = db.Column(db.JSON)  # פעולות שהופעלו
+    
+    def __repr__(self):
+        return f'<SwarmEvent {self.event_type} - {self.entity_type}:{self.entity_id}>'
+
+
+class SwarmAction(db.Model):
+    """פעולות שמבצע הנחיל החכם"""
+    __tablename__ = 'swarm_actions'
+    
+    id = db.Column(db.Integer, primary_key=True)
+    action_type = db.Column(db.String(50), nullable=False)  # auto_reply, categorize_lead, trigger_campaign
+    correlation_id = db.Column(db.String(100), nullable=False)
+    
+    # Action context
+    triggered_by_event_id = db.Column(db.Integer, db.ForeignKey('swarm_events.id'))
+    target_entity_type = db.Column(db.String(30))
+    target_entity_id = db.Column(db.Integer)
+    
+    # Execution details
+    status = db.Column(db.String(20), default='pending')  # pending, executing, completed, failed
+    execution_data = db.Column(db.JSON)
+    result_data = db.Column(db.JSON)
+    
+    # Timing
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    executed_at = db.Column(db.DateTime)
+    completed_at = db.Column(db.DateTime)
+    
+    # Safety & approval
+    requires_approval = db.Column(db.Boolean, default=False)
+    approved_by = db.Column(db.String(100))
+    approval_timestamp = db.Column(db.DateTime)
+    
+    def __repr__(self):
+        return f'<SwarmAction {self.action_type} - {self.status}>'
+
+
+class UserJourney(db.Model):
+    """מעקב אחר מסלול המשתמש החכם"""
+    __tablename__ = 'user_journeys'
+    
+    id = db.Column(db.Integer, primary_key=True)
+    actor_id = db.Column(db.String(50), nullable=False)  # phone number or customer ID
+    actor_type = db.Column(db.String(20), default='phone_number')
+    
+    # Journey state
+    current_stage = db.Column(db.String(50), default='initial_contact')  # initial_contact, inquiry, negotiation, closing
+    journey_signals = db.Column(db.JSON)  # אותות ומחווים שזוהו
+    last_action = db.Column(db.String(100))
+    next_recommended_action = db.Column(db.String(100))
+    
+    # Context & memory
+    conversation_context = db.Column(db.JSON)
+    preferences = db.Column(db.JSON)
+    interaction_history = db.Column(db.JSON)
+    
+    # Analytics
+    engagement_score = db.Column(db.Float, default=0.0)
+    conversion_probability = db.Column(db.Float, default=0.0)
+    
+    # Timestamps
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    last_interaction_at = db.Column(db.DateTime)
+    
+    def __repr__(self):
+        return f'<UserJourney {self.actor_id} - {self.current_stage}>'
+
+
 # Import Landing Page models from separate module
 from models_landing_pages import LandingPage, LandingPageStatus, LandingPageSubmission
