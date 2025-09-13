@@ -6345,7 +6345,7 @@ https://sms4bizz.top/quote/{quote.quote_number}/reject
             from lead_categorization_system import LeadCategorizationSystem
             
             data = request.get_json() or {}
-            limit = data.get('limit', 50)
+            limit = data.get('limit', 100)  # שונה ל-100 כברירת מחדל הגיונית יותר
             
             logger.info(f"Starting lead categorization analysis with limit: {limit}")
             
@@ -6378,11 +6378,12 @@ https://sms4bizz.top/quote/{quote.quote_number}/reject
         try:
             logger.info("Getting updated lead categorization stats")
             
-            # סטטיסטיקות בסיסיות - אותו חישוב כמו ברוט הראשי
+            # סטטיסטיקות בסיסיות - עדכון לחישוב מדויק יותר
             total_leads = Lead.query.count()
             categorized_leads = Lead.query.filter(
                 Lead.business_category != 'general',
-                Lead.business_category.isnot(None)
+                Lead.business_category.isnot(None),
+                Lead.business_category != ''
             ).count()
             
             # לידים בעדיפות גבוהה

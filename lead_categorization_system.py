@@ -319,10 +319,18 @@ class LeadCategorizationSystem:
 
     def _analyze_business_category(self, lead: Lead) -> CategoryMatch:
         """ניתוח קטגוריית העסק"""
+        # חילוץ בטוח של custom_fields
+        custom_description = ''
+        if lead.custom_fields:
+            if isinstance(lead.custom_fields, dict):
+                custom_description = lead.custom_fields.get('description', '')
+            elif isinstance(lead.custom_fields, str):
+                custom_description = lead.custom_fields
+        
         text_to_analyze = ' '.join(filter(None, [
             lead.name or '',
             lead.notes or '',
-            lead.custom_fields.get('description', '') if lead.custom_fields else ''
+            custom_description
         ])).lower()
         
         best_match = CategoryMatch(
@@ -509,8 +517,16 @@ class LeadCategorizationSystem:
         return actions
 
     def categorize_all_leads(self, limit: Optional[int] = None) -> Dict:
-        """סיווג כל הלידים במערכת"""
-        query = Lead.query
+        """סיווג לידים שצריכים סיווג (לא מסווגים או כלליים)"""
+        # בחירת לידים שצריכים סיווג: business_category ריק, NULL או 'general'
+        query = Lead.query.filter(
+            db.or_(
+                Lead.business_category.is_(None),
+                Lead.business_category == '',
+                Lead.business_category == 'general'
+            )
+        ).order_by(Lead.created_at.desc())  # חדשים ראשון
+        
         if limit:
             query = query.limit(_to_int(limit))
         
@@ -518,7 +534,7 @@ class LeadCategorizationSystem:
         results = []
         categories_summary = defaultdict(int)
         
-        logger.info(f"מתחיל סיווג {len(leads)} לידים...")
+        logger.info(f"מתחיל סיווג {len(leads)} לידים שטרם מסווגים...")
         
         for lead in leads:
             result = self.categorize_lead(lead)
