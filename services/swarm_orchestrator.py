@@ -71,20 +71,25 @@ class SwarmOrchestrator:
         """הלולאה הראשית של התיאום"""
         self.logger.info("🔄 Orchestration loop started")
         
+        # ייבוא Flask app context
+        from app import app
+        
         while self.is_running:
             try:
-                # בדיקת אירועים חדשים
-                unprocessed_events = self._get_unprocessed_events()
-                
-                if unprocessed_events:
-                    self.logger.info(f"📥 Processing {len(unprocessed_events)} new events")
+                # יצירת application context לכל iteration
+                with app.app_context():
+                    # בדיקת אירועים חדשים
+                    unprocessed_events = self._get_unprocessed_events()
                     
-                for event in unprocessed_events:
-                    try:
-                        self._process_event(event)
-                    except Exception as e:
-                        self.logger.error(f"❌ Error processing event {event.id}: {str(e)}")
+                    if unprocessed_events:
+                        self.logger.info(f"📥 Processing {len(unprocessed_events)} new events")
                         
+                    for event in unprocessed_events:
+                        try:
+                            self._process_event(event)
+                        except Exception as e:
+                            self.logger.error(f"❌ Error processing event {event.id}: {str(e)}")
+                            
                 # המתנה לפני הבדיקה הבאה        
                 time.sleep(self.processing_interval)
                 
@@ -359,17 +364,19 @@ class SwarmOrchestrator:
     def get_status(self) -> Dict[str, Any]:
         """קבלת סטטוס הנחיל"""
         try:
-            pending_events = SwarmEvent.query.filter_by(ai_processed=False).count()
-            pending_actions = SwarmAction.query.filter_by(status="pending").count()
-            
-            return {
-                "is_running": self.is_running,
-                "operation_mode": self.operation_mode.value,
-                "pending_events": pending_events,
-                "pending_actions": pending_actions,
-                "uptime": "Active" if self.is_running else "Stopped",
-                "last_activity": datetime.utcnow().isoformat()
-            }
+            from app import app
+            with app.app_context():
+                pending_events = SwarmEvent.query.filter_by(ai_processed=False).count()
+                pending_actions = SwarmAction.query.filter_by(status="pending").count()
+                
+                return {
+                    "is_running": self.is_running,
+                    "operation_mode": self.operation_mode.value,
+                    "pending_events": pending_events,
+                    "pending_actions": pending_actions,
+                    "uptime": "Active" if self.is_running else "Stopped",
+                    "last_activity": datetime.utcnow().isoformat()
+                }
         except Exception as e:
             self.logger.error(f"❌ Error getting status: {str(e)}")
             return {"error": str(e)}
