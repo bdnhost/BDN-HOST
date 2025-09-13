@@ -6425,11 +6425,12 @@ https://sms4bizz.top/quote/{quote.quote_number}/reject
             
             data = request.get_json() or {}
             apply_changes = data.get('apply_changes', False)
+            batch_size = data.get('batch_size', 25)  # באצ' קטן כברירת מחדל
             
-            logger.info(f"Starting lead categorization update with apply_changes: {apply_changes}")
+            logger.info(f"Starting lead categorization update with apply_changes: {apply_changes}, batch_size: {batch_size}")
             
             system = LeadCategorizationSystem()
-            results = system.update_lead_categories(apply_changes=apply_changes)
+            results = system.update_lead_categories(apply_changes=apply_changes, batch_size=batch_size)
             
             # וודא שהתוצאה מכילה success field
             response = {

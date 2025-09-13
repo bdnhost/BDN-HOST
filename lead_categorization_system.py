@@ -548,10 +548,13 @@ class LeadCategorizationSystem:
             'timestamp': datetime.utcnow().isoformat()
         }
 
-    def update_lead_categories(self, apply_changes: bool = False):
-        """עדכון קטגוריות בבסיס הנתונים"""
-        results = self.categorize_all_leads()
+    def update_lead_categories(self, apply_changes: bool = False, batch_size: int = 25):
+        """עדכון קטגוריות בבסיס הנתונים בבאצ'ים קטנים"""
+        # עבודה בבאצ'ים קטנים כדי להימנע מטיימאאוט
+        results = self.categorize_all_leads(limit=batch_size)
         updated_count = 0
+        
+        logger.info(f"מעדכן {len(results['categorized_leads'])} לידים בבאצ' של {batch_size}")
         
         for result in results['categorized_leads']:
             if 'error' in result:
