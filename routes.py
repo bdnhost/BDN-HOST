@@ -6322,9 +6322,13 @@ https://sms4bizz.top/quote/{quote.quote_number}/reject
             }
             
             logger.info(f"Stats calculated successfully: {stats}")
+            # קבלת רשימת המותגים
+            brands = Brand.query.filter_by(is_active=True).all()
+            brands_data = [{'id': b.id, 'name': b.name, 'code': b.code, 'description': b.description} for b in brands]
+            
             logger.info("Rendering lead_categorization.html template")
             
-            return render_template('lead_categorization.html', stats=stats)
+            return render_template('lead_categorization.html', stats=stats, brands=brands_data)
             
         except Exception as e:
             logger.error(f"Error in lead_categorization route: {str(e)}")
