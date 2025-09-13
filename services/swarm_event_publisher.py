@@ -72,6 +72,13 @@ class SwarmEventPublisher:
                 f"(correlation: {correlation_id})"
             )
             
+            # 🤖 שליחת התראה לטלגרם - שימוש במערכת הקיימת (ללא כפילויות!)
+            try:
+                from services.telegram_notification_service import notify_swarm_event
+                notify_swarm_event(event_type, entity_type, entity_id, event_data)
+            except Exception as e:
+                self.logger.warning(f"Failed to send telegram notification: {e}")
+            
             return swarm_event
             
         except Exception as e:

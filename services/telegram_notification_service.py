@@ -255,3 +255,54 @@ def notify_webhook_activity(endpoint: str, method: str, success: bool = True):
 
 def add_admin_chat_id(chat_id: int):
     telegram_notifier.add_admin_chat_id(chat_id)
+
+# 🤖 Swarm Integration - הרחבה של המערכת הקיימת
+def notify_swarm_event(event_type: str, entity_type: str, entity_id: int, event_data: dict):
+    """התראה חכמה על אירוע Swarm - משתמש במערכת הקיימת"""
+    event_icons = {
+        'message_received': '📨',
+        'lead_created': '👥', 
+        'quote_created': '💰',
+        'quote_approved': '✅',
+        'order_created': '🛒',
+        'invoice_issued': '📄',
+        'campaign_started': '🚀',
+        'ai_response_generated': '🤖'
+    }
+    
+    icon = event_icons.get(event_type, '🎯')
+    text = f"{icon} *אירוע נחיל*\n🔥 סוג: {event_type}\n📋 ישות: {entity_type} #{entity_id}"
+    
+    # הוספת פרטים מותאמים לפי סוג האירוע
+    if event_type == 'message_received' and 'phone' in event_data:
+        text += f"\n📱 מאת: {event_data['phone']}"
+    elif event_type == 'lead_created' and 'lead_score' in event_data:
+        text += f"\n📊 ציון: {event_data['lead_score']}"
+    elif event_type in ['quote_created', 'quote_approved'] and 'amount' in event_data:
+        text += f"\n💰 סכום: ₪{event_data['amount']:,.2f}"
+    
+    telegram_notifier.send_notification(text, 'api')
+
+def notify_swarm_insights(insights: list, business_category: str = None):
+    """התראה על תובנות Swarm חכמות - משתמש במערכת הקיימת"""
+    category_text = f" - {business_category}" if business_category else ""
+    text = f"🧠 *תובנות נחיל חכמות*{category_text}\n"
+    
+    for i, insight in enumerate(insights[:3], 1):  # רק 3 תובנות ראשונות
+        insight_text = insight.get('message', str(insight))[:80]
+        text += f"\n{i}. {insight_text}..."
+    
+    if len(insights) > 3:
+        text += f"\n\n📊 +{len(insights) - 3} תובנות נוספות"
+        
+    telegram_notifier.send_notification(text, 'info')
+
+def notify_swarm_action_required(action_type: str, description: str, priority: str = 'medium'):
+    """התראה על פעולה נדרשת מהנחיל - משתמש במערכת הקיימת"""
+    priority_icons = {'high': '🔴', 'medium': '🟡', 'low': '🟢'}
+    icon = priority_icons.get(priority, '🟡')
+    
+    text = f"{icon} *נדרשת פעולה*\n⚡ סוג: {action_type}\n📝 תיאור: {description}"
+    
+    urgent = priority == 'high'
+    telegram_notifier.send_notification(text, 'system_warning', urgent=urgent)

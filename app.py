@@ -338,6 +338,21 @@ with app.app_context():
     except Exception as e:
         logger.error(f"Failed to register email routes: {str(e)}")
     
+    # Register Swarm Telegram Bridge routes
+    try:
+        from routes_swarm_telegram import register_swarm_telegram_routes, initialize_swarm_telegram_integration
+        if register_swarm_telegram_routes(app):
+            logger.info("🤖🧠 Swarm Telegram routes registered successfully")
+            # Initialize the integration
+            if initialize_swarm_telegram_integration():
+                logger.info("🚀 Swarm Telegram integration initialized successfully")
+            else:
+                logger.warning("⚠️ Swarm Telegram integration initialization failed")
+        else:
+            logger.warning("⚠️ Swarm Telegram routes registration failed")
+    except Exception as e:
+        logger.error(f"Failed to register Swarm Telegram routes: {str(e)}")
+    
     # Register webhook routes directly at the root level for maximum compatibility
     @app.route('/sms4free', methods=['GET', 'POST'])
     @app.route('/webhooks/sms4free/direct', methods=['GET', 'POST'])
