@@ -617,6 +617,87 @@
     </div>
 </div>
 
+<!-- 📊 קטע קמפיינים משוייכים -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card h-100 shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-megaphone me-2"></i>
+                    קמפיינים משוייכים
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if associated_campaigns %}
+                    <div class="row">
+                        {% for campaign_data in associated_campaigns %}
+                        <div class="col-md-6 col-lg-4 mb-3">
+                            <div class="card border campaign-card">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <h6 class="card-title text-truncate">
+                                            <a href="/campaigns/{{ campaign_data.campaign.id }}" class="text-decoration-none">
+                                                {{ campaign_data.campaign.name }}
+                                            </a>
+                                        </h6>
+                                        <span class="badge {% if campaign_data.status == 'active' %}bg-success{% elif campaign_data.status == 'completed' %}bg-primary{% elif campaign_data.status == 'pending' %}bg-warning{% else %}bg-secondary{% endif %} ms-2">
+                                            {% if campaign_data.status == 'active' %}פעיל{% elif campaign_data.status == 'completed' %}הושלם{% elif campaign_data.status == 'pending' %}ממתין{% else %}{{ campaign_data.status }}{% endif %}
+                                        </span>
+                                    </div>
+                                    
+                                    <div class="campaign-stats">
+                                        <div class="row text-center">
+                                            <div class="col-6">
+                                                <div class="stat-item">
+                                                    <i class="bi bi-send text-primary"></i>
+                                                    <div class="stat-number">{{ campaign_data.total_messages_sent or 0 }}</div>
+                                                    <div class="stat-label">הודעות נשלחו</div>
+                                                </div>
+                                            </div>
+                                            <div class="col-6">
+                                                <div class="stat-item">
+                                                    <i class="bi bi-chat-dots text-success"></i>
+                                                    <div class="stat-number">{{ campaign_data.total_responses or 0 }}</div>
+                                                    <div class="stat-label">תגובות התקבלו</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="campaign-dates mt-2">
+                                        <small class="text-muted">
+                                            <i class="bi bi-calendar-plus me-1"></i>
+                                            נוסף: {{ campaign_data.added_at.strftime('%d/%m/%Y') if campaign_data.added_at else 'לא ידוע' }}
+                                        </small>
+                                        {% if campaign_data.last_message_sent %}
+                                        <br>
+                                        <small class="text-muted">
+                                            <i class="bi bi-clock me-1"></i>
+                                            הודעה אחרונה: {{ campaign_data.last_message_sent.strftime('%d/%m/%Y %H:%M') }}
+                                        </small>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center text-muted py-4">
+                        <i class="bi bi-megaphone-fill display-4 mb-3 opacity-25"></i>
+                        <h6>אין קמפיינים משוייכים</h6>
+                        <p>הליד הזה עדיין לא נוסף לאף קמפיין שיווקי</p>
+                        <a href="/campaigns?lead_id={{ lead.id }}" class="btn btn-outline-primary">
+                            <i class="bi bi-plus-circle me-1"></i>
+                            הוסף לקמפיין חדש
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
 {% endblock %}
 
 <!-- Delete Lead Modal -->

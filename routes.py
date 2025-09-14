@@ -1567,8 +1567,25 @@ def register_routes(app):
         from models import Brand
         available_brands = Brand.query.filter_by(is_active=True).order_by(Brand.name).all()
         
+        # Get associated campaigns for this lead
+        associated_campaigns = []
+        for campaign_recipient in lead.campaign_recipients:
+            campaign = campaign_recipient.campaign
+            associated_campaigns.append({
+                'campaign': campaign,
+                'status': campaign_recipient.status,
+                'added_at': campaign_recipient.added_at,
+                'total_messages_sent': campaign_recipient.total_messages_sent,
+                'total_responses': campaign_recipient.total_responses,
+                'last_message_sent': campaign_recipient.last_message_sent
+            })
+        
         today = date.today()
-        return render_template('lead_detail.html', lead=lead, today=today, available_brands=available_brands)
+        return render_template('lead_detail.html', 
+                             lead=lead, 
+                             today=today, 
+                             available_brands=available_brands,
+                             associated_campaigns=associated_campaigns)
     
     @app.route('/lead/<int:lead_id>/edit', methods=['GET', 'POST'])
     @login_required
@@ -3475,6 +3492,19 @@ def register_routes(app):
         if customer.business_category:
             products = product_service.get_products_by_category(customer.business_category)
         
+        # Get associated campaigns for this customer
+        associated_campaigns = []
+        for campaign_interaction in customer.campaign_interactions:
+            campaign = campaign_interaction.campaign
+            associated_campaigns.append({
+                'campaign': campaign,
+                'status': campaign_interaction.status,
+                'added_at': campaign_interaction.added_at,
+                'total_messages_sent': campaign_interaction.total_messages_sent,
+                'total_responses': campaign_interaction.total_responses,
+                'last_message_sent': campaign_interaction.last_message_sent
+            })
+        
         today = get_current_local_time().date()
         
         return render_template('customer_detail.html', 
@@ -3483,6 +3513,7 @@ def register_routes(app):
                             orders=orders,
                             appointments=appointments,
                             products=products,
+                            associated_campaigns=associated_campaigns,
                             today=today)
     
     
