@@ -17,9 +17,9 @@
         <div class="col-md-8">
             <div class="d-flex justify-content-between align-items-center">
                 <div>
-                    <h2 class="mb-0">{{ lead.name or 'ליד ללא שם' }}</h2>
+                    <h2 class="mb-0 editable lead-name" data-field-name="name" data-field-type="text">{{ lead.name or 'ליד ללא שם' }}</h2>
                     <div class="mt-2">
-                        <span class="badge rounded-pill {% if lead.status == 'new' %}bg-primary{% elif lead.status == 'contacted' %}bg-warning{% elif lead.status == 'qualified' %}bg-success{% elif lead.status == 'converted' %}bg-info{% elif lead.status == 'unqualified' %}bg-danger{% else %}bg-secondary{% endif %}">
+                        <span class="badge rounded-pill editable lead-status {% if lead.status == 'new' %}bg-primary{% elif lead.status == 'contacted' %}bg-warning{% elif lead.status == 'qualified' %}bg-success{% elif lead.status == 'converted' %}bg-info{% elif lead.status == 'unqualified' %}bg-danger{% else %}bg-secondary{% endif %}" data-field-name="status" data-field-type="select-status">
                             {% if lead.status == 'new' %}
                             חדש
                             {% elif lead.status == 'contacted' %}
@@ -34,7 +34,7 @@
                             {{ lead.status }}
                             {% endif %}
                         </span>
-                        <span class="badge rounded-pill {% if lead.business_category == 'real_estate' %}bg-real-estate{% elif lead.business_category == 'web_development' %}bg-web-dev{% elif lead.business_category == 'education' %}bg-education{% else %}bg-secondary{% endif %} ms-2">
+                        <span class="badge rounded-pill editable lead-category {% if lead.business_category == 'real_estate' %}bg-real-estate{% elif lead.business_category == 'web_development' %}bg-web-dev{% elif lead.business_category == 'education' %}bg-education{% else %}bg-secondary{% endif %} ms-2" data-field-name="business_category" data-field-type="select-category">
                             {% if lead.business_category == 'real_estate' %}
                             נדל"ן
                             {% elif lead.business_category == 'web_development' %}
@@ -46,8 +46,12 @@
                             {% endif %}
                         </span>
                         {% if lead.brand %}
-                        <span class="badge rounded-pill bg-primary ms-2" title="מותג">
+                        <span class="badge rounded-pill bg-primary ms-2 editable lead-brand" title="מותג" data-field-name="brand_id" data-field-type="select-brand">
                             <i class="bi bi-building"></i> {{ lead.brand.name }}
+                        </span>
+                        {% else %}
+                        <span class="badge rounded-pill bg-secondary ms-2 editable lead-brand text-muted" title="לחץ להוספת מותג" data-field-name="brand_id" data-field-type="select-brand">
+                            <i class="bi bi-building"></i> ללא מותג
                         </span>
                         {% endif %}
                     </div>
@@ -67,12 +71,17 @@
         <div class="col-md-4 text-md-end">
             <p class="mb-1">
                 <i class="bi bi-telephone me-2"></i>
-                <a href="tel:{{ lead.phone_number.number }}" class="text-decoration-none">{{ lead.phone_number.number }}</a>
+                <span class="editable lead-phone" data-field-name="phone_number" data-field-type="tel">{{ lead.phone_number.number }}</span>
             </p>
             {% if lead.email %}
             <p class="mb-1">
                 <i class="bi bi-envelope me-2"></i>
-                <a href="mailto:{{ lead.email }}" class="text-decoration-none">{{ lead.email }}</a>
+                <span class="editable lead-email" data-field-name="email" data-field-type="email">{{ lead.email }}</span>
+            </p>
+            {% else %}
+            <p class="mb-1">
+                <i class="bi bi-envelope me-2"></i>
+                <span class="editable lead-email text-muted" data-field-name="email" data-field-type="email">לחץ להוספת אימייל</span>
             </p>
             {% endif %}
             <p class="text-muted mb-0">נוצר בתאריך {{ lead.created_at.strftime('%d/%m/%Y %H:%M') }}</p>
@@ -1129,6 +1138,71 @@
     opacity: 1 !important;
     pointer-events: auto !important;
 }
+
+/* 🎯 סטיילים לעריכה מיידית */
+.editable {
+    transition: all 0.2s ease;
+    border-radius: 4px;
+    padding: 4px 8px;
+    margin: -4px -8px;
+}
+
+.editable:hover {
+    background-color: #f8f9fa !important;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1) !important;
+    cursor: pointer;
+}
+
+.inline-editor {
+    z-index: 1000;
+}
+
+.inline-editor .form-control,
+.inline-editor .form-select {
+    min-width: 150px;
+}
 </style>
+
+<!-- ✨ הוספת מערכת עריכה מיידית -->
+<script src="{{ url_for('static', filename='js/inline-editing.js') }}"></script>
+<script>
+// 🎯 הגדרות נוספות לעמוד הליד
+document.addEventListener('DOMContentLoaded', function() {
+    console.log("🎯 מערכת עריכה מיידית לליד הופעלה");
+    
+    // הוספת אפשרויות מותגים
+    if (typeof inlineEditor !== 'undefined') {
+        // הוספת אפשרויות מותגים דינמיות
+        inlineEditor.getBrandOptions = function() {
+            return [
+                {% for brand in available_brands %}
+                { value: '{{ brand.id }}', text: '{{ brand.name }}' },
+                {% endfor %}
+                { value: '', text: 'ללא מותג' }
+            ];
+        };
+        
+        // עדכון פונקציית יצירת select למותגים
+        const originalCreateSelectInput = inlineEditor.createSelectInput;
+        inlineEditor.createSelectInput = function(options, currentValue) {
+            if (this.currentEditingElement && this.currentEditingElement.classList.contains('lead-brand')) {
+                options = this.getBrandOptions();
+                // התאמת הערך הנוכחי
+                const brandElement = this.currentEditingElement;
+                const brandText = brandElement.textContent.replace('🏢', '').trim();
+                
+                // חיפוש לפי טקסט
+                const matchingOption = options.find(opt => opt.text === brandText);
+                if (matchingOption) {
+                    currentValue = matchingOption.value;
+                }
+            }
+            return originalCreateSelectInput.call(this, options, currentValue);
+        };
+    }
+    
+    console.log("✅ מערכת עריכה מיידית מוכנה לשימוש!");
+});
+</script>
 
 {% endblock %}
