@@ -710,8 +710,21 @@ h1, h2, h3, h4, h5, h6,
     background-color: #f8fafc !important;
 }
 
+/* Force override Bootstrap bg-dark with light background */
 .bg-dark {
-    background-color: #f8fafc !important;
+    background-color: #f5f7fa !important;
+    background: #f5f7fa !important;
+    color: #1e293b !important;
+}
+
+/* Additional override for bg-dark with specific selectors */
+.bg-dark,
+.bg-dark.card,
+.bg-dark.table,
+div.bg-dark,
+.card.bg-dark {
+    background-color: #f5f7fa !important;
+    background: #f5f7fa !important;
     color: #1e293b !important;
 }
 
@@ -1147,4 +1160,29 @@ button:focus,
 
 .message-meta:hover {
     color: #5b21b6;
+}
+
+/* FINAL OVERRIDE - FORCE LIGHT BG-DARK - MUST BE AT END OF FILE */
+.bg-dark,
+.bg-dark *,
+.card.bg-dark,
+.card.bg-dark *,
+.table.bg-dark,
+.table.bg-dark *,
+div.bg-dark,
+div.bg-dark *,
+.bg-dark.border-success,
+.bg-dark.border-warning,
+.bg-dark.border-danger,
+.bg-dark.border-info {
+    background-color: #f5f7fa !important;
+    background: #f5f7fa !important; 
+    color: #1e293b !important;
+}
+
+/* Remove any dark backgrounds */
+[class*="bg-dark"] {
+    background-color: #f5f7fa !important;
+    background: #f5f7fa !important;
+    color: #1e293b !important;
 }
