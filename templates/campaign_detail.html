@@ -716,12 +716,79 @@
         });
     }
     
-    // פונקציה להצגת מודל הסרת נמען יחיד
+    // פונקציה למחיקה מיידית של נמען יחיד (ללא אישור)
     function removeSingleRecipient(recipientId, recipientName) {
-        currentRecipientToRemove = recipientId;
-        document.getElementById('singleRecipientName').textContent = recipientName || 'נמען לא מוכר';
-        const modal = new bootstrap.Modal(document.getElementById('removeSingleRecipientModal'));
-        modal.show();
+        // מחיקה מיידית ללא מודל אישור
+        const recipientRow = document.getElementById(`recipient-row-${recipientId}`);
+        if (!recipientRow) return;
+        
+        // הצג אינדיקטור טעינה בשורה
+        const originalContent = recipientRow.innerHTML;
+        const trashButton = recipientRow.querySelector('button[onclick*="removeSingleRecipient"]');
+        if (trashButton) {
+            trashButton.innerHTML = '<span class="spinner-border spinner-border-sm" role="status"></span>';
+            trashButton.disabled = true;
+        }
+        
+        // קבלת CSRF token בצורה בטוחה
+        function getCSRFToken() {
+            const metaTag = document.querySelector('meta[name=csrf-token]');
+            if (metaTag) return metaTag.getAttribute('content');
+            
+            const hiddenInput = document.querySelector('input[name=csrf_token]');
+            if (hiddenInput) return hiddenInput.value;
+            
+            console.warn('CSRF token not found');
+            return null;
+        }
+        
+        const csrfToken = getCSRFToken();
+        if (!csrfToken) {
+            alert('שגיאה: לא נמצא CSRF token. אנא רענן את הדף ונסה שוב.');
+            return;
+        }
+        
+        // בצע soft-delete
+        fetch(`/api/campaigns/{{ campaign.id }}/recipient/${recipientId}/soft-delete`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest',
+                'X-CSRFToken': csrfToken
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // הסר את השורה מהטבלה
+                recipientRow.remove();
+                
+                // עדכן מספר הנמענים
+                const recipientsCountElement = document.getElementById('recipients-count');
+                if (recipientsCountElement) {
+                    recipientsCountElement.textContent = data.remaining_recipients;
+                }
+                
+                // הצג הודעת ביטול עם אפשרות לביטול
+                showUndoNotification(recipientId, recipientName || 'נמען לא מוכר', data.undo_deadline);
+            } else {
+                // שחזר את השורה במקרה של שגיאה
+                if (trashButton) {
+                    trashButton.innerHTML = '<i class="bi bi-trash"></i>';
+                    trashButton.disabled = false;
+                }
+                alert('שגיאה במחיקת נמען: ' + (data.error || 'שגיאה לא ידועה'));
+            }
+        })
+        .catch(error => {
+            console.error('Error removing recipient:', error);
+            // שחזר את השורה במקרה של שגיאה
+            if (trashButton) {
+                trashButton.innerHTML = '<i class="bi bi-trash"></i>';
+                trashButton.disabled = false;
+            }
+            alert('שגיאה במחיקת נמען: ' + error.message);
+        });
     }
     
     // פונקציה לאישור הסרת נמען יחיד
@@ -787,6 +854,122 @@
         setTimeout(() => {
             alertDiv.remove();
         }, 3000);
+    }
+    
+    // פונקציה להצגת הודעת ביטול עם אפשרות לביטול
+    function showUndoNotification(recipientId, recipientName, undoDeadline) {
+        // חישוב זמן נותר (10 שניות)
+        const deadlineTime = new Date(undoDeadline);
+        const currentTime = new Date();
+        let timeLeft = Math.max(0, Math.floor((deadlineTime - currentTime) / 1000));
+        
+        const alertDiv = document.createElement('div');
+        alertDiv.className = 'alert alert-warning alert-dismissible fade show position-fixed d-flex align-items-center';
+        alertDiv.style.cssText = 'top: 80px; left: 50%; transform: translateX(-50%); z-index: 9999; min-width: 400px; max-width: 500px;';
+        alertDiv.id = `undo-notification-${recipientId}`;
+        
+        alertDiv.innerHTML = `
+            <div class="flex-grow-1">
+                <i class="bi bi-info-circle-fill me-2"></i>
+                <strong>${recipientName}</strong> הוסר מהקמפיין
+                <br>
+                <small class="text-muted">ניתן לבטל תוך <span id="countdown-${recipientId}">${timeLeft}</span> שניות</small>
+            </div>
+            <div class="ms-3">
+                <button type="button" class="btn btn-sm btn-outline-primary me-2" onclick="undoDeleteRecipient(${recipientId}, '${recipientName}')">
+                    <i class="bi bi-arrow-counterclockwise me-1"></i> בטל
+                </button>
+                <button type="button" class="btn-close" onclick="dismissUndoNotification(${recipientId})"></button>
+            </div>
+        `;
+        
+        document.body.appendChild(alertDiv);
+        
+        // עדכון טיימר כל שנייה
+        const countdownInterval = setInterval(() => {
+            timeLeft--;
+            const countdownElement = document.getElementById(`countdown-${recipientId}`);
+            if (countdownElement && timeLeft > 0) {
+                countdownElement.textContent = timeLeft;
+            } else {
+                // הזמן נגמר - הסר את ההודעה
+                clearInterval(countdownInterval);
+                if (alertDiv.parentNode) {
+                    alertDiv.remove();
+                }
+            }
+        }, 1000);
+        
+        // הסר את ההודעה אחרי 10 שניות
+        setTimeout(() => {
+            clearInterval(countdownInterval);
+            if (alertDiv.parentNode) {
+                alertDiv.remove();
+            }
+        }, timeLeft * 1000);
+    }
+    
+    // פונקציה לביטול מחיקת נמען (undo)
+    function undoDeleteRecipient(recipientId, recipientName) {
+        const alertDiv = document.getElementById(`undo-notification-${recipientId}`);
+        const undoButton = alertDiv ? alertDiv.querySelector('button[onclick*="undoDeleteRecipient"]') : null;
+        
+        if (undoButton) {
+            undoButton.innerHTML = '<span class="spinner-border spinner-border-sm" role="status"></span> מבטל...';
+            undoButton.disabled = true;
+        }
+        
+        const csrfToken = getCSRFToken();
+        if (!csrfToken) {
+            alert('שגיאה: לא נמצא CSRF token. אנא רענן את הדף ונסה שוב.');
+            return;
+        }
+        
+        fetch(`/api/recipients/${recipientId}/undo-delete`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest',
+                'X-CSRFToken': csrfToken
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // הסר את הודעת הביטול
+                if (alertDiv) {
+                    alertDiv.remove();
+                }
+                
+                // הצג הודעת הצלחה
+                showSuccessMessage(`${recipientName} שוחזר לקמפיין בהצלחה`);
+                
+                // רענן את העמוד להצגת הנמען שוב
+                setTimeout(() => location.reload(), 1000);
+            } else {
+                if (undoButton) {
+                    undoButton.innerHTML = '<i class="bi bi-arrow-counterclockwise me-1"></i> בטל';
+                    undoButton.disabled = false;
+                }
+                alert('שגיאה בביטול המחיקה: ' + (data.error || 'שגיאה לא ידועה'));
+            }
+        })
+        .catch(error => {
+            console.error('Error undoing deletion:', error);
+            if (undoButton) {
+                undoButton.innerHTML = '<i class="bi bi-arrow-counterclockwise me-1"></i> בטל';
+                undoButton.disabled = false;
+            }
+            alert('שגיאה בביטול המחיקה: ' + error.message);
+        });
+    }
+    
+    // פונקציה לסגירת הודעת הביטול
+    function dismissUndoNotification(recipientId) {
+        const alertDiv = document.getElementById(`undo-notification-${recipientId}`);
+        if (alertDiv) {
+            alertDiv.remove();
+        }
     }
     
 </script>
