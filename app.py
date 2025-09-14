@@ -321,6 +321,14 @@ with app.app_context():
         logger.info("Brand management routes registered successfully")
     except Exception as e:
         logger.error(f"Error registering brand management routes: {str(e)}")
+    
+    # Register product catalog routes
+    try:
+        from routes_product_catalog import register_product_catalog_routes
+        register_product_catalog_routes(app)
+        logger.info("Product catalog routes registered successfully")
+    except Exception as e:
+        logger.error(f"Error registering product catalog routes: {str(e)}")
 
     # Register external leads API routes
     try:

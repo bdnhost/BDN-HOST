@@ -1701,6 +1701,12 @@ def register_routes(app):
                               web_dev_customers=web_dev_customers,
                               education_customers=education_customers)
     
+    @app.route('/customers/<int:customer_id>')
+    @login_required  
+    def customer_detail_by_id(customer_id):
+        """View a specific customer by ID - new route for /customers/<id>"""
+        return redirect(url_for('customer_detail', customer_id=customer_id))
+        
     @app.route('/view_customer/<int:customer_id>')
     @login_required
     def view_customer(customer_id):

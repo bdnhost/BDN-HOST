@@ -88,6 +88,13 @@ def register_product_catalog_routes(app):
             flash('שגיאה בחיפוש מוצרים', 'error')
             return redirect(url_for('products_dashboard'))
     
+    @app.route('/admin/products/<int:product_id>')
+    @login_required
+    def admin_product_detail(product_id):
+        """פרטי מוצר בתצוגת ניהול - נתיב ניהול"""
+        # מפנה לתצוגת המוצר הרגילה עם סמכויות ניהול
+        return redirect(url_for('product_detail', product_id=product_id))
+        
     @app.route('/products/<int:product_id>')
     @login_required
     def product_detail(product_id):
