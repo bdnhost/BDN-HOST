@@ -757,37 +757,91 @@
         
         const leadIds = Array.from(checkedBoxes).map(cb => cb.value);
         
-        // שאלת המשתמש לגבי הקמפיין
-        const campaignSelection = prompt(`נבחרו ${leadIds.length} לידים.\nהזן ID של קמפיין קיים (או הקש Enter ליצירת קמפיין חדש):`);
+        // עדכון המודל עם כמות הלידים הנבחרים
+        document.getElementById('selectedCount').textContent = leadIds.length;
         
-        if (campaignSelection === null) return; // ביטול
+        // טעינת רשימת הקמפיינים
+        loadCampaignsToModal();
         
-        if (campaignSelection.trim() === '') {
-            // יצירת קמפיין חדש
-            window.location.href = `/campaigns/new?lead_ids=${leadIds.join(',')}`;
-        } else {
-            // הוספה לקמפיין קיים
-            fetch('/api/campaigns/' + campaignSelection + '/add_leads', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({ lead_ids: leadIds })
-            })
+        // שמירת הלידים ברמה גלובלית
+        window.selectedLeadIds = leadIds;
+        
+        // הצגת המודאל
+        const modal = new bootstrap.Modal(document.getElementById('campaignSelectionModal'));
+        modal.show();
+    }
+    
+    function loadCampaignsToModal() {
+        const campaignSelect = document.getElementById('campaignSelect');
+        campaignSelect.innerHTML = '<option value="">טוען קמפיינים...</option>';
+        
+        fetch('/api/campaigns/list')
             .then(response => response.json())
             .then(data => {
                 if (data.success) {
-                    alert(`${leadIds.length} לידים נוספו לקמפיין בהצלחה!`);
-                    location.reload();
+                    campaignSelect.innerHTML = '<option value="">בחר קמפיין...</option>';
+                    data.campaigns.forEach(campaign => {
+                        const option = document.createElement('option');
+                        option.value = campaign.id;
+                        option.textContent = `${campaign.name} (${campaign.status}) - ${campaign.created_at}`;
+                        campaignSelect.appendChild(option);
+                    });
                 } else {
-                    alert('שגיאה בהוספת לידים לקמפיין: ' + (data.error || 'שגיאה לא ידועה'));
+                    campaignSelect.innerHTML = '<option value="">שגיאה בטעינת קמפיינים</option>';
                 }
             })
             .catch(error => {
-                console.error('Error:', error);
-                alert('שגיאה בתקשורת עם השרת');
+                console.error('Error loading campaigns:', error);
+                campaignSelect.innerHTML = '<option value="">שגיאה בטעינת קמפיינים</option>';
             });
+    }
+    
+    function addToSelectedCampaign() {
+        const campaignId = document.getElementById('campaignSelect').value;
+        if (!campaignId) {
+            alert('נא לבחור קמפיין');
+            return;
         }
+        
+        if (!window.selectedLeadIds || window.selectedLeadIds.length === 0) {
+            alert('לא נבחרו לידים');
+            return;
+        }
+        
+        // הוספה לקמפיין קיים
+        fetch('/api/campaigns/' + campaignId + '/add_leads', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ lead_ids: window.selectedLeadIds })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert(`${window.selectedLeadIds.length} לידים נוספו לקמפיין בהצלחה!`);
+                // סגירת המודל
+                const modal = bootstrap.Modal.getInstance(document.getElementById('campaignSelectionModal'));
+                modal.hide();
+                location.reload();
+            } else {
+                alert('שגיאה בהוספת לידים לקמפיין: ' + (data.error || 'שגיאה לא ידועה'));
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('שגיאה בתקשורת עם השרת');
+        });
+    }
+    
+    function createNewCampaignFromModal() {
+        if (!window.selectedLeadIds || window.selectedLeadIds.length === 0) {
+            alert('לא נבחרו לידים');
+            return;
+        }
+        
+        // יצירת קמפיין חדש עם הלידים הנבחרים
+        window.location.href = `/campaigns/new?lead_ids=${window.selectedLeadIds.join(',')}`;
     }
     
     function bulkEditSelected() {
@@ -962,6 +1016,39 @@ function convertLeadQuick(leadId) {
     form.submit();
 }
 </script>
+
+<!-- Modal for Campaign Selection -->
+<div class="modal fade" id="campaignSelectionModal" tabindex="-1" aria-labelledby="campaignSelectionModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="campaignSelectionModalLabel">בחר קמפיין</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p id="selectedItemsText">נבחרו <span id="selectedCount">0</span> לידים</p>
+                
+                <div class="mb-3">
+                    <label for="campaignSelect" class="form-label">בחר קמפיין קיים:</label>
+                    <select class="form-select" id="campaignSelect">
+                        <option value="">טוען קמפיינים...</option>
+                    </select>
+                    <div class="form-text">או בחר "יצירת קמפיין חדש" למטה</div>
+                </div>
+                
+                <div class="text-center mt-3">
+                    <button type="button" class="btn btn-success me-2" onclick="createNewCampaignFromModal()">
+                        <i data-feather="plus"></i> יצור קמפיין חדש
+                    </button>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ביטול</button>
+                <button type="button" class="btn btn-primary" onclick="addToSelectedCampaign()">הוסף לקמפיין</button>
+            </div>
+        </div>
+    </div>
+</div>
 
 <!-- Inline Editing Script -->
 <script src="{{ url_for('static', filename='js/inline-editing.js') }}"></script>

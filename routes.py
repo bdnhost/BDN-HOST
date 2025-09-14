@@ -2395,6 +2395,25 @@ def register_routes(app):
         db.session.commit()
         flash('הקמפיין הושהה', 'info')
         return redirect(url_for('campaigns_page'))
+    
+    @app.route('/api/campaigns/list')
+    @login_required
+    def api_campaigns_list():
+        """Get list of campaigns for dropdowns"""
+        try:
+            campaigns = Campaign.query.order_by(Campaign.created_at.desc()).all()
+            campaigns_data = []
+            for campaign in campaigns:
+                campaigns_data.append({
+                    'id': campaign.id,
+                    'name': campaign.name,
+                    'status': campaign.status,
+                    'description': campaign.description or '',
+                    'created_at': campaign.created_at.strftime('%d/%m/%Y') if campaign.created_at else ''
+                })
+            return jsonify({'success': True, 'campaigns': campaigns_data})
+        except Exception as e:
+            return jsonify({'success': False, 'error': str(e)}), 500
         
     @app.route('/campaigns/execute_now/<int:campaign_id>')
     def execute_campaign_now(campaign_id):

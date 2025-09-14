@@ -485,37 +485,91 @@
         
         const customerIds = Array.from(checkedBoxes).map(cb => cb.value);
         
-        // שאלת המשתמש לגבי הקמפיין
-        const campaignSelection = prompt(`נבחרו ${customerIds.length} לקוחות.\nהזן ID של קמפיין קיים (או הקש Enter ליצירת קמפיין חדש):`);
+        // עדכון המודל עם כמות הלקוחות הנבחרים
+        document.getElementById('selectedCustomersCount').textContent = customerIds.length;
         
-        if (campaignSelection === null) return; // ביטול
+        // טעינת רשימת הקמפיינים
+        loadCampaignsToModalCustomers();
         
-        if (campaignSelection.trim() === '') {
-            // יצירת קמפיין חדש
-            window.location.href = `/campaigns/new?customer_ids=${customerIds.join(',')}`;
-        } else {
-            // הוספה לקמפיין קיים
-            fetch('/api/campaigns/' + campaignSelection + '/add_customers', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({ customer_ids: customerIds })
-            })
+        // שמירת הלקוחות ברמה גלובלית
+        window.selectedCustomerIds = customerIds;
+        
+        // הצגת המודאל
+        const modal = new bootstrap.Modal(document.getElementById('campaignSelectionModalCustomers'));
+        modal.show();
+    }
+    
+    function loadCampaignsToModalCustomers() {
+        const campaignSelect = document.getElementById('campaignSelectCustomers');
+        campaignSelect.innerHTML = '<option value="">טוען קמפיינים...</option>';
+        
+        fetch('/api/campaigns/list')
             .then(response => response.json())
             .then(data => {
                 if (data.success) {
-                    alert(`${customerIds.length} לקוחות נוספו לקמפיין בהצלחה!`);
-                    location.reload();
+                    campaignSelect.innerHTML = '<option value="">בחר קמפיין...</option>';
+                    data.campaigns.forEach(campaign => {
+                        const option = document.createElement('option');
+                        option.value = campaign.id;
+                        option.textContent = `${campaign.name} (${campaign.status}) - ${campaign.created_at}`;
+                        campaignSelect.appendChild(option);
+                    });
                 } else {
-                    alert('שגיאה בהוספת לקוחות לקמפיין: ' + (data.error || 'שגיאה לא ידועה'));
+                    campaignSelect.innerHTML = '<option value="">שגיאה בטעינת קמפיינים</option>';
                 }
             })
             .catch(error => {
-                console.error('Error:', error);
-                alert('שגיאה בתקשורת עם השרת');
+                console.error('Error loading campaigns:', error);
+                campaignSelect.innerHTML = '<option value="">שגיאה בטעינת קמפיינים</option>';
             });
+    }
+    
+    function addToSelectedCampaignCustomers() {
+        const campaignId = document.getElementById('campaignSelectCustomers').value;
+        if (!campaignId) {
+            alert('נא לבחור קמפיין');
+            return;
         }
+        
+        if (!window.selectedCustomerIds || window.selectedCustomerIds.length === 0) {
+            alert('לא נבחרו לקוחות');
+            return;
+        }
+        
+        // הוספה לקמפיין קיים
+        fetch('/api/campaigns/' + campaignId + '/add_customers', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ customer_ids: window.selectedCustomerIds })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert(`${window.selectedCustomerIds.length} לקוחות נוספו לקמפיין בהצלחה!`);
+                // סגירת המודל
+                const modal = bootstrap.Modal.getInstance(document.getElementById('campaignSelectionModalCustomers'));
+                modal.hide();
+                location.reload();
+            } else {
+                alert('שגיאה בהוספת לקוחות לקמפיין: ' + (data.error || 'שגיאה לא ידועה'));
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('שגיאה בתקשורת עם השרת');
+        });
+    }
+    
+    function createNewCampaignFromModalCustomers() {
+        if (!window.selectedCustomerIds || window.selectedCustomerIds.length === 0) {
+            alert('לא נבחרו לקוחות');
+            return;
+        }
+        
+        // יצירת קמפיין חדש עם הלקוחות הנבחרים
+        window.location.href = `/campaigns/new?customer_ids=${window.selectedCustomerIds.join(',')}`;
     }
     
     function bulkEditSelectedCustomers() {
@@ -591,4 +645,37 @@
         }
     }
 </script>
+
+<!-- Modal for Campaign Selection -->
+<div class="modal fade" id="campaignSelectionModalCustomers" tabindex="-1" aria-labelledby="campaignSelectionModalCustomersLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="campaignSelectionModalCustomersLabel">בחר קמפיין</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p id="selectedCustomersText">נבחרו <span id="selectedCustomersCount">0</span> לקוחות</p>
+                
+                <div class="mb-3">
+                    <label for="campaignSelectCustomers" class="form-label">בחר קמפיין קיים:</label>
+                    <select class="form-select" id="campaignSelectCustomers">
+                        <option value="">טוען קמפיינים...</option>
+                    </select>
+                    <div class="form-text">או בחר "יצירת קמפיין חדש" למטה</div>
+                </div>
+                
+                <div class="text-center mt-3">
+                    <button type="button" class="btn btn-success me-2" onclick="createNewCampaignFromModalCustomers()">
+                        <i data-feather="plus"></i> יצור קמפיין חדש
+                    </button>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ביטול</button>
+                <button type="button" class="btn btn-primary" onclick="addToSelectedCampaignCustomers()">הוסף לקמפיין</button>
+            </div>
+        </div>
+    </div>
+</div>
 {% endblock %}
