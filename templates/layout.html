@@ -1332,5 +1332,54 @@ body {
         }
         console.log('Simple layout loaded');
     </script>
+
+    <!-- 🎨 FORCE LIGHT BACKGROUNDS - Override any dark themes -->
+    <script>
+        function forceLightBackgrounds() {
+            console.log('🎨 Forcing light backgrounds...');
+            
+            // Find all elements with bg-dark class
+            const darkElements = document.querySelectorAll('.bg-dark, [class*="bg-dark"]');
+            
+            darkElements.forEach(element => {
+                // Force light background using multiple methods
+                element.style.setProperty('background-color', '#f5f7fa', 'important');
+                element.style.setProperty('background', '#f5f7fa', 'important');
+                element.style.setProperty('color', '#1e293b', 'important');
+                
+                // Also add to children
+                const children = element.querySelectorAll('*');
+                children.forEach(child => {
+                    child.style.setProperty('color', '#1e293b', 'important');
+                });
+            });
+
+            // Add global CSS override
+            const style = document.createElement('style');
+            style.textContent = `
+                .bg-dark, [class*="bg-dark"] {
+                    background-color: #f5f7fa !important;
+                    background: #f5f7fa !important;
+                    color: #1e293b !important;
+                }
+                .bg-dark *, [class*="bg-dark"] * {
+                    color: #1e293b !important;
+                }
+            `;
+            document.head.appendChild(style);
+            
+            console.log('✅ Light backgrounds applied to', darkElements.length, 'elements');
+        }
+        
+        // Run immediately
+        forceLightBackgrounds();
+        
+        // Run when DOM is fully loaded
+        document.addEventListener('DOMContentLoaded', forceLightBackgrounds);
+        
+        // Run after a short delay to catch dynamically loaded content
+        setTimeout(forceLightBackgrounds, 500);
+        setTimeout(forceLightBackgrounds, 1500);
+    </script>
 </body>
 </html>
