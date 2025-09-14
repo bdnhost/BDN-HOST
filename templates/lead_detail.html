@@ -120,15 +120,15 @@
                             <h6>רמת עניין</h6>
                             <div class="d-flex align-items-center">
                                 <div class="progress flex-grow-1" style="height: 8px;">
-                                    <div class="progress-bar {% if lead.interest_level < 2 %}bg-danger{% elif lead.interest_level < 4 %}bg-warning{% else %}bg-success{% endif %}" 
+                                    <div class="progress-bar {% if lead.interest_level is none %}bg-secondary{% elif lead.interest_level < 2 %}bg-danger{% elif lead.interest_level < 4 %}bg-warning{% else %}bg-success{% endif %}" 
                                         role="progressbar" 
-                                        style="width: {{ lead.interest_level * 20 }}%" 
-                                        aria-valuenow="{{ lead.interest_level }}" 
+                                        style="width: {% if lead.interest_level is none %}0{% else %}{{ lead.interest_level * 20 }}{% endif %}%" 
+                                        aria-valuenow="{% if lead.interest_level is none %}0{% else %}{{ lead.interest_level }}{% endif %}" 
                                         aria-valuemin="0" 
                                         aria-valuemax="5">
                                     </div>
                                 </div>
-                                <span class="ms-2">{{ lead.interest_level }}/5</span>
+                                <span class="ms-2">{% if lead.interest_level is none %}לא נקבע{% else %}{{ lead.interest_level }}/5{% endif %}</span>
                             </div>
                         </div>
                     </div>
