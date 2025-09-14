@@ -22,6 +22,7 @@ from services.ticket_service import extract_ticket_ids, get_ticket_info, create_
 from services.datetime_service import get_local_time, format_timestamp, now as israel_now
 from services.lead_import_service import LeadImportService
 from services.timezone_service import get_current_local_time
+from services.audit_service import AuditService
 
 # New services for enhanced customer features
 from services.customer_service import (get_customer_by_id, update_customer, update_customer_preferences,
@@ -6619,8 +6620,22 @@ https://sms4bizz.top/quote/{quote.quote_number}/reject
             elif recipient.phone_number:
                 recipient_name = recipient.phone_number.number
             
+            # אסוף מידע לפני מחיקה לaudit log
+            recipient_data = {
+                'id': recipient.id,
+                'campaign_id': recipient.campaign_id,
+                'recipient_name': recipient_name,
+                'lead_id': recipient.lead_id,
+                'customer_id': recipient.customer_id,
+                'phone_number_id': recipient.phone_number_id,
+                'status': recipient.status,
+                'added_at': recipient.added_at.isoformat() if recipient.added_at else None,
+                'last_activity': recipient.last_activity.isoformat() if recipient.last_activity else None
+            }
+            
             # Soft delete - set deleted_at timestamp
-            recipient.deleted_at = datetime.utcnow()
+            start_time = datetime.utcnow()
+            recipient.deleted_at = start_time
             
             # עדכון סטטיסטיקות - count only non-deleted recipients
             current_count = CampaignRecipient.query.filter_by(
@@ -6646,6 +6661,19 @@ https://sms4bizz.top/quote/{quote.quote_number}/reject
                 logger.warning(f"Could not update campaign tracking data: {str(e)}")
             
             db.session.commit()
+            
+            # רישום פעולה בaudit log
+            execution_time = int((datetime.utcnow() - start_time).total_seconds() * 1000)
+            try:
+                AuditService.log_soft_delete(
+                    table_name='campaign_recipient',
+                    record_id=recipient_id,
+                    entity_type='campaign_recipient',
+                    entity_data=recipient_data,
+                    execution_time_ms=execution_time
+                )
+            except Exception as e:
+                logger.warning(f"Failed to log audit for soft-delete: {e}")
             
             logger.info(f"Soft-deleted recipient '{recipient_name}' (ID: {recipient_id}) from campaign #{campaign_id}")
             
@@ -6717,7 +6745,21 @@ https://sms4bizz.top/quote/{quote.quote_number}/reject
             elif recipient.phone_number:
                 recipient_name = recipient.phone_number.number
             
+            # אסוף מידע לפני שחזור לaudit log
+            recipient_data = {
+                'id': recipient.id,
+                'campaign_id': recipient.campaign_id,
+                'recipient_name': recipient_name,
+                'lead_id': recipient.lead_id,
+                'customer_id': recipient.customer_id,
+                'phone_number_id': recipient.phone_number_id,
+                'status': recipient.status,
+                'deleted_at': recipient.deleted_at.isoformat() if recipient.deleted_at else None,
+                'delete_duration_seconds': time_diff.total_seconds()
+            }
+            
             # Restore recipient - clear deleted_at
+            start_time = datetime.utcnow()
             recipient.deleted_at = None
             
             # RBAC/Ownership check - verify user can access this campaign
@@ -6752,6 +6794,19 @@ https://sms4bizz.top/quote/{quote.quote_number}/reject
                 logger.warning(f"Could not update campaign tracking data: {str(e)}")
             
             db.session.commit()
+            
+            # רישום פעולה בaudit log
+            execution_time = int((datetime.utcnow() - start_time).total_seconds() * 1000)
+            try:
+                AuditService.log_undo_delete(
+                    table_name='campaign_recipient',
+                    record_id=recipient_id,
+                    entity_type='campaign_recipient',
+                    entity_data=recipient_data,
+                    execution_time_ms=execution_time
+                )
+            except Exception as e:
+                logger.warning(f"Failed to log audit for undo-delete: {e}")
             
             logger.info(f"Restored recipient '{recipient_name}' (ID: {recipient_id}) to campaign #{recipient.campaign_id}")
             

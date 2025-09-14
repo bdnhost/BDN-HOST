@@ -2035,5 +2035,63 @@ class UserJourney(db.Model):
         return f'<UserJourney {self.actor_id} - {self.current_stage}>'
 
 
+class AuditLog(db.Model):
+    """מערכת audit logging לפעולות משתמשים קריטיות"""
+    __tablename__ = 'audit_logs'
+    
+    id = db.Column(db.Integer, primary_key=True)
+    
+    # User & Action details
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=True)  # יכול להיות NULL לפעולות מערכת
+    user_email = db.Column(db.String(120))  # שמירה נוספת למקרה של מחיקת משתמש
+    action = db.Column(db.String(50), nullable=False)  # soft_delete, undo_delete, create, update, etc.
+    
+    # Entity details
+    table_name = db.Column(db.String(50), nullable=False)  # שם הטבלה שעליה בוצעה הפעולה
+    record_id = db.Column(db.Integer, nullable=False)  # ID של הרשומה
+    entity_type = db.Column(db.String(50))  # campaign_recipient, lead, customer, etc.
+    
+    # Data tracking
+    old_data = db.Column(db.JSON)  # המידע לפני השינוי
+    new_data = db.Column(db.JSON)  # המידע אחרי השינוי
+    changes_summary = db.Column(db.Text)  # תיאור קצר של השינויים
+    
+    # Request context
+    ip_address = db.Column(db.String(45))  # תמיכה ב-IPv6
+    user_agent = db.Column(db.Text)
+    request_method = db.Column(db.String(10))  # GET, POST, PUT, DELETE
+    request_url = db.Column(db.String(500))
+    
+    # Status & Results
+    success = db.Column(db.Boolean, default=True)
+    error_message = db.Column(db.Text)
+    execution_time_ms = db.Column(db.Integer)  # זמן ביצוע במילישניות
+    
+    # Timestamps
+    timestamp = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+    
+    # Relations
+    user = db.relationship('User', backref='audit_logs')
+    
+    def __repr__(self):
+        return f'<AuditLog {self.action} on {self.table_name}:{self.record_id} by {self.user_email}>'
+    
+    def to_dict(self):
+        """המרה לJSON לצרכי API"""
+        return {
+            'id': self.id,
+            'user_email': self.user_email,
+            'action': self.action,
+            'table_name': self.table_name,
+            'record_id': self.record_id,
+            'entity_type': self.entity_type,
+            'changes_summary': self.changes_summary,
+            'ip_address': self.ip_address,
+            'success': self.success,
+            'error_message': self.error_message,
+            'timestamp': self.timestamp.isoformat() if self.timestamp else None
+        }
+
+
 # Import Landing Page models from separate module
 from models_landing_pages import LandingPage, LandingPageStatus, LandingPageSubmission
