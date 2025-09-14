@@ -504,6 +504,8 @@ let inlineEditor;
 
 document.addEventListener('DOMContentLoaded', () => {
     inlineEditor = new InlineEditor();
+    window.inlineEditor = inlineEditor; // הפיכה לגלובלית
+    console.log("🎯 InlineEditor זמין גלובלית");
 });
 
 // פונקציה ציבורית לסימון שדות חדשים

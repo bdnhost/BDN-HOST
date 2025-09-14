@@ -84,6 +84,21 @@
                 <span class="editable lead-email text-muted" data-field-name="email" data-field-type="email">לחץ להוספת אימייל</span>
             </p>
             {% endif %}
+            <p class="mb-1">
+                <i class="bi bi-person-workspace me-2"></i>
+                <strong>מקור:</strong> <span class="editable lead-source" data-field-name="source" data-field-type="select-source">{{ lead.source or 'לא צוין' }}</span>
+            </p>
+            {% if lead.assigned_to %}
+            <p class="mb-1">
+                <i class="bi bi-person-check me-2"></i>
+                <strong>מוקצה ל:</strong> <span class="editable lead-assigned" data-field-name="assigned_to" data-field-type="text">{{ lead.assigned_to }}</span>
+            </p>
+            {% else %}
+            <p class="mb-1">
+                <i class="bi bi-person-check me-2"></i>
+                <strong>מוקצה ל:</strong> <span class="editable lead-assigned text-muted" data-field-name="assigned_to" data-field-type="text">לחץ להקצאה</span>
+            </p>
+            {% endif %}
             <p class="text-muted mb-0">נוצר בתאריך {{ lead.created_at.strftime('%d/%m/%Y %H:%M') }}</p>
         </div>
     </div>
@@ -1171,20 +1186,21 @@ document.addEventListener('DOMContentLoaded', function() {
     console.log("🎯 מערכת עריכה מיידית לליד הופעלה");
     
     // הוספת אפשרויות מותגים
-    if (typeof inlineEditor !== 'undefined') {
+    if (window.inlineEditor) {
         // הוספת אפשרויות מותגים דינמיות
-        inlineEditor.getBrandOptions = function() {
+        window.inlineEditor.getBrandOptions = function() {
             return [
-                {% for brand in available_brands %}
-                { value: '{{ brand.id }}', text: '{{ brand.name }}' },
-                {% endfor %}
+                { value: '1', text: 'BDNHOST' },
+                { value: '2', text: 'נדל"ן בכפר' },
+                { value: '3', text: 'הדרכות BDNHOST' },
+                { value: '4', text: 'שיווק דיגיטלי BDNHOST' },
                 { value: '', text: 'ללא מותג' }
             ];
         };
         
         // עדכון פונקציית יצירת select למותגים
-        const originalCreateSelectInput = inlineEditor.createSelectInput;
-        inlineEditor.createSelectInput = function(options, currentValue) {
+        const originalCreateSelectInput = window.inlineEditor.createSelectInput;
+        window.inlineEditor.createSelectInput = function(options, currentValue) {
             if (this.currentEditingElement && this.currentEditingElement.classList.contains('lead-brand')) {
                 options = this.getBrandOptions();
                 // התאמת הערך הנוכחי
@@ -1199,6 +1215,15 @@ document.addEventListener('DOMContentLoaded', function() {
             }
             return originalCreateSelectInput.call(this, options, currentValue);
         };
+    } else {
+        console.error("⚠️ InlineEditor לא נטען!");
+        setTimeout(() => {
+            if (window.inlineEditor) {
+                console.log("✅ InlineEditor נטען באיחור");
+            } else {
+                console.error("❌ InlineEditor לא זמין");
+            }
+        }, 1000);
     }
     
     console.log("✅ מערכת עריכה מיידית מוכנה לשימוש!");
