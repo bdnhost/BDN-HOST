@@ -263,14 +263,14 @@
                                     <td>
                                         <div class="d-flex align-items-center">
                                             <div class="progress flex-grow-1" style="height: 6px;">
-                                                <div class="progress-bar {% if lead.interest_level < 2 %}bg-danger{% elif lead.interest_level < 4 %}bg-warning{% else %}bg-success{% endif %}" 
+                                                <div class="progress-bar {% if lead.interest_level and lead.interest_level < 2 %}bg-danger{% elif lead.interest_level and lead.interest_level < 4 %}bg-warning{% elif lead.interest_level %}bg-success{% else %}bg-secondary{% endif %}" 
                                                      role="progressbar" 
-                                                     style="width: {{ lead.interest_level * 20 }}%" 
-                                                     aria-valuenow="{{ lead.interest_level }}" 
+                                                     style="width: {{ (lead.interest_level * 20) if lead.interest_level else 0 }}%" 
+                                                     aria-valuenow="{{ lead.interest_level or 0 }}" 
                                                      aria-valuemin="0" 
                                                      aria-valuemax="5"></div>
                                             </div>
-                                            <span class="ms-2">{{ lead.interest_level }}/5</span>
+                                            <span class="ms-2">{{ lead.interest_level or 'N/A' }}/5</span>
                                         </div>
                                     </td>
                                     <td>{{ lead.created_at|localtime('%Y-%m-%d %H:%M:%S') }} (ישראל)</td>

@@ -1197,12 +1197,14 @@
                                 {% endif %}
                             </td>
                             <td>
-                                {% if lead.interest_level >= 4 %}
+                                {% if lead.interest_level and lead.interest_level >= 4 %}
                                     <span style="color: #dc2626; font-weight: 600;">גבוה מאוד</span>
-                                {% elif lead.interest_level == 3 %}
+                                {% elif lead.interest_level and lead.interest_level == 3 %}
                                     <span style="color: #f59e0b; font-weight: 600;">בינוני</span>
-                                {% elif lead.interest_level == 2 %}
+                                {% elif lead.interest_level and lead.interest_level == 2 %}
                                     <span style="color: #3b82f6; font-weight: 600;">נמוך</span>
+                                {% elif lead.interest_level and lead.interest_level == 1 %}
+                                    <span style="color: #6b7280; font-weight: 600;">נמוך מאוד</span>
                                 {% else %}
                                     <span style="color: #6b7280;">לא ידוע</span>
                                 {% endif %}
