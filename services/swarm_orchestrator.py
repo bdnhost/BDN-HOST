@@ -223,15 +223,14 @@ class SwarmOrchestrator:
         journey = UserJourney.query.filter_by(actor_id=actor_id).first()
         
         if not journey:
-            journey = UserJourney(
-                actor_id=actor_id,
-                actor_type="phone_number",
-                current_stage="initial_contact",
-                journey_signals=[],
-                conversation_context={},
-                preferences={},
-                interaction_history=[]
-            )
+            journey = UserJourney()
+            journey.actor_id = actor_id
+            journey.actor_type = "phone_number"
+            journey.current_stage = "initial_contact"
+            journey.journey_signals = []
+            journey.conversation_context = {}
+            journey.preferences = {}
+            journey.interaction_history = []
             db.session.add(journey)
             
         return journey
@@ -308,15 +307,14 @@ class SwarmOrchestrator:
         for action in actions:
             try:
                 # יצירת רשומת פעולה
-                swarm_action = SwarmAction(
-                    action_type=action["type"],
-                    correlation_id=event.correlation_id,
-                    triggered_by_event_id=event.id,
-                    target_entity_type=event.entity_type,
-                    target_entity_id=event.entity_id,
-                    execution_data=action.get("params", {}),
-                    requires_approval=(self.operation_mode == OperationMode.APPROVE)
-                )
+                swarm_action = SwarmAction()
+                swarm_action.action_type = action["type"]
+                swarm_action.correlation_id = event.correlation_id
+                swarm_action.triggered_by_event_id = event.id
+                swarm_action.target_entity_type = event.entity_type
+                swarm_action.target_entity_id = event.entity_id
+                swarm_action.execution_data = action.get("params", {})
+                swarm_action.requires_approval = (self.operation_mode == OperationMode.APPROVE)
                 
                 # בדיקת מצב פעולה
                 if self.operation_mode == OperationMode.OBSERVE:

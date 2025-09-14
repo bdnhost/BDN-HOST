@@ -10,7 +10,7 @@ from flask import Blueprint, request, jsonify
 from typing import Dict, Any
 
 from services.swarm_telegram_bridge import swarm_telegram_bridge
-from services.swarm_orchestrator import SwarmOrchestrator, OperationMode
+from services.swarm_orchestrator import SwarmOrchestrator, OperationMode, swarm_orchestrator
 from services.swarm_event_publisher import SwarmEventPublisher
 from models import SwarmEvent, SwarmAction, db
 
@@ -19,8 +19,8 @@ logger = logging.getLogger(__name__)
 # יצירת Blueprint
 swarm_telegram_bp = Blueprint('swarm_telegram', __name__, url_prefix='/api/swarm/telegram')
 
-# קבלת instances
-orchestrator = SwarmOrchestrator()
+# קבלת instances - שימוש ב-singleton הגלובלי
+orchestrator = swarm_orchestrator  # השתמש בsingleton במקום ליצור חדש
 event_publisher = SwarmEventPublisher()
 
 

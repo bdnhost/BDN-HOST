@@ -126,7 +126,11 @@ def register_swarm_control_routes(app):
     def set_swarm_mode():
         """הגדרת מצב פעולה של הנחיל"""
         try:
-            mode_str = request.json.get('mode')
+            json_data = request.get_json()
+            if not json_data:
+                return jsonify({"error": "JSON data is required"}), 400
+                
+            mode_str = json_data.get('mode')
             if not mode_str:
                 return jsonify({"error": "Mode is required"}), 400
                 

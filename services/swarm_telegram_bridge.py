@@ -20,7 +20,7 @@ from telegram.ext import ContextTypes
 
 from app import db, app
 from models import SwarmEvent, SwarmAction, Message, Lead, Campaign, Brand, Customer
-from services.swarm_orchestrator import SwarmOrchestrator, OperationMode
+from services.swarm_orchestrator import SwarmOrchestrator, OperationMode, swarm_orchestrator
 from services.swarm_event_publisher import SwarmEventPublisher
 from services.telegram_notification_service import TelegramNotificationService
 from services.insight_engine import InsightEngine
@@ -40,14 +40,14 @@ class SwarmNotificationLevel(Enum):
 class SwarmTelegramBridge:
     """גשר תקשורת חכם בין מערכת הנחיל לטלגרם"""
     
-    def __init__(self, swarm_orchestrator: Optional[SwarmOrchestrator] = None):
+    def __init__(self, orchestrator_instance: Optional[SwarmOrchestrator] = None):
         self.logger = logging.getLogger(f"{__name__}.SwarmTelegramBridge")
         
-        # רכיבי המערכת
-        if swarm_orchestrator is None:
-            self.orchestrator = SwarmOrchestrator()
+        # רכיבי המערכת - שימוש ב-singleton instance
+        if orchestrator_instance is None:
+            self.orchestrator = swarm_orchestrator  # השימוש ב-singleton הגלובלי
         else:
-            self.orchestrator = swarm_orchestrator
+            self.orchestrator = orchestrator_instance
         self.event_publisher = SwarmEventPublisher()
         self.telegram_service = TelegramNotificationService()
         self.insight_engine = InsightEngine()
