@@ -80,6 +80,12 @@ app.jinja_env.filters['nl2br'] = nl2br
 # Initialize CSRF protection
 csrf = CSRFProtect(app)
 
+# Make CSRF token function available to all templates
+@app.context_processor
+def inject_csrf_token():
+    from flask_wtf.csrf import generate_csrf
+    return dict(csrf_token=generate_csrf)
+
 # Initialize login manager
 login_manager = LoginManager()
 login_manager.init_app(app)
