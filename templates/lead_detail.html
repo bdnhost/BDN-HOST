@@ -99,7 +99,7 @@
                     <div class="row mb-4">
                         <div class="col-md-6">
                             <h6>מקור</h6>
-                            <p>{{ lead.source or 'לא ידוע' }}</p>
+                            <p class="editable lead-source" data-field-name="source" data-field-type="select-source">{{ lead.source or 'לא ידוע' }}</p>
                         </div>
                         <div class="col-md-6">
                             <h6>רמת עניין</h6>
@@ -134,7 +134,7 @@
                         </div>
                         <div class="col-md-6">
                             <h6>אחראי</h6>
-                            <p>{{ lead.assigned_to or 'לא הוקצה' }}</p>
+                            <p class="editable lead-assigned" data-field-name="assigned_to" data-field-type="text">{{ lead.assigned_to or 'לא הוקצה' }}</p>
                         </div>
                     </div>
                     {% endif %}
@@ -143,7 +143,7 @@
                     <div class="mb-4">
                         <h6>הערות</h6>
                         <div class="p-3 bg-dark border rounded">
-                            <p class="mb-0">{{ lead.notes }}</p>
+                            <p class="mb-0 editable lead-notes" data-field-name="notes" data-field-type="textarea">{{ lead.notes }}</p>
                         </div>
                     </div>
                     {% endif %}

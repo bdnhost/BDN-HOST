@@ -2,7 +2,7 @@ import logging
 import json
 from datetime import datetime, date, timedelta
 from services.session_middleware import handle_db_session_errors
-from flask import render_template, request, jsonify, redirect, url_for, flash, abort, session
+from flask import render_template, request, jsonify, redirect, url_for, flash, abort, session, make_response
 from flask_login import login_user, logout_user, current_user, login_required
 from sqlalchemy import func, desc
 
@@ -220,8 +220,8 @@ def register_routes(app):
             
             # שלח התראה טלגרם על שינוי סיסמה
             try:
-                from services.telegram_notification_service import notify_password_change
-                notify_password_change(current_user.username)
+                from services.telegram_notification_service import notify_login
+                notify_login(current_user.username, success=True)
             except Exception as e:
                 logger.error(f"Failed to send Telegram notification for password change: {e}")
                 
@@ -5304,7 +5304,7 @@ https://sms4bizz.top/quote/{quote.quote_number}/reject
         if request.method == 'POST':
             try:
                 # Import here to avoid circular imports
-                from services.product_service import create_product
+                # Use product_service instance method
                 
                 # Get form data
                 name = request.form.get('name')
@@ -5314,7 +5314,7 @@ https://sms4bizz.top/quote/{quote.quote_number}/reject
                 business_category = request.form.get('business_category', '')
                 
                 # Create product
-                product, error = create_product(
+                product = product_service.create_product(
                     name=name,
                     description=description,
                     price=price,
@@ -5575,10 +5575,10 @@ https://sms4bizz.top/quote/{quote.quote_number}/reject
                 cost = float(cost)
 
             # Import here to avoid circular imports
-            from services.product_service import create_product as create_product_service
+            # Use product_service instance method
 
             # Create product
-            product, error = create_product_service(
+            product = product_service.create_product(
                 name=name,
                 description=description,
                 price=price,
@@ -5727,10 +5727,10 @@ https://sms4bizz.top/quote/{quote.quote_number}/reject
                 return redirect(url_for('products_page'))
 
             # Import here to avoid circular imports
-            from services.product_service import delete_product as delete_product_service
+            # Use product_service instance method
             
             # Try to delete the product
-            success, error = delete_product_service(product_id)
+            success = product_service.delete_product(product_id)
             if not success:
                 flash(f'שגיאה במחיקת מוצר: {error}', 'danger')
                 return redirect(url_for('products_page'))
@@ -6540,3 +6540,143 @@ https://sms4bizz.top/quote/{quote.quote_number}/reject
             logger.error(f"Error in global search: {str(e)}")
             flash('שגיאה בחיפוש', 'error')
             return redirect(url_for('index'))
+    
+    @app.route('/leads/<int:lead_id>/inline-update', methods=['POST'])
+    @login_required
+    def inline_update_lead(lead_id):
+        """מחדית עדכון שדה של ליד בעריכה מיידית"""
+        try:
+            # בדיקת קיום הליד
+            lead = Lead.query.get_or_404(lead_id)
+            
+            # חילוץ נתונים מהבקשה
+            data = request.get_json() or {}
+            field_name = data.get('field')
+            new_value = data.get('value', '').strip()
+            
+            if not field_name:
+                return jsonify({
+                    'success': False,
+                    'error': 'שם השדה חסר'
+                }), 400
+            
+            # רשימת שדות מותרים לעדכון (אבטחה)
+            allowed_fields = {
+                'name', 'email', 'phone_number', 'status', 'business_category', 
+                'brand_id', 'notes', 'source', 'assigned_to'
+            }
+            
+            if field_name not in allowed_fields:
+                return jsonify({
+                    'success': False,
+                    'error': f'שדה {field_name} לא מותר לעדכון'
+                }), 400
+            
+            # validation לפי סוג השדה
+            if field_name == 'email' and new_value:
+                import re
+                email_pattern = r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$'
+                if not re.match(email_pattern, new_value):
+                    return jsonify({
+                        'success': False,
+                        'error': 'כתובת אימייל לא תקינה'
+                    }), 400
+            
+            if field_name == 'status':
+                allowed_statuses = ['new', 'contacted', 'qualified', 'converted', 'unqualified']
+                if new_value not in allowed_statuses:
+                    return jsonify({
+                        'success': False,
+                        'error': 'סטטוס לא תקין'
+                    }), 400
+            
+            if field_name == 'business_category':
+                allowed_categories = ['real_estate', 'web_development', 'education', 'general']
+                if new_value not in allowed_categories:
+                    return jsonify({
+                        'success': False,
+                        'error': 'קטגורית עסק לא תקינה'
+                    }), 400
+            
+            if field_name == 'brand_id':
+                if new_value:
+                    try:
+                        brand_id = int(new_value)
+                        brand = Brand.query.get(brand_id)
+                        if not brand:
+                            return jsonify({
+                                'success': False,
+                                'error': 'מותג לא קיים'
+                            }), 400
+                        new_value = brand_id
+                    except (ValueError, TypeError):
+                        return jsonify({
+                            'success': False,
+                            'error': 'מזהה מותג לא תקין'
+                        }), 400
+                else:
+                    new_value = None
+            
+            # עדכון הליד
+            old_value = getattr(lead, field_name, None)
+            
+            # טיפול מיוחד בטלפון
+            if field_name == 'phone_number':
+                if new_value:
+                    phone = PhoneNumber.query.filter_by(number=new_value).first()
+                    if not phone:
+                        phone = PhoneNumber(number=new_value)
+                        db.session.add(phone)
+                        db.session.commit()
+                    setattr(lead, 'phone_number_id', phone.id)
+                else:
+                    setattr(lead, 'phone_number_id', None)
+            else:
+                # עדכון שדה רגיל
+                setattr(lead, field_name, new_value if new_value else None)
+            
+            # שמירה
+            lead.updated_at = israel_now()
+            db.session.commit()
+            
+            logger.info(f"עדכון מיידי של ליד #{lead.id}: {field_name} = '{new_value}' (היה: '{old_value}')")
+            
+            # מחזיר את הערך המעודכן למסך
+            display_value = new_value
+            if field_name == 'status':
+                status_labels = {
+                    'new': 'חדש',
+                    'contacted': 'נוצר קשר',
+                    'qualified': 'כשיר',
+                    'converted': 'הומר',
+                    'unqualified': 'לא מתאים'
+                }
+                display_value = status_labels.get(new_value, new_value)
+            elif field_name == 'business_category':
+                category_labels = {
+                    'real_estate': 'נדל"ן',
+                    'web_development': 'פיתוח אתרים',
+                    'education': 'הדרכות',
+                    'general': 'כללי'
+                }
+                display_value = category_labels.get(new_value, new_value)
+            elif field_name == 'brand_id' and new_value:
+                brand = Brand.query.get(new_value)
+                display_value = brand.name if brand else new_value
+            
+            return jsonify({
+                'success': True,
+                'message': 'שדה עודכן בהצלחה',
+                'field': field_name,
+                'value': new_value,
+                'display_value': display_value,
+                'lead_id': lead_id
+            })
+            
+        except Exception as e:
+            db.session.rollback()
+            logger.error(f"שגיאה בעדכון מיידי של ליד #{lead_id}: {str(e)}", exc_info=True)
+            return jsonify({
+                'success': False,
+                'error': f'שגיאה בעדכון: {str(e)}'
+            }), 500
