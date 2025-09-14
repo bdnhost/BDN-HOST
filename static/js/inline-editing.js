@@ -400,18 +400,20 @@ class InlineEditor {
             return false;
         }
 
-        const data = {};
-        data[fieldName] = newValue;
+        const data = {
+            field: fieldName,
+            value: newValue
+        };
 
-        const url = leadId ? `/edit_lead/${leadId}` : `/edit_customer/${customerId}`;
+        const url = leadId ? `/leads/${leadId}/inline-update` : `/customers/${customerId}/inline-update`;
 
         const response = await fetch(url, {
             method: 'POST',
             headers: {
-                'Content-Type': 'application/x-www-form-urlencoded',
+                'Content-Type': 'application/json',
                 'X-Requested-With': 'XMLHttpRequest'
             },
-            body: new URLSearchParams(data)
+            body: JSON.stringify(data)
         });
 
         if (response.ok) {
