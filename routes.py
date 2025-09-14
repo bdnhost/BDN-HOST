@@ -6683,7 +6683,7 @@ https://sms4bizz.top/quote/{quote.quote_number}/reject
                 logger.warning(f"Unauthenticated user attempted to undo delete recipient {recipient_id}")
                 return jsonify({'success': False, 'error': 'Authentication required'}), 401
             
-            recipient = CampaignRecipient.query.filter_by(id=recipient_id).first()
+            recipient = CampaignRecipient.query.execution_options(include_deleted=True).filter_by(id=recipient_id).first()
             
             if not recipient:
                 return jsonify({'success': False, 'error': 'נמען לא נמצא'}), 404

@@ -11,6 +11,9 @@ from flask_login import LoginManager
 from flask_cors import CORS
 from flask_wtf.csrf import CSRFProtect
 from sqlalchemy.orm import DeclarativeBase
+from sqlalchemy import event
+from sqlalchemy.orm import Session
+from sqlalchemy.sql import Select
 from werkzeug.middleware.proxy_fix import ProxyFix
 # הוסרנו את הייבוא הבעייתי של register_toggle_status_routes
 
@@ -110,6 +113,53 @@ with app.app_context():
     import models  # noqa: F401
     import models_landing_pages  # noqa: F401
     import models_email  # noqa: F401
+    
+    # Setup centralized soft-delete filtering for CampaignRecipient
+    @event.listens_for(Session, "do_orm_execute")
+    def add_soft_delete_filter(orm_execute_state):
+        """Automatically filter out soft-deleted CampaignRecipient records unless explicitly requested"""
+        # Only apply to SELECT statements
+        if not orm_execute_state.is_select:
+            return
+            
+        # Skip if explicitly requesting deleted records
+        if orm_execute_state.execution_options.get('include_deleted', False):
+            return
+            
+        # Apply soft-delete filter using with_loader_criteria for reliable filtering
+        from sqlalchemy.orm import with_loader_criteria
+        from models import CampaignRecipient
+        
+        orm_execute_state.statement = orm_execute_state.statement.options(
+            with_loader_criteria(CampaignRecipient, lambda cls: cls.deleted_at.is_(None), include_aliases=True)
+        )
+    
+    logger.info("Centralized soft-delete filtering enabled for CampaignRecipient")
+    
+    # Helper functions for soft-delete queries
+    def get_active_recipients(campaign_id=None, **filters):
+        """Get only active (non-deleted) recipients - explicitly filters deleted_at as safety net"""
+        from models import CampaignRecipient
+        query = CampaignRecipient.query.filter(CampaignRecipient.deleted_at.is_(None))
+        if campaign_id:
+            query = query.filter_by(campaign_id=campaign_id)
+        for key, value in filters.items():
+            query = query.filter(getattr(CampaignRecipient, key) == value)
+        return query
+    
+    def get_all_recipients(campaign_id=None, **filters):
+        """Get all recipients including soft-deleted ones"""
+        from models import CampaignRecipient
+        query = CampaignRecipient.query.execution_options(include_deleted=True)
+        if campaign_id:
+            query = query.filter_by(campaign_id=campaign_id)
+        for key, value in filters.items():
+            query = query.filter(getattr(CampaignRecipient, key) == value)
+        return query
+    
+    # Make helper functions available globally
+    app.get_active_recipients = get_active_recipients
+    app.get_all_recipients = get_all_recipients
     # Import routes function to avoid circular import
     import routes  # noqa: F401
     from integration_routes_landing import register_landing_routes  # נתיבים לטפסים מדפי נחיתה
