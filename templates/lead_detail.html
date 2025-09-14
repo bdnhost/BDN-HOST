@@ -99,7 +99,7 @@
                 <strong>מוקצה ל:</strong> <span class="editable lead-assigned text-muted" data-field-name="assigned_to" data-field-type="text">לחץ להקצאה</span>
             </p>
             {% endif %}
-            <p class="text-muted mb-0">נוצר בתאריך {{ lead.created_at.strftime('%d/%m/%Y %H:%M') }}</p>
+            <p class="text-muted mb-0">נוצר בתאריך {{ lead.created_at.strftime('%d/%m/%Y %H:%M') if lead.created_at else 'לא זמין' }}</p>
         </div>
     </div>
     
@@ -209,11 +209,11 @@
                         {% for thread in lead.phone_number.threads %}
                             {% set messages = thread.messages|sort(attribute='sent_at', reverse=True) %}
                             {% for message in messages %}
-                                <div class="message-item {% if message.direction == 'outbound' %}outbound{% else %}inbound{% endif %}" data-message-id="{{ message.id }}" data-message-date="{{ message.sent_at.strftime('%Y-%m-%d %H:%M:%S') }}">
+                                <div class="message-item {% if message.direction == 'outbound' %}outbound{% else %}inbound{% endif %}" data-message-id="{{ message.id }}" data-message-date="{{ message.sent_at.strftime('%Y-%m-%d %H:%M:%S') if message.sent_at else '' }}">
                                     <div class="message-content">
                                         <div class="message-text">{{ message.content }}</div>
                                         <div class="message-meta">
-                                            <span class="message-time">{{ message.sent_at.strftime('%d/%m/%Y %H:%M') }}</span>
+                                            <span class="message-time">{{ message.sent_at.strftime('%d/%m/%Y %H:%M') if message.sent_at else 'לא זמין' }}</span>
                                             {% if message.direction == 'outbound' %}
                                             <span class="message-status">
                                                 {% if message.status == 'sent' %}
@@ -673,7 +673,7 @@
                                         <br>
                                         <small class="text-muted">
                                             <i class="bi bi-clock me-1"></i>
-                                            הודעה אחרונה: {{ campaign_data.last_message_sent.strftime('%d/%m/%Y %H:%M') }}
+                                            הודעה אחרונה: {{ campaign_data.last_message_sent.strftime('%d/%m/%Y %H:%M') if campaign_data.last_message_sent else 'לא זמין' }}
                                         </small>
                                         {% endif %}
                                     </div>
@@ -1260,7 +1260,7 @@
 </style>
 
 <!-- ✨ הוספת מערכת עריכה מיידית -->
-<script src="{{ url_for('static', filename='js/inline-editing.js') }}"></script>
+<!-- ✅ inline-editing.js נטען כבר ב-layout.html -->
 <script>
 // 🎯 הגדרות נוספות לעמוד הליד
 document.addEventListener('DOMContentLoaded', function() {

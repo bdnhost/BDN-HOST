@@ -61,7 +61,7 @@
                     
                     <h1>פרטי הזמנה #{{ order.order_number }}</h1>
                     <div class="document-details">
-                        {{ order.created_at.strftime('%d/%m/%Y') }}
+                        {{ order.created_at.strftime('%d/%m/%Y') if order.created_at else 'לא זמין' }}
                     </div>
                 </div>
                 <div class="action-buttons print-hide">
@@ -107,8 +107,8 @@
                                         </p>
                                     </div>
                                     <div class="col-md-6">
-                                        <p class="info-item date-section"><strong>תאריך הזמנה:</strong> {{ order.created_at.strftime('%d/%m/%Y %H:%M') }}</p>
-                                        <p class="info-item date-section"><strong>עודכן:</strong> {{ order.updated_at.strftime('%d/%m/%Y %H:%M') }}</p>
+                                        <p class="info-item date-section"><strong>תאריך הזמנה:</strong> {{ order.created_at.strftime('%d/%m/%Y %H:%M') if order.created_at else 'לא זמין' }}</p>
+                                        <p class="info-item date-section"><strong>עודכן:</strong> {{ order.updated_at.strftime('%d/%m/%Y %H:%M') if order.updated_at else 'לא זמין' }}</p>
                                         {% if order.payment_method %}
                                         <p class="info-item"><strong>אמצעי תשלום:</strong> {{ order.payment_method }}</p>
                                         {% endif %}

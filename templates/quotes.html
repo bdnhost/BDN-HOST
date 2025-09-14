@@ -182,7 +182,7 @@
                                             <span class="badge bg-warning">פג תוקף</span>
                                         {% endif %}
                                     </td>
-                                    <td>{{ quote.created_at.strftime('%d/%m/%Y') }}</td>
+                                    <td>{{ quote.created_at.strftime('%d/%m/%Y') if quote.created_at else 'לא זמין' }}</td>
                                     <td>{{ quote.valid_until.strftime('%d/%m/%Y') if quote.valid_until else 'לא הוגדר' }}</td>
                                     <td class="action-buttons">
                                         <div class="btn-group" role="group">
