@@ -1804,6 +1804,7 @@ class CampaignRecipient(db.Model):
     custom_tags = db.Column(db.JSON)  # Tags for segmentation
     unsubscribed = db.Column(db.Boolean, default=False)  # If recipient has opted out
     unsubscribe_reason = db.Column(db.String(255))  # Why they opted out
+    deleted_at = db.Column(db.DateTime, nullable=True)  # For soft delete functionality
     
     def __init__(self, **kwargs):
         """Initialize campaign recipient"""
