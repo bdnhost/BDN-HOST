@@ -451,7 +451,9 @@
     }
     
     // Delete campaign button click handler
-    document.getElementById('confirmDeleteCampaignBtn').addEventListener('click', function() {
+    const deleteBtn = document.getElementById('confirmDeleteCampaignBtn');
+    if (deleteBtn) {
+        deleteBtn.addEventListener('click', function() {
         this.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> מוחק...';
         this.disabled = true;
         
@@ -479,5 +481,6 @@
             this.disabled = false;
         });
     });
+    }
 </script>
 {% endblock %}

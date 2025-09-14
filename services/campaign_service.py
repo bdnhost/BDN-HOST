@@ -859,13 +859,17 @@ def add_individual_leads_to_campaign(campaign_id, lead_ids):
     existing_recipients = CampaignRecipient.query.filter_by(campaign_id=campaign_id).all()
     existing_phone_ids = [r.phone_number_id for r in existing_recipients]
     
+    # OPTIMIZED: Get all leads in one query instead of loop
+    leads = db.session.query(Lead).filter(
+        Lead.id.in_(lead_ids),
+        Lead.phone_number_id.isnot(None)
+    ).all()
+    
+    # Create recipients list for bulk insert
+    new_recipients = []
     added_count = 0
     
-    for lead_id in lead_ids:
-        lead = Lead.query.get(lead_id)
-        if not lead or not lead.phone_number_id:
-            continue
-        
+    for lead in leads:
         # Skip if this phone is already a recipient
         if lead.phone_number_id in existing_phone_ids:
             continue
@@ -887,8 +891,13 @@ def add_individual_leads_to_campaign(campaign_id, lead_ids):
         }
         recipient.custom_fields = safe_json_data(custom_fields)
         
-        db.session.add(recipient)
+        new_recipients.append(recipient)
+        existing_phone_ids.append(lead.phone_number_id)  # Add to list to prevent duplicates within this batch
         added_count += 1
+    
+    # Bulk insert all recipients at once
+    if new_recipients:
+        db.session.bulk_save_objects(new_recipients)
     
     # Update campaign tracking data
     tracking_data = json.loads(campaign.tracking_data) if isinstance(campaign.tracking_data, str) else campaign.tracking_data if campaign.tracking_data else {}
