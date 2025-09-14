@@ -45,6 +45,11 @@
                             כללי
                             {% endif %}
                         </span>
+                        {% if lead.brand %}
+                        <span class="badge rounded-pill bg-primary ms-2" title="מותג">
+                            <i class="bi bi-building"></i> {{ lead.brand.name }}
+                        </span>
+                        {% endif %}
                     </div>
                 </div>
                 <div class="btn-group">
@@ -330,6 +335,17 @@
                             <input type="email" class="form-control" id="leadEmail" name="email" value="{{ lead.email or '' }}">
                         </div>
                         <div class="col-md-6">
+                            <label for="leadBrand" class="form-label">מותג</label>
+                            <select class="form-select" id="leadBrand" name="brand_id">
+                                <option value="">בחר מותג...</option>
+                                {% for brand in available_brands %}
+                                <option value="{{ brand.id }}" {% if lead.brand_id == brand.id %}selected{% endif %}>{{ brand.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
                             <label for="leadCategory" class="form-label">תחום עסקי</label>
                             <select class="form-select" id="leadCategory" name="business_category">
                                 <option value="real_estate" {% if lead.business_category == 'real_estate' %}selected{% endif %}>נדל"ן</option>
@@ -337,6 +353,10 @@
                                 <option value="education" {% if lead.business_category == 'education' %}selected{% endif %}>הדרכות</option>
                                 <option value="general" {% if lead.business_category == 'general' or not lead.business_category %}selected{% endif %}>כללי</option>
                             </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="leadAssigned" class="form-label">מוקצה ל</label>
+                            <input type="text" class="form-control" id="leadAssigned" name="assigned_to" value="{{ lead.assigned_to or '' }}" placeholder="שם האחראי">
                         </div>
                     </div>
                     <div class="row mb-3">

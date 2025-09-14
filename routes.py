@@ -1562,8 +1562,13 @@ def register_routes(app):
     def view_lead(lead_id):
         """View a specific lead"""
         lead = Lead.query.get_or_404(lead_id)
+        
+        # Get available brands for the edit form
+        from models import Brand
+        available_brands = Brand.query.filter_by(is_active=True).order_by(Brand.name).all()
+        
         today = date.today()
-        return render_template('lead_detail.html', lead=lead, today=today)
+        return render_template('lead_detail.html', lead=lead, today=today, available_brands=available_brands)
     
     @app.route('/leads/<int:lead_id>')
     @login_required
@@ -2478,6 +2483,14 @@ def register_routes(app):
             lead.business_category = request.form.get('business_category', lead.business_category)
             lead.interest_level = int(request.form.get('interest_level', lead.interest_level))
             lead.source = request.form.get('source', lead.source)
+            lead.assigned_to = request.form.get('assigned_to', lead.assigned_to)
+            
+            # Handle brand assignment
+            brand_id = request.form.get('brand_id')
+            if brand_id and brand_id.strip():
+                lead.brand_id = int(brand_id)
+            elif brand_id == '':  # Empty string means clear brand
+                lead.brand_id = None
             
             # Handle follow_up_date
             follow_up_date = request.form.get('follow_up_date')
