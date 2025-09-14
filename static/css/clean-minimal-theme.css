@@ -4,6 +4,10 @@ Clean Minimal Theme - SMS AI Dashboard - Enhanced Professional Version
 */
 
 :root {
+    /* --- Bootstrap Dark Color Override - אפור בהיר רך במקום שחור --- */
+    --bs-dark: #f5f7fa;             /* אפור בהיר רך במקום שחור */
+    --bs-dark-rgb: 245, 247, 250;   /* אותו צבע בפורמט RGB */
+    
     /* --- Core (Monochrome Blue) --- */
     --primary-color: #2563eb;       /* Base Blue */
     --primary-light: #dbeafe;       /* Very Light Blue */
