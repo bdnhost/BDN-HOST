@@ -143,10 +143,18 @@
             
             <div class="card bg-dark mb-4">
                 <div class="card-header d-flex justify-content-between align-items-center">
-                    <h5 class="card-title">רשימת נמענים</h5>
-                    <a href="{{ url_for('add_recipients', campaign_id=campaign.id) }}" class="btn btn-sm btn-outline-primary">
-                        <i class="bi bi-person-plus"></i> הוסף נמענים
-                    </a>
+                    <h5 class="card-title">רשימת נמענים <span class="badge bg-secondary ms-2" id="recipients-count">{{ campaign.recipients|length }}</span></h5>
+                    <div class="btn-group">
+                        <a href="{{ url_for('add_recipients', campaign_id=campaign.id) }}" class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-person-plus"></i> הוסף נמענים
+                        </a>
+                        <button type="button" class="btn btn-sm btn-outline-danger" id="removeSelectedBtn" onclick="showRemoveConfirmation()" disabled>
+                            <i class="bi bi-trash"></i> הסר נמענים נבחרים (<span id="selected-count">0</span>)
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-warning" onclick="showRemoveAllConfirmation()">
+                            <i class="bi bi-trash-fill"></i> הסר את כל הנמענים
+                        </button>
+                    </div>
                 </div>
                 <div class="card-body">
                     {% if campaign.recipients %}
@@ -154,17 +162,24 @@
                         <table class="table table-hover align-middle" dir="rtl">
                             <thead>
                                 <tr>
+                                    <th scope="col" style="width: 40px;">
+                                        <input type="checkbox" class="form-check-input" id="selectAllRecipients" onchange="toggleAllRecipients()">
+                                    </th>
                                     <th scope="col">מס' טלפון</th>
                                     <th scope="col">שם</th>
                                     <th scope="col">סוג</th>
                                     <th scope="col">סטטוס</th>
                                     <th scope="col">הודעות שנשלחו</th>
                                     <th scope="col">תגובה</th>
+                                    <th scope="col">פעולות</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 {% for recipient in campaign.recipients %}
-                                <tr>
+                                <tr id="recipient-row-{{ recipient.id }}">
+                                    <td>
+                                        <input type="checkbox" class="form-check-input recipient-checkbox" value="{{ recipient.id }}" onchange="updateRemoveButton()">
+                                    </td>
                                     <td>{{ recipient.phone_number.number }}</td>
                                     <td>
                                         {% if recipient.lead_id %}
@@ -220,6 +235,11 @@
                                         {% else %}
                                         -
                                         {% endif %}
+                                    </td>
+                                    <td>
+                                        <button type="button" class="btn btn-sm btn-outline-danger" onclick="removeSingleRecipient({{ recipient.id }}, '{{ recipient.lead.name if recipient.lead_id else (recipient.customer.name if recipient.customer_id else recipient.phone_number.number) }}')" title="הסר נמען זה">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
                                     </td>
                                 </tr>
                                 {% endfor %}
@@ -369,6 +389,85 @@
     </div>
 </div>
 
+<!-- מודל אישור הסרת נמענים נבחרים -->
+<div class="modal fade" id="removeRecipientsModal" tabindex="-1" aria-labelledby="removeRecipientsModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-warning text-dark">
+                <h5 class="modal-title" id="removeRecipientsModalLabel">הסרת נמענים נבחרים</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-warning">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                    אתה עומד להסיר <strong><span id="selectedRecipientsCount">0</span></strong> נמענים מהקמפיין.
+                </div>
+                <p>פעולה זו תסיר את הנמענים הנבחרים מהקמפיין אך לא תמחק את הנתונים שלהם מהמערכת.</p>
+                <p>האם אתה בטוח שברצונך להמשיך?</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ביטול</button>
+                <button type="button" class="btn btn-warning" id="confirmRemoveSelectedBtn" onclick="removeSelectedRecipients()">
+                    <i class="bi bi-trash me-1"></i> הסר נמענים נבחרים
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- מודל אישור הסרת כל הנמענים -->
+<div class="modal fade" id="removeAllRecipientsModal" tabindex="-1" aria-labelledby="removeAllRecipientsModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="removeAllRecipientsModalLabel">הסרת כל הנמענים</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-danger">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                    אתה עומד להסיר את <strong>כל {{ campaign.recipients|length }} הנמענים</strong> מהקמפיין!
+                </div>
+                <p>פעולה זו תרוקן את רשימת הנמענים של הקמפיין אך לא תמחק את הנתונים שלהם מהמערכת.</p>
+                <p><strong>פעולה זו אינה ניתנת לביטול!</strong></p>
+                <p>האם אתה בטוח שברצונך להמשיך?</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ביטול</button>
+                <button type="button" class="btn btn-danger" id="confirmRemoveAllBtn" onclick="removeAllRecipients()">
+                    <i class="bi bi-trash-fill me-1"></i> הסר את כל הנמענים
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- מודל אישור הסרת נמען יחיד -->
+<div class="modal fade" id="removeSingleRecipientModal" tabindex="-1" aria-labelledby="removeSingleRecipientModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-warning text-dark">
+                <h5 class="modal-title" id="removeSingleRecipientModalLabel">הסרת נמען</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-warning">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                    אתה עומד להסיר את הנמען <strong><span id="singleRecipientName"></span></strong> מהקמפיין.
+                </div>
+                <p>פעולה זו תסיר את הנמען מהקמפיין אך לא תמחק את הנתונים שלו מהמערכת.</p>
+                <p>האם אתה בטוח שברצונך להמשיך?</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ביטול</button>
+                <button type="button" class="btn btn-warning" id="confirmRemoveSingleBtn" onclick="confirmRemoveSingleRecipient()">
+                    <i class="bi bi-trash me-1"></i> הסר נמען
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
 {% endblock %}
 
 <!-- Delete Campaign Modal -->
@@ -482,5 +581,213 @@
         });
     });
     }
+    
+    // 📊 פונקציות לניהול נמענים
+    let currentRecipientToRemove = null; // משתנה לשמירת ID של נמען יחיד להסרה
+    
+    // פונקציה לעדכון כפתור "בחר הכל"
+    function toggleAllRecipients() {
+        const selectAllCheckbox = document.getElementById('selectAllRecipients');
+        const recipientCheckboxes = document.querySelectorAll('.recipient-checkbox');
+        
+        recipientCheckboxes.forEach(checkbox => {
+            checkbox.checked = selectAllCheckbox.checked;
+        });
+        
+        updateRemoveButton();
+    }
+    
+    // פונקציה לעדכון כפתור הסרה לפי הבחירה
+    function updateRemoveButton() {
+        const selectedCheckboxes = document.querySelectorAll('.recipient-checkbox:checked');
+        const removeButton = document.getElementById('removeSelectedBtn');
+        const selectedCountSpan = document.getElementById('selected-count');
+        
+        selectedCountSpan.textContent = selectedCheckboxes.length;
+        removeButton.disabled = selectedCheckboxes.length === 0;
+    }
+    
+    // פונקציה להצגת מודל אישור הסרת נמענים נבחרים
+    function showRemoveConfirmation() {
+        const selectedCheckboxes = document.querySelectorAll('.recipient-checkbox:checked');
+        if (selectedCheckboxes.length === 0) return;
+        
+        document.getElementById('selectedRecipientsCount').textContent = selectedCheckboxes.length;
+        const modal = new bootstrap.Modal(document.getElementById('removeRecipientsModal'));
+        modal.show();
+    }
+    
+    // פונקציה להצגת מודל אישור הסרת כל הנמענים
+    function showRemoveAllConfirmation() {
+        const modal = new bootstrap.Modal(document.getElementById('removeAllRecipientsModal'));
+        modal.show();
+    }
+    
+    // פונקציה להסרת נמענים נבחרים
+    function removeSelectedRecipients() {
+        const selectedCheckboxes = document.querySelectorAll('.recipient-checkbox:checked');
+        const recipientIds = Array.from(selectedCheckboxes).map(checkbox => parseInt(checkbox.value));
+        
+        if (recipientIds.length === 0) return;
+        
+        const confirmButton = document.getElementById('confirmRemoveSelectedBtn');
+        confirmButton.innerHTML = '<span class="spinner-border spinner-border-sm" role="status"></span> מסיר...';
+        confirmButton.disabled = true;
+        
+        fetch(`/api/campaigns/{{ campaign.id }}/remove-recipients`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest',
+                'X-CSRFToken': document.querySelector('meta[name=csrf-token]').getAttribute('content')
+            },
+            body: JSON.stringify({
+                recipient_ids: recipientIds
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // הסתר המודל
+                const modal = bootstrap.Modal.getInstance(document.getElementById('removeRecipientsModal'));
+                modal.hide();
+                
+                // הסר שורות מהטבלה
+                recipientIds.forEach(id => {
+                    const row = document.getElementById(`recipient-row-${id}`);
+                    if (row) row.remove();
+                });
+                
+                // עדכן ספירת נמענים
+                document.getElementById('recipients-count').textContent = data.remaining_recipients;
+                
+                // הצג הודעת הצלחה
+                showSuccessMessage(data.message);
+                
+                // רענון הדף אחרי 2 שניות
+                setTimeout(() => location.reload(), 2000);
+            } else {
+                throw new Error(data.error || 'שגיאה בלתי ידועה');
+            }
+        })
+        .catch(error => {
+            console.error('Error removing recipients:', error);
+            alert('שגיאה בהסרת נמענים: ' + error.message);
+        })
+        .finally(() => {
+            confirmButton.innerHTML = '<i class="bi bi-trash me-1"></i> הסר נמענים נבחרים';
+            confirmButton.disabled = false;
+        });
+    }
+    
+    // פונקציה להסרת כל הנמענים
+    function removeAllRecipients() {
+        const confirmButton = document.getElementById('confirmRemoveAllBtn');
+        confirmButton.innerHTML = '<span class="spinner-border spinner-border-sm" role="status"></span> מסיר...';
+        confirmButton.disabled = true;
+        
+        fetch(`/api/campaigns/{{ campaign.id }}/remove-recipients`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest',
+                'X-CSRFToken': document.querySelector('meta[name=csrf-token]').getAttribute('content')
+            },
+            body: JSON.stringify({
+                remove_all: true
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showSuccessMessage(data.message);
+                setTimeout(() => location.reload(), 1000);
+            } else {
+                throw new Error(data.error || 'שגיאה בלתי ידועה');
+            }
+        })
+        .catch(error => {
+            console.error('Error removing all recipients:', error);
+            alert('שגיאה בהסרת נמענים: ' + error.message);
+        })
+        .finally(() => {
+            confirmButton.innerHTML = '<i class="bi bi-trash-fill me-1"></i> הסר את כל הנמענים';
+            confirmButton.disabled = false;
+        });
+    }
+    
+    // פונקציה להצגת מודל הסרת נמען יחיד
+    function removeSingleRecipient(recipientId, recipientName) {
+        currentRecipientToRemove = recipientId;
+        document.getElementById('singleRecipientName').textContent = recipientName || 'נמען לא מוכר';
+        const modal = new bootstrap.Modal(document.getElementById('removeSingleRecipientModal'));
+        modal.show();
+    }
+    
+    // פונקציה לאישור הסרת נמען יחיד
+    function confirmRemoveSingleRecipient() {
+        if (!currentRecipientToRemove) return;
+        
+        const confirmButton = document.getElementById('confirmRemoveSingleBtn');
+        confirmButton.innerHTML = '<span class="spinner-border spinner-border-sm" role="status"></span> מסיר...';
+        confirmButton.disabled = true;
+        
+        fetch(`/api/campaigns/{{ campaign.id }}/recipient/${currentRecipientToRemove}`, {
+            method: 'DELETE',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'X-CSRFToken': document.querySelector('meta[name=csrf-token]').getAttribute('content')
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // הסתר המודל
+                const modal = bootstrap.Modal.getInstance(document.getElementById('removeSingleRecipientModal'));
+                modal.hide();
+                
+                // הסר שורה מהטבלה
+                const row = document.getElementById(`recipient-row-${currentRecipientToRemove}`);
+                if (row) row.remove();
+                
+                // עדכן ספירת נמענים
+                document.getElementById('recipients-count').textContent = data.remaining_recipients;
+                
+                // הצג הודעת הצלחה
+                showSuccessMessage(data.message);
+                
+                currentRecipientToRemove = null;
+            } else {
+                throw new Error(data.error || 'שגיאה בלתי ידועה');
+            }
+        })
+        .catch(error => {
+            console.error('Error removing recipient:', error);
+            alert('שגיאה בהסרת נמען: ' + error.message);
+        })
+        .finally(() => {
+            confirmButton.innerHTML = '<i class="bi bi-trash me-1"></i> הסר נמען';
+            confirmButton.disabled = false;
+        });
+    }
+    
+    // פונקציית עזר להצגת הודעות הצלחה
+    function showSuccessMessage(message) {
+        const alertDiv = document.createElement('div');
+        alertDiv.className = 'alert alert-success alert-dismissible fade show position-fixed';
+        alertDiv.style.cssText = 'top: 20px; left: 50%; transform: translateX(-50%); z-index: 9999; min-width: 300px;';
+        alertDiv.innerHTML = `
+            <i class="bi bi-check-circle-fill me-2"></i>
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        `;
+        document.body.appendChild(alertDiv);
+        
+        // הסר את ההודעה אחרי 3 שניות
+        setTimeout(() => {
+            alertDiv.remove();
+        }, 3000);
+    }
+    
 </script>
 {% endblock %}

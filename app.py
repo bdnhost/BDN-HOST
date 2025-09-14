@@ -9,6 +9,7 @@ from flask import Flask
 from flask_sqlalchemy import SQLAlchemy
 from flask_login import LoginManager
 from flask_cors import CORS
+from flask_wtf.csrf import CSRFProtect
 from sqlalchemy.orm import DeclarativeBase
 from werkzeug.middleware.proxy_fix import ProxyFix
 # הוסרנו את הייבוא הבעייתי של register_toggle_status_routes
@@ -29,17 +30,20 @@ class Base(DeclarativeBase):
 db = SQLAlchemy(model_class=Base)
 # create the app
 app = Flask(__name__)
-app.secret_key = os.environ.get("SESSION_SECRET", "fallback-secret-key-for-development")
+app.secret_key = os.environ.get("SESSION_SECRET")
+if not app.secret_key:
+    raise RuntimeError("SESSION_SECRET environment variable must be set for security")
 app.wsgi_app = ProxyFix(app.wsgi_app, x_proto=1, x_host=1)  # needed for url_for to generate with https
 
 # CSRF protection configuration
 app.config['SECRET_KEY'] = app.secret_key
-app.config['WTF_CSRF_ENABLED'] = False  # Disable CSRF for debugging
+app.config['WTF_CSRF_ENABLED'] = True  # Enable CSRF protection
 app.config['WTF_CSRF_TIME_LIMIT'] = None  # No time limit for CSRF tokens
 
-# Enable CORS for all routes
-CORS(app, resources={r"/*": {"origins": "*", "methods": ["GET", "POST", "OPTIONS"], 
-                           "allow_headers": ["Content-Type", "Authorization", "X-Requested-With"]}},
+# Enable CORS for all routes - restrict origins for security
+allowed_origins = os.environ.get("ALLOWED_ORIGINS", "http://localhost:5000,https://*.replit.dev").split(",")
+CORS(app, resources={r"/*": {"origins": allowed_origins, "methods": ["GET", "POST", "DELETE", "OPTIONS"], 
+                           "allow_headers": ["Content-Type", "Authorization", "X-Requested-With", "X-CSRFToken"]}},
     supports_credentials=True)
 
 # configure the database - use PostgreSQL
@@ -72,6 +76,9 @@ def nl2br(text):
     return str(text)
 
 app.jinja_env.filters['nl2br'] = nl2br
+
+# Initialize CSRF protection
+csrf = CSRFProtect(app)
 
 # Initialize login manager
 login_manager = LoginManager()

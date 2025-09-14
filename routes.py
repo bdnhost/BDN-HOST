@@ -4,6 +4,7 @@ from datetime import datetime, date, timedelta
 from services.session_middleware import handle_db_session_errors
 from flask import render_template, request, jsonify, redirect, url_for, flash, abort, session, make_response
 from flask_login import login_user, logout_user, current_user, login_required
+from flask_wtf.csrf import validate_csrf
 from sqlalchemy import func, desc
 
 from app import db
@@ -6366,6 +6367,207 @@ https://sms4bizz.top/quote/{quote.quote_number}/reject
                 'success': False,
                 'error': 'שגיאה בהוספת לקוחות לקמפיין'
             }), 500
+
+    @app.route('/api/campaigns/<int:campaign_id>/remove-recipients', methods=['POST'])
+    @login_required
+    def remove_campaign_recipients(campaign_id):
+        """הסרת נמענים מקמפיין קיים"""
+        try:
+            # CSRF Protection
+            try:
+                csrf_token = request.headers.get('X-CSRFToken') or request.form.get('csrf_token')
+                if csrf_token:
+                    validate_csrf(csrf_token)
+                else:
+                    return jsonify({'success': False, 'error': 'CSRF token required'}), 403
+            except Exception as e:
+                logger.warning(f"CSRF validation failed: {str(e)}")
+                return jsonify({'success': False, 'error': 'Invalid CSRF token'}), 403
+            
+            # בדיקה שהקמפיין קיים
+            campaign = Campaign.query.get_or_404(campaign_id)
+            
+            # Authorization check - ensure user is authenticated
+            # All authenticated users can modify campaigns (removed restrictive is_admin requirement)
+            if not current_user.is_authenticated:
+                logger.warning(f"Unauthenticated user attempted to modify campaign {campaign_id}")
+                return jsonify({'success': False, 'error': 'Authentication required'}), 401
+            
+            # קבלת רשימת נמענים להסרה
+            data = request.get_json()
+            if not data:
+                return jsonify({'status': 'error', 'message': 'נתונים לא תקינים'}), 400
+                
+            recipient_ids = data.get('recipient_ids', [])
+            remove_all = data.get('remove_all', False)
+            
+            if not recipient_ids and not remove_all:
+                return jsonify({'status': 'error', 'message': 'לא נבחרו נמענים להסרה'}), 400
+            
+            removed_count = 0
+            
+            # Use transaction for safer bulk operations
+            if remove_all:
+                # הסרת כל הנמענים מהקמפיין
+                try:
+                    removed_count = CampaignRecipient.query.filter_by(campaign_id=campaign_id).count()
+                    if removed_count > 0:
+                        CampaignRecipient.query.filter_by(campaign_id=campaign_id).delete(synchronize_session=False)
+                        logger.info(f"Removed all {removed_count} recipients from campaign #{campaign_id}")
+                    else:
+                        logger.info(f"No recipients found to remove from campaign #{campaign_id}")
+                except Exception as e:
+                    logger.error(f"Error during bulk deletion: {str(e)}")
+                    db.session.rollback()
+                    return jsonify({'success': False, 'error': 'שגיאה במחיקה כמותית'}), 500
+            else:
+                # הסרת נמענים ספציפיים with validation
+                try:
+                    for recipient_id in recipient_ids:
+                        # Validate recipient_id is integer
+                        if not isinstance(recipient_id, int):
+                            logger.warning(f"Invalid recipient_id type: {type(recipient_id)}")
+                            continue
+                            
+                        recipient = CampaignRecipient.query.filter_by(
+                            id=recipient_id,
+                            campaign_id=campaign_id
+                        ).first()
+                        
+                        if recipient:
+                            # רישום מידע לפני מחיקה
+                            recipient_info = f"ID: {recipient.id}"
+                            if recipient.lead_id:
+                                recipient_info += f", Lead ID: {recipient.lead_id}"
+                            elif recipient.customer_id:
+                                recipient_info += f", Customer ID: {recipient.customer_id}"
+                            
+                            db.session.delete(recipient)
+                            removed_count += 1
+                            logger.info(f"Removed recipient {recipient_info} from campaign #{campaign_id}")
+                        else:
+                            logger.warning(f"Recipient {recipient_id} not found in campaign {campaign_id}")
+                except Exception as e:
+                    logger.error(f"Error during selective deletion: {str(e)}")
+                    db.session.rollback()
+                    return jsonify({'success': False, 'error': 'שגיאה במחיקה סלקטיבית'}), 500
+                        
+            # עדכון סטטיסטיקות הקמפיין
+            try:
+                remaining_recipients = CampaignRecipient.query.filter_by(campaign_id=campaign_id).count()
+                
+                # עדכון tracking data
+                if isinstance(campaign.tracking_data, str):
+                    tracking_data = json.loads(campaign.tracking_data)
+                elif isinstance(campaign.tracking_data, dict):
+                    tracking_data = campaign.tracking_data
+                else:
+                    tracking_data = {}
+                
+                tracking_data['total_recipients'] = remaining_recipients
+                tracking_data['last_updated'] = datetime.utcnow().isoformat()
+                campaign.tracking_data = json.dumps(tracking_data)
+                
+            except Exception as e:
+                logger.warning(f"Could not update campaign tracking data: {str(e)}")
+            
+            db.session.commit()
+            
+            # הודעת הצלחה
+            if remove_all:
+                message = f'הוסרו כל {removed_count} הנמענים מהקמפיין בהצלחה'
+            else:
+                message = f'הוסרו {removed_count} נמענים מהקמפיין בהצלחה'
+                
+            return jsonify({
+                'success': True,
+                'message': message,
+                'removed_count': removed_count,
+                'remaining_recipients': remaining_recipients if 'remaining_recipients' in locals() else 0
+            })
+        
+        except Exception as e:
+            logger.error(f"Error removing recipients from campaign: {str(e)}", exc_info=True)
+            db.session.rollback()
+            return jsonify({'success': False, 'error': f'שגיאה בהסרת נמענים: {str(e)}'}), 500
+
+    @app.route('/api/campaigns/<int:campaign_id>/recipient/<int:recipient_id>', methods=['DELETE'])
+    @login_required
+    def remove_single_campaign_recipient(campaign_id, recipient_id):
+        """הסרת נמען יחיד מקמפיין"""
+        try:
+            # CSRF Protection for DELETE requests
+            try:
+                csrf_token = request.headers.get('X-CSRFToken')
+                if csrf_token:
+                    validate_csrf(csrf_token)
+                else:
+                    return jsonify({'success': False, 'error': 'CSRF token required'}), 403
+            except Exception as e:
+                logger.warning(f"CSRF validation failed for DELETE: {str(e)}")
+                return jsonify({'success': False, 'error': 'Invalid CSRF token'}), 403
+            
+            # בדיקה שהקמפיין והנמען קיימים
+            campaign = Campaign.query.get_or_404(campaign_id)
+            
+            # Authorization check - ensure user is authenticated
+            # All authenticated users can modify campaigns (removed restrictive is_admin requirement)
+            if not current_user.is_authenticated:
+                logger.warning(f"Unauthenticated user attempted to remove recipient {recipient_id} from campaign {campaign_id}")
+                return jsonify({'success': False, 'error': 'Authentication required'}), 401
+            
+            recipient = CampaignRecipient.query.filter_by(
+                id=recipient_id,
+                campaign_id=campaign_id
+            ).first()
+            
+            if not recipient:
+                return jsonify({'success': False, 'error': 'נמען לא נמצא'}), 404
+            
+            # מידע על הנמען לפני מחיקה
+            recipient_name = "נמען לא מוכר"
+            if recipient.lead_id and recipient.lead:
+                recipient_name = recipient.lead.name or recipient.lead.phone_number.number
+            elif recipient.customer_id and recipient.customer:
+                recipient_name = recipient.customer.name or recipient.customer.phone_number.number
+            elif recipient.phone_number:
+                recipient_name = recipient.phone_number.number
+            
+            # מחיקת הנמען
+            db.session.delete(recipient)
+            
+            # עדכון סטטיסטיקות
+            remaining_recipients = CampaignRecipient.query.filter_by(campaign_id=campaign_id).count() - 1  # -1 כי עוד לא עשינו commit
+            
+            try:
+                if isinstance(campaign.tracking_data, str):
+                    tracking_data = json.loads(campaign.tracking_data)
+                elif isinstance(campaign.tracking_data, dict):
+                    tracking_data = campaign.tracking_data
+                else:
+                    tracking_data = {}
+                
+                tracking_data['total_recipients'] = remaining_recipients
+                tracking_data['last_updated'] = datetime.utcnow().isoformat()
+                campaign.tracking_data = json.dumps(tracking_data)
+                
+            except Exception as e:
+                logger.warning(f"Could not update campaign tracking data: {str(e)}")
+            
+            db.session.commit()
+            
+            logger.info(f"Removed recipient '{recipient_name}' (ID: {recipient_id}) from campaign #{campaign_id}")
+            
+            return jsonify({
+                'success': True,
+                'message': f'הנמען {recipient_name} הוסר מהקמפיין בהצלחה',
+                'remaining_recipients': remaining_recipients
+            })
+        
+        except Exception as e:
+            logger.error(f"Error removing single recipient from campaign: {str(e)}", exc_info=True)
+            db.session.rollback()
+            return jsonify({'success': False, 'error': f'שגיאה בהסרת נמען: {str(e)}'}), 500
 
     # Lead Categorization Routes
     @app.route('/lead_categorization')
