@@ -6569,6 +6569,203 @@ https://sms4bizz.top/quote/{quote.quote_number}/reject
             db.session.rollback()
             return jsonify({'success': False, 'error': f'שגיאה בהסרת נמען: {str(e)}'}), 500
 
+    @app.route('/api/campaigns/<int:campaign_id>/recipient/<int:recipient_id>/soft-delete', methods=['POST'])
+    @login_required
+    def soft_delete_campaign_recipient(campaign_id, recipient_id):
+        """מחיקה מיידית של נמען יחיד עם אפשרות ביטול"""
+        try:
+            # CSRF Protection
+            try:
+                csrf_token = request.headers.get('X-CSRFToken') or request.form.get('csrf_token')
+                if csrf_token:
+                    validate_csrf(csrf_token)
+                else:
+                    return jsonify({'success': False, 'error': 'CSRF token required'}), 403
+            except Exception as e:
+                logger.warning(f"CSRF validation failed for soft-delete: {str(e)}")
+                return jsonify({'success': False, 'error': 'Invalid CSRF token'}), 403
+            
+            # בדיקה שהקמפיין והנמען קיימים
+            campaign = Campaign.query.get_or_404(campaign_id)
+            
+            # Authorization check
+            if not current_user.is_authenticated:
+                logger.warning(f"Unauthenticated user attempted to soft-delete recipient {recipient_id} from campaign {campaign_id}")
+                return jsonify({'success': False, 'error': 'Authentication required'}), 401
+            
+            # RBAC/Ownership check - verify user can access this campaign
+            # For now, we'll allow all authenticated users, but this should be refined based on business rules
+            # TODO: Add proper ownership/permission checks based on user roles or campaign ownership
+            if hasattr(campaign, 'created_by') and campaign.created_by and campaign.created_by != current_user.id:
+                if not getattr(current_user, 'is_admin', False):
+                    logger.warning(f"User {current_user.id} attempted to access campaign {campaign_id} without permission")
+                    return jsonify({'success': False, 'error': 'Access denied to this campaign'}), 403
+            
+            recipient = CampaignRecipient.query.filter_by(
+                id=recipient_id,
+                campaign_id=campaign_id,
+                deleted_at=None  # Only non-deleted recipients
+            ).first()
+            
+            if not recipient:
+                return jsonify({'success': False, 'error': 'נמען לא נמצא או כבר נמחק'}), 404
+            
+            # מידע על הנמען לפני מחיקה
+            recipient_name = "נמען לא מוכר"
+            if recipient.lead_id and recipient.lead:
+                recipient_name = recipient.lead.name or recipient.lead.phone_number.number
+            elif recipient.customer_id and recipient.customer:
+                recipient_name = recipient.customer.name or recipient.customer.phone_number.number
+            elif recipient.phone_number:
+                recipient_name = recipient.phone_number.number
+            
+            # Soft delete - set deleted_at timestamp
+            recipient.deleted_at = datetime.utcnow()
+            
+            # עדכון סטטיסטיקות - count only non-deleted recipients
+            current_count = CampaignRecipient.query.filter_by(
+                campaign_id=campaign_id,
+                deleted_at=None
+            ).count()
+            # Prevent negative numbers - ensure remaining_recipients doesn't go below 0
+            remaining_recipients = max(0, current_count - 1)  # -1 because current recipient will be marked as deleted after commit
+            
+            try:
+                if isinstance(campaign.tracking_data, str):
+                    tracking_data = json.loads(campaign.tracking_data)
+                elif isinstance(campaign.tracking_data, dict):
+                    tracking_data = campaign.tracking_data
+                else:
+                    tracking_data = {}
+                
+                tracking_data['total_recipients'] = remaining_recipients
+                tracking_data['last_updated'] = datetime.utcnow().isoformat()
+                campaign.tracking_data = json.dumps(tracking_data)
+                
+            except Exception as e:
+                logger.warning(f"Could not update campaign tracking data: {str(e)}")
+            
+            db.session.commit()
+            
+            logger.info(f"Soft-deleted recipient '{recipient_name}' (ID: {recipient_id}) from campaign #{campaign_id}")
+            
+            return jsonify({
+                'success': True,
+                'message': f'הנמען {recipient_name} הוסר מהקמפיין',
+                'remaining_recipients': remaining_recipients,
+                'can_undo': True,
+                'undo_deadline': (datetime.utcnow() + timedelta(seconds=10)).isoformat()
+            })
+        
+        except Exception as e:
+            logger.error(f"Error soft-deleting recipient from campaign: {str(e)}", exc_info=True)
+            db.session.rollback()
+            return jsonify({'success': False, 'error': f'שגיאה במחיקת נמען: {str(e)}'}), 500
+
+    @app.route('/api/recipients/<int:recipient_id>/undo-delete', methods=['POST'])
+    @login_required
+    def undo_delete_recipient(recipient_id):
+        """ביטול מחיקת נמען תוך 10 שניות"""
+        try:
+            # CSRF Protection
+            try:
+                csrf_token = request.headers.get('X-CSRFToken') or request.form.get('csrf_token')
+                if csrf_token:
+                    validate_csrf(csrf_token)
+                else:
+                    return jsonify({'success': False, 'error': 'CSRF token required'}), 403
+            except Exception as e:
+                logger.warning(f"CSRF validation failed for undo-delete: {str(e)}")
+                return jsonify({'success': False, 'error': 'Invalid CSRF token'}), 403
+            
+            # Authorization check
+            if not current_user.is_authenticated:
+                logger.warning(f"Unauthenticated user attempted to undo delete recipient {recipient_id}")
+                return jsonify({'success': False, 'error': 'Authentication required'}), 401
+            
+            recipient = CampaignRecipient.query.filter_by(id=recipient_id).first()
+            
+            if not recipient:
+                return jsonify({'success': False, 'error': 'נמען לא נמצא'}), 404
+                
+            # Idempotency check - if already restored, return success
+            if not recipient.deleted_at:
+                return jsonify({
+                    'success': True, 
+                    'message': 'נמען כבר שוחזר',
+                    'already_restored': True
+                }), 200
+            
+            # Check if undo window is still valid (10 seconds using timedelta)
+            delete_time = recipient.deleted_at
+            current_time = datetime.utcnow()
+            undo_window = timedelta(seconds=10)
+            time_diff = current_time - delete_time
+            
+            if time_diff > undo_window:  # 10 seconds undo window using timedelta
+                return jsonify({
+                    'success': False, 
+                    'error': 'חלון הביטול (10 שניות) פג תוקף'
+                }), 400
+            
+            # מידע על הנמען
+            recipient_name = "נמען לא מוכר"
+            if recipient.lead_id and recipient.lead:
+                recipient_name = recipient.lead.name or recipient.lead.phone_number.number
+            elif recipient.customer_id and recipient.customer:
+                recipient_name = recipient.customer.name or recipient.customer.phone_number.number
+            elif recipient.phone_number:
+                recipient_name = recipient.phone_number.number
+            
+            # Restore recipient - clear deleted_at
+            recipient.deleted_at = None
+            
+            # RBAC/Ownership check - verify user can access this campaign
+            campaign = Campaign.query.get(recipient.campaign_id)
+            if campaign:
+                if hasattr(campaign, 'created_by') and campaign.created_by and campaign.created_by != current_user.id:
+                    if not getattr(current_user, 'is_admin', False):
+                        logger.warning(f"User {current_user.id} attempted to access campaign {recipient.campaign_id} without permission")
+                        return jsonify({'success': False, 'error': 'Access denied to this campaign'}), 403
+            
+            # עדכון סטטיסטיקות
+            remaining_recipients = CampaignRecipient.query.filter_by(
+                campaign_id=recipient.campaign_id,
+                deleted_at=None
+            ).count()  # Will include this recipient after commit
+            
+            try:
+                campaign = Campaign.query.get(recipient.campaign_id)
+                if campaign:
+                    if isinstance(campaign.tracking_data, str):
+                        tracking_data = json.loads(campaign.tracking_data)
+                    elif isinstance(campaign.tracking_data, dict):
+                        tracking_data = campaign.tracking_data
+                    else:
+                        tracking_data = {}
+                    
+                    tracking_data['total_recipients'] = remaining_recipients
+                    tracking_data['last_updated'] = datetime.utcnow().isoformat()
+                    campaign.tracking_data = json.dumps(tracking_data)
+                
+            except Exception as e:
+                logger.warning(f"Could not update campaign tracking data: {str(e)}")
+            
+            db.session.commit()
+            
+            logger.info(f"Restored recipient '{recipient_name}' (ID: {recipient_id}) to campaign #{recipient.campaign_id}")
+            
+            return jsonify({
+                'success': True,
+                'message': f'הנמען {recipient_name} שוחזר בהצלחה',
+                'remaining_recipients': remaining_recipients
+            })
+        
+        except Exception as e:
+            logger.error(f"Error undoing recipient deletion: {str(e)}", exc_info=True)
+            db.session.rollback()
+            return jsonify({'success': False, 'error': f'שגיאה בשחזור נמען: {str(e)}'}), 500
+
     # Lead Categorization Routes
     @app.route('/lead_categorization')
     @app.route('/lead-categorization')  # תמיכה בשני הפורמטים
