@@ -330,26 +330,49 @@ class InlineEditor {
      * שמירת עריכה
      */
     async saveEditing() {
-        if (!this.currentEditingElement) return;
+        console.log("🔄 saveEditing נקרא");
+        if (!this.currentEditingElement) {
+            console.warn("⚠️ אין אלמנט עריכה נוכחי");
+            return;
+        }
 
         const wrapper = document.querySelector('.inline-editor');
+        if (!wrapper) {
+            console.warn("⚠️ לא נמצא wrapper של העריכה");
+            return;
+        }
+
         const input = wrapper.querySelector('input, select, textarea');
+        if (!input) {
+            console.warn("⚠️ לא נמצא שדה קלט");
+            return;
+        }
+
         const newValue = input.value.trim();
+        console.log("📝 ערך חדש:", newValue, "ערך מקורי:", this.originalValue);
 
         if (newValue === this.originalValue) {
+            console.log("🔄 הערך לא השתנה, מבטל עריכה");
             this.cancelEditing();
             return;
         }
 
         // הצגת מצב טעינה
         const saveBtn = wrapper.querySelector('.btn-success');
+        if (!saveBtn) {
+            console.warn("⚠️ לא נמצא כפתור שמירה");
+            return;
+        }
+
         const originalSaveBtnContent = saveBtn.innerHTML;
         saveBtn.innerHTML = '<span class="spinner-border spinner-border-sm"></span>';
         saveBtn.disabled = true;
+        console.log("⏳ מתחיל שמירה...");
 
         try {
             // שמירה לשרת
             const success = await this.saveToServer(newValue);
+            console.log("📤 תוצאת שמירה:", success);
             
             if (success) {
                 // עדכון הטקסט המוצג
@@ -358,11 +381,12 @@ class InlineEditor {
                 
                 // הצגת הודעת הצלחה
                 this.showToast('✅ השדה עודכן בהצלחה', 'success');
+                console.log("✅ עריכה הושלמה בהצלחה");
             } else {
-                throw new Error('שגיאה בשמירה');
+                throw new Error('שגיאה בשמירה לשרת');
             }
         } catch (error) {
-            console.error('שגיאה בשמירת עריכה:', error);
+            console.error('❌ שגיאה בשמירת עריכה:', error);
             saveBtn.innerHTML = originalSaveBtnContent;
             saveBtn.disabled = false;
             this.showToast('❌ שגיאה בעדכון השדה', 'error');
@@ -385,18 +409,20 @@ class InlineEditor {
      */
     async saveToServer(newValue) {
         const fieldName = this.currentEditingElement.getAttribute('data-field-name');
+        console.log("🔍 שם השדה:", fieldName);
         
         if (!fieldName) {
-            console.warn('לא נמצא שם שדה לשמירה');
+            console.warn('⚠️ לא נמצא שם שדה לשמירה');
             return false;
         }
 
         // זיהוי הליד/לקוח מהדף
         const leadId = this.extractEntityId('lead');
         const customerId = this.extractEntityId('customer');
+        console.log("🆔 Lead ID:", leadId, "Customer ID:", customerId);
 
         if (!leadId && !customerId) {
-            console.warn('לא נמצא ID של ליד או לקוח');
+            console.warn('⚠️ לא נמצא ID של ליד או לקוח');
             return false;
         }
 
@@ -406,22 +432,34 @@ class InlineEditor {
         };
 
         const url = leadId ? `/leads/${leadId}/inline-update` : `/customers/${customerId}/inline-update`;
+        console.log("🌐 URL לשמירה:", url);
+        console.log("📦 נתונים לשמירה:", data);
 
-        const response = await fetch(url, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-Requested-With': 'XMLHttpRequest'
-            },
-            body: JSON.stringify(data)
-        });
+        try {
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify(data)
+            });
 
-        if (response.ok) {
-            const result = await response.json();
-            return result.status === 'success' || result.success === true;
+            console.log("📡 תגובת שרת:", response.status, response.statusText);
+
+            if (response.ok) {
+                const result = await response.json();
+                console.log("📄 תוכן התגובה:", result);
+                return result.status === 'success' || result.success === true;
+            } else {
+                const errorText = await response.text();
+                console.error("❌ שגיאת שרת:", response.status, errorText);
+                return false;
+            }
+        } catch (error) {
+            console.error("❌ שגיאת רשת:", error);
+            return false;
         }
-
-        return false;
     }
 
     /**
