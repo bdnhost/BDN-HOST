@@ -1888,9 +1888,9 @@ class SentCampaignMessage(db.Model):
     # Relationships
     message = db.relationship('Message', foreign_keys=[message_id])
     response = db.relationship('Message', foreign_keys=[response_message_id])
-    campaign = db.relationship('Campaign', backref='sent_messages')
-    campaign_message = db.relationship('CampaignMessage', backref='sent_messages')
-    recipient = db.relationship('CampaignRecipient', backref='sent_messages')
+    campaign = db.relationship('Campaign', backref='sent_campaign_messages')
+    # Note: campaign_message relationship is already defined in CampaignMessage.sent_messages with backref='campaign_message'
+    # Note: recipient relationship is already defined in CampaignRecipient.received_messages with backref='recipient'
     
     def record_response(self, response_message_id):
         """Record a response to this campaign message"""
