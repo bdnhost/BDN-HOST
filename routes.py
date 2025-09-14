@@ -1570,6 +1570,27 @@ def register_routes(app):
         today = date.today()
         return render_template('lead_detail.html', lead=lead, today=today, available_brands=available_brands)
     
+    @app.route('/lead/<int:lead_id>/edit', methods=['GET', 'POST'])
+    @login_required
+    def edit_lead_page(lead_id):
+        """Edit lead details page (similar to edit_customer_details)"""
+        try:
+            lead = Lead.query.get_or_404(lead_id)
+            
+            if request.method == 'POST':
+                # This will use the existing edit_lead function logic
+                return edit_lead(lead_id)
+            
+            # GET request - show the edit form
+            from services.brand_service import get_all_brands
+            available_brands = get_all_brands()
+            return render_template('edit_lead.html', lead=lead, available_brands=available_brands)
+            
+        except Exception as e:
+            logger.error(f"Error loading edit lead page: {str(e)}", exc_info=True)
+            flash('שגיאה בטעינת דף העריכה', 'error')
+            return redirect(url_for('view_lead', lead_id=lead_id))
+    
     @app.route('/leads/<int:lead_id>')
     @login_required
     def leads_redirect(lead_id):

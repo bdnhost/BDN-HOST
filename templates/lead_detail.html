@@ -57,9 +57,9 @@
                     </div>
                 </div>
                 <div class="btn-group">
-                    <button class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#editLeadModal">
+                    <a href="{{ url_for('edit_lead_page', lead_id=lead.id) }}" class="btn btn-outline-secondary">
                         <i class="bi bi-pencil"></i> ערוך
-                    </button>
+                    </a>
                     {% if lead.status != 'converted' %}
                     <button class="btn btn-outline-success" data-bs-toggle="modal" data-bs-target="#convertLeadModal">
                         <i class="bi bi-arrow-right"></i> המר ללקוח
@@ -278,9 +278,9 @@
                         </button>
                         {% endif %}
                         
-                        <button class="list-group-item list-group-item-action bg-dark" data-bs-toggle="modal" data-bs-target="#editLeadModal">
+                        <a href="{{ url_for('edit_lead_page', lead_id=lead.id) }}" class="list-group-item list-group-item-action bg-dark text-decoration-none">
                             <i class="bi bi-pencil me-2"></i> ערוך פרטים
-                        </button>
+                        </a>
                         
                         {% if lead.status != 'converted' %}
                         <button class="list-group-item list-group-item-action bg-danger text-white" data-bs-toggle="modal" data-bs-target="#deleteLeadModal">
