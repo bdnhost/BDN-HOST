@@ -78,34 +78,55 @@ function setupMissingFunctions() {
  * תיקון כל המודלים בעמוד
  */
 function fixAllModals() {
+    // 🧹 ניקוי backdrop וbody classes קודם
+    cleanupModalBackdrop();
+    
     const modals = document.querySelectorAll('.modal');
     
     modals.forEach(modal => {
         try {
-            // וידוא שהמודל נגיש
-            modal.style.pointerEvents = 'auto';
-            modal.style.zIndex = '1050';
+            // 🔧 תיקון z-index חזק
+            modal.style.setProperty('pointer-events', 'auto', 'important');
+            modal.style.setProperty('z-index', '1055', 'important');
+            
+            // 🔧 תיקון modal-dialog
+            const modalDialog = modal.querySelector('.modal-dialog');
+            if (modalDialog) {
+                modalDialog.style.setProperty('pointer-events', 'auto', 'important');
+                modalDialog.style.setProperty('z-index', '1056', 'important');
+            }
+            
+            // 🔧 תיקון modal-content
+            const modalContent = modal.querySelector('.modal-content');
+            if (modalContent) {
+                modalContent.style.setProperty('pointer-events', 'auto', 'important');
+                modalContent.style.setProperty('opacity', '1', 'important');
+                modalContent.style.setProperty('transform', 'none', 'important');
+            }
             
             // תיקון כפתורי סגירה
             const closeButtons = modal.querySelectorAll('[data-bs-dismiss="modal"], .btn-close');
             closeButtons.forEach(btn => {
-                btn.style.pointerEvents = 'auto';
+                btn.style.setProperty('pointer-events', 'auto', 'important');
+                btn.style.setProperty('opacity', '1', 'important');
                 
-                // הוספת מאזין עזר
-                btn.addEventListener('click', function() {
-                    const modalInstance = bootstrap.Modal.getInstance(modal);
-                    if (modalInstance) {
-                        modalInstance.hide();
-                    }
-                });
+                // הוספת מאזין עזר חזק
+                btn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    forceCloseModal(modal);
+                }, true);
             });
             
             // תיקון כפתורי שמירה/אישור
-            const saveButtons = modal.querySelectorAll('.btn-primary, #saveLeadBtn, #convertLeadBtn');
+            const saveButtons = modal.querySelectorAll('.btn-primary, #saveLeadBtn, #convertLeadBtn, button[type="submit"]');
             saveButtons.forEach(btn => {
-                btn.style.pointerEvents = 'auto';
-                btn.style.opacity = '1';
+                btn.style.setProperty('pointer-events', 'auto', 'important');
+                btn.style.setProperty('opacity', '1', 'important');
             });
+            
+            // 🔧 הוספת recovery hooks
+            setupModalRecoveryHooks(modal);
             
             console.log("✅ תוקן מודל:", modal.id || 'anonymous');
             
@@ -113,6 +134,92 @@ function fixAllModals() {
             console.error("❌ שגיאה בתיקון מודל:", modal.id, error);
         }
     });
+}
+
+/**
+ * 🧹 ניקוי backdrop ו-body classes
+ */
+function cleanupModalBackdrop() {
+    // הסרת backdrop קפוא
+    const existingBackdrops = document.querySelectorAll('.modal-backdrop');
+    existingBackdrops.forEach(backdrop => {
+        if (!document.querySelector('.modal.show')) {
+            backdrop.remove();
+        }
+    });
+    
+    // ניקוי body classes
+    if (!document.querySelector('.modal.show')) {
+        document.body.classList.remove('modal-open');
+        document.body.style.removeProperty('overflow');
+        document.body.style.removeProperty('padding-right');
+    }
+}
+
+/**
+ * 🔧 הגדרת recovery hooks למודל
+ */
+function setupModalRecoveryHooks(modal) {
+    // hook לפתיחת מודל
+    modal.addEventListener('show.bs.modal', function() {
+        console.log('🔧 מודל נפתח:', modal.id);
+        setTimeout(() => fixSingleModal(modal), 100);
+    });
+    
+    // hook לסגירת מודל
+    modal.addEventListener('hide.bs.modal', function() {
+        console.log('🔧 מודל נסגר:', modal.id);
+        setTimeout(cleanupModalBackdrop, 300);
+    });
+    
+    // hook לטעינת מודל
+    modal.addEventListener('shown.bs.modal', function() {
+        fixSingleModal(modal);
+    });
+}
+
+/**
+ * 🔧 תיקון מודל יחיד
+ */
+function fixSingleModal(modal) {
+    try {
+        modal.style.setProperty('display', 'block', 'important');
+        modal.style.setProperty('pointer-events', 'auto', 'important');
+        modal.style.setProperty('z-index', '1055', 'important');
+        
+        const backdrop = document.querySelector('.modal-backdrop');
+        if (backdrop) {
+            backdrop.style.setProperty('z-index', '1050', 'important');
+        }
+    } catch (error) {
+        console.error('❌ שגיאה בתיקון מודל יחיד:', error);
+    }
+}
+
+/**
+ * 🚫 סגירה מאולצת של מודל
+ */
+function forceCloseModal(modal) {
+    try {
+        const modalInstance = bootstrap.Modal.getInstance(modal);
+        if (modalInstance) {
+            modalInstance.hide();
+        } else {
+            modal.classList.remove('show');
+            modal.style.display = 'none';
+            modal.setAttribute('aria-hidden', 'true');
+            modal.removeAttribute('aria-modal');
+        }
+        
+        // ניקוי מיידי
+        setTimeout(cleanupModalBackdrop, 100);
+        
+    } catch (error) {
+        console.error('❌ שגיאה בסגירה מאולצת:', error);
+        // fallback קיצוני
+        modal.style.display = 'none';
+        cleanupModalBackdrop();
+    }
 }
 
 /**

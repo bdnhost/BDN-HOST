@@ -1324,51 +1324,79 @@ body {
     <!-- Only Essential Bootstrap JavaScript -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
     
+    <!-- 🛠️ Modal Fix System - Universal solution for frozen modals -->
+    <script src="{{ url_for('static', filename='js/modal-fix-system.js') }}"></script>
+    
+    <!-- 🎯 Inline Editing System - Click-to-edit functionality -->
+    <script src="{{ url_for('static', filename='js/inline-editing.js') }}"></script>
+    
     <!-- Simple JavaScript Only -->
     <script>
         // Initialize feather icons
         if (typeof feather !== 'undefined') {
             feather.replace();
         }
-        console.log('Simple layout loaded');
+        console.log('✅ Layout loaded with modal & editing systems');
     </script>
 
-    <!-- 🎨 FORCE LIGHT BACKGROUNDS - Override any dark themes -->
+    <!-- 🎨 FORCE LIGHT BACKGROUNDS - Override any dark themes (Modal-Safe) -->
     <script>
         function forceLightBackgrounds() {
-            console.log('🎨 Forcing light backgrounds...');
+            console.log('🎨 Forcing light backgrounds (modal-safe)...');
             
-            // Find all elements with bg-dark class
+            // Find all elements with bg-dark class, but EXCLUDE modal elements
             const darkElements = document.querySelectorAll('.bg-dark, [class*="bg-dark"]');
             
             darkElements.forEach(element => {
+                // 🚫 SKIP modal elements to avoid freezing
+                if (element.closest('.modal, .modal-dialog, .modal-content, .modal-backdrop')) {
+                    console.log('⏭️ Skipping modal element:', element.className);
+                    return;
+                }
+                
+                // 🚫 SKIP elements inside modals
+                if (element.querySelector('.modal') || element.classList.contains('modal')) {
+                    console.log('⏭️ Skipping modal container:', element.className);
+                    return;
+                }
+                
                 // Force light background using multiple methods
                 element.style.setProperty('background-color', '#f5f7fa', 'important');
                 element.style.setProperty('background', '#f5f7fa', 'important');
                 element.style.setProperty('color', '#1e293b', 'important');
                 
-                // Also add to children
-                const children = element.querySelectorAll('*');
+                // Also add to children (but not modal children)
+                const children = element.querySelectorAll('*:not(.modal, .modal-dialog, .modal-content, .modal-backdrop)');
                 children.forEach(child => {
-                    child.style.setProperty('color', '#1e293b', 'important');
+                    if (!child.closest('.modal')) {
+                        child.style.setProperty('color', '#1e293b', 'important');
+                    }
                 });
             });
 
-            // Add global CSS override
+            // Add global CSS override with modal protection
             const style = document.createElement('style');
             style.textContent = `
-                .bg-dark, [class*="bg-dark"] {
+                .bg-dark:not(.modal):not(.modal-dialog):not(.modal-content):not(.modal-backdrop), 
+                [class*="bg-dark"]:not(.modal):not(.modal-dialog):not(.modal-content):not(.modal-backdrop) {
                     background-color: #f5f7fa !important;
                     background: #f5f7fa !important;
                     color: #1e293b !important;
                 }
-                .bg-dark *, [class*="bg-dark"] * {
+                .bg-dark:not(.modal) *:not(.modal):not(.modal-dialog):not(.modal-content):not(.modal-backdrop), 
+                [class*="bg-dark"]:not(.modal) *:not(.modal):not(.modal-dialog):not(.modal-content):not(.modal-backdrop) {
                     color: #1e293b !important;
+                }
+                /* Keep modal styles untouched */
+                .modal, .modal-dialog, .modal-content, .modal-backdrop {
+                    background: initial !important;
+                    pointer-events: auto !important;
+                    z-index: initial !important;
                 }
             `;
             document.head.appendChild(style);
             
-            console.log('✅ Light backgrounds applied to', darkElements.length, 'elements');
+            console.log('✅ Light backgrounds applied safely, skipping modals');
         }
         
         // Run immediately
