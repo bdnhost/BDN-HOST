@@ -3,8 +3,10 @@ import logging
 import secrets
 from datetime import datetime
 from enum import Enum
+from typing import Optional, List, Dict, Any
 from flask_login import UserMixin
 from werkzeug.security import generate_password_hash, check_password_hash
+from sqlalchemy import event
 from app import db
 from services.datetime_service import now as local_now
 
@@ -433,9 +435,19 @@ class User(UserMixin, db.Model):
     full_name = db.Column(db.String(100), nullable=True)
     password_hash = db.Column(db.String(256), nullable=False)
     is_admin = db.Column(db.Boolean, default=False)
-    is_active = db.Column(db.Boolean, default=True)
+    _is_active = db.Column('is_active', db.Boolean, default=True)  # Rename column to avoid conflict
     last_login = db.Column(db.DateTime)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    
+    @property
+    def is_active(self):
+        """Override UserMixin is_active property"""
+        return self._is_active
+    
+    @is_active.setter
+    def is_active(self, value):
+        """Setter for is_active property"""
+        self._is_active = value
     
     def set_password(self, password):
         """Set password hash from plain text password"""
@@ -1876,6 +1888,9 @@ class SentCampaignMessage(db.Model):
     # Relationships
     message = db.relationship('Message', foreign_keys=[message_id])
     response = db.relationship('Message', foreign_keys=[response_message_id])
+    campaign = db.relationship('Campaign', backref='sent_messages')
+    campaign_message = db.relationship('CampaignMessage', backref='sent_messages')
+    recipient = db.relationship('CampaignRecipient', backref='sent_messages')
     
     def record_response(self, response_message_id):
         """Record a response to this campaign message"""
