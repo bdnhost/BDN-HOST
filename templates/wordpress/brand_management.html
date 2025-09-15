@@ -138,7 +138,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title">הוספת אתר WordPress</h5>
-                <button type="button" class="btn-close" data-dismiss="modal"></button>
+                <button type="button" class="btn-close" onclick="closeAddSiteModal()"></button>
             </div>
             <div class="modal-body">
                 <form id="addSiteForm">
@@ -172,7 +172,7 @@
                 </form>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-dismiss="modal">ביטול</button>
+                <button type="button" class="btn btn-secondary" onclick="closeAddSiteModal()">ביטול</button>
                 <button type="button" class="btn btn-primary" onclick="addSite()" id="addSiteBtn">
                     הוסף אתר
                 </button>
@@ -223,7 +223,32 @@
 <script>
 // JavaScript functions
 function showAddSiteModal() {
-    $('#addSiteModal').modal('show');
+    const modal = document.getElementById('addSiteModal');
+    modal.style.display = 'block';
+    modal.classList.add('show');
+    document.body.classList.add('modal-open');
+    
+    // הוסף backdrop
+    const backdrop = document.createElement('div');
+    backdrop.className = 'modal-backdrop fade show';
+    backdrop.id = 'modal-backdrop';
+    document.body.appendChild(backdrop);
+    
+    // הוסף אירוע לסגירה בלחיצה על backdrop
+    backdrop.addEventListener('click', closeAddSiteModal);
+}
+
+function closeAddSiteModal() {
+    const modal = document.getElementById('addSiteModal');
+    const backdrop = document.getElementById('modal-backdrop');
+    
+    modal.style.display = 'none';
+    modal.classList.remove('show');
+    document.body.classList.remove('modal-open');
+    
+    if (backdrop) {
+        backdrop.remove();
+    }
 }
 
 function testConnection() {
@@ -287,7 +312,17 @@ function addSite() {
 
 function createPost(siteId) {
     document.getElementById('postSiteId').value = siteId;
-    $('#createPostModal').modal('show');
+    
+    const modal = document.getElementById('createPostModal');
+    modal.style.display = 'block';
+    modal.classList.add('show');
+    document.body.classList.add('modal-open');
+    
+    // הוסף backdrop
+    const backdrop = document.createElement('div');
+    backdrop.className = 'modal-backdrop fade show';
+    backdrop.id = 'modal-backdrop-post';
+    document.body.appendChild(backdrop);
 }
 
 function submitPost() {
@@ -307,7 +342,18 @@ function submitPost() {
     .then(data => {
         if (data.success) {
             showToast('הפוסט נוצר בהצלחה!', 'success');
-            $('#createPostModal').modal('hide');
+            
+            const modal = document.getElementById('createPostModal');
+            const backdrop = document.getElementById('modal-backdrop-post');
+            
+            modal.style.display = 'none';
+            modal.classList.remove('show');
+            document.body.classList.remove('modal-open');
+            
+            if (backdrop) {
+                backdrop.remove();
+            }
+            
             location.reload();
         } else {
             showToast(data.error, 'error');
