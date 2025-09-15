@@ -45,7 +45,7 @@ def brand_wordpress_management(brand_id):
     except Exception as e:
         logger.error(f'שגיאה בטעינת אתרי WordPress למותג {brand_id}: {str(e)}')
         flash(f'שגיאה בטעינת אתרי WordPress: {str(e)}', 'error')
-        return redirect(url_for('brand_dashboard', brand_id=brand_id))
+        return redirect(url_for('view_brand', brand_id=brand_id))
 
 
 @wordpress_bp.route('/sites/<int:site_id>')
