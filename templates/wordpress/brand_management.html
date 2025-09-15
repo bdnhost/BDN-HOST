@@ -138,7 +138,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title">הוספת אתר WordPress</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                <button type="button" class="btn-close" data-dismiss="modal"></button>
             </div>
             <div class="modal-body">
                 <form id="addSiteForm">
@@ -172,7 +172,7 @@
                 </form>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ביטול</button>
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">ביטול</button>
                 <button type="button" class="btn btn-primary" onclick="addSite()" id="addSiteBtn">
                     הוסף אתר
                 </button>
@@ -187,7 +187,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title">יצירת פוסט חדש</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                <button type="button" class="btn-close" data-dismiss="modal"></button>
             </div>
             <div class="modal-body">
                 <form id="createPostForm">
@@ -211,7 +211,7 @@
                 </form>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ביטול</button>
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">ביטול</button>
                 <button type="button" class="btn btn-primary" onclick="submitPost()">
                     <i class="fas fa-paper-plane me-2"></i>צור פוסט
                 </button>
@@ -223,7 +223,7 @@
 <script>
 // JavaScript functions
 function showAddSiteModal() {
-    new bootstrap.Modal(document.getElementById('addSiteModal')).show();
+    $('#addSiteModal').modal('show');
 }
 
 function testConnection() {
@@ -287,7 +287,7 @@ function addSite() {
 
 function createPost(siteId) {
     document.getElementById('postSiteId').value = siteId;
-    new bootstrap.Modal(document.getElementById('createPostModal')).show();
+    $('#createPostModal').modal('show');
 }
 
 function submitPost() {
@@ -307,7 +307,7 @@ function submitPost() {
     .then(data => {
         if (data.success) {
             showToast('הפוסט נוצר בהצלחה!', 'success');
-            bootstrap.Modal.getInstance(document.getElementById('createPostModal')).hide();
+            $('#createPostModal').modal('hide');
             location.reload();
         } else {
             showToast(data.error, 'error');
