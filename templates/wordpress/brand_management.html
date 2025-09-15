@@ -295,7 +295,10 @@ function addSite() {
     
     fetch('/wordpress/api/sites', {
         method: 'POST',
-        headers: {'Content-Type': 'application/json'},
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': '{{ csrf_token() }}'
+        },
         body: JSON.stringify(data)
     })
     .then(response => response.json())
@@ -337,7 +340,10 @@ function submitPost() {
     
     fetch('/wordpress/api/posts', {
         method: 'POST',
-        headers: {'Content-Type': 'application/json'},
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': '{{ csrf_token() }}'
+        },
         body: JSON.stringify(data)
     })
     .then(response => response.json())
@@ -369,7 +375,10 @@ function submitPost() {
 function toggleSiteStatus(siteId, newStatus) {
     fetch(`/wordpress/api/sites/${siteId}/toggle-status`, {
         method: 'POST',
-        headers: {'Content-Type': 'application/json'},
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': '{{ csrf_token() }}'
+        },
         body: JSON.stringify({is_active: newStatus === 'true'})
     })
     .then(response => response.json())
