@@ -154,11 +154,11 @@
                     </div>
                     <div class="mb-3">
                         <label for="siteUsername" class="form-label">שם משתמש</label>
-                        <input type="text" class="form-control" id="siteUsername" required>
+                        <input type="text" class="form-control" id="siteUsername" required autocomplete="username">
                     </div>
                     <div class="mb-3">
                         <label for="sitePassword" class="form-label">סיסמת יישום</label>
-                        <input type="password" class="form-control" id="sitePassword" required>
+                        <input type="password" class="form-control" id="sitePassword" required autocomplete="current-password">
                         <div class="form-text">
                             השתמש בסיסמת יישום (Application Password)
                         </div>
@@ -228,14 +228,27 @@ function showAddSiteModal() {
     modal.classList.add('show');
     document.body.classList.add('modal-open');
     
-    // הוסף backdrop
+    // הוסף backdrop עם z-index נמוך יותר
     const backdrop = document.createElement('div');
     backdrop.className = 'modal-backdrop fade show';
     backdrop.id = 'modal-backdrop';
+    backdrop.style.zIndex = '1040'; // נמוך מהמודל
     document.body.appendChild(backdrop);
+    
+    // וודא שהמודל יהיה מעל הbackdrop
+    modal.style.zIndex = '1050';
     
     // הוסף אירוע לסגירה בלחיצה על backdrop
     backdrop.addEventListener('click', closeAddSiteModal);
+    
+    // וודא שהשדות זמינים לכתיבה
+    setTimeout(() => {
+        const inputs = modal.querySelectorAll('input, textarea, select');
+        inputs.forEach(input => {
+            input.style.pointerEvents = 'auto';
+            input.disabled = false;
+        });
+    }, 100);
 }
 
 function closeAddSiteModal() {
