@@ -2056,9 +2056,9 @@ class WordPressSite(db.Model):
     def __repr__(self):
         return f'<WordPressSite {self.name} - {self.url}>'
     
-    def to_dict(self):
+    def to_dict(self, include_posts=False):
         """המרה לJSON לצרכי API"""
-        return {
+        result = {
             'id': self.id,
             'brand_id': self.brand_id,
             'name': self.name,
@@ -2068,6 +2068,12 @@ class WordPressSite(db.Model):
             'created_at': self.created_at.isoformat() if self.created_at else None,
             'last_tested': self.last_tested.isoformat() if self.last_tested else None
         }
+        
+        # הוסף פוסטים רק אם נדרש במפורש
+        if include_posts:
+            result['posts'] = [post.to_dict() for post in self.posts]
+            
+        return result
 
 
 class WordPressPost(db.Model):
