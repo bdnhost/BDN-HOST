@@ -226,45 +226,30 @@ function showAddSiteModal() {
     const modal = document.getElementById('addSiteModal');
     modal.style.display = 'block';
     modal.classList.add('show');
-    document.body.classList.add('modal-open');
     
-    // הוסף backdrop עם z-index נמוך יותר
-    const backdrop = document.createElement('div');
-    backdrop.className = 'modal-backdrop fade show';
-    backdrop.id = 'modal-backdrop';
-    backdrop.style.zIndex = '1040'; // נמוך מהמודל
-    document.body.appendChild(backdrop);
+    // פשוט בלי backdrop מורכב
+    document.body.style.overflow = 'hidden';
     
-    // וודא שהמודל יהיה מעל הbackdrop
-    modal.style.zIndex = '1050';
-    
-    // הוסף אירוע לסגירה בלחיצה על backdrop בלבד
-    modal.addEventListener('click', function(e) {
-        if (e.target === modal) {
-            closeAddSiteModal();
-        }
+    // וודא שכל הכפתורים והשדות עובדים
+    const allInteractiveElements = modal.querySelectorAll('input, textarea, select, button');
+    allInteractiveElements.forEach(element => {
+        element.style.pointerEvents = 'auto';
+        element.disabled = false;
+        element.style.zIndex = '9999';
     });
-    
-    // וודא שהשדות זמינים לכתיבה
-    setTimeout(() => {
-        const inputs = modal.querySelectorAll('input, textarea, select');
-        inputs.forEach(input => {
-            input.style.pointerEvents = 'auto';
-            input.disabled = false;
-        });
-    }, 100);
 }
 
 function closeAddSiteModal() {
     const modal = document.getElementById('addSiteModal');
-    const backdrop = document.getElementById('modal-backdrop');
     
     modal.style.display = 'none';
     modal.classList.remove('show');
-    document.body.classList.remove('modal-open');
+    document.body.style.overflow = '';
     
-    if (backdrop) {
-        backdrop.remove();
+    // נקה את הטופס
+    const form = document.getElementById('addSiteForm');
+    if (form) {
+        form.reset();
     }
 }
 
