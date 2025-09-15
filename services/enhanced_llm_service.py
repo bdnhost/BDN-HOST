@@ -126,9 +126,10 @@ class EnhancedLLMService:
             }
             
             # שלב 3: יצירת תגובה בסיסית עם trigger system
-            suggested_response = get_suggested_response(
-                message, analysis.get('trigger_analysis', {})
+            suggested_response_raw = get_suggested_response(
+                analysis.get('trigger_analysis', {})
             )
+            suggested_response = self._normalize_suggested_response(suggested_response_raw)
             
             # שלב 4: שיפור התגובה עם AI מתקדם
             if suggested_response.get('needs_ai_enhancement', True):
@@ -287,6 +288,40 @@ class EnhancedLLMService:
 אם ההודעה מכילה מספר מחוונים של קטגוריות, בחר את הבולט ביותר.
 תמיד החזר את הניתוח שלך כ-JSON תקף וניתן לפיענוח.
 """
+    
+    def _normalize_suggested_response(self, response_raw) -> Dict:
+        """תקינה של תגובה מוצעת לפורמט dict עקבי"""
+        if isinstance(response_raw, dict):
+            # אם זה כבר dict, נוודא שיש לו את כל השדות הדרושים
+            content = response_raw.get('content') or response_raw.get('template') or response_raw.get('text', '')
+            return {
+                'content': content,
+                'type': response_raw.get('type', 'template' if content else 'automated'),
+                'needs_ai_enhancement': response_raw.get('needs_ai_enhancement', True),
+                'ai_enhanced': response_raw.get('ai_enhanced', False),
+                'model_used': response_raw.get('model_used'),
+                'provider': response_raw.get('provider')
+            }
+        elif isinstance(response_raw, str) and response_raw.strip():
+            # אם זה string, נעטוף אותו ב-dict
+            return {
+                'content': response_raw,
+                'type': 'template',
+                'needs_ai_enhancement': True,
+                'ai_enhanced': False,
+                'model_used': None,
+                'provider': None
+            }
+        else:
+            # אם זה None או ריק, נחזיר dict ריק עם defaults
+            return {
+                'content': '',
+                'type': 'automated',
+                'needs_ai_enhancement': True,
+                'ai_enhanced': False,
+                'model_used': None,
+                'provider': None
+            }
     
     def _create_analysis_system_prompt(self) -> str:
         """יצירת system prompt לניתוח"""
