@@ -18,6 +18,35 @@ logger = logging.getLogger(__name__)
 wordpress_bp = Blueprint('wordpress', __name__, url_prefix='/wordpress')
 
 
+@wordpress_bp.route('/')
+@login_required
+def wordpress_dashboard():
+    """דף ראשי לניהול WordPress"""
+    try:
+        # קבלת כל המותגים עם אתרי WordPress
+        brands = Brand.query.all()
+        wordpress_sites = WordPressSite.query.all()
+        total_posts = WordPressPost.query.count()
+        
+        # סטטיסטיקות כלליות
+        stats = {
+            'total_brands': len(brands),
+            'total_sites': len(wordpress_sites),
+            'active_sites': sum(1 for site in wordpress_sites if site.is_active),
+            'total_posts': total_posts
+        }
+        
+        return render_template('wordpress/dashboard.html', 
+                             brands=brands,
+                             wordpress_sites=wordpress_sites,
+                             stats=stats)
+                             
+    except Exception as e:
+        logger.error(f'שגיאה בטעינת דשבורד WordPress: {str(e)}')
+        flash(f'שגיאה בטעינת דשבורד: {str(e)}', 'error')
+        return redirect(url_for('dashboard'))
+
+
 @wordpress_bp.route('/brands/<int:brand_id>')
 @login_required
 def brand_wordpress_management(brand_id):

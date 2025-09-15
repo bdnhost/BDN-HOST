@@ -288,11 +288,11 @@ class WordPressService:
                 self.logger.warning(f"AI service failed for '{title}' (fallback to enhanced content): {ai_error}")
                 return self._generate_enhanced_fallback_content(title, brand_context)
             
-            if ai_response and ai_response.get('response_text'):
+            if ai_response and ai_response.get('response_text') and len(ai_response['response_text'].strip()) > 50:
                 self.logger.info(f"AI content generated successfully for '{title}'")
                 return ai_response['response_text']
             else:
-                self.logger.warning(f"AI content generation failed for '{title}', using enhanced fallback")
+                self.logger.warning(f"AI content generation failed or too short for '{title}', using enhanced fallback")
                 return self._generate_enhanced_fallback_content(title, brand_context)
                 
         except Exception as e:
@@ -393,7 +393,7 @@ class WordPressService:
         }
         
         content_info = category_content.get(business_category, {
-            'intro': f'נושא {title} הוא רלוונטי ביותר בתחום שלנו ויכול להביא ערך משמעותי.',
+            'intro': f'נושא "{title}" הוא רלוונטי ביותר בתחום שלנו ויכול להביא ערך משמעותי.',
             'points': [
                 'הניסיון שלנו בתחום מאפשר לנו לספק שירות מקצועי',
                 'כל פרויקט מטופל באופן אישי ומותאם',
@@ -406,18 +406,29 @@ class WordPressService:
         return f"""
 <p><strong>{content_info['intro']}</strong></p>
 
+<h2>🔍 מה חשוב לדעת על "{title}"</h2>
+<p>בתחום {business_category}, הנושא הזה מהווה חלק משמעותי מהפעילות העסקית. בואו נעמוק בפרטים:</p>
+
 <h3>💡 נקודות מרכזיות לידיעתכם</h3>
 <ul>
-    <li>{content_info['points'][0]}</li>
-    <li>{content_info['points'][1]}</li>
-    <li>{content_info['points'][2]}</li>
+    <li>✅ {content_info['points'][0]}</li>
+    <li>✅ {content_info['points'][1]}</li>
+    <li>✅ {content_info['points'][2]}</li>
 </ul>
 
-<h3>🎯 מה אנחנו מציעים</h3>
-<p>ב{brand_name} אנו מביאים שנים של ניסיון ומומחיות לשירותכם. הצוות המקצועי שלנו מתמחה בכל היבטי {title} ומספק פתרונות מותאמים אישית.</p>
+<h3>🎯 מה אנחנו מציעים ב{brand_name}</h3>
+<p>הצוות המקצועי שלנו מתמחה בכל היבטי <strong>{title}</strong> ומספק:</p>
+<ul>
+    <li>🔧 פתרונות מותאמים אישית לכל לקוח</li>
+    <li>⚡ יישום מהיר ויעיל</li>
+    <li>🏆 תמיכה מתמשכת לאורך כל הפרויקט</li>
+    <li>📊 מעקב ודיווח מפורט על התקדמות</li>
+</ul>
 
-<h3>📞 בואו נתחיל</h3>
-<p>מעוניינים לדעת יותר? {contact_info} ובואו נתכנן יחד את הצעדים הבאים.</p>
+<h3>📞 בואו נתחיל לעבוד יחד</h3>
+<p><strong>מעוניינים לקבל יעוץ מקצועי בנושא "{title}"?</strong></p>
+<p>🎯 {contact_info} ובואו נתכנן יחד את הצעדים הבאים</p>
+<p>💪 אנו כאן כדי להצליח את הפרויקט שלכם!</p>
 """
     
     def _generate_fallback_content(self, title: str) -> str:
