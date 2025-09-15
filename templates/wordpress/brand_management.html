@@ -238,8 +238,12 @@ function showAddSiteModal() {
     // וודא שהמודל יהיה מעל הbackdrop
     modal.style.zIndex = '1050';
     
-    // הוסף אירוע לסגירה בלחיצה על backdrop
-    backdrop.addEventListener('click', closeAddSiteModal);
+    // הוסף אירוע לסגירה בלחיצה על backdrop בלבד
+    modal.addEventListener('click', function(e) {
+        if (e.target === modal) {
+            closeAddSiteModal();
+        }
+    });
     
     // וודא שהשדות זמינים לכתיבה
     setTimeout(() => {
