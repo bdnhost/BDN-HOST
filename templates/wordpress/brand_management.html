@@ -211,7 +211,7 @@
                 </form>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-dismiss="modal">ביטול</button>
+                <button type="button" class="btn btn-secondary" onclick="closeCreatePostModal()">ביטול</button>
                 <button type="button" class="btn btn-primary" onclick="submitPost()">
                     <i class="fas fa-paper-plane me-2"></i>צור פוסט
                 </button>
@@ -321,13 +321,17 @@ function createPost(siteId) {
     const modal = document.getElementById('createPostModal');
     modal.style.display = 'block';
     modal.classList.add('show');
-    document.body.classList.add('modal-open');
     
-    // הוסף backdrop
-    const backdrop = document.createElement('div');
-    backdrop.className = 'modal-backdrop fade show';
-    backdrop.id = 'modal-backdrop-post';
-    document.body.appendChild(backdrop);
+    // פשוט בלי backdrop מורכב
+    document.body.style.overflow = 'hidden';
+    
+    // וודא שכל הכפתורים והשדות עובדים
+    const allInteractiveElements = modal.querySelectorAll('input, textarea, select, button');
+    allInteractiveElements.forEach(element => {
+        element.style.pointerEvents = 'auto';
+        element.disabled = false;
+        element.style.zIndex = '9999';
+    });
 }
 
 function submitPost() {
@@ -352,14 +356,15 @@ function submitPost() {
             showToast('הפוסט נוצר בהצלחה!', 'success');
             
             const modal = document.getElementById('createPostModal');
-            const backdrop = document.getElementById('modal-backdrop-post');
             
             modal.style.display = 'none';
             modal.classList.remove('show');
-            document.body.classList.remove('modal-open');
+            document.body.style.overflow = '';
             
-            if (backdrop) {
-                backdrop.remove();
+            // נקה את הטופס
+            const form = document.getElementById('createPostForm');
+            if (form) {
+                form.reset();
             }
             
             location.reload();
@@ -393,6 +398,20 @@ function toggleSiteStatus(siteId, newStatus) {
     .catch(error => {
         showToast('שגיאה בשינוי הסטטוס', 'error');
     });
+}
+
+function closeCreatePostModal() {
+    const modal = document.getElementById('createPostModal');
+    
+    modal.style.display = 'none';
+    modal.classList.remove('show');
+    document.body.style.overflow = '';
+    
+    // נקה את הטופס
+    const form = document.getElementById('createPostForm');
+    if (form) {
+        form.reset();
+    }
 }
 
 function showStatus(type, message, status) {
