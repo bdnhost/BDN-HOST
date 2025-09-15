@@ -1,0 +1,299 @@
+{% extends "layout.html" %}
+
+{% block title %}פרטי אתר - {{ site.name }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h2 class="mb-0">📝 {{ site.name }}</h2>
+                    <p class="text-muted mb-0">
+                        <a href="{{ site.url }}" target="_blank" class="text-decoration-none">
+                            {{ site.url }}
+                            <i class="fas fa-external-link-alt ms-1 small"></i>
+                        </a>
+                    </p>
+                </div>
+                <div>
+                    <button class="btn btn-primary" onclick="createNewPost()">
+                        <i class="fas fa-plus me-2"></i>פוסט חדש
+                    </button>
+                    <a href="{{ url_for('wordpress.brand_wordpress_management', brand_id=site.brand_id) }}" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-right me-2"></i>חזור לרשימה
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Site Info Card -->
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">פרטי האתר</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <dl class="row">
+                                <dt class="col-sm-4">שם האתר:</dt>
+                                <dd class="col-sm-8">{{ site.name }}</dd>
+                                
+                                <dt class="col-sm-4">כתובת:</dt>
+                                <dd class="col-sm-8">
+                                    <a href="{{ site.url }}" target="_blank">{{ site.url }}</a>
+                                </dd>
+                                
+                                <dt class="col-sm-4">משתמש:</dt>
+                                <dd class="col-sm-8">{{ site.username }}</dd>
+                            </dl>
+                        </div>
+                        <div class="col-md-6">
+                            <dl class="row">
+                                <dt class="col-sm-4">סטטוס:</dt>
+                                <dd class="col-sm-8">
+                                    <span class="badge bg-{{ 'success' if site.is_active else 'danger' }}">
+                                        {{ 'פעיל' if site.is_active else 'לא פעיל' }}
+                                    </span>
+                                </dd>
+                                
+                                <dt class="col-sm-4">נוצר:</dt>
+                                <dd class="col-sm-8">{{ site.created_at.strftime('%d/%m/%Y %H:%M') if site.created_at else 'לא ידוע' }}</dd>
+                                
+                                <dt class="col-sm-4">בדיקה אחרונה:</dt>
+                                <dd class="col-sm-8">{{ site.last_tested.strftime('%d/%m/%Y %H:%M') if site.last_tested else 'לא נבדק' }}</dd>
+                            </dl>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">סטטיסטיקות</h5>
+                </div>
+                <div class="card-body">
+                    <div class="text-center">
+                        <div class="h3 text-primary mb-2">{{ posts|length }}</div>
+                        <div class="text-muted">פוסטים שנוצרו דרך המערכת</div>
+                    </div>
+                    <hr>
+                    <div class="d-grid">
+                        <button class="btn btn-outline-primary" onclick="testSiteConnection()">
+                            <i class="fas fa-wifi me-2"></i>בדוק חיבור
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Posts List -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">פוסטים אחרונים</h5>
+                </div>
+                <div class="card-body">
+                    {% if posts %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>כותרת</th>
+                                        <th>סטטוס</th>
+                                        <th>נוצר במערכת</th>
+                                        <th>פורסם</th>
+                                        <th>פעולות</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for post in posts %}
+                                    <tr>
+                                        <td>
+                                            <strong>{{ post.title }}</strong>
+                                            {% if post.wp_post_id %}
+                                                <br><small class="text-muted">WordPress ID: {{ post.wp_post_id }}</small>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if post.status == 'publish' %}
+                                                <span class="badge bg-success">פורסם</span>
+                                            {% elif post.status == 'draft' %}
+                                                <span class="badge bg-warning">טיוטה</span>
+                                            {% else %}
+                                                <span class="badge bg-secondary">{{ post.status }}</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ post.created_at.strftime('%d/%m/%Y %H:%M') if post.created_at else 'לא ידוע' }}</td>
+                                        <td>{{ post.published_at.strftime('%d/%m/%Y %H:%M') if post.published_at else '-' }}</td>
+                                        <td>
+                                            {% if post.wp_post_id and post.status == 'publish' %}
+                                                <a href="{{ site.url }}/wp-admin/post.php?post={{ post.wp_post_id }}&action=edit" 
+                                                   target="_blank" class="btn btn-sm btn-outline-primary">
+                                                    <i class="fas fa-edit"></i> ערוך
+                                                </a>
+                                            {% endif %}
+                                            <button class="btn btn-sm btn-outline-info" onclick="showPostContent({{ post.id }})">
+                                                <i class="fas fa-eye"></i> צפייה
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <div class="mb-3">
+                                <i class="fas fa-file-alt fa-3x text-muted"></i>
+                            </div>
+                            <h5 class="text-muted">אין פוסטים עדיין</h5>
+                            <p class="text-muted">צור את הפוסט הראשון שלך</p>
+                            <button class="btn btn-primary" onclick="createNewPost()">
+                                <i class="fas fa-plus me-2"></i>צור פוסט ראשון
+                            </button>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Create Post Modal -->
+<div class="modal fade" id="createPostModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">יצירת פוסט חדש</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="createPostForm">
+                    <div class="mb-3">
+                        <label for="postTitle" class="form-label">כותרת הפוסט *</label>
+                        <input type="text" class="form-control" id="postTitle" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="postContent" class="form-label">תוכן הפוסט</label>
+                        <textarea class="form-control" id="postContent" rows="8" 
+                                  placeholder="אם תשאיר ריק, יווצר תוכן בסיסי באופן אוטומטי"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="postStatus" class="form-label">סטטוס הפוסט</label>
+                        <select class="form-select" id="postStatus">
+                            <option value="draft">טיוטה</option>
+                            <option value="publish">פרסום מיידי</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ביטול</button>
+                <button type="button" class="btn btn-primary" onclick="submitPost()">
+                    <i class="fas fa-paper-plane me-2"></i>צור פוסט
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Post Content Modal -->
+<div class="modal fade" id="postContentModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">תוכן הפוסט</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="postContentDisplay"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function createNewPost() {
+    new bootstrap.Modal(document.getElementById('createPostModal')).show();
+}
+
+function submitPost() {
+    const data = {
+        site_id: {{ site.id }},
+        title: document.getElementById('postTitle').value,
+        content: document.getElementById('postContent').value,
+        status: document.getElementById('postStatus').value
+    };
+    
+    fetch('/wordpress/api/posts', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(data)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showToast('הפוסט נוצר בהצלחה!', 'success');
+            bootstrap.Modal.getInstance(document.getElementById('createPostModal')).hide();
+            location.reload();
+        } else {
+            showToast(data.error, 'error');
+        }
+    })
+    .catch(error => {
+        showToast('שגיאה ביצירת הפוסט', 'error');
+    });
+}
+
+function testSiteConnection() {
+    showToast('בודק חיבור לאתר...', 'info');
+    
+    fetch(`/wordpress/api/sites/{{ site.id }}`)
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showToast('החיבור תקין!', 'success');
+        } else {
+            showToast('בעיה בחיבור לאתר', 'error');
+        }
+    })
+    .catch(error => {
+        showToast('שגיאה בבדיקת החיבור', 'error');
+    });
+}
+
+function showPostContent(postId) {
+    // מציאת הפוסט ברשימה והצגת התוכן
+    const posts = {{ posts | tojson }};
+    const post = posts.find(p => p.id === postId);
+    
+    if (post && post.content) {
+        document.getElementById('postContentDisplay').innerHTML = post.content;
+    } else {
+        document.getElementById('postContentDisplay').innerHTML = '<p class="text-muted">אין תוכן זמין</p>';
+    }
+    
+    new bootstrap.Modal(document.getElementById('postContentModal')).show();
+}
+
+function showToast(message, type) {
+    const toast = document.createElement('div');
+    toast.className = `alert alert-${type === 'error' ? 'danger' : type} position-fixed`;
+    toast.style.cssText = 'top: 20px; left: 50%; transform: translateX(-50%); z-index: 9999;';
+    toast.textContent = message;
+    document.body.appendChild(toast);
+    
+    setTimeout(() => {
+        toast.remove();
+    }, 3000);
+}
+</script>
+{% endblock %}

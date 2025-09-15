@@ -2035,6 +2035,74 @@ class UserJourney(db.Model):
         return f'<UserJourney {self.actor_id} - {self.current_stage}>'
 
 
+class WordPressSite(db.Model):
+    """מודל לניהול אתרי WordPress המחוברים למותגים"""
+    __tablename__ = 'wordpress_site'
+    
+    id = db.Column(db.Integer, primary_key=True)
+    brand_id = db.Column(db.Integer, db.ForeignKey('brand.id'), nullable=False)
+    name = db.Column(db.String(100), nullable=False)  # "אתר BDNHOST"
+    url = db.Column(db.String(500), nullable=False)   # "https://bdnhost.co.il"
+    username = db.Column(db.String(100), nullable=False)
+    app_password_encrypted = db.Column(db.Text, nullable=False)
+    is_active = db.Column(db.Boolean, default=True)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    last_tested = db.Column(db.DateTime)
+    
+    # Relations
+    brand = db.relationship('Brand', backref='wordpress_sites')
+    
+    def __repr__(self):
+        return f'<WordPressSite {self.name} - {self.url}>'
+    
+    def to_dict(self):
+        """המרה לJSON לצרכי API"""
+        return {
+            'id': self.id,
+            'brand_id': self.brand_id,
+            'name': self.name,
+            'url': self.url,
+            'username': self.username,
+            'is_active': self.is_active,
+            'created_at': self.created_at.isoformat() if self.created_at else None,
+            'last_tested': self.last_tested.isoformat() if self.last_tested else None
+        }
+
+
+class WordPressPost(db.Model):
+    """מודל לניהול פוסטים שנוצרו דרך המערכת"""
+    __tablename__ = 'wordpress_post'
+    
+    id = db.Column(db.Integer, primary_key=True)
+    site_id = db.Column(db.Integer, db.ForeignKey('wordpress_site.id'), nullable=False)
+    wp_post_id = db.Column(db.Integer)  # ID ב-WordPress (יכול להיות NULL בזמן יצירה)
+    title = db.Column(db.String(500), nullable=False)
+    content = db.Column(db.Text)
+    status = db.Column(db.String(20), default='draft')  # draft/publish/private
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    published_at = db.Column(db.DateTime)
+    
+    # Relations
+    site = db.relationship('WordPressSite', backref='posts')
+    
+    def __repr__(self):
+        return f'<WordPressPost {self.title} - {self.status}>'
+    
+    def to_dict(self):
+        """המרה לJSON לצרכי API"""
+        return {
+            'id': self.id,
+            'site_id': self.site_id,
+            'wp_post_id': self.wp_post_id,
+            'title': self.title,
+            'status': self.status,
+            'created_at': self.created_at.isoformat() if self.created_at else None,
+            'published_at': self.published_at.isoformat() if self.published_at else None
+        }
+
+
 class AuditLog(db.Model):
     """מערכת audit logging לפעולות משתמשים קריטיות"""
     __tablename__ = 'audit_logs'

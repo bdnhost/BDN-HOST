@@ -385,6 +385,14 @@ with app.app_context():
     except Exception as e:
         logger.error(f"Error registering brand management routes: {str(e)}")
     
+    # Register WordPress management routes
+    try:
+        from routes_wordpress import register_wordpress_routes
+        register_wordpress_routes(app)
+        logger.info("WordPress management routes registered successfully")
+    except Exception as e:
+        logger.error(f"Error registering WordPress routes: {str(e)}")
+    
     # Register product catalog routes
     try:
         from routes_product_catalog import register_product_catalog_routes

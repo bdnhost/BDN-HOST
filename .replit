@@ -2,7 +2,7 @@ modules = ["python-3.11", "postgresql-16"]
 
 [nix]
 channel = "stable-24_05"
-packages = ["geckodriver", "gitFull", "glibcLocales", "openssl", "playwright-driver", "postgresql", "xcodebuild", "zlib"]
+packages = ["cargo", "geckodriver", "gitFull", "glibcLocales", "libiconv", "libxcrypt", "openssl", "pkg-config", "playwright-driver", "postgresql", "rustc", "xcodebuild", "zlib"]
 
 [deployment]
 deploymentTarget = "autoscale"
@@ -48,6 +48,10 @@ externalPort = 3002
 [[ports]]
 localPort = 33629
 externalPort = 3003
+
+[[ports]]
+localPort = 42077
+externalPort = 4200
 
 [agent]
 integrations = ["web_scraper==1.0.0", "python_sendgrid==1.0.0", "flask_google_oauth==1.0.0"]

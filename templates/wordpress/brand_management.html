@@ -1,0 +1,365 @@
+{% extends "layout.html" %}
+
+{% block title %}ניהול WordPress - {{ brand.name }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h2 class="mb-0">🌐 ניהול WordPress</h2>
+                    <p class="text-muted mb-0">מותג: {{ brand.name }}</p>
+                </div>
+                <div>
+                    <button class="btn btn-primary" onclick="showAddSiteModal()">
+                        <i class="fas fa-plus me-2"></i>הוסף אתר WordPress
+                    </button>
+                    <a href="{{ url_for('brand_dashboard', brand_id=brand.id) }}" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-right me-2"></i>חזור למותג
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body text-center">
+                    <div class="h3 text-primary mb-2">{{ stats.total_sites }}</div>
+                    <div class="text-muted">סה"כ אתרים</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body text-center">
+                    <div class="h3 text-success mb-2">{{ stats.active_sites }}</div>
+                    <div class="text-muted">אתרים פעילים</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body text-center">
+                    <div class="h3 text-info mb-2">{{ stats.total_posts }}</div>
+                    <div class="text-muted">סה"כ פוסטים</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- WordPress Sites List -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">אתרי WordPress</h5>
+                </div>
+                <div class="card-body">
+                    {% if wordpress_sites %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>שם האתר</th>
+                                        <th>כתובת</th>
+                                        <th>סטטוס</th>
+                                        <th>פוסטים</th>
+                                        <th>נוצר</th>
+                                        <th>פעולות</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for site in wordpress_sites %}
+                                    <tr>
+                                        <td>
+                                            <strong>{{ site.name }}</strong>
+                                        </td>
+                                        <td>
+                                            <a href="{{ site.url }}" target="_blank" class="text-decoration-none">
+                                                {{ site.url }}
+                                                <i class="fas fa-external-link-alt ms-1 small"></i>
+                                            </a>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-{{ 'success' if site.is_active else 'danger' }}">
+                                                {{ 'פעיל' if site.is_active else 'לא פעיל' }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-light text-dark">{{ site.posts|length }}</span>
+                                        </td>
+                                        <td>
+                                            {{ site.created_at.strftime('%d/%m/%Y') if site.created_at else 'לא ידוע' }}
+                                        </td>
+                                        <td>
+                                            <div class="btn-group btn-group-sm">
+                                                <button class="btn btn-outline-primary" onclick="createPost({{ site.id }})">
+                                                    <i class="fas fa-plus"></i> פוסט
+                                                </button>
+                                                <a href="{{ url_for('wordpress.site_details', site_id=site.id) }}" class="btn btn-outline-info">
+                                                    <i class="fas fa-eye"></i> צפייה
+                                                </a>
+                                                <button class="btn btn-outline-warning" onclick="toggleSiteStatus({{ site.id }}, {{ 'false' if site.is_active else 'true' }})">
+                                                    <i class="fas fa-{{ 'pause' if site.is_active else 'play' }}"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <div class="mb-3">
+                                <i class="fas fa-wordpress fa-3x text-muted"></i>
+                            </div>
+                            <h5 class="text-muted">אין אתרי WordPress מוגדרים</h5>
+                            <p class="text-muted">התחל על ידי הוספת האתר הראשון שלך</p>
+                            <button class="btn btn-primary" onclick="showAddSiteModal()">
+                                <i class="fas fa-plus me-2"></i>הוסף אתר ראשון
+                            </button>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Site Modal -->
+<div class="modal fade" id="addSiteModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">הוספת אתר WordPress חדש</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="addSiteForm">
+                    <div class="mb-3">
+                        <label for="siteName" class="form-label">שם האתר *</label>
+                        <input type="text" class="form-control" id="siteName" required 
+                               placeholder="לדוגמה: אתר BDNHOST">
+                    </div>
+                    <div class="mb-3">
+                        <label for="siteUrl" class="form-label">כתובת האתר *</label>
+                        <input type="url" class="form-control" id="siteUrl" required 
+                               placeholder="https://example.com">
+                        <div class="form-text">
+                            כתובת מלאה של אתר WordPress (עם https://)
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="siteUsername" class="form-label">שם משתמש WordPress *</label>
+                        <input type="text" class="form-control" id="siteUsername" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="sitePassword" class="form-label">סיסמת יישום WordPress *</label>
+                        <input type="password" class="form-control" id="sitePassword" required>
+                        <div class="form-text">
+                            <strong>חשוב:</strong> השתמש בסיסמת יישום (Application Password) ולא בסיסמה רגילה.
+                            <a href="https://wordpress.org/support/article/application-passwords/" target="_blank">
+                                איך ליצור סיסמת יישום?
+                            </a>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-outline-primary" onclick="testConnection()">
+                            <i class="fas fa-wifi me-2"></i>בדוק חיבור
+                        </button>
+                        <div id="connectionStatus" class="align-self-center"></div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ביטול</button>
+                <button type="button" class="btn btn-primary" onclick="addSite()" id="addSiteBtn">
+                    <i class="fas fa-plus me-2"></i>הוסף אתר
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Create Post Modal -->
+<div class="modal fade" id="createPostModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">יצירת פוסט חדש</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="createPostForm">
+                    <input type="hidden" id="postSiteId">
+                    <div class="mb-3">
+                        <label for="postTitle" class="form-label">כותרת הפוסט *</label>
+                        <input type="text" class="form-control" id="postTitle" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="postContent" class="form-label">תוכן הפוסט</label>
+                        <textarea class="form-control" id="postContent" rows="6" 
+                                  placeholder="אם תשאיר ריק, יווצר תוכן בסיסי באופן אוטומטי"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="postStatus" class="form-label">סטטוס הפוסט</label>
+                        <select class="form-select" id="postStatus">
+                            <option value="draft">טיוטה</option>
+                            <option value="publish">פרסום מיידי</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ביטול</button>
+                <button type="button" class="btn btn-primary" onclick="submitPost()">
+                    <i class="fas fa-paper-plane me-2"></i>צור פוסט
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// JavaScript functions
+function showAddSiteModal() {
+    new bootstrap.Modal(document.getElementById('addSiteModal')).show();
+}
+
+function testConnection() {
+    const url = document.getElementById('siteUrl').value;
+    const username = document.getElementById('siteUsername').value;
+    const password = document.getElementById('sitePassword').value;
+    
+    if (!url || !username || !password) {
+        showStatus('connection', 'אנא מלא את כל השדות', 'danger');
+        return;
+    }
+    
+    showStatus('connection', 'בודק חיבור...', 'info');
+    
+    fetch('/wordpress/api/test-connection', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({url, username, app_password: password})
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showStatus('connection', '✅ החיבור הצליח!', 'success');
+            document.getElementById('addSiteBtn').disabled = false;
+        } else {
+            showStatus('connection', `❌ ${data.error}`, 'danger');
+        }
+    })
+    .catch(error => {
+        showStatus('connection', '❌ שגיאה בבדיקת החיבור', 'danger');
+    });
+}
+
+function addSite() {
+    const data = {
+        brand_id: {{ brand.id }},
+        name: document.getElementById('siteName').value,
+        url: document.getElementById('siteUrl').value,
+        username: document.getElementById('siteUsername').value,
+        app_password: document.getElementById('sitePassword').value
+    };
+    
+    fetch('/wordpress/api/sites', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(data)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showToast('האתר נוסף בהצלחה!', 'success');
+            location.reload();
+        } else {
+            showToast(data.error, 'error');
+        }
+    })
+    .catch(error => {
+        showToast('שגיאה בהוספת האתר', 'error');
+    });
+}
+
+function createPost(siteId) {
+    document.getElementById('postSiteId').value = siteId;
+    new bootstrap.Modal(document.getElementById('createPostModal')).show();
+}
+
+function submitPost() {
+    const data = {
+        site_id: parseInt(document.getElementById('postSiteId').value),
+        title: document.getElementById('postTitle').value,
+        content: document.getElementById('postContent').value,
+        status: document.getElementById('postStatus').value
+    };
+    
+    fetch('/wordpress/api/posts', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(data)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showToast('הפוסט נוצר בהצלחה!', 'success');
+            bootstrap.Modal.getInstance(document.getElementById('createPostModal')).hide();
+            location.reload();
+        } else {
+            showToast(data.error, 'error');
+        }
+    })
+    .catch(error => {
+        showToast('שגיאה ביצירת הפוסט', 'error');
+    });
+}
+
+function toggleSiteStatus(siteId, newStatus) {
+    fetch(`/wordpress/api/sites/${siteId}/toggle-status`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({is_active: newStatus === 'true'})
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showToast(data.message, 'success');
+            location.reload();
+        } else {
+            showToast(data.error, 'error');
+        }
+    })
+    .catch(error => {
+        showToast('שגיאה בשינוי הסטטוס', 'error');
+    });
+}
+
+function showStatus(type, message, status) {
+    const element = document.getElementById(`${type}Status`);
+    element.innerHTML = `<span class="text-${status}">${message}</span>`;
+}
+
+function showToast(message, type) {
+    // יצירת Toast notification פשוט
+    const toast = document.createElement('div');
+    toast.className = `alert alert-${type === 'error' ? 'danger' : type} position-fixed`;
+    toast.style.cssText = 'top: 20px; left: 50%; transform: translateX(-50%); z-index: 9999;';
+    toast.textContent = message;
+    document.body.appendChild(toast);
+    
+    setTimeout(() => {
+        toast.remove();
+    }, 3000);
+}
+</script>
+{% endblock %}
