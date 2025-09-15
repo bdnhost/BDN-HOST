@@ -569,12 +569,12 @@ class AIProviderManager:
                 headers["HTTP-Referer"] = "https://sms4bizz.top"
                 headers["X-Title"] = "SMS AI Dashboard"
             
-            # ביצוע הקריאה
+            # ביצוע הקריאה עם timeout קצר למניעת תקיעות
             response = requests.post(
                 provider_config.api_url,
                 headers=headers,
                 json=payload,
-                timeout=30
+                timeout=10  # קיצור ל-10 שניות למניעת WORKER TIMEOUT
             )
             response.raise_for_status()
             

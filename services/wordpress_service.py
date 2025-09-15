@@ -178,12 +178,12 @@ class WordPressService:
                 'status': status
             }
             
-            # שליחה ל-WordPress
+            # שליחה ל-WordPress עם timeout קצר
             response = requests.post(
                 f"{site.url}/wp-json/wp/v2/posts",
                 headers=headers,
                 json=post_data,
-                timeout=30
+                timeout=15  # קיצור ל-15 שניות למניעת WORKER TIMEOUT
             )
             
             if response.status_code == 201:
@@ -260,19 +260,33 @@ class WordPressService:
             # הכנת prompt מתקדם ליצירת תוכן WordPress
             content_prompt = self._create_wordpress_content_prompt(title, brand_context)
             
-            # קריאה ל-Enhanced LLM Service
-            ai_response = enhanced_llm_service.generate_response(
-                message=content_prompt,
-                analysis=None,
-                context={'brand': brand_context, 'content_type': 'wordpress_post'},
-                brand_context=brand_context,
-                model_preferences={
-                    "hebrew_support": True,
-                    "quality": True,
-                    "business_aware": True,
-                    "html_output": True
-                }
-            )
+            # קריאה ל-Enhanced LLM Service עם timeout בטוח וfallback מיידי
+            ai_response = None
+            try:
+                from concurrent.futures import ThreadPoolExecutor, TimeoutError as FutureTimeoutError
+                
+                def ai_call():
+                    return enhanced_llm_service.generate_response(
+                        message=content_prompt,
+                        analysis=None,
+                        context={'brand': brand_context, 'content_type': 'wordpress_post'},
+                        brand_context=brand_context,
+                        model_preferences={
+                            "hebrew_support": True,
+                            "quality": True,
+                            "business_aware": True,
+                            "html_output": True
+                        }
+                    )
+                
+                # הרצה בטוחה עם timeout של 8 שניות
+                with ThreadPoolExecutor(max_workers=1) as executor:
+                    future = executor.submit(ai_call)
+                    ai_response = future.result(timeout=8)
+                
+            except (Exception, FutureTimeoutError) as ai_error:
+                self.logger.warning(f"AI service failed for '{title}' (fallback to enhanced content): {ai_error}")
+                return self._generate_enhanced_fallback_content(title, brand_context)
             
             if ai_response and ai_response.get('response_text'):
                 self.logger.info(f"AI content generated successfully for '{title}'")
