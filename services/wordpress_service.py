@@ -12,7 +12,9 @@ from typing import Dict, Any, Optional
 import os
 
 from app import db
-from models import WordPressSite, WordPressPost
+from models import WordPressSite, WordPressPost, Brand
+from services.enhanced_llm_service import enhanced_llm_service
+from services.ai_provider_manager import TaskType
 
 logger = logging.getLogger(__name__)
 
@@ -165,9 +167,9 @@ class WordPressService:
                 'Content-Type': 'application/json'
             }
             
-            # אם אין תוכן, ניצור תוכן בסיסי
+            # אם אין תוכן, ניצור תוכן מתקדם עם AI
             if not content:
-                content = self._generate_basic_content(title)
+                content = self._generate_ai_enhanced_content(title, site_id)
             
             # נתוני הפוסט
             post_data = {
@@ -228,22 +230,198 @@ class WordPressService:
                 'error': f'שגיאה ביצירת פוסט: {str(e)}'
             }
     
-    def _generate_basic_content(self, title: str) -> str:
-        """יצירת תוכן בסיסי לפוסט"""
+    def _generate_ai_enhanced_content(self, title: str, site_id: int) -> str:
+        """🚀 יצירת תוכן מתקדם עם AI לפי מותג ונושא"""
+        try:
+            # שלב 1: קבלת מידע המותג מהאתר
+            site = WordPressSite.query.get(site_id)
+            if not site or not site.brand:
+                self.logger.warning(f"Site {site_id} not found or no brand, using fallback content")
+                return self._generate_fallback_content(title)
+            
+            brand = site.brand
+            business_category = getattr(brand, 'business_category', 'general')
+            
+            # שלב 2: הכנת הקשר עסקי מפורט
+            brand_context = {
+                'name': brand.name,
+                'business_category': business_category,
+                'description': getattr(brand, 'description', ''),
+                'primary_color': getattr(brand, 'primary_color', '#007cba'),
+                'secondary_color': getattr(brand, 'secondary_color', '#ef4444'),
+                'contact_phone': getattr(brand, 'contact_phone', ''),
+                'contact_email': getattr(brand, 'contact_email', ''),
+                'website_url': getattr(brand, 'website_url', '')
+            }
+            
+            # שלב 3: יצירת תוכן מתקדם עם Enhanced LLM Service
+            self.logger.info(f"Generating AI content for '{title}' in {business_category} category")
+            
+            # הכנת prompt מתקדם ליצירת תוכן WordPress
+            content_prompt = self._create_wordpress_content_prompt(title, brand_context)
+            
+            # קריאה ל-Enhanced LLM Service
+            ai_response = enhanced_llm_service.generate_response(
+                message=content_prompt,
+                analysis=None,
+                context={'brand': brand_context, 'content_type': 'wordpress_post'},
+                brand_context=brand_context,
+                model_preferences={
+                    "hebrew_support": True,
+                    "quality": True,
+                    "business_aware": True,
+                    "html_output": True
+                }
+            )
+            
+            if ai_response and ai_response.get('response_text'):
+                self.logger.info(f"AI content generated successfully for '{title}'")
+                return ai_response['response_text']
+            else:
+                self.logger.warning(f"AI content generation failed for '{title}', using enhanced fallback")
+                return self._generate_enhanced_fallback_content(title, brand_context)
+                
+        except Exception as e:
+            self.logger.error(f"Error in AI content generation: {e}")
+            return self._generate_fallback_content(title)
+    
+    def _create_wordpress_content_prompt(self, title: str, brand_context: Dict) -> str:
+        """יצירת prompt מתקדם ליצירת תוכן WordPress"""
+        
+        business_category = brand_context.get('business_category', 'general')
+        brand_name = brand_context.get('name', 'החברה')
+        
+        # התאמת הוראות לפי תחום עסקי
+        category_instructions = {
+            'real_estate': {
+                'focus': 'נדלן, השקעות, מגורים, קרקעות, שוק הנדלן הישראלי',
+                'tone': 'מקצועי, אמין, עם דגש על השקעה חכמה',
+                'cta': 'לייעוץ נדלן מקצועי ואישי'
+            },
+            'web_development': {
+                'focus': 'פיתוח אתרים, טכנולוגיה, פתרונות דיגיטליים, אפליקציות',
+                'tone': 'חדשני, טכני אבל נגיש, עם דגש על תוצאות',
+                'cta': 'לפיתוח הפתרון הטכנולוגי שלכם'
+            },
+            'education': {
+                'focus': 'הדרכות, קורסים, פיתוח מקצועי, למידה',
+                'tone': 'מעשי, מעורר השראה, עם דגש על צמיחה',
+                'cta': 'להרשמה לקורסים ותוכניות ההדרכה'
+            },
+            'general': {
+                'focus': 'שירות מקצועי, ערך ללקוח, פתרונות איכותיים',
+                'tone': 'ידידותי, מקצועי, עם דגש על שירות',
+                'cta': 'לשירות מקצועי ואישי'
+            }
+        }
+        
+        category_info = category_instructions.get(business_category, category_instructions['general'])
+        
         return f"""
-        <h2>{title}</h2>
+יצור תוכן WordPress מקצועי ומעניין בעברית עבור:
+
+**כותרת הפוסט**: {title}
+**מותג**: {brand_name}
+**תחום עסקי**: {business_category}
+**מיקוד תוכן**: {category_info['focus']}
+**טון**: {category_info['tone']}
+
+דרישות תוכן:
+1. **מבנה HTML מתקדם** - השתמש בתגיות HTML5 מתאימות
+2. **תוכן איכותי** - מידע שימושי ומעניין הקשור לנושא
+3. **התאמה לתחום** - תוכן ספציפי ל{business_category}
+4. **SEO ידידותי** - כותרות H2, H3, פסקאות מובנות
+5. **קריאה לפעולה** - עידוד ליצירת קשר בסוף
+6. **אורך מתאים** - 300-500 מילים
+7. **עברית תקינה** - שפה מקצועية וברורה
+
+מבנה מומלץ:
+- פתיחה מעניינת שמסבירה למה הנושא חשוב
+- 2-3 נקודות מרכזיות עם פירוט
+- דוגמאות מעשיות אם רלוונטי
+- סיכום וקריאה לפעולה
+
+חשוב: אל תכלול את הכותרת הראשית (H1) - רק תוכן לתוך הפוסט.
+החזר רק HTML ללא הסברים נוספים.
+"""
+    
+    def _generate_enhanced_fallback_content(self, title: str, brand_context: Dict) -> str:
+        """יצירת תוכן fallback משופר עם הקשר מותג"""
+        business_category = brand_context.get('business_category', 'general')
+        brand_name = brand_context.get('name', 'החברה')
+        contact_phone = brand_context.get('contact_phone', '')
         
-        <p>אנו שמחים לשתף אתכם מידע חשוב בנושא <strong>{title}</strong>.</p>
+        category_content = {
+            'real_estate': {
+                'intro': f'בעולם הנדלן המשתנה, הנושא של {title} הופך להיות יותר ויותר חשוב למשקיעים ולמחפשים דיור.',
+                'points': [
+                    'השוק הנדלן בישראל מציג הזדמנות ייחודיות',
+                    'השקעה נכונה דורשת ידע וליווי מקצועי',
+                    'המומחיות שלנו עוזרת לכם לקבל החלטות נכונות'
+                ]
+            },
+            'web_development': {
+                'intro': f'בעידן הדיגיטלי, {title} הם מרכיב חיוני בהצלחת כל עסק מודרני.',
+                'points': [
+                    'פתרונות טכנולוגיים מתקדמים מביאים תוצאות מדידות',
+                    'השקעה בטכנולוגיה נכונה חוסכת זמן וכסף',
+                    'הצוות שלנו מביא ניסיון רב בפיתוח פתרונות מותאמים'
+                ]
+            },
+            'education': {
+                'intro': f'למידה וצמיחה מקצועית בנושא {title} יכולים לשנות את הקריירה שלכם.',
+                'points': [
+                    'השקעה בלמידה היא ההשקעה הטובה ביותר שתוכלו לעשות',
+                    'הידע המעשי שאתם רוכשים נשאר אתכם לכל החיים',
+                    'הקורסים שלנו מותאמים לשוק הישראלי והצרכים המקומיים'
+                ]
+            }
+        }
         
-        <h3>מה חשוב לדעת</h3>
-        <p>הנושא הזה רלוונטי ביותר לעסק שלכם ויכול להביא ערך משמעותי.</p>
+        content_info = category_content.get(business_category, {
+            'intro': f'נושא {title} הוא רלוונטי ביותר בתחום שלנו ויכול להביא ערך משמעותי.',
+            'points': [
+                'הניסיון שלנו בתחום מאפשר לנו לספק שירות מקצועי',
+                'כל פרויקט מטופל באופן אישי ומותאם',
+                'אנו מחויבים למצוינות ושירות ברמה הגבוהה ביותר'
+            ]
+        })
         
-        <h3>המלצות שלנו</h3>
-        <p>אנו ממליצים לשקול את הנושא בזהירות ולפנות אלינו לייעוץ מקצועי.</p>
+        contact_info = f"📞 {contact_phone}" if contact_phone else "צרו קשר עמנו"
         
-        <h3>צרו קשר</h3>
-        <p>לפרטים נוספים ויעוץ מקצועי, צרו קשר עמנו.</p>
-        """
+        return f"""
+<p><strong>{content_info['intro']}</strong></p>
+
+<h3>💡 נקודות מרכזיות לידיעתכם</h3>
+<ul>
+    <li>{content_info['points'][0]}</li>
+    <li>{content_info['points'][1]}</li>
+    <li>{content_info['points'][2]}</li>
+</ul>
+
+<h3>🎯 מה אנחנו מציעים</h3>
+<p>ב{brand_name} אנו מביאים שנים של ניסיון ומומחיות לשירותכם. הצוות המקצועי שלנו מתמחה בכל היבטי {title} ומספק פתרונות מותאמים אישית.</p>
+
+<h3>📞 בואו נתחיל</h3>
+<p>מעוניינים לדעת יותר? {contact_info} ובואו נתכנן יחד את הצעדים הבאים.</p>
+"""
+    
+    def _generate_fallback_content(self, title: str) -> str:
+        """תוכן fallback בסיסי למקרה של כשל מוחלט"""
+        return f"""
+<h2>{title}</h2>
+
+<p>אנו שמחים לשתף אתכם מידע חשוב בנושא <strong>{title}</strong>.</p>
+
+<h3>מה חשוב לדעת</h3>
+<p>הנושא הזה רלוונטי ביותר לעסק שלכם ויכול להביא ערך משמעותי.</p>
+
+<h3>המלצות שלנו</h3>
+<p>אנו ממליצים לשקול את הנושא בזהירות ולפנות אלינו לייעוץ מקצועי.</p>
+
+<h3>צרו קשר</h3>
+<p>לפרטים נוספים ויעוץ מקצועי, צרו קשר עמנו.</p>
+"""
     
     def get_site_posts(self, site_id: int, limit: int = 10) -> Dict[str, Any]:
         """קבלת פוסטים אחרונים של אתר"""
