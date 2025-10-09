@@ -4,6 +4,149 @@
 
 {% block extra_css %}
 <link rel="stylesheet" href="/static/css/brand-dashboard-fix.css">
+<style>
+    /* Tabs System */
+    .tabs-container {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        border-radius: 16px;
+        padding: 20px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        margin-bottom: 20px;
+    }
+    
+    .tabs-nav {
+        display: flex;
+        gap: 10px;
+        border-bottom: 2px solid #e9ecef;
+        margin-bottom: 25px;
+        flex-wrap: wrap;
+    }
+    
+    .tab-button {
+        background: none;
+        border: none;
+        padding: 12px 24px;
+        font-size: 15px;
+        font-weight: 500;
+        color: #6c757d;
+        cursor: pointer;
+        position: relative;
+        transition: all 0.3s ease;
+        border-radius: 8px 8px 0 0;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .tab-button:hover {
+        color: #007bff;
+        background: rgba(0, 123, 255, 0.05);
+    }
+    
+    .tab-button.active {
+        color: #007bff;
+        background: linear-gradient(to bottom, rgba(0, 123, 255, 0.1), transparent);
+    }
+    
+    .tab-button.active::after {
+        content: '';
+        position: absolute;
+        bottom: -2px;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, #007bff, #0056b3);
+        border-radius: 3px 3px 0 0;
+    }
+    
+    .tab-content {
+        display: none;
+    }
+    
+    .tab-content.active {
+        display: block;
+        animation: fadeIn 0.3s ease;
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .tab-badge {
+        background: #007bff;
+        color: white;
+        border-radius: 12px;
+        padding: 2px 8px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+    
+    /* Enhanced Data Items */
+    .data-item {
+        background: linear-gradient(to right, rgba(0,123,255,0.02), transparent);
+        border-right: 3px solid #007bff;
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 12px;
+        transition: all 0.3s ease;
+    }
+    
+    .data-item:hover {
+        background: linear-gradient(to right, rgba(0,123,255,0.05), transparent);
+        transform: translateX(-5px);
+        box-shadow: 0 4px 12px rgba(0,123,255,0.15);
+    }
+    
+    /* Products Grid Enhancement */
+    .products-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 16px;
+        margin-top: 15px;
+    }
+    
+    .product-card {
+        background: linear-gradient(135deg, #f8f9fa, #ffffff);
+        border: 1px solid #e9ecef;
+        border-radius: 12px;
+        padding: 20px;
+        transition: all 0.3s ease;
+    }
+    
+    .product-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+        border-color: #007bff;
+    }
+    
+    .product-price {
+        font-size: 24px;
+        font-weight: 700;
+        color: #28a745;
+        margin: 10px 0;
+    }
+    
+    /* Empty State Enhancement */
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: #6c757d;
+    }
+    
+    .empty-state svg {
+        width: 80px;
+        height: 80px;
+        margin-bottom: 20px;
+        opacity: 0.5;
+    }
+    
+    .empty-state p {
+        font-size: 16px;
+        margin: 0;
+    }
+</style>
 {% endblock %}
 
 {% block content %}
@@ -111,161 +254,189 @@
         </div>
     </div>
 
-    <!-- תוכן ראשי - שתי עמודות -->
-    <div class="main-content-grid">
-        <!-- עמודה שמאל -->
-        <div class="left-column">
-            <!-- לידים אחרונים -->
-            <div class="section-card glass-card">
-                <div class="section-header">
-                    <h2><i data-feather="users"></i> לידים אחרונים</h2>
-                    <a href="/leads?brand_id={{ brand.id }}" class="view-all-btn">צפה בכל הלידים</a>
-                </div>
-                <div class="data-list">
-                    {% if leads %}
-                        {% for lead in leads %}
-                        <div class="data-item">
-                            <div class="item-info">
-                                <h4><a href="/view_lead/{{ lead.id }}" class="item-title-link">{{ lead.name or 'ללא שם' }}</a></h4>
-                                <p class="item-contact">
-                                    {% if lead.phone %}📱 {{ lead.phone }}{% endif %}
-                                    {% if lead.email %} | ✉️ {{ lead.email }}{% endif %}
-                                </p>
-                                <p class="item-category">קטגוריה: {{ lead.business_category or 'לא צוין' }}</p>
-                            </div>
-                            <div class="item-meta">
-                                <span class="item-date">{{ lead.created_at.strftime('%d/%m/%Y') if lead.created_at else 'לא זמין' }}</span>
-                                <span class="lead-status status-{{ lead.status or 'new' }}">{{ lead.status or 'חדש' }}</span>
-                            </div>
-                        </div>
-                        {% endfor %}
-                    {% else %}
-                        <div class="empty-state">
-                            <i data-feather="users"></i>
-                            <p>אין לידים קשורים למותג זה</p>
-                        </div>
-                    {% endif %}
-                </div>
-            </div>
+    <!-- מערכת טאבים מקצועית -->
+    <div class="tabs-container">
+        <div class="tabs-nav">
+            <button class="tab-button active" data-tab="leads">
+                <i data-feather="users"></i>
+                לידים אחרונים
+                <span class="tab-badge">{{ leads|length if leads else 0 }}</span>
+            </button>
+            <button class="tab-button" data-tab="campaigns">
+                <i data-feather="send"></i>
+                קמפיינים
+                <span class="tab-badge">{{ campaigns|length if campaigns else 0 }}</span>
+            </button>
+            <button class="tab-button" data-tab="customers">
+                <i data-feather="user-check"></i>
+                לקוחות
+                <span class="tab-badge">{{ customers|length if customers else 0 }}</span>
+            </button>
+            <button class="tab-button" data-tab="landing-pages">
+                <i data-feather="globe"></i>
+                דפי נחיתה
+                <span class="tab-badge">{{ landing_pages|length if landing_pages else 0 }}</span>
+            </button>
+            {% if products %}
+            <button class="tab-button" data-tab="products">
+                <i data-feather="package"></i>
+                מוצרים
+                <span class="tab-badge">{{ products|length }}</span>
+            </button>
+            {% endif %}
+            {% if price_quotes %}
+            <button class="tab-button" data-tab="quotes">
+                <i data-feather="file-text"></i>
+                הצעות מחיר
+                <span class="tab-badge">{{ price_quotes|length }}</span>
+            </button>
+            {% endif %}
+        </div>
 
-            <!-- קמפיינים -->
-            <div class="section-card glass-card">
-                <div class="section-header">
-                    <h2><i data-feather="send"></i> קמפיינים</h2>
-                    <a href="/campaigns?brand_id={{ brand.id }}" class="view-all-btn">צפה בכל הקמפיינים</a>
-                </div>
-                <div class="data-list">
-                    {% if campaigns %}
-                        {% for campaign in campaigns %}
-                        <div class="data-item">
-                            <div class="item-info">
-                                <h4><a href="/campaigns/{{ campaign.id }}" class="item-title-link">{{ campaign.name }}</a></h4>
-                                <p class="item-description">{{ campaign.description or 'ללא תיאור' }}</p>
-                            </div>
-                            <div class="item-meta">
-                                <span class="item-date">{{ campaign.created_at.strftime('%d/%m/%Y') if campaign.created_at else 'לא זמין' }}</span>
-                                <span class="campaign-status status-{{ campaign.status }}">{{ campaign.status }}</span>
-                            </div>
+        <!-- לידים -->
+        <div class="tab-content active" id="tab-leads">
+            <div class="section-header">
+                <h2><i data-feather="users"></i> לידים אחרונים</h2>
+                <a href="/leads?brand_id={{ brand.id }}" class="view-all-btn">צפה בכל הלידים</a>
+            </div>
+            <div class="data-list">
+                {% if leads %}
+                    {% for lead in leads %}
+                    <div class="data-item">
+                        <div class="item-info">
+                            <h4><a href="/view_lead/{{ lead.id }}" class="item-title-link">{{ lead.name or 'ללא שם' }}</a></h4>
+                            <p class="item-contact">
+                                {% if lead.phone %}📱 {{ lead.phone }}{% endif %}
+                                {% if lead.email %} | ✉️ {{ lead.email }}{% endif %}
+                            </p>
+                            <p class="item-category">קטגוריה: {{ lead.business_category or 'לא צוין' }}</p>
                         </div>
-                        {% endfor %}
-                    {% else %}
-                        <div class="empty-state">
-                            <i data-feather="send"></i>
-                            <p>אין קמפיינים קשורים למותג זה</p>
+                        <div class="item-meta">
+                            <span class="item-date">{{ lead.created_at.strftime('%d/%m/%Y') if lead.created_at else 'לא זמין' }}</span>
+                            <span class="lead-status status-{{ lead.status or 'new' }}">{{ lead.status or 'חדש' }}</span>
                         </div>
-                    {% endif %}
-                </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="empty-state">
+                        <i data-feather="users"></i>
+                        <p>אין לידים קשורים למותג זה</p>
+                    </div>
+                {% endif %}
             </div>
         </div>
 
-        <!-- עמודה ימין -->
-        <div class="right-column">
-            <!-- לקוחות אחרונים -->
-            <div class="section-card glass-card">
-                <div class="section-header">
-                    <h2><i data-feather="user-check"></i> לקוחות אחרונים</h2>
-                    <a href="/customers?brand_id={{ brand.id }}" class="view-all-btn">צפה בכל הלקוחות</a>
-                </div>
-                <div class="data-list">
-                    {% if customers %}
-                        {% for customer in customers %}
-                        <div class="data-item">
-                            <div class="item-info">
-                                <h4><a href="/customers/{{ customer.id }}" class="item-title-link">{{ customer.name or 'ללא שם' }}</a></h4>
-                                <p class="item-contact">
-                                    {% if customer.phone %}📱 {{ customer.phone }}{% endif %}
-                                    {% if customer.email %} | ✉️ {{ customer.email }}{% endif %}
-                                </p>
-                            </div>
-                            <div class="item-meta">
-                                <span class="item-date">{{ customer.created_at.strftime('%d/%m/%Y') if customer.created_at else 'לא זמין' }}</span>
-                            </div>
-                        </div>
-                        {% endfor %}
-                    {% else %}
-                        <div class="empty-state">
-                            <i data-feather="user-check"></i>
-                            <p>אין לקוחות קשורים למותג זה</p>
-                        </div>
-                    {% endif %}
-                </div>
+        <!-- קמפיינים -->
+        <div class="tab-content" id="tab-campaigns">
+            <div class="section-header">
+                <h2><i data-feather="send"></i> קמפיינים</h2>
+                <a href="/campaigns?brand_id={{ brand.id }}" class="view-all-btn">צפה בכל הקמפיינים</a>
             </div>
+            <div class="data-list">
+                {% if campaigns %}
+                    {% for campaign in campaigns %}
+                    <div class="data-item">
+                        <div class="item-info">
+                            <h4><a href="/campaigns/{{ campaign.id }}" class="item-title-link">{{ campaign.name }}</a></h4>
+                            <p class="item-description">{{ campaign.description or 'ללא תיאור' }}</p>
+                        </div>
+                        <div class="item-meta">
+                            <span class="item-date">{{ campaign.created_at.strftime('%d/%m/%Y') if campaign.created_at else 'לא זמין' }}</span>
+                            <span class="campaign-status status-{{ campaign.status }}">{{ campaign.status }}</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="empty-state">
+                        <i data-feather="send"></i>
+                        <p>אין קמפיינים קשורים למותג זה</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
 
-            <!-- דפי נחיתה -->
-            <div class="section-card glass-card">
-                <div class="section-header">
-                    <h2><i data-feather="globe"></i> דפי נחיתה</h2>
-                    <a href="/admin/landing-pages?brand_id={{ brand.id }}" class="view-all-btn">צפה בכל הדפים</a>
-                </div>
-                <div class="data-list">
-                    {% if landing_pages %}
-                        {% for page in landing_pages %}
-                        <div class="data-item">
-                            <div class="item-info">
-                                <h4><a href="/admin/landing-pages/{{ page.id }}/edit" class="item-title-link">{{ page.title }}</a></h4>
-                                <p class="item-url">
-                                    <a href="/lp/{{ page.slug }}" target="_blank" class="external-link">
-                                        <i data-feather="external-link" class="icon-small"></i> /lp/{{ page.slug }}
-                                    </a>
-                                </p>
-                                {% if page.views_count %}
-                                    <p class="item-stats">👁️ {{ page.views_count }} צפיות | 🎯 {{ page.conversions_count or 0 }} המרות</p>
-                                {% endif %}
-                            </div>
-                            <div class="item-meta">
-                                <span class="item-date">{{ page.created_at.strftime('%d/%m/%Y') if page.created_at else 'לא זמין' }}</span>
-                                {% if page.status %}
-                                    {% if page.status.name is defined %}
-                                        <span class="page-status status-{{ page.status.name.lower() }}">
-                                            {{ 'פורסם' if page.status.name == 'PUBLISHED' else 'טיוטה' }}
-                                        </span>
-                                    {% else %}
-                                        <span class="page-status status-{{ page.status.lower() }}">
-                                            {{ 'פורסם' if page.status == 'PUBLISHED' else 'טיוטה' }}
-                                        </span>
-                                    {% endif %}
+        <!-- לקוחות -->
+        <div class="tab-content" id="tab-customers">
+            <div class="section-header">
+                <h2><i data-feather="user-check"></i> לקוחות אחרונים</h2>
+                <a href="/customers?brand_id={{ brand.id }}" class="view-all-btn">צפה בכל הלקוחות</a>
+            </div>
+            <div class="data-list">
+                {% if customers %}
+                    {% for customer in customers %}
+                    <div class="data-item">
+                        <div class="item-info">
+                            <h4><a href="/customers/{{ customer.id }}" class="item-title-link">{{ customer.name or 'ללא שם' }}</a></h4>
+                            <p class="item-contact">
+                                {% if customer.phone %}📱 {{ customer.phone }}{% endif %}
+                                {% if customer.email %} | ✉️ {{ customer.email }}{% endif %}
+                            </p>
+                        </div>
+                        <div class="item-meta">
+                            <span class="item-date">{{ customer.created_at.strftime('%d/%m/%Y') if customer.created_at else 'לא זמין' }}</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="empty-state">
+                        <i data-feather="user-check"></i>
+                        <p>אין לקוחות קשורים למותג זה</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- דפי נחיתה -->
+        <div class="tab-content" id="tab-landing-pages">
+            <div class="section-header">
+                <h2><i data-feather="globe"></i> דפי נחיתה</h2>
+                <a href="/admin/landing-pages?brand_id={{ brand.id }}" class="view-all-btn">צפה בכל הדפים</a>
+            </div>
+            <div class="data-list">
+                {% if landing_pages %}
+                    {% for page in landing_pages %}
+                    <div class="data-item">
+                        <div class="item-info">
+                            <h4><a href="/admin/landing-pages/{{ page.id }}/edit" class="item-title-link">{{ page.title }}</a></h4>
+                            <p class="item-url">
+                                <a href="/lp/{{ page.slug }}" target="_blank" class="external-link">
+                                    <i data-feather="external-link" class="icon-small"></i> /lp/{{ page.slug }}
+                                </a>
+                            </p>
+                            {% if page.views_count %}
+                                <p class="item-stats">👁️ {{ page.views_count }} צפיות | 🎯 {{ page.conversions_count or 0 }} המרות</p>
+                            {% endif %}
+                        </div>
+                        <div class="item-meta">
+                            <span class="item-date">{{ page.created_at.strftime('%d/%m/%Y') if page.created_at else 'לא זמין' }}</span>
+                            {% if page.status %}
+                                {% if page.status.name is defined %}
+                                    <span class="page-status status-{{ page.status.name.lower() }}">
+                                        {{ 'פורסם' if page.status.name == 'PUBLISHED' else 'טיוטה' }}
+                                    </span>
                                 {% else %}
-                                    <span class="page-status status-draft">טיוטה</span>
+                                    <span class="page-status status-{{ page.status.lower() }}">
+                                        {{ 'פורסם' if page.status == 'PUBLISHED' else 'טיוטה' }}
+                                    </span>
                                 {% endif %}
-                            </div>
+                            {% else %}
+                                <span class="page-status status-draft">טיוטה</span>
+                            {% endif %}
                         </div>
-                        {% endfor %}
-                    {% else %}
-                        <div class="empty-state">
-                            <i data-feather="globe"></i>
-                            <p>אין דפי נחיתה קשורים למותג זה</p>
-                        </div>
-                    {% endif %}
-                </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="empty-state">
+                        <i data-feather="globe"></i>
+                        <p>אין דפי נחיתה קשורים למותג זה</p>
+                    </div>
+                {% endif %}
             </div>
         </div>
-    </div>
 
-    <!-- שורה נוספת עם מוצרים והצעות מחיר -->
-    <div class="bottom-section">
         <!-- מוצרים -->
         {% if products %}
-        <div class="section-card glass-card">
+        <div class="tab-content" id="tab-products">
             <div class="section-header">
                 <h2><i data-feather="package"></i> מוצרים</h2>
                 <span class="item-count">{{ stats.total_products }} מוצרים</span>
@@ -287,9 +458,9 @@
         </div>
         {% endif %}
 
-        <!-- הצעות מחיר אחרונות -->
+        <!-- הצעות מחיר -->
         {% if price_quotes %}
-        <div class="section-card glass-card">
+        <div class="tab-content" id="tab-quotes">
             <div class="section-header">
                 <h2><i data-feather="file-text"></i> הצעות מחיר אחרונות</h2>
                 <span class="item-count">{{ stats.total_quotes }} הצעות כולל</span>
@@ -313,11 +484,31 @@
     </div>
 </div>
 
-
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     // אתחול Feather Icons
     feather.replace();
+    
+    // Tabs functionality
+    const tabButtons = document.querySelectorAll('.tab-button');
+    const tabContents = document.querySelectorAll('.tab-content');
+    
+    tabButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            const tabName = this.getAttribute('data-tab');
+            
+            // Remove active class from all buttons and contents
+            tabButtons.forEach(btn => btn.classList.remove('active'));
+            tabContents.forEach(content => content.classList.remove('active'));
+            
+            // Add active class to clicked button and corresponding content
+            this.classList.add('active');
+            document.getElementById('tab-' + tabName).classList.add('active');
+            
+            // Re-initialize Feather icons for the new content
+            feather.replace();
+        });
+    });
     
     console.log('דשבורד מותג {{ brand.name }} נטען בהצלחה');
 });
