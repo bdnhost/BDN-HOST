@@ -61,6 +61,9 @@ app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {
 }
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
+# Disable template caching for development - force reload of templates
+app.config['TEMPLATES_AUTO_RELOAD'] = True
+
 # initialize the app with the extension
 db.init_app(app)
 
