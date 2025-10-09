@@ -496,8 +496,9 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
-                <form id="convertLeadForm">
+                <form id="convertLeadForm" method="post">
                     <input type="hidden" id="convertLeadId" name="lead_id">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <div class="alert alert-info">
                         באמצעות המרת הליד ללקוח, תוכל לנהל את פרטי הלקוח באופן מלא ולהוסיף פרטים נוספים למעקב.
                     </div>
@@ -637,8 +638,19 @@
     
     // Convert lead button click handler
     document.getElementById('convertLeadBtn').addEventListener('click', function() {
+        const leadId = document.getElementById('convertLeadId').value;
+        const form = document.getElementById('convertLeadForm');
+        
+        if (!leadId) {
+            alert('שגיאה: לא נבחר ליד');
+            return;
+        }
+        
+        // Set the form action dynamically
+        form.action = '/convert_lead/' + leadId;
+        
         // Submit the form directly
-        document.getElementById('convertLeadForm').submit();
+        form.submit();
     });
     
     // Update the delete link in the dropdown to use the bulk delete function

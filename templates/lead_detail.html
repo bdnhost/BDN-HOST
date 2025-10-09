@@ -444,6 +444,7 @@
                     באמצעות המרת הליד ללקוח, תוכל לנהל את פרטי הלקוח באופן מלא ולהוסיף פרטים נוספים למעקב.
                 </div>
                 <form id="convertLeadForm" action="{{ url_for('convert_lead', lead_id=lead.id) }}" method="post">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <div class="row mb-3 mt-3">
                         <div class="col-md-6">
                             <label for="customerName" class="form-label">שם לקוח</label>
@@ -826,11 +827,15 @@
         this.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> ממיר...';
         this.disabled = true;
         
+        // Get CSRF token
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || '{{ csrf_token() }}';
+        
         fetch(form.action, {
             method: 'POST',
             body: formData,
             headers: {
-                'X-Requested-With': 'XMLHttpRequest'
+                'X-Requested-With': 'XMLHttpRequest',
+                'X-CSRFToken': csrfToken
             }
         })
         .then(response => {
