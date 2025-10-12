@@ -65,10 +65,12 @@
                        class="btn btn-sm btn-outline-secondary">ערוך</a>
                     {% if page.status.value == 'published' %}
                       <form method="POST" action="{{ url_for('landing_pages_admin.unpublish_landing_page', page_id=page.id) }}" style="display:inline;">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <button type="submit" class="btn btn-sm btn-outline-warning">הסר פרסום</button>
                       </form>
                     {% else %}
                       <form method="POST" action="{{ url_for('landing_pages_admin.publish_landing_page', page_id=page.id) }}" style="display:inline;">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <button type="submit" class="btn btn-sm btn-outline-success">פרסם</button>
                       </form>
                     {% endif %}
