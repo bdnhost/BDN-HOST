@@ -134,6 +134,8 @@
         </p>
         <div class="action-buttons">
             <form method="POST" action="{{ url_for('brand_management.auto_assign_brands') }}" style="display: inline;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+
                 <input type="hidden" name="entity_type" value="all">
                 <button type="submit" class="btn btn-success">הקצאה אוטומטית לכל</button>
             </form>

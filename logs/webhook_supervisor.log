@@ -1,0 +1,16 @@
+2025-07-16 05:28:47,458 - __main__ - INFO - Starting webhook supervisor...
+2025-07-16 05:28:47,460 - __main__ - WARNING - Webhook server process not running, restarting...
+2025-07-16 05:28:47,460 - __main__ - INFO - Starting webhook server...
+2025-07-16 05:28:48,631 - __main__ - INFO - Webhook server started with PID: 2331
+2025-07-16 05:28:51,632 - __main__ - ERROR - Webhook server failed to start:
+2025-07-16 05:28:51,633 - __main__ - ERROR - STDOUT:  * Serving Flask app 'webhook_server_robust'
+ * Debug mode: off
+
+2025-07-16 05:28:51,635 - __main__ - ERROR - STDERR: 2025-07-16 05:28:50,356 - __main__ - INFO - Starting Robust SMS Webhook Server...
+2025-07-16 05:28:50,357 - __main__ - INFO - Config: {'PORT': 5555, 'HOST': '0.0.0.0', 'DEBUG': False, 'LOG_LEVEL': 20, 'DB_FILE': 'webhook_messages.db', 'LOG_FILE': 'logs/webhook_server.log', 'MAX_RETRIES': 3, 'RETRY_DELAY': 5, 'HEALTH_CHECK_INTERVAL': 30, 'FORWARD_URL': 'http://localhost:5000/sms', 'STORAGE_DIR': 'logs/incoming_messages'}
+2025-07-16 05:28:50,358 - __main__ - INFO - Message forwarder started
+Address already in use
+Port 5555 is in use by another program. Either identify and stop that program, or start the server with a different port.
+
+2025-07-16 05:28:52,461 - __main__ - INFO - Starting webhook server...
+2025-07-16 05:28:53,547 - __main__ - INFO - Webhook server started with PID: 2350

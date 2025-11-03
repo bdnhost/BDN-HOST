@@ -1,0 +1,10 @@
+2025-08-15 09:48:07,776 - __main__ - WARNING - Flask app components not available: cannot import name 'PhoneNumber' from partially initialized module 'models' (most likely due to a circular import) (/home/runner/workspace/models.py)
+2025-08-15 09:48:07,975 - __main__ - INFO - Registered 19 command handlers
+2025-08-15 09:48:08,509 - httpx - INFO - HTTP Request: POST https://api.telegram.org/bot8290632787:AAE4qKj2nxmJYHI9luogfgIp1mUqptLNIhg/setMyCommands "HTTP/1.1 200 OK"
+2025-08-15 09:48:08,510 - __main__ - INFO - Bot commands menu set successfully
+2025-08-15 09:48:08,511 - __main__ - INFO - SMS Telegram Bot initialized successfully
+2025-08-15 09:48:08,511 - __main__ - INFO - Starting bot polling...
+2025-08-15 09:48:08,511 - __main__ - ERROR - Error running bot: This event loop is already running
+2025-08-15 09:48:44,020 - telegram_bot_fixed - WARNING - Flask app components not available: cannot import name 'PhoneNumber' from partially initialized module 'models' (most likely due to a circular import) (/home/runner/workspace/models.py)
+2025-08-15 09:48:44,024 - telegram_bot_fixed - INFO - Bot thread started
+2025-09-12 05:57:51,226 - telegram_bot_fixed - WARNING - Flask app components not available: cannot import name 'PhoneNumber' from partially initialized module 'models' (most likely due to a circular import) (/home/runner/workspace/models.py)

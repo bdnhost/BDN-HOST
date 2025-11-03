@@ -1,681 +1,906 @@
-{% extends 'layout.html' %}
-
-{% block content %}
+{% extends 'layout.html' %} {% block content %}
 <div class="container-fluid">
-    <div class="row">
-        <div class="col-12 mb-4">
-            <div class="d-flex justify-content-between align-items-center">
-                <h2>לקוחות</h2>
-                <div>
-                    <a href="{{ url_for('leads_page') }}" class="btn btn-primary d-flex justify-content-center gap-1 me-2">
-                        <i data-feather="user-plus"></i> המר ליד ללקוח
-                    </a>
-                    <button class="btn btn-primary d-flex justify-content-center gap-1" data-bs-toggle="modal" data-bs-target="#addCustomerModal">
-                        <i data-feather="plus"></i> הוסף לקוח חדש
-                    </button>
-                </div>
-            </div>
+  <div class="row">
+    <div class="col-12 mb-4">
+      <div class="d-flex justify-content-between align-items-center">
+        <h2>לקוחות</h2>
+        <div>
+          <a
+            href="{{ url_for('leads_page') }}"
+            class="btn btn-primary d-flex justify-content-center gap-1 me-2"
+          >
+            <i data-feather="user-plus"></i> המר ליד ללקוח
+          </a>
+          <button
+            class="btn btn-primary d-flex justify-content-center gap-1"
+            data-bs-toggle="modal"
+            data-bs-target="#addCustomerModal"
+          >
+            <i data-feather="plus"></i> הוסף לקוח חדש
+          </button>
         </div>
+      </div>
     </div>
-    
-    <!-- Customer Stats -->
-    <div class="row mb-4">
-        <div class="col-md-3 mb-3">
-            <div class="card bg-dark border-info h-100">
-                <div class="card-body">
-                    <div class="d-flex align-items-center">
-                        <div class="lead-icon-container bg-info-subtle me-3">
-                            <i data-feather="users"></i>
-                        </div>
-                        <div>
-                            <h5 class="mb-0">סך הכל לקוחות</h5>
-                            <h2 class="mb-0">{{ total_customers }}</h2>
-                        </div>
-                    </div>
-                </div>
+  </div>
+
+  <!-- Customer Stats -->
+  <div class="row mb-4">
+    <div class="col-md-3 mb-3">
+      <div class="card bg-dark border-info h-100">
+        <div class="card-body">
+          <div class="d-flex align-items-center">
+            <div class="lead-icon-container bg-info-subtle me-3">
+              <i data-feather="users"></i>
             </div>
-        </div>
-        
-        <div class="col-md-3 mb-3">
-            <div class="card bg-dark border-real-estate h-100">
-                <div class="card-body">
-                    <div class="d-flex align-items-center">
-                        <div class="lead-icon-container bg-real-estate-subtle me-3">
-                            <i data-feather="home"></i>
-                        </div>
-                        <div>
-                            <h5 class="mb-0">נדל"ן</h5>
-                            <h2 class="mb-0">{{ real_estate_customers }}</h2>
-                        </div>
-                    </div>
-                </div>
+            <div>
+              <h5 class="mb-0">סך הכל לקוחות</h5>
+              <h2 class="mb-0">{{ total_customers }}</h2>
             </div>
+          </div>
         </div>
-        
-        <div class="col-md-3 mb-3">
-            <div class="card bg-dark border-web-dev h-100">
-                <div class="card-body">
-                    <div class="d-flex align-items-center">
-                        <div class="lead-icon-container bg-web-dev-subtle me-3">
-                            <i data-feather="code"></i>
-                        </div>
-                        <div>
-                            <h5 class="mb-0">פיתוח אתרים</h5>
-                            <h2 class="mb-0">{{ web_dev_customers }}</h2>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        
-        <div class="col-md-3 mb-3">
-            <div class="card bg-dark border-education h-100">
-                <div class="card-body">
-                    <div class="d-flex align-items-center">
-                        <div class="lead-icon-container bg-education-subtle me-3">
-                            <i data-feather="book"></i>
-                        </div>
-                        <div>
-                            <h5 class="mb-0">הדרכות</h5>
-                            <h2 class="mb-0">{{ education_customers }}</h2>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+      </div>
     </div>
-    
-    <!-- Customers Table -->
-    <div class="row">
-        <div class="col-12">
-            <div class="card bg-dark">
-                <div class="card-header d-flex justify-content-between align-items-center">
-                    <h5 class="card-title">רשימת לקוחות</h5>
-                    <div class="d-flex gap-2">
-                        <!-- פעולות על פריטים מסומנים -->
-                        <div class="btn-group" id="bulk-actions-customers" style="display: none;">
-                            <button class="btn btn-sm btn-success" onclick="addSelectedCustomersToCampaign()">
-                                <i data-feather="plus-circle"></i> הוסף לקמפיין
-                            </button>
-                            <button class="btn btn-sm btn-warning" onclick="bulkEditSelectedCustomers()">
-                                <i data-feather="edit"></i> עריכה
-                            </button>
-                            <button class="btn btn-sm btn-danger" onclick="bulkDeleteSelectedCustomers()">
-                                <i data-feather="trash"></i> מחיקה
-                            </button>
-                            <span class="badge bg-info ms-2" id="selected-customers-count">0 נבחרו</span>
-                        </div>
-                        
-                        <div class="btn-group">
-                            <button class="btn btn-sm btn-outline-secondary dropdown-toggle d-flex justify-content-center gap-1" type="button" data-bs-toggle="dropdown">
-                                <i data-feather="filter"></i> סינון
-                            </button>
-                            <ul class="dropdown-menu dropdown-menu-end">
-                                <li><a class="dropdown-item" href="?status=active">פעילים</a></li>
-                                <li><a class="dropdown-item" href="?status=inactive">לא פעילים</a></li>
-                                <li><a class="dropdown-item" href="?status=former">לשעבר</a></li>
-                                <li><hr class="dropdown-divider"></li>
-                                <li><a class="dropdown-item" href="?type=individual">פרטיים</a></li>
-                                <li><a class="dropdown-item" href="?type=business">עסקיים</a></li>
-                                <li><hr class="dropdown-divider"></li>
-                                <li><a class="dropdown-item" href="?category=real_estate">נדל"ן</a></li>
-                                <li><a class="dropdown-item" href="?category=web_development">פיתוח אתרים</a></li>
-                                <li><a class="dropdown-item" href="?category=education">הדרכות</a></li>
-                            </ul>
-                        </div>
+
+    <div class="col-md-3 mb-3">
+      <div class="card bg-dark border-real-estate h-100">
+        <div class="card-body">
+          <div class="d-flex align-items-center">
+            <div class="lead-icon-container bg-real-estate-subtle me-3">
+              <i data-feather="home"></i>
+            </div>
+            <div>
+              <h5 class="mb-0">נדל"ן</h5>
+              <h2 class="mb-0">{{ real_estate_customers }}</h2>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-3 mb-3">
+      <div class="card bg-dark border-web-dev h-100">
+        <div class="card-body">
+          <div class="d-flex align-items-center">
+            <div class="lead-icon-container bg-web-dev-subtle me-3">
+              <i data-feather="code"></i>
+            </div>
+            <div>
+              <h5 class="mb-0">פיתוח אתרים</h5>
+              <h2 class="mb-0">{{ web_dev_customers }}</h2>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-3 mb-3">
+      <div class="card bg-dark border-education h-100">
+        <div class="card-body">
+          <div class="d-flex align-items-center">
+            <div class="lead-icon-container bg-education-subtle me-3">
+              <i data-feather="book"></i>
+            </div>
+            <div>
+              <h5 class="mb-0">הדרכות</h5>
+              <h2 class="mb-0">{{ education_customers }}</h2>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Customers Table -->
+  <div class="row">
+    <div class="col-12">
+      <div class="card bg-dark">
+        <div
+          class="card-header d-flex justify-content-between align-items-center"
+        >
+          <h5 class="card-title">רשימת לקוחות</h5>
+          <div class="d-flex gap-2">
+            <!-- פעולות על פריטים מסומנים -->
+            <div
+              class="btn-group"
+              id="bulk-actions-customers"
+              style="display: none"
+            >
+              <button
+                class="btn btn-sm btn-success"
+                onclick="addSelectedCustomersToCampaign()"
+              >
+                <i data-feather="plus-circle"></i> הוסף לקמפיין
+              </button>
+              <button
+                class="btn btn-sm btn-warning"
+                onclick="bulkEditSelectedCustomers()"
+              >
+                <i data-feather="edit"></i> עריכה
+              </button>
+              <button
+                class="btn btn-sm btn-danger"
+                onclick="bulkDeleteSelectedCustomers()"
+              >
+                <i data-feather="trash"></i> מחיקה
+              </button>
+              <span class="badge bg-info ms-2" id="selected-customers-count"
+                >0 נבחרו</span
+              >
+            </div>
+
+            <div class="btn-group">
+              <button
+                class="btn btn-sm btn-outline-secondary dropdown-toggle d-flex justify-content-center gap-1"
+                type="button"
+                data-bs-toggle="dropdown"
+              >
+                <i data-feather="filter"></i> סינון
+              </button>
+              <ul class="dropdown-menu dropdown-menu-end">
+                <li>
+                  <a class="dropdown-item" href="?status=active">פעילים</a>
+                </li>
+                <li>
+                  <a class="dropdown-item" href="?status=inactive">לא פעילים</a>
+                </li>
+                <li>
+                  <a class="dropdown-item" href="?status=former">לשעבר</a>
+                </li>
+                <li><hr class="dropdown-divider" /></li>
+                <li>
+                  <a class="dropdown-item" href="?type=individual">פרטיים</a>
+                </li>
+                <li>
+                  <a class="dropdown-item" href="?type=business">עסקיים</a>
+                </li>
+                <li><hr class="dropdown-divider" /></li>
+                <li>
+                  <a class="dropdown-item" href="?category=real_estate"
+                    >נדל"ן</a
+                  >
+                </li>
+                <li>
+                  <a class="dropdown-item" href="?category=web_development"
+                    >פיתוח אתרים</a
+                  >
+                </li>
+                <li>
+                  <a class="dropdown-item" href="?category=education">הדרכות</a>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="card-body">
+          {% if customers %}
+          <div class="table-responsive">
+            <table
+              class="table table-hover table-striped align-middle"
+              dir="rtl"
+              id="customers-table"
+            >
+              <thead>
+                <tr>
+                  <th scope="col">
+                    <input
+                      type="checkbox"
+                      id="select-all-customers"
+                      class="form-check-input"
+                      onchange="toggleAllCustomers(this)"
+                    />
+                  </th>
+                  <th scope="col">שם</th>
+                  <th scope="col">מספר טלפון</th>
+                  <th scope="col">שם חברה</th>
+                  <th scope="col">תחום עסקי</th>
+                  <th scope="col">מותג</th>
+                  <th scope="col">סוג</th>
+                  <th scope="col">ערך</th>
+                  <th scope="col">קשר אחרון</th>
+                  <th scope="col" style="min-width: 280px">פעולות</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for customer in customers %}
+                <tr data-id="{{ customer.id }}">
+                  <td>
+                    <input
+                      type="checkbox"
+                      class="form-check-input customer-checkbox"
+                      value="{{ customer.id }}"
+                      onchange="updateBulkActionsCustomers()"
+                    />
+                  </td>
+                  <td>
+                    <div class="d-flex align-items-center">
+                      <div
+                        class="avatar-circle me-2 {% if customer.status == 'active' %}bg-success{% elif customer.status == 'inactive' %}bg-warning{% elif customer.status == 'former' %}bg-danger{% else %}bg-secondary{% endif %}"
+                      >
+                        {{ customer.name[0].upper() if customer.name else '?' }}
+                      </div>
+                      <span>{{ customer.name }}</span>
                     </div>
-                </div>
-                <div class="card-body">
-                    {% if customers %}
-                    <div class="table-responsive">
-                        <table class="table table-hover table-striped align-middle" dir="rtl" id="customers-table">
-                            <thead>
-                                <tr>
-                                    <th scope="col">
-                                        <input type="checkbox" id="select-all-customers" class="form-check-input" onchange="toggleAllCustomers(this)">
-                                    </th>
-                                    <th scope="col">שם</th>
-                                    <th scope="col">מספר טלפון</th>
-                                    <th scope="col">שם חברה</th>
-                                    <th scope="col">תחום עסקי</th>
-                                    <th scope="col">מותג</th>
-                                    <th scope="col">סוג</th>
-                                    <th scope="col">ערך</th>
-                                    <th scope="col">קשר אחרון</th>
-                                    <th scope="col" style="min-width: 280px;">פעולות</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {% for customer in customers %}
-                                <tr data-id="{{ customer.id }}">
-                                    <td>
-                                        <input type="checkbox" class="form-check-input customer-checkbox" value="{{ customer.id }}" onchange="updateBulkActionsCustomers()">
-                                    </td>
-                                    <td>
-                                        <div class="d-flex align-items-center">
-                                            <div class="avatar-circle me-2 {% if customer.status == 'active' %}bg-success{% elif customer.status == 'inactive' %}bg-warning{% elif customer.status == 'former' %}bg-danger{% else %}bg-secondary{% endif %}">
-                                                {{ customer.name[0].upper() if customer.name else '?' }}
-                                            </div>
-                                            <span>{{ customer.name }}</span>
-                                        </div>
-                                    </td>
-                                    <td>{{ customer.phone_number.number }}</td>
-                                    <td>{{ customer.company_name or '-' }}</td>
-                                    <td>
-                                        <span class="badge rounded-pill {% if customer.business_category == 'real_estate' %}bg-real-estate{% elif customer.business_category == 'web_development' %}bg-web-dev{% elif customer.business_category == 'education' %}bg-education{% else %}bg-secondary{% endif %}">
-                                            {% if customer.business_category == 'real_estate' %}
-                                            נדל"ן
-                                            {% elif customer.business_category == 'web_development' %}
-                                            פיתוח אתרים
-                                            {% elif customer.business_category == 'education' %}
-                                            הדרכות
-                                            {% else %}
-                                            כללי
-                                            {% endif %}
-                                        </span>
-                                    </td>
-                                    <td>
-                                        {% if customer.brand %}
-                                        <span class="badge bg-success">{{ customer.brand.name }}</span>
-                                        {% else %}
-                                        <span class="badge bg-warning">ללא מותג</span>
-                                        {% endif %}
-                                    </td>
-                                    <td>
-                                        <span class="badge rounded-pill bg-secondary">
-                                            {% if customer.customer_type == 'individual' %}
-                                            פרטי
-                                            {% elif customer.customer_type == 'business' %}
-                                            עסקי
-                                            {% elif customer.customer_type == 'government' %}
-                                            ממשלתי
-                                            {% elif customer.customer_type == 'educational' %}
-                                            חינוכי
-                                            {% else %}
-                                            {{ customer.customer_type }}
-                                            {% endif %}
-                                        </span>
-                                    </td>
-                                    <td>₪{{ '{:,.0f}'.format(customer.lifetime_value or 0) }}</td>
-                                    <td>{{ customer.last_contact|localtime('%Y-%m-%d %H:%M:%S') if customer.last_contact else '-' }} {% if customer.last_contact %}(ישראל){% endif %}</td>
-                                    <td>
-                                        <div class="d-flex justify-content-center gap-1">
-                                            <a href="{{ url_for('customer_detail', customer_id=customer.id) }}" class="btn btn-outline-info btn-action-icon d-flex justify-content-center gap-1" data-bs-toggle="tooltip" title="צפה בפרטי הלקוח">
-                                                <i data-feather="eye"></i>
-                                            </a>
-                                            <button class="btn btn-outline-primary btn-action-icon d-flex justify-content-center gap-1" onclick="openEditCustomerModal({{ customer.id }})" data-bs-toggle="tooltip" title="ערוך לקוח">
-                                                <i data-feather="edit"></i>
-                                            </button>
-                                            <button class="btn btn-outline-success btn-action-icon d-flex justify-content-center gap-1" onclick="createCampaignForCustomer({{ customer.id }})" data-bs-toggle="tooltip" title="צור קמפיין">
-                                                <i data-feather="speaker"></i>
-                                            </button>
-                                            <button class="btn btn-outline-secondary btn-action-icon d-flex justify-content-center gap-1" onclick="sendSmsToCustomer({{ customer.id }})" data-bs-toggle="tooltip" title="שלח SMS">
-                                                <i data-feather="message-circle"></i>
-                                            </button>
-                                            <button class="btn btn-outline-warning btn-action-icon d-flex justify-content-center gap-1" onclick="toggleCustomerStatus({{ customer.id }})" data-bs-toggle="tooltip" title="שנה סטטוס">
-                                                <i data-feather="toggle-right"></i>
-                                            </button>
-                                            <button class="btn btn-outline-danger btn-action-icon d-flex justify-content-center gap-1" onclick="confirmDeleteCustomer({{ customer.id }})" data-bs-toggle="tooltip" title="מחק לקוח">
-                                                <i data-feather="trash"></i>
-                                            </button>
-                                        </div>
-                                    </td>
-                                </tr>
-                                {% endfor %}
-                            </tbody>
-                        </table>
-                    </div>
+                  </td>
+                  <td>{{ customer.phone_number.number }}</td>
+                  <td>{{ customer.company_name or '-' }}</td>
+                  <td>
+                    <span
+                      class="badge rounded-pill {% if customer.business_category == 'real_estate' %}bg-real-estate{% elif customer.business_category == 'web_development' %}bg-web-dev{% elif customer.business_category == 'education' %}bg-education{% else %}bg-secondary{% endif %}"
+                    >
+                      {% if customer.business_category == 'real_estate' %} נדל"ן
+                      {% elif customer.business_category == 'web_development' %}
+                      פיתוח אתרים {% elif customer.business_category ==
+                      'education' %} הדרכות {% else %} כללי {% endif %}
+                    </span>
+                  </td>
+                  <td>
+                    {% if customer.brand %}
+                    <span class="badge bg-success"
+                      >{{ customer.brand.name }}</span
+                    >
                     {% else %}
-                    <div class="text-center py-5">
-                        <div class="display-1 text-muted mb-3"><i data-feather="users"></i></div>
-                        <h3>אין לקוחות להצגה</h3>
-                        <p class="text-muted">לא נמצאו לקוחות התואמים את הסינון שלך. נסה לשנות את קריטריוני הסינון או המר לידים ללקוחות.</p>
-                        <div class="mt-3">
-                            <a href="{{ url_for('leads_page') }}" class="btn btn-primary d-flex justify-content-center gap-1 me-2">
-                                <i data-feather="user-plus"></i> לידים
-                            </a>
-                            <button class="btn btn-primary d-flex justify-content-center gap-1" data-bs-toggle="modal" data-bs-target="#addCustomerModal">
-                                <i data-feather="plus"></i> הוסף לקוח חדש
-                            </button>
-                        </div>
-                    </div>
+                    <span class="badge bg-warning">ללא מותג</span>
                     {% endif %}
-                </div>
+                  </td>
+                  <td>
+                    <span class="badge rounded-pill bg-secondary">
+                      {% if customer.customer_type == 'individual' %} פרטי {%
+                      elif customer.customer_type == 'business' %} עסקי {% elif
+                      customer.customer_type == 'government' %} ממשלתי {% elif
+                      customer.customer_type == 'educational' %} חינוכי {% else
+                      %} {{ customer.customer_type }} {% endif %}
+                    </span>
+                  </td>
+                  <td>₪{{ '{:,.0f}'.format(customer.lifetime_value or 0) }}</td>
+                  <td>
+                    {{ customer.last_contact|localtime('%Y-%m-%d %H:%M:%S') if
+                    customer.last_contact else '-' }} {% if
+                    customer.last_contact %}(ישראל){% endif %}
+                  </td>
+                  <td>
+                    <div class="d-flex justify-content-center gap-1">
+                      <a
+                        href="{{ url_for('customer_detail', customer_id=customer.id) }}"
+                        class="btn btn-outline-info btn-action-icon d-flex justify-content-center gap-1"
+                        data-bs-toggle="tooltip"
+                        title="צפה בפרטי הלקוח"
+                      >
+                        <i data-feather="eye"></i>
+                      </a>
+                      <button
+                        class="btn btn-outline-primary btn-action-icon d-flex justify-content-center gap-1"
+                        onclick="openEditCustomerModal({{ customer.id }})"
+                        data-bs-toggle="tooltip"
+                        title="ערוך לקוח"
+                      >
+                        <i data-feather="edit"></i>
+                      </button>
+                      <button
+                        class="btn btn-outline-success btn-action-icon d-flex justify-content-center gap-1"
+                        onclick="createCampaignForCustomer({{ customer.id }})"
+                        data-bs-toggle="tooltip"
+                        title="צור קמפיין"
+                      >
+                        <i data-feather="speaker"></i>
+                      </button>
+                      <button
+                        class="btn btn-outline-secondary btn-action-icon d-flex justify-content-center gap-1"
+                        onclick="sendSmsToCustomer({{ customer.id }})"
+                        data-bs-toggle="tooltip"
+                        title="שלח SMS"
+                      >
+                        <i data-feather="message-circle"></i>
+                      </button>
+                      <button
+                        class="btn btn-outline-warning btn-action-icon d-flex justify-content-center gap-1"
+                        onclick="toggleCustomerStatus({{ customer.id }})"
+                        data-bs-toggle="tooltip"
+                        title="שנה סטטוס"
+                      >
+                        <i data-feather="toggle-right"></i>
+                      </button>
+                      <button
+                        class="btn btn-outline-danger btn-action-icon d-flex justify-content-center gap-1"
+                        onclick="confirmDeleteCustomer({{ customer.id }})"
+                        data-bs-toggle="tooltip"
+                        title="מחק לקוח"
+                      >
+                        <i data-feather="trash"></i>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% else %}
+          <div class="text-center py-5">
+            <div class="display-1 text-muted mb-3">
+              <i data-feather="users"></i>
             </div>
+            <h3>אין לקוחות להצגה</h3>
+            <p class="text-muted">
+              לא נמצאו לקוחות התואמים את הסינון שלך. נסה לשנות את קריטריוני
+              הסינון או המר לידים ללקוחות.
+            </p>
+            <div class="mt-3">
+              <a
+                href="{{ url_for('leads_page') }}"
+                class="btn btn-primary d-flex justify-content-center gap-1 me-2"
+              >
+                <i data-feather="user-plus"></i> לידים
+              </a>
+              <button
+                class="btn btn-primary d-flex justify-content-center gap-1"
+                data-bs-toggle="modal"
+                data-bs-target="#addCustomerModal"
+              >
+                <i data-feather="plus"></i> הוסף לקוח חדש
+              </button>
+            </div>
+          </div>
+          {% endif %}
         </div>
+      </div>
     </div>
+  </div>
 </div>
 
 <!-- Add Customer Modal -->
-<div class="modal fade" id="addCustomerModal" tabindex="-1" aria-labelledby="addCustomerModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="addCustomerModalLabel">הוסף לקוח חדש</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+<div
+  class="modal fade"
+  id="addCustomerModal"
+  tabindex="-1"
+  aria-labelledby="addCustomerModalLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="addCustomerModalLabel">הוסף לקוח חדש</h5>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+          aria-label="Close"
+        ></button>
+      </div>
+      <div class="modal-body">
+        <form id="addCustomerForm">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label for="customerName" class="form-label">שם לקוח</label>
+              <input
+                type="text"
+                class="form-control"
+                id="customerName"
+                name="name"
+                required
+              />
             </div>
-            <div class="modal-body">
-                <form id="addCustomerForm">
-                    <div class="row mb-3">
-                        <div class="col-md-6">
-                            <label for="customerName" class="form-label">שם לקוח</label>
-                            <input type="text" class="form-control" id="customerName" name="name" required>
-                        </div>
-                        <div class="col-md-6">
-                            <label for="customerPhone" class="form-label">מספר טלפון</label>
-                            <input type="tel" class="form-control" id="customerPhone" name="phone" required>
-                            <div class="form-text">הזן את המספר ללא קידומת בינלאומית</div>
-                        </div>
-                    </div>
-                    <div class="row mb-3">
-                        <div class="col-md-6">
-                            <label for="customerEmail" class="form-label">אימייל</label>
-                            <input type="email" class="form-control" id="customerEmail" name="email">
-                        </div>
-                        <div class="col-md-6">
-                            <label for="customerType" class="form-label">סוג לקוח</label>
-                            <select class="form-select" id="customerType" name="customer_type">
-                                <option value="individual">פרטי</option>
-                                <option value="business">עסקי</option>
-                                <option value="government">ממשלתי</option>
-                                <option value="educational">חינוכי</option>
-                            </select>
-                        </div>
-                    </div>
-                    <div class="row mb-3">
-                        <div class="col-md-6">
-                            <label for="customerCompany" class="form-label">שם חברה</label>
-                            <input type="text" class="form-control" id="customerCompany" name="company_name">
-                        </div>
-                        <div class="col-md-6">
-                            <label for="customerCategory" class="form-label">תחום עסקי</label>
-                            <select class="form-select" id="customerCategory" name="business_category">
-                                <option value="real_estate">נדל"ן</option>
-                                <option value="web_development">פיתוח אתרים</option>
-                                <option value="education">הדרכות</option>
-                                <option value="general">כללי</option>
-                            </select>
-                        </div>
-                    </div>
-                    <div class="row mb-3">
-                        <div class="col-md-6">
-                            <label for="customerBrand" class="form-label">מותג</label>
-                            <select class="form-select" id="customerBrand" name="brand_id">
-                                <option value="">-- בחר מותג --</option>
-                                {% for brand in brands %}
-                                <option value="{{ brand.id }}">{{ brand.name }}</option>
-                                {% endfor %}
-                            </select>
-                        </div>
-                        <div class="col-md-6">
-                            <!-- Spacer for alignment -->
-                        </div>
-                    </div>
-                    <div class="mb-3">
-                        <label for="customerAddress" class="form-label">כתובת</label>
-                        <textarea class="form-control" id="customerAddress" name="address" rows="2"></textarea>
-                    </div>
-                    <div class="row mb-3">
-                        <div class="col-md-6">
-                            <label for="customerValue" class="form-label">ערך משוער</label>
-                            <div class="input-group">
-                                <span class="input-group-text">₪</span>
-                                <input type="number" class="form-control" id="customerValue" name="lifetime_value" min="0" step="100" value="0">
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <label for="customerStatus" class="form-label">סטטוס</label>
-                            <select class="form-select" id="customerStatus" name="status">
-                                <option value="active">פעיל</option>
-                                <option value="inactive">לא פעיל</option>
-                                <option value="former">לשעבר</option>
-                            </select>
-                        </div>
-                    </div>
-                    <div class="mb-3">
-                        <label for="customerNotes" class="form-label">הערות</label>
-                        <textarea class="form-control" id="customerNotes" name="notes" rows="3"></textarea>
-                    </div>
-                </form>
+            <div class="col-md-6">
+              <label for="customerPhone" class="form-label">מספר טלפון</label>
+              <input
+                type="tel"
+                class="form-control"
+                id="customerPhone"
+                name="phone"
+                required
+              />
+              <div class="form-text">הזן את המספר ללא קידומת בינלאומית</div>
             </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ביטול</button>
-                <button type="button" class="btn btn-primary" id="saveCustomerBtn">שמור</button>
+          </div>
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label for="customerEmail" class="form-label">אימייל</label>
+              <input
+                type="email"
+                class="form-control"
+                id="customerEmail"
+                name="email"
+              />
             </div>
-        </div>
+            <div class="col-md-6">
+              <label for="customerType" class="form-label">סוג לקוח</label>
+              <select
+                class="form-select"
+                id="customerType"
+                name="customer_type"
+              >
+                <option value="individual">פרטי</option>
+                <option value="business">עסקי</option>
+                <option value="government">ממשלתי</option>
+                <option value="educational">חינוכי</option>
+              </select>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label for="customerCompany" class="form-label">שם חברה</label>
+              <input
+                type="text"
+                class="form-control"
+                id="customerCompany"
+                name="company_name"
+              />
+            </div>
+            <div class="col-md-6">
+              <label for="customerCategory" class="form-label">תחום עסקי</label>
+              <select
+                class="form-select"
+                id="customerCategory"
+                name="business_category"
+              >
+                <option value="real_estate">נדל"ן</option>
+                <option value="web_development">פיתוח אתרים</option>
+                <option value="education">הדרכות</option>
+                <option value="general">כללי</option>
+              </select>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label for="customerBrand" class="form-label">מותג</label>
+              <select class="form-select" id="customerBrand" name="brand_id">
+                <option value="">-- בחר מותג --</option>
+                {% for brand in brands %}
+                <option value="{{ brand.id }}">{{ brand.name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6">
+              <!-- Spacer for alignment -->
+            </div>
+          </div>
+          <div class="mb-3">
+            <label for="customerAddress" class="form-label">כתובת</label>
+            <textarea
+              class="form-control"
+              id="customerAddress"
+              name="address"
+              rows="2"
+            ></textarea>
+          </div>
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label for="customerValue" class="form-label">ערך משוער</label>
+              <div class="input-group">
+                <span class="input-group-text">₪</span>
+                <input
+                  type="number"
+                  class="form-control"
+                  id="customerValue"
+                  name="lifetime_value"
+                  min="0"
+                  step="100"
+                  value="0"
+                />
+              </div>
+            </div>
+            <div class="col-md-6">
+              <label for="customerStatus" class="form-label">סטטוס</label>
+              <select class="form-select" id="customerStatus" name="status">
+                <option value="active">פעיל</option>
+                <option value="inactive">לא פעיל</option>
+                <option value="former">לשעבר</option>
+              </select>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label for="customerNotes" class="form-label">הערות</label>
+            <textarea
+              class="form-control"
+              id="customerNotes"
+              name="notes"
+              rows="3"
+            ></textarea>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          ביטול
+        </button>
+        <button type="button" class="btn btn-primary" id="saveCustomerBtn">
+          שמור
+        </button>
+      </div>
     </div>
+  </div>
 </div>
 
-{% endblock %}
-
-{% block styles %}
+{% endblock %} {% block styles %}
 <style>
-    /* Action button styling */
-    .btn-action-icon {
-        width: 38px;
-        height: 38px;
-        padding: 0;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 50%;
-        transition: all 0.2s ease;
-    }
-    
-    .btn-action-icon i {
-        font-size: 1rem;
-    }
-    
-    .btn-action-icon:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 3px 5px rgba(0,0,0,0.2);
-    }
-</style>
-{% endblock %}
+  /* Action button styling */
+  .btn-action-icon {
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    transition: all 0.2s ease;
+  }
 
-{% block scripts %}
+  .btn-action-icon i {
+    font-size: 1rem;
+  }
+
+  .btn-action-icon:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 3px 5px rgba(0, 0, 0, 0.2);
+  }
+</style>
+{% endblock %} {% block scripts %}
 <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
 <script>
-    document.addEventListener('DOMContentLoaded', function() {
-        // Initialize bulk actions for customers table
-        setupBulkActions('customers-table', 'customers');
-        
-        // Re-initialize feather icons
-        if (typeof feather !== 'undefined') {
-            feather.replace();
-        }
-        
-        // Initialize tooltips
-        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
-        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
-            return new bootstrap.Tooltip(tooltipTriggerEl)
-        });
+  document.addEventListener("DOMContentLoaded", function () {
+    // Initialize bulk actions for customers table
+    setupBulkActions("customers-table", "customers");
+
+    // Re-initialize feather icons
+    if (typeof feather !== "undefined") {
+      feather.replace();
+    }
+
+    // Initialize tooltips
+    var tooltipTriggerList = [].slice.call(
+      document.querySelectorAll('[data-bs-toggle="tooltip"]')
+    );
+    var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+      return new bootstrap.Tooltip(tooltipTriggerEl);
     });
-    
-    // Save customer button click handler
-    document.getElementById('saveCustomerBtn').addEventListener('click', function() {
-        // TODO: Implement customer saving via AJAX
-        alert('הלקוח נשמר בהצלחה!'); // Placeholder
-        var modal = bootstrap.Modal.getInstance(document.getElementById('addCustomerModal'));
-        modal.hide();
+  });
+
+  // Save customer button click handler
+  document
+    .getElementById("saveCustomerBtn")
+    .addEventListener("click", function () {
+      // TODO: Implement customer saving via AJAX
+      alert("הלקוח נשמר בהצלחה!"); // Placeholder
+      var modal = bootstrap.Modal.getInstance(
+        document.getElementById("addCustomerModal")
+      );
+      modal.hide();
     });
-    
-    // Create campaign for customer function
-    function createCampaignForCustomer(customerId) {
-        // TODO: Implement campaign creation for customer
-        window.location.href = `/campaigns/new?customer_id=${customerId}`;
-    }
-    
-    // Open edit customer modal function
-    function openEditCustomerModal(customerId) {
-        // הפניה לדף עריכת הלקוח
-        window.location.href = `/customer/${customerId}/edit`;
-    }
-    
-    // Send SMS to customer function
-    function sendSmsToCustomer(customerId) {
-        // Redirect to send message page with pre-filled customer ID
-        window.location.href = '/send_message?customer_id=' + customerId;
-    }
-    
-    // Toggle customer status function
-    function toggleCustomerStatus(customerId) {
-        // שליחת בקשת AJAX לעדכון סטטוס הלקוח
-        fetch(`/api/customers/${customerId}/toggle_status`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-Requested-With': 'XMLHttpRequest'
-            }
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (data.status === 'success') {
-                // רענון העמוד לאחר שינוי הסטטוס
-                location.reload();
-            } else {
-                // הצגת הודעת שגיאה אם יש בעיה
-                alert('שגיאה בשינוי סטטוס: ' + data.message);
-            }
-        })
-        .catch(error => {
-            console.error('Error toggling status:', error);
-            alert('שגיאה בשינוי סטטוס');
-        });
-    }
-    
-    // Confirm delete customer function
-    function confirmDeleteCustomer(customerId) {
-        if (confirm('האם למחוק לקוח זה? פעולה זו אינה ניתנת לביטול.')) {
-            bulkDelete('customers', [customerId], function() {
-                const row = document.querySelector('tr[data-id="' + customerId + '"]');
-                if (row) row.remove();
-            });
-        }
-    }
-    
-    // פונקציונליות בחירה מרובה ללקוחות
-    function toggleAllCustomers(checkbox) {
-        const checkboxes = document.querySelectorAll('.customer-checkbox');
-        checkboxes.forEach(cb => {
-            cb.checked = checkbox.checked;
-        });
-        updateBulkActionsCustomers();
-    }
-    
-    function updateBulkActionsCustomers() {
-        const checkedBoxes = document.querySelectorAll('.customer-checkbox:checked');
-        const bulkActions = document.getElementById('bulk-actions-customers');
-        const selectedCount = document.getElementById('selected-customers-count');
-        
-        if (checkedBoxes.length > 0) {
-            bulkActions.style.display = 'block';
-            selectedCount.textContent = `${checkedBoxes.length} נבחרו`;
+
+  // Create campaign for customer function
+  function createCampaignForCustomer(customerId) {
+    // TODO: Implement campaign creation for customer
+    window.location.href = `/campaigns/new?customer_id=${customerId}`;
+  }
+
+  // Open edit customer modal function
+  function openEditCustomerModal(customerId) {
+    // הפניה לדף עריכת הלקוח
+    window.location.href = `/customer/${customerId}/edit`;
+  }
+
+  // Send SMS to customer function
+  function sendSmsToCustomer(customerId) {
+    // Redirect to send message page with pre-filled customer ID
+    window.location.href = "/send_message?customer_id=" + customerId;
+  }
+
+  // Toggle customer status function
+  function toggleCustomerStatus(customerId) {
+    // שליחת בקשת AJAX לעדכון סטטוס הלקוח
+    fetch(`/api/customers/${customerId}/toggle_status`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Requested-With": "XMLHttpRequest",
+      },
+    })
+      .then((response) => response.json())
+      .then((data) => {
+        if (data.status === "success") {
+          // רענון העמוד לאחר שינוי הסטטוס
+          location.reload();
         } else {
-            bulkActions.style.display = 'none';
+          // הצגת הודעת שגיאה אם יש בעיה
+          alert("שגיאה בשינוי סטטוס: " + data.message);
         }
+      })
+      .catch((error) => {
+        console.error("Error toggling status:", error);
+        alert("שגיאה בשינוי סטטוס");
+      });
+  }
+
+  // Confirm delete customer function
+  function confirmDeleteCustomer(customerId) {
+    if (confirm("האם למחוק לקוח זה? פעולה זו אינה ניתנת לביטול.")) {
+      bulkDelete("customers", [customerId], function () {
+        const row = document.querySelector('tr[data-id="' + customerId + '"]');
+        if (row) row.remove();
+      });
     }
-    
-    function addSelectedCustomersToCampaign() {
-        const checkedBoxes = document.querySelectorAll('.customer-checkbox:checked');
-        if (checkedBoxes.length === 0) {
-            alert('נא לבחור לקוחות להוספה לקמפיין');
-            return;
-        }
-        
-        const customerIds = Array.from(checkedBoxes).map(cb => cb.value);
-        
-        // עדכון המודל עם כמות הלקוחות הנבחרים
-        document.getElementById('selectedCustomersCount').textContent = customerIds.length;
-        
-        // טעינת רשימת הקמפיינים
-        loadCampaignsToModalCustomers();
-        
-        // שמירת הלקוחות ברמה גלובלית
-        window.selectedCustomerIds = customerIds;
-        
-        // הצגת המודאל
-        const modal = new bootstrap.Modal(document.getElementById('campaignSelectionModalCustomers'));
-        modal.show();
+  }
+
+  // פונקציונליות בחירה מרובה ללקוחות
+  function toggleAllCustomers(checkbox) {
+    const checkboxes = document.querySelectorAll(".customer-checkbox");
+    checkboxes.forEach((cb) => {
+      cb.checked = checkbox.checked;
+    });
+    updateBulkActionsCustomers();
+  }
+
+  function updateBulkActionsCustomers() {
+    const checkedBoxes = document.querySelectorAll(
+      ".customer-checkbox:checked"
+    );
+    const bulkActions = document.getElementById("bulk-actions-customers");
+    const selectedCount = document.getElementById("selected-customers-count");
+
+    if (checkedBoxes.length > 0) {
+      bulkActions.style.display = "block";
+      selectedCount.textContent = `${checkedBoxes.length} נבחרו`;
+    } else {
+      bulkActions.style.display = "none";
     }
-    
-    function loadCampaignsToModalCustomers() {
-        const campaignSelect = document.getElementById('campaignSelectCustomers');
-        campaignSelect.innerHTML = '<option value="">טוען קמפיינים...</option>';
-        
-        fetch('/api/campaigns/list')
-            .then(response => response.json())
-            .then(data => {
-                if (data.success) {
-                    campaignSelect.innerHTML = '<option value="">בחר קמפיין...</option>';
-                    data.campaigns.forEach(campaign => {
-                        const option = document.createElement('option');
-                        option.value = campaign.id;
-                        option.textContent = `${campaign.name} (${campaign.status}) - ${campaign.created_at}`;
-                        campaignSelect.appendChild(option);
-                    });
-                } else {
-                    campaignSelect.innerHTML = '<option value="">שגיאה בטעינת קמפיינים</option>';
-                }
-            })
-            .catch(error => {
-                console.error('Error loading campaigns:', error);
-                campaignSelect.innerHTML = '<option value="">שגיאה בטעינת קמפיינים</option>';
-            });
+  }
+
+  function addSelectedCustomersToCampaign() {
+    const checkedBoxes = document.querySelectorAll(
+      ".customer-checkbox:checked"
+    );
+    if (checkedBoxes.length === 0) {
+      alert("נא לבחור לקוחות להוספה לקמפיין");
+      return;
     }
-    
-    function addToSelectedCampaignCustomers() {
-        const campaignId = document.getElementById('campaignSelectCustomers').value;
-        if (!campaignId) {
-            alert('נא לבחור קמפיין');
-            return;
+
+    const customerIds = Array.from(checkedBoxes).map((cb) => cb.value);
+
+    // עדכון המודל עם כמות הלקוחות הנבחרים
+    document.getElementById("selectedCustomersCount").textContent =
+      customerIds.length;
+
+    // טעינת רשימת הקמפיינים
+    loadCampaignsToModalCustomers();
+
+    // שמירת הלקוחות ברמה גלובלית
+    window.selectedCustomerIds = customerIds;
+
+    // הצגת המודאל
+    const modal = new bootstrap.Modal(
+      document.getElementById("campaignSelectionModalCustomers")
+    );
+    modal.show();
+  }
+
+  function loadCampaignsToModalCustomers() {
+    const campaignSelect = document.getElementById("campaignSelectCustomers");
+    campaignSelect.innerHTML = '<option value="">טוען קמפיינים...</option>';
+
+    fetch("/api/campaigns/list")
+      .then((response) => response.json())
+      .then((data) => {
+        if (data.success) {
+          campaignSelect.innerHTML = '<option value="">בחר קמפיין...</option>';
+          data.campaigns.forEach((campaign) => {
+            const option = document.createElement("option");
+            option.value = campaign.id;
+            option.textContent = `${campaign.name} (${campaign.status}) - ${campaign.created_at}`;
+            campaignSelect.appendChild(option);
+          });
+        } else {
+          campaignSelect.innerHTML =
+            '<option value="">שגיאה בטעינת קמפיינים</option>';
         }
-        
-        if (!window.selectedCustomerIds || window.selectedCustomerIds.length === 0) {
-            alert('לא נבחרו לקוחות');
-            return;
+      })
+      .catch((error) => {
+        console.error("Error loading campaigns:", error);
+        campaignSelect.innerHTML =
+          '<option value="">שגיאה בטעינת קמפיינים</option>';
+      });
+  }
+
+  function addToSelectedCampaignCustomers() {
+    const campaignId = document.getElementById("campaignSelectCustomers").value;
+    if (!campaignId) {
+      alert("נא לבחור קמפיין");
+      return;
+    }
+
+    if (
+      !window.selectedCustomerIds ||
+      window.selectedCustomerIds.length === 0
+    ) {
+      alert("לא נבחרו לקוחות");
+      return;
+    }
+
+    // הוספה לקמפיין קיים
+    fetch("/api/campaigns/" + campaignId + "/add_customers", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ customer_ids: window.selectedCustomerIds }),
+    })
+      .then((response) => response.json())
+      .then((data) => {
+        if (data.success) {
+          alert(
+            `${window.selectedCustomerIds.length} לקוחות נוספו לקמפיין בהצלחה!`
+          );
+          // סגירת המודל
+          const modal = bootstrap.Modal.getInstance(
+            document.getElementById("campaignSelectionModalCustomers")
+          );
+          modal.hide();
+          location.reload();
+        } else {
+          alert(
+            "שגיאה בהוספת לקוחות לקמפיין: " + (data.error || "שגיאה לא ידועה")
+          );
         }
-        
-        // הוספה לקמפיין קיים
-        fetch('/api/campaigns/' + campaignId + '/add_customers', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({ customer_ids: window.selectedCustomerIds })
+      })
+      .catch((error) => {
+        console.error("Error:", error);
+        alert("שגיאה בתקשורת עם השרת");
+      });
+  }
+
+  function createNewCampaignFromModalCustomers() {
+    if (
+      !window.selectedCustomerIds ||
+      window.selectedCustomerIds.length === 0
+    ) {
+      alert("לא נבחרו לקוחות");
+      return;
+    }
+
+    // יצירת קמפיין חדש עם הלקוחות הנבחרים
+    window.location.href = `/campaigns/new?customer_ids=${window.selectedCustomerIds.join(",")}`;
+  }
+
+  function bulkEditSelectedCustomers() {
+    const checkedBoxes = document.querySelectorAll(
+      ".customer-checkbox:checked"
+    );
+    if (checkedBoxes.length === 0) {
+      alert("נא לבחור לקוחות לעריכה");
+      return;
+    }
+
+    const customerIds = Array.from(checkedBoxes).map((cb) => cb.value);
+
+    // פתיחת מודאל עריכה מרובה
+    const newStatus = prompt("סטטוס חדש (active/inactive/former):", "");
+    if (newStatus && ["active", "inactive", "former"].includes(newStatus)) {
+      fetch("/api/customers/bulk_update", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          customer_ids: customerIds,
+          status: newStatus,
+        }),
+      })
+        .then((response) => response.json())
+        .then((data) => {
+          if (data.success) {
+            alert(`${customerIds.length} לקוחות עודכנו בהצלחה!`);
+            location.reload();
+          } else {
+            alert("שגיאה בעדכון לקוחות: " + (data.error || "שגיאה לא ידועה"));
+          }
         })
-        .then(response => response.json())
-        .then(data => {
-            if (data.success) {
-                alert(`${window.selectedCustomerIds.length} לקוחות נוספו לקמפיין בהצלחה!`);
-                // סגירת המודל
-                const modal = bootstrap.Modal.getInstance(document.getElementById('campaignSelectionModalCustomers'));
-                modal.hide();
-                location.reload();
-            } else {
-                alert('שגיאה בהוספת לקוחות לקמפיין: ' + (data.error || 'שגיאה לא ידועה'));
-            }
+        .catch((error) => {
+          console.error("Error:", error);
+          alert("שגיאה בתקשורת עם השרת");
+        });
+    } else if (newStatus !== null) {
+      alert("סטטוס לא תקין. השתמש באחד מהערכים: active/inactive/former");
+    }
+  }
+
+  function bulkDeleteSelectedCustomers() {
+    const checkedBoxes = document.querySelectorAll(
+      ".customer-checkbox:checked"
+    );
+    if (checkedBoxes.length === 0) {
+      alert("נא לבחור לקוחות למחיקה");
+      return;
+    }
+
+    const customerIds = Array.from(checkedBoxes).map((cb) => cb.value);
+
+    if (
+      confirm(
+        `האם למחוק ${customerIds.length} לקוחות? פעולה זו אינה ניתנת לביטול.`
+      )
+    ) {
+      fetch("/api/customers/bulk_delete", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ customer_ids: customerIds }),
+      })
+        .then((response) => response.json())
+        .then((data) => {
+          if (data.success) {
+            alert(`${customerIds.length} לקוחות נמחקו בהצלחה!`);
+            location.reload();
+          } else {
+            alert("שגיאה במחיקת לקוחות: " + (data.error || "שגיאה לא ידועה"));
+          }
         })
-        .catch(error => {
-            console.error('Error:', error);
-            alert('שגיאה בתקשורת עם השרת');
+        .catch((error) => {
+          console.error("Error:", error);
+          alert("שגיאה בתקשורת עם השרת");
         });
     }
-    
-    function createNewCampaignFromModalCustomers() {
-        if (!window.selectedCustomerIds || window.selectedCustomerIds.length === 0) {
-            alert('לא נבחרו לקוחות');
-            return;
-        }
-        
-        // יצירת קמפיין חדש עם הלקוחות הנבחרים
-        window.location.href = `/campaigns/new?customer_ids=${window.selectedCustomerIds.join(',')}`;
-    }
-    
-    function bulkEditSelectedCustomers() {
-        const checkedBoxes = document.querySelectorAll('.customer-checkbox:checked');
-        if (checkedBoxes.length === 0) {
-            alert('נא לבחור לקוחות לעריכה');
-            return;
-        }
-        
-        const customerIds = Array.from(checkedBoxes).map(cb => cb.value);
-        
-        // פתיחת מודאל עריכה מרובה
-        const newStatus = prompt('סטטוס חדש (active/inactive/former):', '');
-        if (newStatus && ['active', 'inactive', 'former'].includes(newStatus)) {
-            fetch('/api/customers/bulk_update', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({ 
-                    customer_ids: customerIds,
-                    status: newStatus
-                })
-            })
-            .then(response => response.json())
-            .then(data => {
-                if (data.success) {
-                    alert(`${customerIds.length} לקוחות עודכנו בהצלחה!`);
-                    location.reload();
-                } else {
-                    alert('שגיאה בעדכון לקוחות: ' + (data.error || 'שגיאה לא ידועה'));
-                }
-            })
-            .catch(error => {
-                console.error('Error:', error);
-                alert('שגיאה בתקשורת עם השרת');
-            });
-        } else if (newStatus !== null) {
-            alert('סטטוס לא תקין. השתמש באחד מהערכים: active/inactive/former');
-        }
-    }
-    
-    function bulkDeleteSelectedCustomers() {
-        const checkedBoxes = document.querySelectorAll('.customer-checkbox:checked');
-        if (checkedBoxes.length === 0) {
-            alert('נא לבחור לקוחות למחיקה');
-            return;
-        }
-        
-        const customerIds = Array.from(checkedBoxes).map(cb => cb.value);
-        
-        if (confirm(`האם למחוק ${customerIds.length} לקוחות? פעולה זו אינה ניתנת לביטול.`)) {
-            fetch('/api/customers/bulk_delete', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({ customer_ids: customerIds })
-            })
-            .then(response => response.json())
-            .then(data => {
-                if (data.success) {
-                    alert(`${customerIds.length} לקוחות נמחקו בהצלחה!`);
-                    location.reload();
-                } else {
-                    alert('שגיאה במחיקת לקוחות: ' + (data.error || 'שגיאה לא ידועה'));
-                }
-            })
-            .catch(error => {
-                console.error('Error:', error);
-                alert('שגיאה בתקשורת עם השרת');
-            });
-        }
-    }
+  }
 </script>
 
 <!-- Modal for Campaign Selection -->
-<div class="modal fade" id="campaignSelectionModalCustomers" tabindex="-1" aria-labelledby="campaignSelectionModalCustomersLabel" aria-hidden="true">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="campaignSelectionModalCustomersLabel">בחר קמפיין</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body">
-                <p id="selectedCustomersText">נבחרו <span id="selectedCustomersCount">0</span> לקוחות</p>
-                
-                <div class="mb-3">
-                    <label for="campaignSelectCustomers" class="form-label">בחר קמפיין קיים:</label>
-                    <select class="form-select" id="campaignSelectCustomers">
-                        <option value="">טוען קמפיינים...</option>
-                    </select>
-                    <div class="form-text">או בחר "יצירת קמפיין חדש" למטה</div>
-                </div>
-                
-                <div class="text-center mt-3">
-                    <button type="button" class="btn btn-success me-2" onclick="createNewCampaignFromModalCustomers()">
-                        <i data-feather="plus"></i> יצור קמפיין חדש
-                    </button>
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ביטול</button>
-                <button type="button" class="btn btn-primary" onclick="addToSelectedCampaignCustomers()">הוסף לקמפיין</button>
-            </div>
+<div
+  class="modal fade"
+  id="campaignSelectionModalCustomers"
+  tabindex="-1"
+  aria-labelledby="campaignSelectionModalCustomersLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="campaignSelectionModalCustomersLabel">
+          בחר קמפיין
+        </h5>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+          aria-label="Close"
+        ></button>
+      </div>
+      <div class="modal-body">
+        <p id="selectedCustomersText">
+          נבחרו <span id="selectedCustomersCount">0</span> לקוחות
+        </p>
+
+        <div class="mb-3">
+          <label for="campaignSelectCustomers" class="form-label"
+            >בחר קמפיין קיים:</label
+          >
+          <select class="form-select" id="campaignSelectCustomers">
+            <option value="">טוען קמפיינים...</option>
+          </select>
+          <div class="form-text">או בחר "יצירת קמפיין חדש" למטה</div>
         </div>
+
+        <div class="text-center mt-3">
+          <button
+            type="button"
+            class="btn btn-success me-2"
+            onclick="createNewCampaignFromModalCustomers()"
+          >
+            <i data-feather="plus"></i> יצור קמפיין חדש
+          </button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          ביטול
+        </button>
+        <button
+          type="button"
+          class="btn btn-primary"
+          onclick="addToSelectedCampaignCustomers()"
+        >
+          הוסף לקמפיין
+        </button>
+      </div>
     </div>
+  </div>
 </div>
 {% endblock %}

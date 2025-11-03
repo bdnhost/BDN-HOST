@@ -67,6 +67,8 @@
                 </div>
                 <div class="card-body">
                     <form action="{{ url_for('schedule_campaign', campaign_id=campaign.id) }}" method="post" id="scheduleForm">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+
                         <div class="mb-3">
                             <label for="scheduleType" class="form-label">סוג תזמון</label>
                             <select class="form-select" id="scheduleType" name="schedule_type">

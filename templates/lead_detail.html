@@ -342,6 +342,8 @@
             </div>
             <div class="modal-body">
                 <form id="editLeadForm" action="{{ url_for('edit_lead', lead_id=lead.id) }}" method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+
                     <div class="row mb-3">
                         <div class="col-md-6">
                             <label for="leadName" class="form-label">שם</label>
@@ -516,6 +518,8 @@
             </div>
             <div class="modal-body">
                 <form id="sendMessageForm" action="{{ url_for('send_sms_api') }}" method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+
                     <input type="hidden" name="phone_number" value="{{ lead.phone_number.number }}">
                     <input type="hidden" name="thread_id" value="{% if lead.phone_number.threads %}{{ lead.phone_number.threads[0].id }}{% endif %}">
                     <input type="hidden" name="lead_id" value="{{ lead.id }}">
@@ -591,6 +595,8 @@
             </div>
             <div class="modal-body">
                 <form id="scheduleFollowUpForm" action="/api/leads/{{ lead.id }}/follow-up" method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+
                     <div class="mb-3">
                         <label for="followUpDate" class="form-label">תאריך מעקב</label>
                         <input type="date" class="form-control" id="followUpDate" name="follow_up_date" required value="{{ lead.follow_up_date.strftime('%Y-%m-%d') if lead.follow_up_date else '' }}">

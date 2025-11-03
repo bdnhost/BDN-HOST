@@ -29,6 +29,8 @@
                     </div>
                     
                     <form class="sms-landing-form" action="/api/landing/lead" method="POST" data-business-category="real_estate">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+
                         <div class="form-group mb-3">
                             <label for="real-estate-name" class="form-label">שם מלא</label>
                             <input type="text" class="form-control" id="real-estate-name" name="name" required>
@@ -72,6 +74,8 @@
                     </div>
                     
                     <form class="sms-landing-form" action="/api/landing/lead" method="POST" data-business-category="web_development">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+
                         <div class="form-group mb-3">
                             <label for="web-dev-name" class="form-label">שם מלא</label>
                             <input type="text" class="form-control" id="web-dev-name" name="name" required>
@@ -116,6 +120,8 @@
                     </div>
                     
                     <form class="sms-landing-form" action="/api/landing/lead" method="POST" data-business-category="education">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+
                         <div class="form-group mb-3">
                             <label for="education-name" class="form-label">שם מלא</label>
                             <input type="text" class="form-control" id="education-name" name="name" required>

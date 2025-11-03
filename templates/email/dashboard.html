@@ -1,378 +1,585 @@
-{% extends 'layout.html' %}
-
-{% block title %}לוח מחוונים - מערכת מייל{% endblock %}
-
-{% block content %}
+{% extends 'layout.html' %} {% block title %}לוח מחוונים - מערכת מייל{% endblock
+%} {% block content %}
 <div class="container-fluid">
-    <!-- כותרת ראשית -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1 class="h3 text-gray-800">
-            <i data-feather="mail" class="me-2"></i>
-            מערכת מייל
-        </h1>
-        <div>
-            <a href="{{ url_for('email.email_settings') }}" class="btn btn-secondary btn-sm me-2">
-                <i data-feather="settings" class="me-1"></i>
-                הגדרות SMTP
-            </a>
-            <a href="{{ url_for('email.create_email_template') }}" class="btn btn-primary btn-sm me-2">
-                <i data-feather="plus" class="me-1"></i>
-                תבנית חדשה
-            </a>
-            <a href="#" onclick="sendTestEmail()" class="btn btn-success btn-sm">
-                <i data-feather="send" class="me-1"></i>
-                שלח מייל בדיקה
-            </a>
+  <!-- כותרת ראשית -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 text-gray-800">
+      <i data-feather="mail" class="me-2"></i>
+      מערכת מייל
+    </h1>
+    <div>
+      <a
+        href="{{ url_for('email_incoming.email_inbox') }}"
+        class="btn btn-info btn-sm me-2"
+      >
+        <i data-feather="inbox" class="me-1"></i>
+        תיבת דואר נכנס
+      </a>
+      <a
+        href="{{ url_for('email_settings') }}"
+        class="btn btn-secondary btn-sm me-2"
+      >
+        <i data-feather="settings" class="me-1"></i>
+        הגדרות SMTP
+      </a>
+      <a
+        href="{{ url_for('email_templates') }}"
+        class="btn btn-primary btn-sm me-2"
+      >
+        <i data-feather="plus" class="me-1"></i>
+        תבנית חדשה
+      </a>
+      <a href="#" onclick="sendTestEmail()" class="btn btn-success btn-sm">
+        <i data-feather="send" class="me-1"></i>
+        שלח מייל בדיקה
+      </a>
+    </div>
+  </div>
+
+  <!-- Alert אם שירות לא זמין -->
+  {% if not service_available %}
+  <div class="alert alert-warning alert-dismissible fade show" role="alert">
+    <i data-feather="alert-triangle" class="me-2"></i>
+    <strong>שירות המייל לא זמין!</strong>
+    <br />שרת SMTP פרטי לא נגיש מReplit (מגבלות רשת). <br /><strong
+      >פתרונות זמינים:</strong
+    >
+    <ol class="mb-2 mt-2">
+      <li><strong>Gmail + App Password</strong> - מהיר ובחינם</li>
+      <li><strong>SendGrid API</strong> - מקצועי לייצור</li>
+      <li><strong>Outlook/Hotmail</strong> - חלופה טובה</li>
+    </ol>
+    <div class="mt-3">
+      <a
+        href="{{ url_for('email_settings') }}"
+        class="btn btn-sm btn-primary me-2"
+        >הגדר SMTP חלופי</a
+      >
+      <button
+        type="button"
+        class="btn btn-sm btn-info"
+        onclick="showSmtpGuide()"
+      >
+        מדריך הגדרה
+      </button>
+    </div>
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+  {% endif %}
+
+  <!-- סטטיסטיקות כלליות -->
+  <div class="row mb-4">
+    <div class="col-md-3">
+      <div class="card border-left-primary shadow h-100 py-2">
+        <div class="card-body">
+          <div class="row no-gutters align-items-center">
+            <div class="col mr-2">
+              <div
+                class="text-xs font-weight-bold text-primary text-uppercase mb-1"
+              >
+                מיילים נשלחו (שבוע)
+              </div>
+              <div class="h5 mb-0 font-weight-bold text-gray-800">
+                {{ stats.get('total_sent', 0) }}
+              </div>
+            </div>
+            <div class="col-auto">
+              <i
+                data-feather="send"
+                class="fas fa-calendar fa-2x text-gray-300"
+              ></i>
+            </div>
+          </div>
         </div>
+      </div>
     </div>
 
-    <!-- Alert אם שירות לא זמין -->
-    {% if not service_available %}
-    <div class="alert alert-warning alert-dismissible fade show" role="alert">
-        <i data-feather="alert-triangle" class="me-2"></i>
-        <strong>שירות המייל לא זמין!</strong> 
-        <br>שרת SMTP פרטי לא נגיש מReplit (מגבלות רשת).
-        <br><strong>פתרונות זמינים:</strong>
-        <ol class="mb-2 mt-2">
-            <li><strong>Gmail + App Password</strong> - מהיר ובחינם</li>
-            <li><strong>SendGrid API</strong> - מקצועי לייצור</li>
-            <li><strong>Outlook/Hotmail</strong> - חלופה טובה</li>
-        </ol>
-        <div class="mt-3">
-            <a href="{{ url_for('email.email_settings') }}" class="btn btn-sm btn-primary me-2">הגדר SMTP חלופי</a>
-            <button type="button" class="btn btn-sm btn-info" onclick="showSmtpGuide()">מדריך הגדרה</button>
-        </div>
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-    </div>
-    {% endif %}
-
-    <!-- סטטיסטיקות כלליות -->
-    <div class="row mb-4">
-        <div class="col-md-3">
-            <div class="card border-left-primary shadow h-100 py-2">
-                <div class="card-body">
-                    <div class="row no-gutters align-items-center">
-                        <div class="col mr-2">
-                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
-                                מיילים נשלחו (שבוע)
-                            </div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800">
-                                {{ stats.get('total_sent', 0) }}
-                            </div>
-                        </div>
-                        <div class="col-auto">
-                            <i data-feather="send" class="fas fa-calendar fa-2x text-gray-300"></i>
-                        </div>
-                    </div>
-                </div>
+    <div class="col-md-3">
+      <div class="card border-left-success shadow h-100 py-2">
+        <div class="card-body">
+          <div class="row no-gutters align-items-center">
+            <div class="col mr-2">
+              <div
+                class="text-xs font-weight-bold text-success text-uppercase mb-1"
+              >
+                שיעור פתיחות
+              </div>
+              <div class="h5 mb-0 font-weight-bold text-gray-800">
+                {{ stats.get('open_rate', 0) }}%
+              </div>
             </div>
-        </div>
-
-        <div class="col-md-3">
-            <div class="card border-left-success shadow h-100 py-2">
-                <div class="card-body">
-                    <div class="row no-gutters align-items-center">
-                        <div class="col mr-2">
-                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
-                                שיעור פתיחות
-                            </div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800">
-                                {{ stats.get('open_rate', 0) }}%
-                            </div>
-                        </div>
-                        <div class="col-auto">
-                            <i data-feather="eye" class="fas fa-eye fa-2x text-gray-300"></i>
-                        </div>
-                    </div>
-                </div>
+            <div class="col-auto">
+              <i data-feather="eye" class="fas fa-eye fa-2x text-gray-300"></i>
             </div>
+          </div>
         </div>
-
-        <div class="col-md-3">
-            <div class="card border-left-info shadow h-100 py-2">
-                <div class="card-body">
-                    <div class="row no-gutters align-items-center">
-                        <div class="col mr-2">
-                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
-                                שיעור קליקים
-                            </div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800">
-                                {{ stats.get('click_rate', 0) }}%
-                            </div>
-                        </div>
-                        <div class="col-auto">
-                            <i data-feather="mouse-pointer" class="fas fa-mouse-pointer fa-2x text-gray-300"></i>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-md-3">
-            <div class="card border-left-warning shadow h-100 py-2">
-                <div class="card-body">
-                    <div class="row no-gutters align-items-center">
-                        <div class="col mr-2">
-                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
-                                סטטוס שירות
-                            </div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800">
-                                {% if service_available %}
-                                    <span class="text-success">פעיל</span>
-                                {% else %}
-                                    <span class="text-danger">לא פעיל</span>
-                                {% endif %}
-                            </div>
-                        </div>
-                        <div class="col-auto">
-                            <i data-feather="{% if service_available %}check-circle{% else %}x-circle{% endif %}" class="fas fa-server fa-2x text-gray-300"></i>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+      </div>
     </div>
 
-    <!-- מיילים אחרונים ותבניות -->
-    <div class="row">
-        <!-- מיילים אחרונים -->
-        <div class="col-lg-8">
-            <div class="card shadow mb-4">
-                <div class="card-header py-3 d-flex justify-content-between align-items-center">
-                    <h6 class="m-0 font-weight-bold text-primary">מיילים אחרונים</h6>
-                    <a href="{{ url_for('email.email_messages') }}" class="btn btn-sm btn-primary">צפה בכל</a>
-                </div>
-                <div class="card-body">
-                    {% if recent_emails %}
-                        <div class="table-responsive">
-                            <table class="table table-bordered" width="100%" cellspacing="0">
-                                <thead>
-                                    <tr>
-                                        <th>נמען</th>
-                                        <th>נושא</th>
-                                        <th>סטטוס</th>
-                                        <th>תאריך</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {% for email in recent_emails %}
-                                    <tr>
-                                        <td>{{ email.recipient_email }}</td>
-                                        <td>{{ email.subject[:50] }}{% if email.subject|length > 50 %}...{% endif %}</td>
-                                        <td>
-                                            {% if email.status.value == 'sent' %}
-                                                <span class="badge badge-success">נשלח</span>
-                                            {% elif email.status.value == 'delivered' %}
-                                                <span class="badge badge-info">נמסר</span>
-                                            {% elif email.status.value == 'opened' %}
-                                                <span class="badge badge-primary">נפתח</span>
-                                            {% elif email.status.value == 'failed' %}
-                                                <span class="badge badge-danger">נכשל</span>
-                                            {% else %}
-                                                <span class="badge badge-secondary">{{ email.status.value }}</span>
-                                            {% endif %}
-                                        </td>
-                                        <td>{{ email.created_at.strftime('%d/%m/%Y %H:%M') }}</td>
-                                    </tr>
-                                    {% endfor %}
-                                </tbody>
-                            </table>
-                        </div>
+    <div class="col-md-3">
+      <div class="card border-left-info shadow h-100 py-2">
+        <div class="card-body">
+          <div class="row no-gutters align-items-center">
+            <div class="col mr-2">
+              <div
+                class="text-xs font-weight-bold text-info text-uppercase mb-1"
+              >
+                שיעור קליקים
+              </div>
+              <div class="h5 mb-0 font-weight-bold text-gray-800">
+                {{ stats.get('click_rate', 0) }}%
+              </div>
+            </div>
+            <div class="col-auto">
+              <i
+                data-feather="mouse-pointer"
+                class="fas fa-mouse-pointer fa-2x text-gray-300"
+              ></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-3">
+      <div class="card border-left-warning shadow h-100 py-2">
+        <div class="card-body">
+          <div class="row no-gutters align-items-center">
+            <div class="col mr-2">
+              <div
+                class="text-xs font-weight-bold text-warning text-uppercase mb-1"
+              >
+                סטטוס שירות
+              </div>
+              <div class="h5 mb-0 font-weight-bold text-gray-800">
+                {% if service_available %}
+                <span class="text-success">פעיל</span>
+                {% else %}
+                <span class="text-danger">לא פעיל</span>
+                {% endif %}
+              </div>
+            </div>
+            <div class="col-auto">
+              <i
+                data-feather="{% if service_available %}check-circle{% else %}x-circle{% endif %}"
+                class="fas fa-server fa-2x text-gray-300"
+              ></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- מיילים אחרונים ותבניות -->
+  <div class="row">
+    <!-- מיילים אחרונים -->
+    <div class="col-lg-8">
+      <div class="card shadow mb-4">
+        <div
+          class="card-header py-3 d-flex justify-content-between align-items-center"
+        >
+          <h6 class="m-0 font-weight-bold text-primary">מיילים אחרונים</h6>
+          <a
+            href="{{ url_for('email_templates') }}"
+            class="btn btn-sm btn-primary"
+            >צפה בכל</a
+          >
+        </div>
+        <div class="card-body">
+          {% if recent_emails %}
+          <div class="table-responsive">
+            <table class="table table-bordered" width="100%" cellspacing="0">
+              <thead>
+                <tr>
+                  <th>נמען</th>
+                  <th>נושא</th>
+                  <th>סטטוס</th>
+                  <th>תאריך</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for email in recent_emails %}
+                <tr>
+                  <td>{{ email.recipient_email }}</td>
+                  <td>
+                    {{ email.subject[:50] }}{% if email.subject|length > 50
+                    %}...{% endif %}
+                  </td>
+                  <td>
+                    {% if email.status.value == 'sent' %}
+                    <span class="badge badge-success">נשלח</span>
+                    {% elif email.status.value == 'delivered' %}
+                    <span class="badge badge-info">נמסר</span>
+                    {% elif email.status.value == 'opened' %}
+                    <span class="badge badge-primary">נפתח</span>
+                    {% elif email.status.value == 'failed' %}
+                    <span class="badge badge-danger">נכשל</span>
                     {% else %}
-                        <div class="text-center py-4">
-                            <i data-feather="mail" class="text-muted mb-3" style="width: 48px; height: 48px;"></i>
-                            <p class="text-muted">לא נשלחו מיילים עדיין</p>
-                        </div>
+                    <span class="badge badge-secondary"
+                      >{{ email.status.value }}</span
+                    >
                     {% endif %}
-                </div>
-            </div>
+                  </td>
+                  <td>{{ email.created_at.strftime('%d/%m/%Y %H:%M') }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% else %}
+          <div class="text-center py-4">
+            <i
+              data-feather="mail"
+              class="text-muted mb-3"
+              style="width: 48px; height: 48px"
+            ></i>
+            <p class="text-muted">לא נשלחו מיילים עדיין</p>
+          </div>
+          {% endif %}
         </div>
-
-        <!-- תבניות פעילות -->
-        <div class="col-lg-4">
-            <div class="card shadow mb-4">
-                <div class="card-header py-3 d-flex justify-content-between align-items-center">
-                    <h6 class="m-0 font-weight-bold text-primary">תבניות מייל</h6>
-                    <a href="{{ url_for('email.email_templates') }}" class="btn btn-sm btn-primary">נהל</a>
-                </div>
-                <div class="card-body">
-                    {% if active_templates %}
-                        {% for template in active_templates %}
-                            <div class="d-flex align-items-center mb-3">
-                                <div class="flex-grow-1">
-                                    <h6 class="mb-1">{{ template.name }}</h6>
-                                    <small class="text-muted">{{ template.category or 'כללי' }}</small>
-                                </div>
-                                <div>
-                                    <button class="btn btn-sm btn-outline-primary" onclick="useTemplate({{ template.id }})">
-                                        השתמש
-                                    </button>
-                                </div>
-                            </div>
-                        {% endfor %}
-                    {% else %}
-                        <div class="text-center py-4">
-                            <i data-feather="file-text" class="text-muted mb-3" style="width: 32px; height: 32px;"></i>
-                            <p class="text-muted mb-3">אין תבניות עדיין</p>
-                            <a href="{{ url_for('email.create_email_template') }}" class="btn btn-sm btn-primary">
-                                צור תבנית ראשונה
-                            </a>
-                        </div>
-                    {% endif %}
-                </div>
-            </div>
-        </div>
+      </div>
     </div>
+
+    <!-- תבניות פעילות -->
+    <div class="col-lg-4">
+      <div class="card shadow mb-4">
+        <div
+          class="card-header py-3 d-flex justify-content-between align-items-center"
+        >
+          <h6 class="m-0 font-weight-bold text-primary">תבניות מייל</h6>
+          <a
+            href="{{ url_for('email_templates') }}"
+            class="btn btn-sm btn-primary"
+            >נהל</a
+          >
+        </div>
+        <div class="card-body">
+          {% if active_templates %} {% for template in active_templates %}
+          <div class="d-flex align-items-center mb-3">
+            <div class="flex-grow-1">
+              <h6 class="mb-1">{{ template.name }}</h6>
+              <small class="text-muted"
+                >{{ template.category or 'כללי' }}</small
+              >
+            </div>
+            <div>
+              <button
+                class="btn btn-sm btn-outline-primary"
+                onclick="useTemplate({{ template.id }})"
+              >
+                השתמש
+              </button>
+            </div>
+          </div>
+          {% endfor %} {% else %}
+          <div class="text-center py-4">
+            <i
+              data-feather="file-text"
+              class="text-muted mb-3"
+              style="width: 32px; height: 32px"
+            ></i>
+            <p class="text-muted mb-3">אין תבניות עדיין</p>
+            <a
+              href="{{ url_for('email_templates') }}"
+              class="btn btn-sm btn-primary"
+            >
+              צור תבנית ראשונה
+            </a>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
 
 <!-- Modal שליחת מייל בדיקה - חלון פשוט חדש -->
-<div id="testEmailModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 9999;">
-    <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; padding: 30px; border-radius: 10px; width: 500px; max-width: 90vw;">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid #eee; padding-bottom: 15px;">
-            <h5 style="margin: 0; color: #333;">שליחת מייל בדיקה</h5>
-            <button type="button" onclick="closeTestEmailModal()" style="background: none; border: none; font-size: 24px; cursor: pointer; color: #999;">&times;</button>
-        </div>
-        <form id="testEmailForm" style="margin-bottom: 20px;">
-            <div style="margin-bottom: 15px;">
-                <label style="display: block; margin-bottom: 5px; color: #333; font-weight: 500;">כתובת מייל:</label>
-                <input type="email" id="recipient_email" name="recipient_email" required 
-                       style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 14px; background: white; color: black;">
-            </div>
-            <div style="margin-bottom: 15px;">
-                <label style="display: block; margin-bottom: 5px; color: #333; font-weight: 500;">נושא:</label>
-                <input type="text" id="subject" name="subject" value="בדיקת מערכת מייל - BDNHOST"
-                       style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 14px; background: white; color: black;">
-            </div>
-            <div style="margin-bottom: 15px;">
-                <label style="display: block; margin-bottom: 5px; color: #333; font-weight: 500;">תוכן:</label>
-                <textarea id="text_content" name="text_content" rows="4"
-                          style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 14px; resize: vertical; background: white; color: black;">שלום,
+<div
+  id="testEmailModal"
+  style="
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 9999;
+  "
+>
+  <div
+    style="
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: white;
+      padding: 30px;
+      border-radius: 10px;
+      width: 500px;
+      max-width: 90vw;
+    "
+  >
+    <div
+      style="
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        border-bottom: 1px solid #eee;
+        padding-bottom: 15px;
+      "
+    >
+      <h5 style="margin: 0; color: #333">שליחת מייל בדיקה</h5>
+      <button
+        type="button"
+        onclick="closeTestEmailModal()"
+        style="
+          background: none;
+          border: none;
+          font-size: 24px;
+          cursor: pointer;
+          color: #999;
+        "
+      >
+        &times;
+      </button>
+    </div>
+    <form id="testEmailForm" style="margin-bottom: 20px">
+      <div style="margin-bottom: 15px">
+        <label
+          style="
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: 500;
+          "
+          >כתובת מייל:</label
+        >
+        <input
+          type="email"
+          id="recipient_email"
+          name="recipient_email"
+          required
+          style="
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            background: white;
+            color: black;
+          "
+        />
+      </div>
+      <div style="margin-bottom: 15px">
+        <label
+          style="
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: 500;
+          "
+          >נושא:</label
+        >
+        <input
+          type="text"
+          id="subject"
+          name="subject"
+          value="בדיקת מערכת מייל - BDNHOST"
+          style="
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            background: white;
+            color: black;
+          "
+        />
+      </div>
+      <div style="margin-bottom: 15px">
+        <label
+          style="
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: 500;
+          "
+          >תוכן:</label
+        >
+        <textarea
+          id="text_content"
+          name="text_content"
+          rows="4"
+          style="
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            resize: vertical;
+            background: white;
+            color: black;
+          "
+        >
+שלום,
 
 זהו מייל בדיקה ממערכת המייל של BDNHOST.
 
 אם קיבלת מייל זה, המערכת עובדת בהצלחה!
 
 בברכה,
-צוות BDNHOST</textarea>
-            </div>
-        </form>
-        <div style="text-align: left; border-top: 1px solid #eee; padding-top: 15px;">
-            <button type="button" onclick="closeTestEmailModal()" 
-                    style="background: #6c757d; color: white; padding: 8px 16px; border: none; border-radius: 5px; margin-left: 10px; cursor: pointer;">ביטול</button>
-            <button type="button" onclick="submitTestEmail()" 
-                    style="background: #007bff; color: white; padding: 8px 16px; border: none; border-radius: 5px; cursor: pointer;">שלח</button>
-        </div>
+צוות BDNHOST</textarea
+        >
+      </div>
+    </form>
+    <div
+      style="text-align: left; border-top: 1px solid #eee; padding-top: 15px"
+    >
+      <button
+        type="button"
+        onclick="closeTestEmailModal()"
+        style="
+          background: #6c757d;
+          color: white;
+          padding: 8px 16px;
+          border: none;
+          border-radius: 5px;
+          margin-left: 10px;
+          cursor: pointer;
+        "
+      >
+        ביטול
+      </button>
+      <button
+        type="button"
+        onclick="submitTestEmail()"
+        style="
+          background: #007bff;
+          color: white;
+          padding: 8px 16px;
+          border: none;
+          border-radius: 5px;
+          cursor: pointer;
+        "
+      >
+        שלח
+      </button>
     </div>
+  </div>
 </div>
 
 <script>
-function sendTestEmail() {
-    console.log('🚀 Opening simple email modal');
-    document.getElementById('testEmailModal').style.display = 'block';
+  function sendTestEmail() {
+    console.log("🚀 Opening simple email modal");
+    document.getElementById("testEmailModal").style.display = "block";
     // מיקוד אוטומטי על השדה הראשון
     setTimeout(() => {
-        document.getElementById('recipient_email').focus();
+      document.getElementById("recipient_email").focus();
     }, 100);
-}
+  }
 
-function closeTestEmailModal() {
-    console.log('❌ Closing email modal');
-    document.getElementById('testEmailModal').style.display = 'none';
-}
+  function closeTestEmailModal() {
+    console.log("❌ Closing email modal");
+    document.getElementById("testEmailModal").style.display = "none";
+  }
 
-function useTemplate(templateId) {
+  function useTemplate(templateId) {
     // יוביל לדף שליחת מייל עם התבנית
     window.location.href = `/email/send?template_id=${templateId}`;
-}
+  }
 
-function submitTestEmail() {
-    console.log('🚀 submitTestEmail started');
-    
+  function submitTestEmail() {
+    console.log("🚀 submitTestEmail started");
+
     // קבלת הערכים מהשדות החדשים
-    const recipient_email = document.getElementById('recipient_email').value;
-    const subject = document.getElementById('subject').value;
-    const text_content = document.getElementById('text_content').value;
-    
-    console.log('📧 Email data:', { recipient_email, subject, text_content });
-    
+    const recipient_email = document.getElementById("recipient_email").value;
+    const subject = document.getElementById("subject").value;
+    const text_content = document.getElementById("text_content").value;
+
+    console.log("📧 Email data:", { recipient_email, subject, text_content });
+
     // בדיקת תקינות
     if (!recipient_email || !subject || !text_content) {
-        alert('אנא מלא את כל השדות');
-        return;
+      alert("אנא מלא את כל השדות");
+      return;
     }
-    
-    // הוספת אינדיקטור טעינה
-    const submitBtn = document.querySelector('button[onclick="submitTestEmail()"]');
-    const originalText = submitBtn.innerHTML;
-    submitBtn.innerHTML = 'שולח...';
-    submitBtn.disabled = true;
-    
-    try {
-        const form = document.getElementById('testEmailForm');
-        if (!form) {
-            console.error('❌ Form not found');
-            alert('שגיאה: טופס לא נמצא');
-            return;
-        }
-        
-        const formData = new FormData(form);
-        const emailData = {
-            recipient_email: formData.get('recipient_email'),
-            subject: formData.get('subject'),
-            text_content: formData.get('text_content')
-        };
-        
-        console.log('📧 Email data:', emailData);
-        
-        fetch('/email/send-single', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify(emailData)
-        })
-        .then(response => {
-            console.log('📡 Response status:', response.status);
-            return response.json();
-        })
-        .then(data => {
-            console.log('📨 Response data:', data);
-            
-            // החזרת הכפתור למצב רגיל
-            submitBtn.innerHTML = originalText;
-            submitBtn.disabled = false;
-            
-            if (data.success) {
-                alert('המייל נשלח בהצלחה!');
-                // סגירת החלון הפשוט החדש
-                closeTestEmailModal();
-                location.reload();
-            } else {
-                alert('שגיאה בשליחת המייל: ' + (data.error || 'שגיאה לא ידועה'));
-            }
-        })
-        .catch(error => {
-            console.error('❌ Fetch error:', error);
-            
-            // החזרת הכפתור למצב רגיל
-            submitBtn.innerHTML = originalText;
-            submitBtn.disabled = false;
-            
-            alert('שגיאה בשליחת המייל: ' + error.message);
-        });
-        
-    } catch (error) {
-        console.error('❌ General error:', error);
-        
-        // החזרת הכפתור למצב רגיל
-        submitBtn.innerHTML = originalText;
-        submitBtn.disabled = false;
-        
-        alert('שגיאה: ' + error.message);
-    }
-}
 
-function showSmtpGuide() {
+    // הוספת אינדיקטור טעינה
+    const submitBtn = document.querySelector(
+      'button[onclick="submitTestEmail()"]'
+    );
+    const originalText = submitBtn.innerHTML;
+    submitBtn.innerHTML = "שולח...";
+    submitBtn.disabled = true;
+
+    try {
+      const form = document.getElementById("testEmailForm");
+      if (!form) {
+        console.error("❌ Form not found");
+        alert("שגיאה: טופס לא נמצא");
+        return;
+      }
+
+      const formData = new FormData(form);
+      const emailData = {
+        recipient_email: formData.get("recipient_email"),
+        subject: formData.get("subject"),
+        text_content: formData.get("text_content"),
+      };
+
+      console.log("📧 Email data:", emailData);
+
+      fetch("/email/send-single", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(emailData),
+      })
+        .then((response) => {
+          console.log("📡 Response status:", response.status);
+          return response.json();
+        })
+        .then((data) => {
+          console.log("📨 Response data:", data);
+
+          // החזרת הכפתור למצב רגיל
+          submitBtn.innerHTML = originalText;
+          submitBtn.disabled = false;
+
+          if (data.success) {
+            alert("המייל נשלח בהצלחה!");
+            // סגירת החלון הפשוט החדש
+            closeTestEmailModal();
+            location.reload();
+          } else {
+            alert("שגיאה בשליחת המייל: " + (data.error || "שגיאה לא ידועה"));
+          }
+        })
+        .catch((error) => {
+          console.error("❌ Fetch error:", error);
+
+          // החזרת הכפתור למצב רגיל
+          submitBtn.innerHTML = originalText;
+          submitBtn.disabled = false;
+
+          alert("שגיאה בשליחת המייל: " + error.message);
+        });
+    } catch (error) {
+      console.error("❌ General error:", error);
+
+      // החזרת הכפתור למצב רגיל
+      submitBtn.innerHTML = originalText;
+      submitBtn.disabled = false;
+
+      alert("שגיאה: " + error.message);
+    }
+  }
+
+  function showSmtpGuide() {
     const guideHtml = `
         <div class="modal fade" id="smtpGuideModal" tabindex="-1">
             <div class="modal-dialog modal-lg">
@@ -411,20 +618,20 @@ function showSmtpGuide() {
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <a href="{{ url_for('email.email_settings') }}" class="btn btn-primary">הגדר עכשיו</a>
+                        <a href="{{ url_for('email_settings') }}" class="btn btn-primary">הגדר עכשיו</a>
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">סגור</button>
                     </div>
                 </div>
             </div>
         </div>
     `;
-    
+
     // הוספת המודל לעמוד
-    if (!document.getElementById('smtpGuideModal')) {
-        document.body.insertAdjacentHTML('beforeend', guideHtml);
+    if (!document.getElementById("smtpGuideModal")) {
+      document.body.insertAdjacentHTML("beforeend", guideHtml);
     }
-    
-    $('#smtpGuideModal').modal('show');
-}
+
+    $("#smtpGuideModal").modal("show");
+  }
 </script>
 {% endblock %}

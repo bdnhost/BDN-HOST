@@ -1,0 +1,10 @@
+2025-10-12 05:51:03,112 - INFO - Starting standalone webhook server on port 5555
+ * Serving Flask app 'standalone_webhook'
+ * Debug mode: off
+2025-10-12 05:51:03,124 - INFO - [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5555
+ * Running on http://172.31.96.98:5555
+2025-10-12 05:51:03,124 - INFO - [33mPress CTRL+C to quit[0m
+2025-10-12 05:51:04,938 - INFO - WEBHOOK REQUEST - Method: GET, Path: /status, IP: 127.0.0.1
+2025-10-12 05:51:04,939 - INFO - 127.0.0.1 - - [12/Oct/2025 05:51:04] "GET /status HTTP/1.1" 200 -

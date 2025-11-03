@@ -1,192 +1,268 @@
-{% extends "layout.html" %}
-
-{% block content %}
+{% extends "layout.html" %} {% block content %}
 <div class="container-fluid">
-    <div class="row">
-        <div class="col-12">
-            <div class="d-flex justify-content-between align-items-center mb-4">
-                <h1>הזמנה חדשה</h1>
-                <a href="{{ url_for('orders_page') }}" class="btn btn-secondary">
-                    <i data-feather="arrow-left" class="me-2"></i> חזרה להזמנות
-                </a>
-            </div>
-            
-            <div class="card">
-                <div class="card-body">
-                    <form method="POST" action="{{ url_for('new_order_page') }}">
-                        <div class="row">
-                            <div class="col-md-6">
-                                <div class="mb-3">
-                                    <label for="customer_id" class="form-label">לקוח</label>
-                                    <select class="form-select" name="customer_id" id="customer_id" required>
-                                        <option value="">בחר לקוח</option>
-                                        {% for customer in customers %}
-                                        <option value="{{ customer.id }}">{{ customer.name }}</option>
-                                        {% endfor %}
-                                    </select>
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="mb-3">
-                                    <label for="business_category" class="form-label">קטגוריה עסקית</label>
-                                    <select class="form-select" name="business_category" id="business_category">
-                                        <option value="">בחר קטגוריה</option>
-                                        <option value="real_estate">נדל"ן</option>
-                                        <option value="web_development">פיתוח אתרים</option>
-                                        <option value="education">הדרכות</option>
-                                        <option value="general">כללי</option>
-                                    </select>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <div class="row">
-                            <div class="col-md-6">
-                                <div class="mb-3">
-                                    <label for="payment_method" class="form-label">אמצעי תשלום</label>
-                                    <select class="form-select" name="payment_method" id="payment_method">
-                                        <option value="">בחר אמצעי תשלום</option>
-                                        <option value="cash">מזומן</option>
-                                        <option value="credit_card">כרטיס אשראי</option>
-                                        <option value="bank_transfer">העברה בנקאית</option>
-                                        <option value="check">צ'ק</option>
-                                        <option value="paypal">PayPal</option>
-                                    </select>
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="mb-3">
-                                    <label for="payment_status" class="form-label">סטטוס תשלום</label>
-                                    <select class="form-select" name="payment_status" id="payment_status">
-                                        <option value="unpaid">לא שולם</option>
-                                        <option value="paid">שולם</option>
-                                        <option value="partial">חלקי</option>
-                                        <option value="refunded">הוחזר</option>
-                                    </select>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <div class="mb-3">
-                            <label for="shipping_address" class="form-label">כתובת משלוח</label>
-                            <textarea class="form-control" name="shipping_address" id="shipping_address" rows="3" placeholder="כתובת משלוח מלאה"></textarea>
-                        </div>
-                        
-                        <h5 class="mb-3">פריטים בהזמנה</h5>
-                        <div id="order-items">
-                            <div class="row order-item mb-3">
-                                <div class="col-md-4">
-                                    <label class="form-label">מוצר/שירות</label>
-                                    <select class="form-select" name="product_id[]" required>
-                                        <option value="">בחר מוצר</option>
-                                        {% for product in products %}
-                                        <option value="{{ product.id }}" data-price="{{ product.price }}" data-description="{{ product.name }}">
-                                            {{ product.name }} - ₪{{ product.price }}
-                                        </option>
-                                        {% endfor %}
-                                    </select>
-                                </div>
-                                <div class="col-md-2">
-                                    <label class="form-label">כמות</label>
-                                    <input type="number" class="form-control" name="quantity[]" value="1" min="1" step="0.01" required>
-                                </div>
-                                <div class="col-md-2">
-                                    <label class="form-label">מחיר יחידה</label>
-                                    <input type="number" class="form-control" name="unit_price[]" value="0" min="0" step="0.01" required>
-                                </div>
-                                <div class="col-md-2">
-                                    <label class="form-label">הנחה (%)</label>
-                                    <input type="number" class="form-control" name="discount_percentage[]" value="0" min="0" max="100" step="0.01">
-                                </div>
-                                <div class="col-md-2">
-                                    <label class="form-label">פעולות</label>
-                                    <button type="button" class="btn btn-danger btn-sm remove-item" style="display: none;">
-                                        <i data-feather="trash"></i>
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <div class="mb-3">
-                            <button type="button" class="btn btn-success" id="add-item">
-                                <i data-feather="plus" class="me-2"></i> הוסף פריט
-                            </button>
-                        </div>
-                        
-                        <div class="mb-3">
-                            <label for="notes" class="form-label">הערות</label>
-                            <textarea class="form-control" name="notes" id="notes" rows="3" placeholder="הערות להזמנה"></textarea>
-                        </div>
-                        
-                        <div class="text-end">
-                            <button type="submit" class="btn btn-primary">
-                                <i data-feather="check" class="me-2"></i> צור הזמנה
-                            </button>
-                        </div>
-                    </form>
+  <div class="row">
+    <div class="col-12">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>הזמנה חדשה</h1>
+        <a href="{{ url_for('orders_page') }}" class="btn btn-secondary">
+          <i data-feather="arrow-left" class="me-2"></i> חזרה להזמנות
+        </a>
+      </div>
+
+      <div class="card">
+        <div class="card-body">
+          <form method="POST" action="{{ url_for('new_order_page') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <div class="row">
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label for="customer_id" class="form-label">לקוח</label>
+                  <select
+                    class="form-select"
+                    name="customer_id"
+                    id="customer_id"
+                    required
+                  >
+                    <option value="">בחר לקוח</option>
+                    {% for customer in customers %}
+                    <option value="{{ customer.id }}">
+                      {{ customer.name }}
+                    </option>
+                    {% endfor %}
+                  </select>
                 </div>
+              </div>
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label for="business_category" class="form-label"
+                    >קטגוריה עסקית</label
+                  >
+                  <select
+                    class="form-select"
+                    name="business_category"
+                    id="business_category"
+                  >
+                    <option value="">בחר קטגוריה</option>
+                    <option value="real_estate">נדל"ן</option>
+                    <option value="web_development">פיתוח אתרים</option>
+                    <option value="education">הדרכות</option>
+                    <option value="general">כללי</option>
+                  </select>
+                </div>
+              </div>
             </div>
+
+            <div class="row">
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label for="payment_method" class="form-label"
+                    >אמצעי תשלום</label
+                  >
+                  <select
+                    class="form-select"
+                    name="payment_method"
+                    id="payment_method"
+                  >
+                    <option value="">בחר אמצעי תשלום</option>
+                    <option value="cash">מזומן</option>
+                    <option value="credit_card">כרטיס אשראי</option>
+                    <option value="bank_transfer">העברה בנקאית</option>
+                    <option value="check">צ'ק</option>
+                    <option value="paypal">PayPal</option>
+                  </select>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label for="payment_status" class="form-label"
+                    >סטטוס תשלום</label
+                  >
+                  <select
+                    class="form-select"
+                    name="payment_status"
+                    id="payment_status"
+                  >
+                    <option value="unpaid">לא שולם</option>
+                    <option value="paid">שולם</option>
+                    <option value="partial">חלקי</option>
+                    <option value="refunded">הוחזר</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="shipping_address" class="form-label"
+                >כתובת משלוח</label
+              >
+              <textarea
+                class="form-control"
+                name="shipping_address"
+                id="shipping_address"
+                rows="3"
+                placeholder="כתובת משלוח מלאה"
+              ></textarea>
+            </div>
+
+            <h5 class="mb-3">פריטים בהזמנה</h5>
+            <div id="order-items">
+              <div class="row order-item mb-3">
+                <div class="col-md-4">
+                  <label class="form-label">מוצר/שירות</label>
+                  <select class="form-select" name="product_id[]" required>
+                    <option value="">בחר מוצר</option>
+                    {% for product in products %}
+                    <option
+                      value="{{ product.id }}"
+                      data-price="{{ product.price }}"
+                      data-description="{{ product.name }}"
+                    >
+                      {{ product.name }} - ₪{{ product.price }}
+                    </option>
+                    {% endfor %}
+                  </select>
+                </div>
+                <div class="col-md-2">
+                  <label class="form-label">כמות</label>
+                  <input
+                    type="number"
+                    class="form-control"
+                    name="quantity[]"
+                    value="1"
+                    min="1"
+                    step="0.01"
+                    required
+                  />
+                </div>
+                <div class="col-md-2">
+                  <label class="form-label">מחיר יחידה</label>
+                  <input
+                    type="number"
+                    class="form-control"
+                    name="unit_price[]"
+                    value="0"
+                    min="0"
+                    step="0.01"
+                    required
+                  />
+                </div>
+                <div class="col-md-2">
+                  <label class="form-label">הנחה (%)</label>
+                  <input
+                    type="number"
+                    class="form-control"
+                    name="discount_percentage[]"
+                    value="0"
+                    min="0"
+                    max="100"
+                    step="0.01"
+                  />
+                </div>
+                <div class="col-md-2">
+                  <label class="form-label">פעולות</label>
+                  <button
+                    type="button"
+                    class="btn btn-danger btn-sm remove-item"
+                    style="display: none"
+                  >
+                    <i data-feather="trash"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <button type="button" class="btn btn-success" id="add-item">
+                <i data-feather="plus" class="me-2"></i> הוסף פריט
+              </button>
+            </div>
+
+            <div class="mb-3">
+              <label for="notes" class="form-label">הערות</label>
+              <textarea
+                class="form-control"
+                name="notes"
+                id="notes"
+                rows="3"
+                placeholder="הערות להזמנה"
+              ></textarea>
+            </div>
+
+            <div class="text-end">
+              <button type="submit" class="btn btn-primary">
+                <i data-feather="check" class="me-2"></i> צור הזמנה
+              </button>
+            </div>
+          </form>
         </div>
+      </div>
     </div>
+  </div>
 </div>
 
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-    const addItemBtn = document.getElementById('add-item');
-    const orderItems = document.getElementById('order-items');
-    
-    addItemBtn.addEventListener('click', function() {
-        const newItem = orderItems.querySelector('.order-item').cloneNode(true);
-        
-        // Clear values
-        newItem.querySelectorAll('input, select').forEach(input => {
-            if (input.name === 'quantity[]') {
-                input.value = '1';
-            } else if (input.name === 'unit_price[]' || input.name === 'discount_percentage[]') {
-                input.value = '0';
-            } else {
-                input.value = '';
-            }
-        });
-        
-        // Show remove button
-        newItem.querySelector('.remove-item').style.display = 'inline-block';
-        
-        orderItems.appendChild(newItem);
+  document.addEventListener("DOMContentLoaded", function () {
+    const addItemBtn = document.getElementById("add-item");
+    const orderItems = document.getElementById("order-items");
+
+    addItemBtn.addEventListener("click", function () {
+      const newItem = orderItems.querySelector(".order-item").cloneNode(true);
+
+      // Clear values
+      newItem.querySelectorAll("input, select").forEach((input) => {
+        if (input.name === "quantity[]") {
+          input.value = "1";
+        } else if (
+          input.name === "unit_price[]" ||
+          input.name === "discount_percentage[]"
+        ) {
+          input.value = "0";
+        } else {
+          input.value = "";
+        }
+      });
+
+      // Show remove button
+      newItem.querySelector(".remove-item").style.display = "inline-block";
+
+      orderItems.appendChild(newItem);
+      updateRemoveButtons();
+    });
+
+    orderItems.addEventListener("click", function (e) {
+      if (
+        e.target.classList.contains("remove-item") ||
+        e.target.closest(".remove-item")
+      ) {
+        e.target.closest(".order-item").remove();
         updateRemoveButtons();
+      }
     });
-    
-    orderItems.addEventListener('click', function(e) {
-        if (e.target.classList.contains('remove-item') || e.target.closest('.remove-item')) {
-            e.target.closest('.order-item').remove();
-            updateRemoveButtons();
-        }
-    });
-    
+
     function updateRemoveButtons() {
-        const items = orderItems.querySelectorAll('.order-item');
-        items.forEach((item, index) => {
-            const removeBtn = item.querySelector('.remove-item');
-            if (items.length > 1) {
-                removeBtn.style.display = 'inline-block';
-            } else {
-                removeBtn.style.display = 'none';
-            }
-        });
-    }
-    
-    // Update price when product is selected
-    orderItems.addEventListener('change', function(e) {
-        if (e.target.name === 'product_id[]') {
-            const selectedOption = e.target.selectedOptions[0];
-            const price = selectedOption.getAttribute('data-price') || '0';
-            
-            const row = e.target.closest('.order-item');
-            const priceInput = row.querySelector('input[name="unit_price[]"]');
-            
-            priceInput.value = price;
+      const items = orderItems.querySelectorAll(".order-item");
+      items.forEach((item, index) => {
+        const removeBtn = item.querySelector(".remove-item");
+        if (items.length > 1) {
+          removeBtn.style.display = "inline-block";
+        } else {
+          removeBtn.style.display = "none";
         }
+      });
+    }
+
+    // Update price when product is selected
+    orderItems.addEventListener("change", function (e) {
+      if (e.target.name === "product_id[]") {
+        const selectedOption = e.target.selectedOptions[0];
+        const price = selectedOption.getAttribute("data-price") || "0";
+
+        const row = e.target.closest(".order-item");
+        const priceInput = row.querySelector('input[name="unit_price[]"]');
+
+        priceInput.value = price;
+      }
     });
-});
+  });
 </script>
 {% endblock %}

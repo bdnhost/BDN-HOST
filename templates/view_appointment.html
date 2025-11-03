@@ -235,6 +235,8 @@
                                 </a>
                                 {% if not appointment.reminder_sent %}
                                 <form method="POST" action="{{ url_for('send_appointment_reminder_route', appointment_id=appointment.id) }}" class="d-inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+
                                     <button type="submit" class="btn btn-outline-success w-100">
                                         <i data-feather="bell" class="me-2"></i>
                                         שלח תזכורת
@@ -243,6 +245,8 @@
                                 {% endif %}
                                 {% if appointment.status in ['scheduled', 'confirmed'] %}
                                 <form method="POST" action="{{ url_for('mark_appointment_completed', appointment_id=appointment.id) }}" class="d-inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+
                                     <button type="submit" class="btn btn-outline-success w-100">
                                         <i data-feather="check" class="me-2"></i>
                                         סמן כהושלם
@@ -278,6 +282,8 @@
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ביטול</button>
                 <form method="POST" action="" id="deleteAppointmentForm" class="d-inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+
                     <button type="submit" class="btn btn-danger">מחק פגישה</button>
                 </form>
             </div>

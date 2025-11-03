@@ -15,6 +15,8 @@
                 </div>
                 <div class="card-body">
                     <form method="post" action="{{ url_for('edit_customer_details', customer_id=customer.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+
                         <div class="row">
                             <div class="col-md-6 mb-3">
                                 <label for="name" class="form-label">שם לקוח *</label>
@@ -50,7 +52,8 @@
                                 <select class="form-select" id="customer_type" name="customer_type">
                                     <option value="individual" {{ 'selected' if customer.customer_type == 'individual' or not customer.customer_type }}>פרטי</option>
                                     <option value="business" {{ 'selected' if customer.customer_type == 'business' }}>עסקי</option>
-                                    <option value="organization" {{ 'selected' if customer.customer_type == 'organization' }}>ארגון</option>
+                                    <option value="government" {{ 'selected' if customer.customer_type == 'government' }}>ממשלתי</option>
+                                    <option value="educational" {{ 'selected' if customer.customer_type == 'educational' }}>חינוכי</option>
                                 </select>
                             </div>
                             <div class="col-md-6 mb-3">
@@ -62,6 +65,38 @@
                             <div class="col-md-12 mb-3">
                                 <label for="address" class="form-label">כתובת</label>
                                 <input type="text" class="form-control" id="address" name="address" value="{{ customer.address or '' }}">
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="brand_id" class="form-label">מותג</label>
+                                <select class="form-select" id="brand_id" name="brand_id">
+                                    <option value="">-- בחר מותג --</option>
+                                    {% for brand in brands %}
+                                    <option value="{{ brand.id }}" {{ 'selected' if customer.brand_id == brand.id }}>{{ brand.name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="status" class="form-label">סטטוס</label>
+                                <select class="form-select" id="status" name="status">
+                                    <option value="active" {{ 'selected' if customer.status == 'active' }}>פעיל</option>
+                                    <option value="inactive" {{ 'selected' if customer.status == 'inactive' }}>לא פעיל</option>
+                                    <option value="former" {{ 'selected' if customer.status == 'former' }}>לשעבר</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="lifetime_value" class="form-label">ערך משוער (₪)</label>
+                                <input type="number" class="form-control" id="lifetime_value" name="lifetime_value" value="{{ customer.lifetime_value or 0 }}" min="0" step="100">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="language_preference" class="form-label">שפה מועדפת</label>
+                                <select class="form-select" id="language_preference" name="language_preference">
+                                    <option value="he" {{ 'selected' if customer.language_preference == 'he' or not customer.language_preference }}>עברית</option>
+                                    <option value="en" {{ 'selected' if customer.language_preference == 'en' }}>English</option>
+                                </select>
                             </div>
                         </div>
                         <div class="row">

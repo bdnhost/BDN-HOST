@@ -65,6 +65,8 @@
                                                 </a>
                                                 {% if not order.invoice_created %}
                                                 <form method="POST" action="{{ url_for('convert_order_to_invoice', order_id=order.id) }}" class="d-inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+
                                                     <button type="submit" class="btn btn-sm btn-outline-success" title="יצירת חשבונית" onclick="return confirm('האם ליצור חשבונית מהזמנה זו?');">
                                                         <i data-feather="file-text"></i>
                                                     </button>
@@ -74,6 +76,8 @@
                                                 {% endif %}
                                                 {% if order.status != 'completed' %}
                                                 <form method="POST" action="{{ url_for('delete_order_route', order_id=order.id) }}" class="d-inline" onsubmit="return confirm('האם אתה בטוח שברצונך למחוק הזמנה זו?');">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+
                                                     <button type="submit" class="btn btn-sm btn-outline-danger">
                                                         <i data-feather="trash"></i>
                                                     </button>

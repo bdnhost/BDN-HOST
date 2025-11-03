@@ -202,6 +202,8 @@
                                             </a>
                                             {% if quote.status != 'accepted' %}
                                             <form method="POST" action="{{ url_for('delete_quote_route', quote_id=quote.id) }}" class="d-inline" onsubmit="return confirm('האם אתה בטוח שברצונך למחוק הצעת מחיר זו?');">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+
                                                 <button type="submit" class="btn btn-sm btn-outline-danger" title="מחק">
                                                     <i data-feather="trash"></i>
                                                 </button>

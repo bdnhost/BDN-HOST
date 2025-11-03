@@ -35,6 +35,8 @@
                     </div>
 
                     <form method="post" action="{{ url_for('create_order_from_quote_route', quote_id=quote.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+
                         <div class="row">
                             <div class="col-md-6 mb-3">
                                 <label for="payment_method" class="form-label">אמצעי תשלום *</label>

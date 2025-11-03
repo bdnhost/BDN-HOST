@@ -1,0 +1,414 @@
+/**
+ * 🎨 עיצוב אחיד לכל תיבות הדו שיח במערכת
+ * פותר את בעיות העיצוב הלא אחידות במודאלים
+ */
+
+/* === רשימת משתנים לעיצוב אחיד === */
+:root {
+    /* === משתני מודאל אחידים === */
+    --modal-bg: rgba(255, 255, 255, 0.98);
+    --modal-border: rgba(0, 0, 0, 0.1);
+    --modal-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+    --modal-radius: 12px;
+    --modal-z-index: 1055;
+    --modal-backdrop-z: 1045;
+    
+    /* === צבעים אחידים === */
+    --modal-primary: #2563eb;
+    --modal-secondary: #64748b;
+    --modal-success: #059669;
+    --modal-warning: #d97706;
+    --modal-danger: #dc2626;
+    --modal-info: #0891b2;
+    
+    /* === טקסט ופונט === */
+    --modal-text-primary: #1f2937;
+    --modal-text-secondary: #6b7280;
+    --modal-font-family: 'Inter', 'Segoe UI', 'Roboto', sans-serif;
+    --modal-font-size: 14px;
+    --modal-line-height: 1.5;
+    
+    /* === מרווחים אחידים === */
+    --modal-padding: 1.5rem;
+    --modal-header-padding: 1.25rem 1.5rem 0.75rem;
+    --modal-body-padding: 1.25rem 1.5rem;
+    --modal-footer-padding: 0.75rem 1.5rem 1.25rem;
+    --modal-gap: 1rem;
+    
+    /* === רספונסיביות === */
+    --modal-mobile-max-width: calc(100vw - 2rem);
+    --modal-tablet-max-width: 500px;
+    --modal-desktop-max-width: 600px;
+}
+
+/* === בסיס מודאל אחיד === */
+.modal {
+    z-index: var(--modal-z-index) !important;
+    background: transparent !important;
+    padding: 0 !important;
+}
+
+.modal-dialog {
+    margin: 0 auto;
+    max-width: var(--modal-tablet-max-width);
+    position: relative;
+    z-index: calc(var(--modal-z-index) + 1);
+}
+
+.modal-content {
+    background: var(--modal-bg) !important;
+    border: 1px solid var(--modal-border) !important;
+    border-radius: var(--modal-radius) !important;
+    box-shadow: var(--modal-shadow) !important;
+    font-family: var(--modal-font-family) !important;
+    font-size: var(--modal-font-size) !important;
+    line-height: var(--modal-line-height) !important;
+    color: var(--modal-text-primary) !important;
+    overflow: hidden !important;
+}
+
+/* === מודאל בגדלים שונים === */
+.modal-sm .modal-dialog { max-width: 350px; }
+.modal-lg .modal-dialog { max-width: 800px; }
+.modal-xl .modal-dialog { max-width: 1200px; }
+
+/* === Header אחיד === */
+.modal-header {
+    background: transparent !important;
+    border-bottom: 1px solid var(--modal-border) !important;
+    padding: var(--modal-header-padding) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    min-height: 60px !important;
+}
+
+.modal-title {
+    font-size: 1.1rem !important;
+    font-weight: 600 !important;
+    color: var(--modal-text-primary) !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+/* === כפתור סגירה אחיד === */
+.btn-close {
+    background: transparent !important;
+    border: none !important;
+    color: var(--modal-text-secondary) !important;
+    opacity: 0.7 !important;
+    padding: 0.5rem !important;
+    margin: 0 !important;
+    width: 32px !important;
+    height: 32px !important;
+    border-radius: 6px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    transition: all 0.2s ease !important;
+}
+
+.btn-close:hover {
+    background: rgba(0, 0, 0, 0.05) !important;
+    opacity: 1 !important;
+    color: var(--modal-text-primary) !important;
+}
+
+.btn-close:focus {
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2) !important;
+}
+
+/* === גוף המודאל === */
+.modal-body {
+    padding: var(--modal-body-padding) !important;
+    background: transparent !important;
+    color: var(--modal-text-primary) !important;
+    overflow-y: auto !important;
+    max-height: 60vh !important;
+}
+
+/* === Footer אחיד === */
+.modal-footer {
+    background: transparent !important;
+    border-top: 1px solid var(--modal-border) !important;
+    padding: var(--modal-footer-padding) !important;
+    display: flex !important;
+    justify-content: flex-end !important;
+    gap: var(--modal-gap) !important;
+    min-height: 70px !important;
+}
+
+/* === כפתורים במודאל === */
+.modal .btn {
+    border-radius: 6px !important;
+    font-weight: 500 !important;
+    padding: 0.5rem 1rem !important;
+    font-size: 0.875rem !important;
+    line-height: 1.25 !important;
+    border: none !important;
+    cursor: pointer !important;
+    transition: all 0.2s ease !important;
+    min-width: 80px !important;
+}
+
+.modal .btn-primary {
+    background: var(--modal-primary) !important;
+    color: white !important;
+}
+
+.modal .btn-primary:hover {
+    background: #1d4ed8 !important;
+    transform: translateY(-1px) !important;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3) !important;
+}
+
+.modal .btn-secondary {
+    background: var(--modal-secondary) !important;
+    color: white !important;
+}
+
+.modal .btn-secondary:hover {
+    background: #475569 !important;
+}
+
+.modal .btn-success {
+    background: var(--modal-success) !important;
+    color: white !important;
+}
+
+.modal .btn-success:hover {
+    background: #047857 !important;
+}
+
+.modal .btn-danger {
+    background: var(--modal-danger) !important;
+    color: white !important;
+}
+
+.modal .btn-danger:hover {
+    background: #b91c1c !important;
+}
+
+.modal .btn-warning {
+    background: var(--modal-warning) !important;
+    color: white !important;
+}
+
+.modal .btn-warning:hover {
+    background: #c2410c !important;
+}
+
+.modal .btn-info {
+    background: var(--modal-info) !important;
+    color: white !important;
+}
+
+.modal .btn-info:hover {
+    background: #0e7490 !important;
+}
+
+/* === טפסים במודאל === */
+.modal .form-control,
+.modal .form-select {
+    border: 1px solid var(--modal-border) !important;
+    border-radius: 6px !important;
+    padding: 0.625rem 0.75rem !important;
+    font-size: var(--modal-font-size) !important;
+    font-family: var(--modal-font-family) !important;
+    background: white !important;
+    color: var(--modal-text-primary) !important;
+    transition: all 0.2s ease !important;
+}
+
+.modal .form-control:focus,
+.modal .form-select:focus {
+    border-color: var(--modal-primary) !important;
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.1) !important;
+    outline: none !important;
+}
+
+.modal label {
+    font-weight: 500 !important;
+    color: var(--modal-text-primary) !important;
+    margin-bottom: 0.5rem !important;
+    display: block !important;
+}
+
+.modal .form-text {
+    color: var(--modal-text-secondary) !important;
+    font-size: 0.8rem !important;
+    margin-top: 0.25rem !important;
+}
+
+/* === Alerts והודעות במודאל === */
+.modal .alert {
+    border: none !important;
+    border-radius: 8px !important;
+    padding: 0.75rem 1rem !important;
+    margin-bottom: 1rem !important;
+    font-size: 0.9rem !important;
+}
+
+.modal .alert-success {
+    background: rgba(5, 150, 105, 0.1) !important;
+    color: var(--modal-success) !important;
+    border-left: 4px solid var(--modal-success) !important;
+}
+
+.modal .alert-danger {
+    background: rgba(220, 38, 38, 0.1) !important;
+    color: var(--modal-danger) !important;
+    border-left: 4px solid var(--modal-danger) !important;
+}
+
+.modal .alert-warning {
+    background: rgba(217, 119, 6, 0.1) !important;
+    color: var(--modal-warning) !important;
+    border-left: 4px solid var(--modal-warning) !important;
+}
+
+.modal .alert-info {
+    background: rgba(8, 145, 178, 0.1) !important;
+    color: var(--modal-info) !important;
+    border-left: 4px solid var(--modal-info) !important;
+}
+
+/* === Backdrop אחיד === */
+.modal-backdrop {
+    background: rgba(0, 0, 0, 0.5) !important;
+    z-index: var(--modal-backdrop-z) !important;
+}
+
+/* === רספונסיביות === */
+@media (max-width: 768px) {
+    .modal-dialog {
+        max-width: var(--modal-mobile-max-width) !important;
+        margin: 0.5rem !important;
+    }
+    
+    .modal-content {
+        margin: 0 !important;
+    }
+    
+    .modal-header {
+        padding: 1rem 1rem 0.5rem !important;
+    }
+    
+    .modal-body {
+        padding: 1rem !important;
+        max-height: 50vh !important;
+    }
+    
+    .modal-footer {
+        padding: 0.5rem 1rem 1rem !important;
+        flex-direction: column-reverse !important;
+        gap: 0.75rem !important;
+    }
+    
+    .modal .btn {
+        width: 100% !important;
+    }
+}
+
+/* === תמיכה ב-RTL === */
+[dir="rtl"] .modal-header {
+    flex-direction: row-reverse !important;
+}
+
+[dir="rtl"] .modal-footer {
+    flex-direction: row-reverse !important;
+}
+
+[dir="rtl"] .modal-title {
+    text-align: right !important;
+}
+
+/* === מודאל בהיר/כהה === */
+@media (prefers-color-scheme: dark) {
+    :root {
+        --modal-bg: rgba(31, 41, 55, 0.98);
+        --modal-border: rgba(75, 85, 99, 0.3);
+        --modal-text-primary: #f9fafb;
+        --modal-text-secondary: #d1d5db;
+    }
+}
+
+/* === מודאלים ספציפיים לעיצוב === */
+
+/* מודאל עריכת ליד */
+#editLeadModal .modal-content {
+    border-top: 4px solid var(--modal-primary);
+}
+
+/* מודאל המרת ליד */
+#convertLeadModal .modal-content {
+    border-top: 4px solid var(--modal-success);
+}
+
+/* מודאל מחיקה */
+#deleteModal .modal-content {
+    border-top: 4px solid var(--modal-danger);
+}
+
+/* מודאל הגדרות */
+#settingsModal .modal-content {
+    border-top: 4px solid var(--modal-secondary);
+}
+
+/* === אנימציות === */
+.modal.fade .modal-dialog {
+    transform: translateY(-50px);
+    transition: transform 0.3s ease-out;
+}
+
+.modal.show .modal-dialog {
+    transform: translateY(0);
+}
+
+/* === וודא שהמודאל תמיד פעיל === */
+.modal,
+.modal-dialog,
+.modal-content,
+.modal-header,
+.modal-body,
+.modal-footer {
+    pointer-events: auto !important;
+    user-select: auto !important;
+    -webkit-user-select: auto !important;
+}
+
+/* === מניעת בעיות תצוגה === */
+.modal * {
+    box-sizing: border-box !important;
+}
+
+.modal input,
+.modal textarea,
+.modal select {
+    pointer-events: auto !important;
+}
+
+.modal button,
+.modal .btn {
+    pointer-events: auto !important;
+}
+
+/* === תיקון בעיות CSS קיימות === */
+
+/* הסרת סגנונות בעייתיים מקבצים אחרים */
+.modal-content,
+.modal-content * {
+    background-clip: padding-box !important;
+    -webkit-background-clip: padding-box !important;
+}
+
+/* הבטחת תצוגה תקינה */
+.modal[style*="display: none"] {
+    display: none !important;
+}
+
+.modal[style*="display: block"] {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}

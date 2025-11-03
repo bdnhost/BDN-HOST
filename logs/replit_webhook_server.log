@@ -1,0 +1,294 @@
+2025-05-08 17:38:17,669 - INFO - replit_webhook - Starting Replit Webhook Server on port 5555
+2025-05-08 17:38:17,669 - INFO - replit_webhook - Main app URL: http://localhost:5000
+2025-05-08 17:38:17,682 - INFO - werkzeug - [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5555
+ * Running on http://172.31.128.21:5555
+2025-05-08 17:38:17,683 - INFO - werkzeug - [33mPress CTRL+C to quit[0m
+2025-05-08 17:38:19,330 - INFO - replit_webhook - WEBHOOK REQUEST - Method: GET, Path: /status, IP: 127.0.0.1
+2025-05-08 17:38:19,330 - DEBUG - replit_webhook - Headers: {'Host': 'localhost:5555', 'User-Agent': 'curl/8.11.1', 'Accept': '*/*'}
+2025-05-08 17:38:19,334 - DEBUG - urllib3.connectionpool - Starting new HTTP connection (1): localhost:5000
+2025-05-08 17:38:19,687 - DEBUG - urllib3.connectionpool - http://localhost:5000 "GET / HTTP/1.1" 302 217
+2025-05-08 17:38:19,689 - DEBUG - urllib3.connectionpool - Resetting dropped connection: localhost
+2025-05-08 17:38:19,711 - DEBUG - urllib3.connectionpool - http://localhost:5000 "GET /login?next=%2F HTTP/1.1" 200 8243
+2025-05-08 17:38:19,712 - INFO - werkzeug - 127.0.0.1 - - [08/May/2025 17:38:19] "GET /status HTTP/1.1" 200 -
+2025-05-08 17:38:29,400 - INFO - replit_webhook - WEBHOOK REQUEST - Method: POST, Path: /sms4free, IP: 127.0.0.1
+2025-05-08 17:38:29,400 - DEBUG - replit_webhook - Headers: {'Host': 'localhost:5555', 'User-Agent': 'curl/8.11.1', 'Accept': '*/*', 'Content-Length': '52', 'Content-Type': 'application/x-www-form-urlencoded'}
+2025-05-08 17:38:29,401 - INFO - replit_webhook - RAW DATA: sender=0544995151&receiver=0532062346&msg=בדיקה
+2025-05-08 17:38:29,401 - INFO - replit_webhook - Parsed as form data: {'sender': '0544995151', 'receiver': '0532062346', 'msg': 'בדיקה'}
+2025-05-08 17:38:29,401 - INFO - replit_webhook - EXTRACTED - Sender: 0544995151, Message: בדיקה..., Receiver: 0532062346
+2025-05-08 17:38:29,401 - INFO - replit_webhook - Importing app context for message processing
+2025-05-08 17:38:30,024 - INFO - app - Started notification processor thread
+2025-05-08 17:38:32,606 - INFO - app - Application initialized and database tables created
+2025-05-08 17:38:32,607 - INFO - app - Started self-ping mechanism to keep application alive
+2025-05-08 17:39:36,247 - INFO - replit_webhook - Starting Replit Webhook Server on port 5555
+2025-05-08 17:39:36,247 - INFO - replit_webhook - Main app URL: http://localhost:5000
+2025-05-08 17:39:36,259 - INFO - werkzeug - [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5555
+ * Running on http://172.31.128.21:5555
+2025-05-08 17:39:36,259 - INFO - werkzeug - [33mPress CTRL+C to quit[0m
+2025-05-08 17:39:37,952 - INFO - replit_webhook - WEBHOOK REQUEST - Method: GET, Path: /status, IP: 127.0.0.1
+2025-05-08 17:39:37,952 - DEBUG - replit_webhook - Headers: {'Host': 'localhost:5555', 'User-Agent': 'curl/8.11.1', 'Accept': '*/*'}
+2025-05-08 17:39:37,955 - DEBUG - urllib3.connectionpool - Starting new HTTP connection (1): localhost:5000
+2025-05-08 17:39:37,958 - DEBUG - urllib3.connectionpool - http://localhost:5000 "GET / HTTP/1.1" 302 217
+2025-05-08 17:39:37,960 - DEBUG - urllib3.connectionpool - Resetting dropped connection: localhost
+2025-05-08 17:39:37,962 - DEBUG - urllib3.connectionpool - http://localhost:5000 "GET /login?next=%2F HTTP/1.1" 200 8243
+2025-05-08 17:39:37,964 - INFO - werkzeug - 127.0.0.1 - - [08/May/2025 17:39:37] "GET /status HTTP/1.1" 200 -
+2025-05-08 17:40:38,901 - INFO - replit_webhook - WEBHOOK REQUEST - Method: POST, Path: /sms4free, IP: 127.0.0.1
+2025-05-08 17:40:38,902 - DEBUG - replit_webhook - Headers: {'Host': 'localhost:5555', 'User-Agent': 'curl/8.11.1', 'Accept': '*/*', 'Content-Length': '74', 'Content-Type': 'application/x-www-form-urlencoded'}
+2025-05-08 17:40:38,902 - INFO - replit_webhook - RAW DATA: sender=0544995151&receiver=0532062346&msg=בדיקת מערכת נכנסת
+2025-05-08 17:40:38,902 - INFO - replit_webhook - Parsed as form data: {'sender': '0544995151', 'receiver': '0532062346', 'msg': 'בדיקת מערכת נכנסת'}
+2025-05-08 17:40:38,902 - INFO - replit_webhook - EXTRACTED - Sender: 0544995151, Message: בדיקת מערכת נכנסת..., Receiver: 0532062346
+2025-05-08 17:40:38,902 - INFO - replit_webhook - Importing app context for message processing
+2025-05-08 17:40:39,837 - INFO - app - Started notification processor thread
+2025-05-08 17:40:40,503 - INFO - replit_webhook - WEBHOOK REQUEST - Method: GET, Path: /status, IP: 127.0.0.1
+2025-05-08 17:40:40,633 - DEBUG - replit_webhook - Headers: {'Host': 'localhost:5555', 'User-Agent': 'curl/8.11.1', 'Accept': '*/*'}
+2025-05-08 17:40:40,635 - DEBUG - urllib3.connectionpool - Starting new HTTP connection (1): localhost:5000
+2025-05-08 17:40:42,599 - INFO - app - Application initialized and database tables created
+2025-05-08 17:40:42,600 - INFO - app - Started self-ping mechanism to keep application alive
+2025-05-08 17:40:42,608 - INFO - app - Starting standalone webhook server using /home/runner/workspace/start_standalone_webhook.sh
+2025-05-08 17:40:42,610 - INFO - app - Webhook server startup initiated
+2025-05-08 17:40:42,641 - INFO - werkzeug - 127.0.0.1 - - [08/May/2025 17:40:42] "GET /status HTTP/1.1" 200 -
+2025-05-08 17:40:44,643 - INFO - replit_webhook - WEBHOOK REQUEST - Method: GET, Path: /status, IP: 127.0.0.1
+2025-05-08 17:40:44,643 - DEBUG - replit_webhook - Headers: {'Host': 'localhost:5555', 'User-Agent': 'curl/8.11.1', 'Accept': '*/*'}
+2025-05-08 17:40:44,645 - DEBUG - urllib3.connectionpool - Starting new HTTP connection (1): localhost:5000
+2025-05-08 17:40:44,647 - DEBUG - urllib3.connectionpool - http://localhost:5000 "GET / HTTP/1.1" 302 217
+2025-05-08 17:40:44,649 - DEBUG - urllib3.connectionpool - Resetting dropped connection: localhost
+2025-05-08 17:40:44,676 - DEBUG - urllib3.connectionpool - http://localhost:5000 "GET /login?next=%2F HTTP/1.1" 200 8243
+2025-05-08 17:40:44,677 - INFO - werkzeug - 127.0.0.1 - - [08/May/2025 17:40:44] "GET /status HTTP/1.1" 200 -
+2025-05-08 17:40:45,611 - INFO - app - Starting message processor using /home/runner/workspace/start_message_processor.sh
+2025-05-08 17:40:45,613 - INFO - app - Message processor startup initiated
+2025-05-08 17:40:45,613 - INFO - services.log_service - [2025-05-08T17:40:45.613455] external_message_received: External message received from 0544995151 - {"phone_number": "0544995151", "message": "\u05d1\u05d3\u05d9\u05e7\u05ea \u05de\u05e2\u05e8\u05db\u05ea \u05e0\u05db\u05e0\u05e1\u05ea", "source": "replit_webhook_server", "timestamp": "2025-05-08T17:40:45.613440", "metadata": {"webhook_time": "2025-05-08T17:40:45.613321", "receiver": "0532062346", "path": "/sms4free", "raw_data": "{'sender': '0544995151', 'receiver': '0532062346', 'msg': '\u05d1\u05d3\u05d9\u05e7\u05ea \u05de\u05e2\u05e8\u05db\u05ea \u05e0\u05db\u05e0\u05e1\u05ea'}"}}
+2025-05-08 17:40:46,447 - INFO - services.lead_service - Updating existing lead for 0544995151
+2025-05-08 17:40:46,876 - INFO - services.lead_service - Updated lead #336 from message #143
+2025-05-08 17:40:47,013 - DEBUG - services.integration_service - Forwarding message_received to webhook n8n_integration at https://adbd-46-210-233-8.ngrok-free.app/webhook/sms-test
+2025-05-08 17:40:47,015 - DEBUG - urllib3.connectionpool - Starting new HTTPS connection (1): adbd-46-210-233-8.ngrok-free.app:443
+2025-05-08 17:40:47,639 - DEBUG - urllib3.connectionpool - https://adbd-46-210-233-8.ngrok-free.app:443 "POST /webhook/sms-test HTTP/1.1" 200 147
+2025-05-08 17:40:47,641 - DEBUG - services.webhook_service - Full webhook response from n8n_integration: 200 - {"id":"SMS-521","timestamp":"2025-05-08T17:40:47.330Z","message":"","from":"","response":"הודעתך התקבלה. מספר פנייה: SMS-521"}
+2025-05-08 17:40:47,642 - DEBUG - services.webhook_service - Extracted ticket_id from webhook response: SMS-521
+2025-05-08 17:40:47,644 - INFO - services.log_service - [2025-05-08T17:40:47.642464] webhook_forwarded:  - {"webhook_id": "n8n_integration", "event_type": "message_received", "success": true, "status_code": 200}
+2025-05-08 17:40:47,644 - INFO - services.integration_service - Webhook forwarding result: {'success': True, 'forwarded': True, 'ticket_id': 'SMS-521', 'message': 'Successfully forwarded to 1 webhooks with ticket_id'}
+2025-05-08 17:40:47,971 - INFO - services.integration_service - Updated message #143 with ticket ID: SMS-521
+2025-05-08 17:40:48,046 - INFO - replit_webhook - MESSAGE PROCESSED: {'success': True, 'message_id': '143', 'message': 'External message processed successfully'}
+2025-05-08 17:40:48,048 - INFO - werkzeug - 127.0.0.1 - - [08/May/2025 17:40:48] "POST /sms4free HTTP/1.1" 200 -
+2025-05-08 17:42:42,601 - DEBUG - urllib3.connectionpool - Starting new HTTPS connection (1): ai-message-analytics-yaaqovb.replit.app:443
+2025-05-08 17:42:42,703 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET / HTTP/1.1" 302 217
+2025-05-08 17:42:42,812 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET /login?next=%2F HTTP/1.1" 200 8243
+2025-05-08 17:42:42,813 - INFO - app - Self-ping performed with status: 200
+2025-05-08 17:42:42,815 - DEBUG - urllib3.connectionpool - Starting new HTTPS connection (1): ai-message-analytics-yaaqovb.replit.app:443
+2025-05-08 17:42:42,911 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET /webhooks/sms4free/direct HTTP/1.1" 404 6565
+2025-05-08 17:42:42,913 - INFO - app - Webhook sms4free ping performed with status: 404
+2025-05-08 17:42:42,914 - DEBUG - urllib3.connectionpool - Starting new HTTPS connection (1): ai-message-analytics-yaaqovb.replit.app:443
+2025-05-08 17:42:42,988 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET /sms HTTP/1.1" 404 6565
+2025-05-08 17:42:42,989 - INFO - app - Webhook sms ping performed with status: 404
+2025-05-08 17:44:42,990 - DEBUG - urllib3.connectionpool - Starting new HTTPS connection (1): ai-message-analytics-yaaqovb.replit.app:443
+2025-05-08 17:44:43,097 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET / HTTP/1.1" 302 217
+2025-05-08 17:44:43,198 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET /login?next=%2F HTTP/1.1" 200 8243
+2025-05-08 17:44:43,199 - INFO - app - Self-ping performed with status: 200
+2025-05-08 17:44:43,201 - DEBUG - urllib3.connectionpool - Starting new HTTPS connection (1): ai-message-analytics-yaaqovb.replit.app:443
+2025-05-08 17:44:43,295 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET /webhooks/sms4free/direct HTTP/1.1" 404 6565
+2025-05-08 17:44:43,296 - INFO - app - Webhook sms4free ping performed with status: 404
+2025-05-08 17:44:43,297 - DEBUG - urllib3.connectionpool - Starting new HTTPS connection (1): ai-message-analytics-yaaqovb.replit.app:443
+2025-05-08 17:44:43,355 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET /sms HTTP/1.1" 404 6565
+2025-05-08 17:44:43,356 - INFO - app - Webhook sms ping performed with status: 404
+2025-05-08 17:46:43,357 - DEBUG - urllib3.connectionpool - Starting new HTTPS connection (1): ai-message-analytics-yaaqovb.replit.app:443
+2025-05-08 17:46:43,440 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET / HTTP/1.1" 302 217
+2025-05-08 17:46:43,506 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET /login?next=%2F HTTP/1.1" 200 8243
+2025-05-08 17:46:43,509 - INFO - app - Self-ping performed with status: 200
+2025-05-08 17:46:43,510 - DEBUG - urllib3.connectionpool - Starting new HTTPS connection (1): ai-message-analytics-yaaqovb.replit.app:443
+2025-05-08 17:46:43,612 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET /webhooks/sms4free/direct HTTP/1.1" 404 6565
+2025-05-08 17:46:43,612 - INFO - app - Webhook sms4free ping performed with status: 404
+2025-05-08 17:46:43,614 - DEBUG - urllib3.connectionpool - Starting new HTTPS connection (1): ai-message-analytics-yaaqovb.replit.app:443
+2025-05-08 17:46:43,710 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET /sms HTTP/1.1" 404 6565
+2025-05-08 17:46:43,710 - INFO - app - Webhook sms ping performed with status: 404
+2025-05-08 17:48:43,711 - DEBUG - urllib3.connectionpool - Starting new HTTPS connection (1): ai-message-analytics-yaaqovb.replit.app:443
+2025-05-08 17:48:44,400 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET / HTTP/1.1" 302 217
+2025-05-08 17:48:44,513 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET /login?next=%2F HTTP/1.1" 200 8243
+2025-05-08 17:48:44,514 - INFO - app - Self-ping performed with status: 200
+2025-05-08 17:48:44,515 - DEBUG - urllib3.connectionpool - Starting new HTTPS connection (1): ai-message-analytics-yaaqovb.replit.app:443
+2025-05-08 17:48:44,614 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET /webhooks/sms4free/direct HTTP/1.1" 404 6565
+2025-05-08 17:48:44,615 - INFO - app - Webhook sms4free ping performed with status: 404
+2025-05-08 17:48:44,616 - DEBUG - urllib3.connectionpool - Starting new HTTPS connection (1): ai-message-analytics-yaaqovb.replit.app:443
+2025-05-08 17:48:44,677 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET /sms HTTP/1.1" 404 6565
+2025-05-08 17:48:44,677 - INFO - app - Webhook sms ping performed with status: 404
+2025-05-08 17:50:44,679 - DEBUG - urllib3.connectionpool - Starting new HTTPS connection (1): ai-message-analytics-yaaqovb.replit.app:443
+2025-05-08 17:50:44,744 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET / HTTP/1.1" 302 217
+2025-05-08 17:50:44,821 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET /login?next=%2F HTTP/1.1" 200 8243
+2025-05-08 17:50:44,824 - INFO - app - Self-ping performed with status: 200
+2025-05-08 17:50:44,826 - DEBUG - urllib3.connectionpool - Starting new HTTPS connection (1): ai-message-analytics-yaaqovb.replit.app:443
+2025-05-08 17:50:44,914 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET /webhooks/sms4free/direct HTTP/1.1" 404 6565
+2025-05-08 17:50:44,916 - INFO - app - Webhook sms4free ping performed with status: 404
+2025-05-08 17:50:44,917 - DEBUG - urllib3.connectionpool - Starting new HTTPS connection (1): ai-message-analytics-yaaqovb.replit.app:443
+2025-05-08 17:50:44,992 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET /sms HTTP/1.1" 404 6565
+2025-05-08 17:50:44,992 - INFO - app - Webhook sms ping performed with status: 404
+2025-05-08 17:52:44,993 - DEBUG - urllib3.connectionpool - Starting new HTTPS connection (1): ai-message-analytics-yaaqovb.replit.app:443
+2025-05-08 17:52:45,140 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET / HTTP/1.1" 302 217
+2025-05-08 17:52:45,200 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET /login?next=%2F HTTP/1.1" 200 8243
+2025-05-08 17:52:45,201 - INFO - app - Self-ping performed with status: 200
+2025-05-08 17:52:45,202 - DEBUG - urllib3.connectionpool - Starting new HTTPS connection (1): ai-message-analytics-yaaqovb.replit.app:443
+2025-05-08 17:52:45,267 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET /webhooks/sms4free/direct HTTP/1.1" 404 6565
+2025-05-08 17:52:45,267 - INFO - app - Webhook sms4free ping performed with status: 404
+2025-05-08 17:52:45,269 - DEBUG - urllib3.connectionpool - Starting new HTTPS connection (1): ai-message-analytics-yaaqovb.replit.app:443
+2025-05-08 17:52:45,342 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET /sms HTTP/1.1" 404 6565
+2025-05-08 17:52:45,342 - INFO - app - Webhook sms ping performed with status: 404
+2025-05-08 17:54:45,344 - DEBUG - urllib3.connectionpool - Starting new HTTPS connection (1): ai-message-analytics-yaaqovb.replit.app:443
+2025-05-08 17:54:45,464 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET / HTTP/1.1" 302 217
+2025-05-08 17:54:45,528 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET /login?next=%2F HTTP/1.1" 200 8243
+2025-05-08 17:54:45,532 - INFO - app - Self-ping performed with status: 200
+2025-05-08 17:54:45,537 - DEBUG - urllib3.connectionpool - Starting new HTTPS connection (1): ai-message-analytics-yaaqovb.replit.app:443
+2025-05-08 17:54:45,663 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET /webhooks/sms4free/direct HTTP/1.1" 404 6565
+2025-05-08 17:54:45,663 - INFO - app - Webhook sms4free ping performed with status: 404
+2025-05-08 17:54:45,665 - DEBUG - urllib3.connectionpool - Starting new HTTPS connection (1): ai-message-analytics-yaaqovb.replit.app:443
+2025-05-08 17:54:45,775 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET /sms HTTP/1.1" 404 6565
+2025-05-08 17:54:45,775 - INFO - app - Webhook sms ping performed with status: 404
+2025-05-08 17:56:45,776 - DEBUG - urllib3.connectionpool - Starting new HTTPS connection (1): ai-message-analytics-yaaqovb.replit.app:443
+2025-05-08 17:56:45,871 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET / HTTP/1.1" 302 217
+2025-05-08 17:56:45,936 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET /login?next=%2F HTTP/1.1" 200 8243
+2025-05-08 17:56:45,937 - INFO - app - Self-ping performed with status: 200
+2025-05-08 17:56:45,938 - DEBUG - urllib3.connectionpool - Starting new HTTPS connection (1): ai-message-analytics-yaaqovb.replit.app:443
+2025-05-08 17:56:46,053 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET /webhooks/sms4free/direct HTTP/1.1" 404 6565
+2025-05-08 17:56:46,053 - INFO - app - Webhook sms4free ping performed with status: 404
+2025-05-08 17:56:46,055 - DEBUG - urllib3.connectionpool - Starting new HTTPS connection (1): ai-message-analytics-yaaqovb.replit.app:443
+2025-05-08 17:56:46,131 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET /sms HTTP/1.1" 404 6565
+2025-05-08 17:56:46,132 - INFO - app - Webhook sms ping performed with status: 404
+2025-05-08 17:58:46,134 - DEBUG - urllib3.connectionpool - Starting new HTTPS connection (1): ai-message-analytics-yaaqovb.replit.app:443
+2025-05-08 17:58:46,232 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET / HTTP/1.1" 302 217
+2025-05-08 17:58:46,295 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET /login?next=%2F HTTP/1.1" 200 8243
+2025-05-08 17:58:46,297 - INFO - app - Self-ping performed with status: 200
+2025-05-08 17:58:46,298 - DEBUG - urllib3.connectionpool - Starting new HTTPS connection (1): ai-message-analytics-yaaqovb.replit.app:443
+2025-05-08 17:58:46,395 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET /webhooks/sms4free/direct HTTP/1.1" 404 6565
+2025-05-08 17:58:46,399 - INFO - app - Webhook sms4free ping performed with status: 404
+2025-05-08 17:58:46,400 - DEBUG - urllib3.connectionpool - Starting new HTTPS connection (1): ai-message-analytics-yaaqovb.replit.app:443
+2025-05-08 17:58:46,466 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET /sms HTTP/1.1" 404 6565
+2025-05-08 17:58:46,467 - INFO - app - Webhook sms ping performed with status: 404
+2025-05-08 18:00:46,468 - DEBUG - urllib3.connectionpool - Starting new HTTPS connection (1): ai-message-analytics-yaaqovb.replit.app:443
+2025-05-08 18:00:46,528 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET / HTTP/1.1" 302 217
+2025-05-08 18:00:46,592 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET /login?next=%2F HTTP/1.1" 200 8243
+2025-05-08 18:00:46,593 - INFO - app - Self-ping performed with status: 200
+2025-05-08 18:00:46,594 - DEBUG - urllib3.connectionpool - Starting new HTTPS connection (1): ai-message-analytics-yaaqovb.replit.app:443
+2025-05-08 18:00:46,654 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET /webhooks/sms4free/direct HTTP/1.1" 404 6565
+2025-05-08 18:00:46,654 - INFO - app - Webhook sms4free ping performed with status: 404
+2025-05-08 18:00:46,655 - DEBUG - urllib3.connectionpool - Starting new HTTPS connection (1): ai-message-analytics-yaaqovb.replit.app:443
+2025-05-08 18:00:46,758 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET /sms HTTP/1.1" 404 6565
+2025-05-08 18:00:46,759 - INFO - app - Webhook sms ping performed with status: 404
+2025-05-08 18:02:46,760 - DEBUG - urllib3.connectionpool - Starting new HTTPS connection (1): ai-message-analytics-yaaqovb.replit.app:443
+2025-05-08 18:02:46,863 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET / HTTP/1.1" 302 217
+2025-05-08 18:02:46,969 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET /login?next=%2F HTTP/1.1" 200 8243
+2025-05-08 18:02:46,970 - INFO - app - Self-ping performed with status: 200
+2025-05-08 18:02:46,972 - DEBUG - urllib3.connectionpool - Starting new HTTPS connection (1): ai-message-analytics-yaaqovb.replit.app:443
+2025-05-08 18:02:47,053 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET /webhooks/sms4free/direct HTTP/1.1" 404 6565
+2025-05-08 18:02:47,053 - INFO - app - Webhook sms4free ping performed with status: 404
+2025-05-08 18:02:47,055 - DEBUG - urllib3.connectionpool - Starting new HTTPS connection (1): ai-message-analytics-yaaqovb.replit.app:443
+2025-05-08 18:02:47,146 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET /sms HTTP/1.1" 404 6565
+2025-05-08 18:02:47,146 - INFO - app - Webhook sms ping performed with status: 404
+2025-05-08 18:04:47,148 - DEBUG - urllib3.connectionpool - Starting new HTTPS connection (1): ai-message-analytics-yaaqovb.replit.app:443
+2025-05-08 18:04:47,306 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET / HTTP/1.1" 302 217
+2025-05-08 18:04:47,393 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET /login?next=%2F HTTP/1.1" 200 8243
+2025-05-08 18:04:47,394 - INFO - app - Self-ping performed with status: 200
+2025-05-08 18:04:47,395 - DEBUG - urllib3.connectionpool - Starting new HTTPS connection (1): ai-message-analytics-yaaqovb.replit.app:443
+2025-05-08 18:04:47,482 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET /webhooks/sms4free/direct HTTP/1.1" 404 6565
+2025-05-08 18:04:47,482 - INFO - app - Webhook sms4free ping performed with status: 404
+2025-05-08 18:04:47,484 - DEBUG - urllib3.connectionpool - Starting new HTTPS connection (1): ai-message-analytics-yaaqovb.replit.app:443
+2025-05-08 18:04:47,552 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET /sms HTTP/1.1" 404 6565
+2025-05-08 18:04:47,553 - INFO - app - Webhook sms ping performed with status: 404
+2025-05-08 18:06:47,554 - DEBUG - urllib3.connectionpool - Starting new HTTPS connection (1): ai-message-analytics-yaaqovb.replit.app:443
+2025-05-08 18:06:47,668 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET / HTTP/1.1" 302 217
+2025-05-08 18:06:47,772 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET /login?next=%2F HTTP/1.1" 200 8243
+2025-05-08 18:06:47,773 - INFO - app - Self-ping performed with status: 200
+2025-05-08 18:06:47,774 - DEBUG - urllib3.connectionpool - Starting new HTTPS connection (1): ai-message-analytics-yaaqovb.replit.app:443
+2025-05-08 18:06:47,864 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET /webhooks/sms4free/direct HTTP/1.1" 404 6565
+2025-05-08 18:06:47,865 - INFO - app - Webhook sms4free ping performed with status: 404
+2025-05-08 18:06:47,866 - DEBUG - urllib3.connectionpool - Starting new HTTPS connection (1): ai-message-analytics-yaaqovb.replit.app:443
+2025-05-08 18:06:47,945 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET /sms HTTP/1.1" 404 6565
+2025-05-08 18:06:47,945 - INFO - app - Webhook sms ping performed with status: 404
+2025-05-08 18:08:47,946 - DEBUG - urllib3.connectionpool - Starting new HTTPS connection (1): ai-message-analytics-yaaqovb.replit.app:443
+2025-05-08 18:08:48,045 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET / HTTP/1.1" 302 217
+2025-05-08 18:08:48,143 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET /login?next=%2F HTTP/1.1" 200 8243
+2025-05-08 18:08:48,144 - INFO - app - Self-ping performed with status: 200
+2025-05-08 18:08:48,145 - DEBUG - urllib3.connectionpool - Starting new HTTPS connection (1): ai-message-analytics-yaaqovb.replit.app:443
+2025-05-08 18:08:48,202 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET /webhooks/sms4free/direct HTTP/1.1" 404 6565
+2025-05-08 18:08:48,203 - INFO - app - Webhook sms4free ping performed with status: 404
+2025-05-08 18:08:48,204 - DEBUG - urllib3.connectionpool - Starting new HTTPS connection (1): ai-message-analytics-yaaqovb.replit.app:443
+2025-05-08 18:08:48,264 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET /sms HTTP/1.1" 404 6565
+2025-05-08 18:08:48,265 - INFO - app - Webhook sms ping performed with status: 404
+2025-05-08 18:10:48,267 - DEBUG - urllib3.connectionpool - Starting new HTTPS connection (1): ai-message-analytics-yaaqovb.replit.app:443
+2025-05-08 18:10:48,384 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET / HTTP/1.1" 302 217
+2025-05-08 18:10:48,439 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET /login?next=%2F HTTP/1.1" 200 8243
+2025-05-08 18:10:48,440 - INFO - app - Self-ping performed with status: 200
+2025-05-08 18:10:48,442 - DEBUG - urllib3.connectionpool - Starting new HTTPS connection (1): ai-message-analytics-yaaqovb.replit.app:443
+2025-05-08 18:10:48,537 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET /webhooks/sms4free/direct HTTP/1.1" 404 6565
+2025-05-08 18:10:48,538 - INFO - app - Webhook sms4free ping performed with status: 404
+2025-05-08 18:10:48,539 - DEBUG - urllib3.connectionpool - Starting new HTTPS connection (1): ai-message-analytics-yaaqovb.replit.app:443
+2025-05-08 18:10:48,610 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET /sms HTTP/1.1" 404 6565
+2025-05-08 18:10:48,612 - INFO - app - Webhook sms ping performed with status: 404
+2025-05-08 18:12:48,613 - DEBUG - urllib3.connectionpool - Starting new HTTPS connection (1): ai-message-analytics-yaaqovb.replit.app:443
+2025-05-08 18:12:48,711 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET / HTTP/1.1" 302 217
+2025-05-08 18:12:48,788 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET /login?next=%2F HTTP/1.1" 200 8243
+2025-05-08 18:12:48,789 - INFO - app - Self-ping performed with status: 200
+2025-05-08 18:12:48,791 - DEBUG - urllib3.connectionpool - Starting new HTTPS connection (1): ai-message-analytics-yaaqovb.replit.app:443
+2025-05-08 18:12:48,879 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET /webhooks/sms4free/direct HTTP/1.1" 404 6565
+2025-05-08 18:12:48,880 - INFO - app - Webhook sms4free ping performed with status: 404
+2025-05-08 18:12:48,881 - DEBUG - urllib3.connectionpool - Starting new HTTPS connection (1): ai-message-analytics-yaaqovb.replit.app:443
+2025-05-08 18:12:48,988 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET /sms HTTP/1.1" 404 6565
+2025-05-08 18:12:48,989 - INFO - app - Webhook sms ping performed with status: 404
+2025-05-08 18:14:48,990 - DEBUG - urllib3.connectionpool - Starting new HTTPS connection (1): ai-message-analytics-yaaqovb.replit.app:443
+2025-05-08 18:14:49,061 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET / HTTP/1.1" 302 217
+2025-05-08 18:14:49,126 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET /login?next=%2F HTTP/1.1" 200 8243
+2025-05-08 18:14:49,127 - INFO - app - Self-ping performed with status: 200
+2025-05-08 18:14:49,128 - DEBUG - urllib3.connectionpool - Starting new HTTPS connection (1): ai-message-analytics-yaaqovb.replit.app:443
+2025-05-08 18:14:49,255 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET /webhooks/sms4free/direct HTTP/1.1" 404 6565
+2025-05-08 18:14:49,256 - INFO - app - Webhook sms4free ping performed with status: 404
+2025-05-08 18:14:49,257 - DEBUG - urllib3.connectionpool - Starting new HTTPS connection (1): ai-message-analytics-yaaqovb.replit.app:443
+2025-05-08 18:14:49,377 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET /sms HTTP/1.1" 404 6565
+2025-05-08 18:14:49,378 - INFO - app - Webhook sms ping performed with status: 404
+2025-05-08 18:16:49,379 - DEBUG - urllib3.connectionpool - Starting new HTTPS connection (1): ai-message-analytics-yaaqovb.replit.app:443
+2025-05-08 18:16:49,559 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET / HTTP/1.1" 302 217
+2025-05-08 18:16:49,647 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET /login?next=%2F HTTP/1.1" 200 8243
+2025-05-08 18:16:49,648 - INFO - app - Self-ping performed with status: 200
+2025-05-08 18:16:49,650 - DEBUG - urllib3.connectionpool - Starting new HTTPS connection (1): ai-message-analytics-yaaqovb.replit.app:443
+2025-05-08 18:16:49,818 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET /webhooks/sms4free/direct HTTP/1.1" 404 6565
+2025-05-08 18:16:49,818 - INFO - app - Webhook sms4free ping performed with status: 404
+2025-05-08 18:16:49,820 - DEBUG - urllib3.connectionpool - Starting new HTTPS connection (1): ai-message-analytics-yaaqovb.replit.app:443
+2025-05-08 18:16:49,892 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET /sms HTTP/1.1" 404 6565
+2025-05-08 18:16:49,893 - INFO - app - Webhook sms ping performed with status: 404
+2025-05-08 18:18:49,894 - DEBUG - urllib3.connectionpool - Starting new HTTPS connection (1): ai-message-analytics-yaaqovb.replit.app:443
+2025-05-08 18:18:49,952 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET / HTTP/1.1" 302 217
+2025-05-08 18:18:50,032 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET /login?next=%2F HTTP/1.1" 200 8243
+2025-05-08 18:18:50,033 - INFO - app - Self-ping performed with status: 200
+2025-05-08 18:18:50,034 - DEBUG - urllib3.connectionpool - Starting new HTTPS connection (1): ai-message-analytics-yaaqovb.replit.app:443
+2025-05-08 18:18:50,127 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET /webhooks/sms4free/direct HTTP/1.1" 404 6565
+2025-05-08 18:18:50,128 - INFO - app - Webhook sms4free ping performed with status: 404
+2025-05-08 18:18:50,130 - DEBUG - urllib3.connectionpool - Starting new HTTPS connection (1): ai-message-analytics-yaaqovb.replit.app:443
+2025-05-08 18:18:50,192 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET /sms HTTP/1.1" 404 6565
+2025-05-08 18:18:50,193 - INFO - app - Webhook sms ping performed with status: 404
+2025-05-08 18:20:50,194 - DEBUG - urllib3.connectionpool - Starting new HTTPS connection (1): ai-message-analytics-yaaqovb.replit.app:443
+2025-05-08 18:20:50,382 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET / HTTP/1.1" 302 217
+2025-05-08 18:20:50,442 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET /login?next=%2F HTTP/1.1" 200 8243
+2025-05-08 18:20:50,443 - INFO - app - Self-ping performed with status: 200
+2025-05-08 18:20:50,445 - DEBUG - urllib3.connectionpool - Starting new HTTPS connection (1): ai-message-analytics-yaaqovb.replit.app:443
+2025-05-08 18:20:50,561 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET /webhooks/sms4free/direct HTTP/1.1" 404 6565
+2025-05-08 18:20:50,561 - INFO - app - Webhook sms4free ping performed with status: 404
+2025-05-08 18:20:50,563 - DEBUG - urllib3.connectionpool - Starting new HTTPS connection (1): ai-message-analytics-yaaqovb.replit.app:443
+2025-05-08 18:20:50,666 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET /sms HTTP/1.1" 404 6565
+2025-05-08 18:20:50,667 - INFO - app - Webhook sms ping performed with status: 404
+2025-05-08 18:22:50,668 - DEBUG - urllib3.connectionpool - Starting new HTTPS connection (1): ai-message-analytics-yaaqovb.replit.app:443
+2025-05-08 18:22:50,731 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET / HTTP/1.1" 302 217
+2025-05-08 18:22:50,782 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET /login?next=%2F HTTP/1.1" 200 8243
+2025-05-08 18:22:50,783 - INFO - app - Self-ping performed with status: 200
+2025-05-08 18:22:50,784 - DEBUG - urllib3.connectionpool - Starting new HTTPS connection (1): ai-message-analytics-yaaqovb.replit.app:443
+2025-05-08 18:22:50,886 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET /webhooks/sms4free/direct HTTP/1.1" 404 6565
+2025-05-08 18:22:50,886 - INFO - app - Webhook sms4free ping performed with status: 404
+2025-05-08 18:22:50,887 - DEBUG - urllib3.connectionpool - Starting new HTTPS connection (1): ai-message-analytics-yaaqovb.replit.app:443
+2025-05-08 18:22:50,980 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET /sms HTTP/1.1" 404 6565
+2025-05-08 18:22:50,980 - INFO - app - Webhook sms ping performed with status: 404
+2025-05-08 18:24:50,981 - DEBUG - urllib3.connectionpool - Starting new HTTPS connection (1): ai-message-analytics-yaaqovb.replit.app:443
+2025-05-08 18:24:51,106 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET / HTTP/1.1" 302 217
+2025-05-08 18:24:51,198 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET /login?next=%2F HTTP/1.1" 200 8243
+2025-05-08 18:24:51,199 - INFO - app - Self-ping performed with status: 200
+2025-05-08 18:24:51,200 - DEBUG - urllib3.connectionpool - Starting new HTTPS connection (1): ai-message-analytics-yaaqovb.replit.app:443
+2025-05-08 18:24:51,294 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET /webhooks/sms4free/direct HTTP/1.1" 404 6565
+2025-05-08 18:24:51,295 - INFO - app - Webhook sms4free ping performed with status: 404
+2025-05-08 18:24:51,297 - DEBUG - urllib3.connectionpool - Starting new HTTPS connection (1): ai-message-analytics-yaaqovb.replit.app:443
+2025-05-08 18:24:51,386 - DEBUG - urllib3.connectionpool - https://ai-message-analytics-yaaqovb.replit.app:443 "GET /sms HTTP/1.1" 404 6565
+2025-05-08 18:24:51,386 - INFO - app - Webhook sms ping performed with status: 404

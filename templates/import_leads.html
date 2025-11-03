@@ -36,6 +36,8 @@
                             </div>
                             
                             <form action="{{ url_for('import_leads') }}" method="post" enctype="multipart/form-data" id="importForm">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+
                                 <div class="mb-3">
                                     <label for="importFile" class="form-label">בחר קובץ</label>
                                     <input type="file" class="form-control" id="importFile" name="import_file" accept=".csv,.xlsx,.xls" required>

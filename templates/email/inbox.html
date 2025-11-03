@@ -1,0 +1,266 @@
+{% extends 'layout.html' %} {% block title %}תיבת דואר נכנס{% endblock %} {%
+block content %}
+<div class="container-fluid">
+  <!-- כותרת -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 text-gray-800">
+      <i data-feather="inbox" class="me-2"></i>
+      תיבת דואר נכנס
+    </h1>
+    <div>
+      <button class="btn btn-primary btn-sm" onclick="refreshInbox()">
+        <i data-feather="refresh-ccw" class="me-1"></i>
+        רענן
+      </button>
+    </div>
+  </div>
+
+  <!-- סטטיסטיקות -->
+  <div class="row mb-4">
+    <div class="col-md-3">
+      <div class="card border-left-primary shadow h-100 py-2">
+        <div class="card-body">
+          <div class="row no-gutters align-items-center">
+            <div class="col mr-2">
+              <div
+                class="text-xs font-weight-bold text-primary text-uppercase mb-1"
+              >
+                סה"כ הודעות
+              </div>
+              <div class="h5 mb-0 font-weight-bold text-gray-800">
+                {{ emails.total or 0 }}
+              </div>
+            </div>
+            <div class="col-auto">
+              <i
+                data-feather="mail"
+                class="fas fa-calendar fa-2x text-gray-300"
+              ></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-3">
+      <div class="card border-left-success shadow h-100 py-2">
+        <div class="card-body">
+          <div class="row no-gutters align-items-center">
+            <div class="col mr-2">
+              <div
+                class="text-xs font-weight-bold text-success text-uppercase mb-1"
+              >
+                נקראו
+              </div>
+              <div class="h5 mb-0 font-weight-bold text-gray-800">
+                {{ read_count or 0 }}
+              </div>
+            </div>
+            <div class="col-auto">
+              <i data-feather="eye" class="fas fa-eye fa-2x text-gray-300"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-3">
+      <div class="card border-left-warning shadow h-100 py-2">
+        <div class="card-body">
+          <div class="row no-gutters align-items-center">
+            <div class="col mr-2">
+              <div
+                class="text-xs font-weight-bold text-warning text-uppercase mb-1"
+              >
+                לא נקראו
+              </div>
+              <div class="h5 mb-0 font-weight-bold text-gray-800">
+                {{ unread_count or 0 }}
+              </div>
+            </div>
+            <div class="col-auto">
+              <i
+                data-feather="mail"
+                class="fas fa-envelope fa-2x text-gray-300"
+              ></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-3">
+      <div class="card border-left-info shadow h-100 py-2">
+        <div class="card-body">
+          <div class="row no-gutters align-items-center">
+            <div class="col mr-2">
+              <div
+                class="text-xs font-weight-bold text-info text-uppercase mb-1"
+              >
+                חשובים
+              </div>
+              <div class="h5 mb-0 font-weight-bold text-gray-800">
+                {{ important_count or 0 }}
+              </div>
+            </div>
+            <div class="col-auto">
+              <i
+                data-feather="star"
+                class="fas fa-star fa-2x text-gray-300"
+              ></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- רשימת הודעות -->
+  <div class="card shadow mb-4">
+    <div class="card-header py-3">
+      <h6 class="m-0 font-weight-bold text-primary">
+        <i data-feather="mail" class="me-2"></i>
+        הודעות דואר נכנס
+      </h6>
+    </div>
+    <div class="card-body">
+      {% if emails and emails.items %}
+      <div class="table-responsive">
+        <table class="table table-bordered" width="100%" cellspacing="0">
+          <thead>
+            <tr>
+              <th>שולח</th>
+              <th>נושא</th>
+              <th>תאריך</th>
+              <th>סטטוס</th>
+              <th>פעולות</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for email in emails.items %}
+            <tr
+              class="{% if email.status.value == 'received' %}table-warning{% endif %}"
+            >
+              <td>
+                <div>
+                  <strong>{{ email.sender_name or email.sender_email }}</strong>
+                </div>
+                <div class="small text-muted">{{ email.sender_email }}</div>
+              </td>
+              <td>
+                <a
+                  href="{{ url_for('email_incoming.view_email', email_id=email.id) }}"
+                >
+                  {{ email.subject[:50] }}{% if email.subject|length > 50
+                  %}...{% endif %}
+                </a>
+                <div class="small text-muted">
+                  {{ email.text_content[:100] }}{% if email.text_content|length
+                  > 100 %}...{% endif %}
+                </div>
+              </td>
+              <td>{{ email.created_at.strftime('%d/%m/%Y %H:%M') }}</td>
+              <td>
+                {% if email.status.value == 'received' %}
+                <span class="badge badge-warning">חדש</span>
+                {% elif email.status.value == 'opened' %}
+                <span class="badge badge-success">נקרא</span>
+                {% else %}
+                <span class="badge badge-secondary"
+                  >{{ email.status.value }}</span
+                >
+                {% endif %}
+              </td>
+              <td>
+                <a
+                  href="{{ url_for('email_incoming.view_email', email_id=email.id) }}"
+                  class="btn btn-sm btn-primary"
+                >
+                  <i data-feather="eye" class="me-1"></i>
+                  צפה
+                </a>
+                <button
+                  class="btn btn-sm btn-outline-danger"
+                  onclick="deleteEmail({{ email.id }})"
+                >
+                  <i data-feather="trash-2" class="me-1"></i>
+                  מחק
+                </button>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- דפדוף -->
+      {% if emails.pages > 1 %}
+      <nav aria-label="Page navigation">
+        <ul class="pagination justify-content-center">
+          {% if emails.has_prev %}
+          <li class="page-item">
+            <a
+              class="page-link"
+              href="{{ url_for('email_incoming.email_inbox', page=emails.prev_num) }}"
+            >
+              הקודם
+            </a>
+          </li>
+          {% endif %} {% for page_num in emails.iter_pages() %} {% if page_num
+          %} {% if page_num != emails.page %}
+          <li class="page-item">
+            <a
+              class="page-link"
+              href="{{ url_for('email_incoming.email_inbox', page=page_num) }}"
+            >
+              {{ page_num }}
+            </a>
+          </li>
+          {% else %}
+          <li class="page-item active">
+            <span class="page-link">{{ page_num }}</span>
+          </li>
+          {% endif %} {% else %}
+          <li class="page-item disabled">
+            <span class="page-link">…</span>
+          </li>
+          {% endif %} {% endfor %} {% if emails.has_next %}
+          <li class="page-item">
+            <a
+              class="page-link"
+              href="{{ url_for('email_incoming.email_inbox', page=emails.next_num) }}"
+            >
+              הבא
+            </a>
+          </li>
+          {% endif %}
+        </ul>
+      </nav>
+      {% endif %} {% else %}
+      <div class="text-center py-5">
+        <i
+          data-feather="inbox"
+          class="text-muted mb-3"
+          style="width: 64px; height: 64px"
+        ></i>
+        <h5 class="text-muted">אין הודעות דואר נכנס</h5>
+        <p class="text-muted">כל ההודעות החדשות שלך יופיעו כאן</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<script>
+  function refreshInbox() {
+    location.reload();
+  }
+
+  function deleteEmail(emailId) {
+    if (confirm("האם אתה בטוח שברצונך למחוק הודעה זו?")) {
+      // כאן נוכל להוסיף קריאה ל-API למחיקת הודעה
+      alert("ההודעה תימחק (פונקציה זו תמומש בגרסאות עתידיות)");
+    }
+  }
+</script>
+{% endblock %}

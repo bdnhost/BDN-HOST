@@ -1,0 +1,288 @@
+{% extends 'layout.html' %} {% block title %}הודעה: {{ email.subject }}{%
+endblock %} {% block content %}
+<div class="container-fluid">
+  <!-- כותרת -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 text-gray-800">
+      <i data-feather="mail" class="me-2"></i>
+      {{ email.subject }}
+    </h1>
+    <div>
+      <a
+        href="{{ url_for('email_incoming.email_inbox') }}"
+        class="btn btn-secondary btn-sm"
+      >
+        <i data-feather="arrow-right" class="me-1"></i>
+        חזרה לתיבת הדואר
+      </a>
+      <button class="btn btn-primary btn-sm" onclick="replyToEmail()">
+        <i data-feather="corner-up-left" class="me-1"></i>
+        השב
+      </button>
+      <button class="btn btn-danger btn-sm" onclick="deleteEmail()">
+        <i data-feather="trash-2" class="me-1"></i>
+        מחק
+      </button>
+    </div>
+  </div>
+
+  <!-- פרטי ההודעה -->
+  <div class="row">
+    <div class="col-lg-8">
+      <div class="card shadow mb-4">
+        <div class="card-header py-3">
+          <div class="d-flex justify-content-between align-items-center">
+            <h6 class="m-0 font-weight-bold text-primary">
+              <i data-feather="mail" class="me-2"></i>
+              תוכן ההודעה
+            </h6>
+            <span
+              class="badge badge-{{ 'warning' if email.status.value == 'received' else 'success' if email.status.value == 'opened' else 'secondary' }}"
+            >
+              {{ email.status.value }}
+            </span>
+          </div>
+        </div>
+        <div class="card-body">
+          <!-- כותרת ההודעה -->
+          <div class="mb-4">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+              <div>
+                <h5 class="mb-1">{{ email.subject }}</h5>
+                <div class="text-muted">
+                  מ:
+                  <strong>{{ email.sender_name or email.sender_email }}</strong>
+                  <{{ email.sender_email }}>
+                </div>
+                <div class="text-muted">
+                  ל:
+                  <strong
+                    >{{ email.recipient_name or email.recipient_email }}</strong
+                  >
+                  <{{ email.recipient_email }}>
+                </div>
+              </div>
+              <div class="text-muted text-end">
+                {{ email.created_at.strftime('%d/%m/%Y %H:%M') }}
+              </div>
+            </div>
+          </div>
+
+          <!-- גוף ההודעה -->
+          <div class="email-content">
+            {% if email.html_content %}
+            <div class="html-content">{{ email.html_content|safe }}</div>
+            {% else %}
+            <div class="text-content">{{ email.text_content|nl2br|safe }}</div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- סרגל צדדי -->
+    <div class="col-lg-4">
+      <!-- פרטי השולח -->
+      <div class="card shadow mb-4">
+        <div class="card-header py-3">
+          <h6 class="m-0 font-weight-bold text-primary">
+            <i data-feather="user" class="me-2"></i>
+            פרטי השולח
+          </h6>
+        </div>
+        <div class="card-body">
+          <div class="mb-3">
+            <strong>שם:</strong>
+            <div class="text-muted">{{ email.sender_name or 'לא צויין' }}</div>
+          </div>
+          <div class="mb-3">
+            <strong>כתובת מייל:</strong>
+            <div class="text-muted">{{ email.sender_email }}</div>
+          </div>
+          {% if email.customer %}
+          <div class="mb-3">
+            <strong>לקוח במערכת:</strong>
+            <div>
+              <a
+                href="{{ url_for('view_customer', customer_id=email.customer.id) }}"
+                class="text-primary"
+              >
+                {{ email.customer.name }}
+              </a>
+            </div>
+          </div>
+          {% elif email.lead %}
+          <div class="mb-3">
+            <strong>ליד במערכת:</strong>
+            <div>
+              <a
+                href="{{ url_for('view_lead', lead_id=email.lead.id) }}"
+                class="text-primary"
+              >
+                {{ email.lead.name }}
+              </a>
+            </div>
+          </div>
+          {% else %}
+          <div class="mb-3">
+            <button
+              class="btn btn-sm btn-outline-primary"
+              onclick="createLeadFromEmail()"
+            >
+              צור ליד מההודעה
+            </button>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- פעולות מהירות -->
+      <div class="card shadow mb-4">
+        <div class="card-header py-3">
+          <h6 class="m-0 font-weight-bold text-primary">
+            <i data-feather="zap" class="me-2"></i>
+            פעולות מהירות
+          </h6>
+        </div>
+        <div class="card-body">
+          <div class="d-grid gap-2">
+            <button class="btn btn-outline-primary" onclick="replyToEmail()">
+              <i data-feather="corner-up-left" class="me-2"></i>
+              השב להודעה
+            </button>
+            <button class="btn btn-outline-success" onclick="forwardEmail()">
+              <i data-feather="corner-up-right" class="me-2"></i>
+              העבר הלאה
+            </button>
+            <button class="btn btn-outline-info" onclick="addToContacts()">
+              <i data-feather="user-plus" class="me-2"></i>
+              הוסף לאנשי קשר
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- מידע טכני -->
+      <div class="card shadow">
+        <div class="card-header py-3">
+          <h6 class="m-0 font-weight-bold text-primary">
+            <i data-feather="info" class="me-2"></i>
+            מידע טכני
+          </h6>
+        </div>
+        <div class="card-body">
+          <div class="mb-2">
+            <strong>תאריך קבלה:</strong>
+            <div class="text-muted">
+              {{ email.created_at.strftime('%d/%m/%Y %H:%M:%S') }}
+            </div>
+          </div>
+          {% if email.opened_at %}
+          <div class="mb-2">
+            <strong>תאריך פתיחה:</strong>
+            <div class="text-muted">
+              {{ email.opened_at.strftime('%d/%m/%Y %H:%M:%S') }}
+            </div>
+          </div>
+          {% endif %} {% if email.first_clicked_at %}
+          <div class="mb-2">
+            <strong>תאריך קליק ראשון:</strong>
+            <div class="text-muted">
+              {{ email.first_clicked_at.strftime('%d/%m/%Y %H:%M:%S') }}
+            </div>
+          </div>
+          {% endif %}
+          <div class="mb-2">
+            <strong>מזהה מעקב:</strong>
+            <div class="text-muted">{{ email.tracking_id or 'לא זמין' }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal השבה להודעה -->
+<div class="modal fade" id="replyModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">השב להודעה</h5>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+        ></button>
+      </div>
+      <div class="modal-body">
+        <form id="replyForm">
+          <div class="mb-3">
+            <label class="form-label">אל:</label>
+            <input
+              type="email"
+              class="form-control"
+              value="{{ email.sender_email }}"
+              readonly
+            />
+          </div>
+          <div class="mb-3">
+            <label class="form-label">נושא:</label>
+            <input
+              type="text"
+              class="form-control"
+              value="Re: {{ email.subject }}"
+              required
+            />
+          </div>
+          <div class="mb-3">
+            <label class="form-label">תוכן ההודעה:</label>
+            <textarea class="form-control" rows="10" required>
+ב#{% if email.text_content %}{{ email.text_content|truncate(200) }}{% endif %}#{% if email.html_content %}{{ email.html_content|striptags|truncate(200) }}{% endif %}#</textarea
+            >
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          ביטול
+        </button>
+        <button type="button" class="btn btn-primary" onclick="sendReply()">
+          שלח
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function replyToEmail() {
+    // כאן נוכל להוסיף לוגיקה לפתיחת חלון השבה
+    $("#replyModal").modal("show");
+  }
+
+  function sendReply() {
+    // כאן נוכל להוסיף לוגיקה לשליחת תשובה
+    alert("התשובה תישלח (פונקציה זו תמומש בגרסאות עתידיות)");
+    $("#replyModal").modal("hide");
+  }
+
+  function deleteEmail() {
+    if (confirm("האם אתה בטוח שברצונך למחוק הודעה זו?")) {
+      // כאן נוכל להוסיף קריאה ל-API למחיקת הודעה
+      alert("ההודעה תימחק (פונקציה זו תמומש בגרסאות עתידיות)");
+    }
+  }
+
+  function forwardEmail() {
+    alert("הפניית ההודעה (פונקציה זו תמומש בגרסאות עתידיות)");
+  }
+
+  function addToContacts() {
+    alert("הוספת איש קשר (פונקציה זו תמומש בגרסאות עתידיות)");
+  }
+
+  function createLeadFromEmail() {
+    alert("יצירת ליד מההודעה (פונקציה זו תמומש בגרסאות עתידיות)");
+  }
+</script>
+{% endblock %}

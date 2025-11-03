@@ -1,0 +1,16 @@
+2025-08-15 09:52:03,951 - telegram_bot_simple - INFO - 🚀 Simple Telegram Bot thread started
+2025-08-15 09:52:03,952 - telegram_bot_simple - INFO - Loaded 1 authorized users
+2025-08-15 09:52:04,705 - httpx - INFO - HTTP Request: POST https://api.telegram.org/bot8290632787:AAE4qKj2nxmJYHI9luogfgIp1mUqptLNIhg/setMyCommands "HTTP/1.1 200 OK"
+2025-08-15 09:52:04,709 - telegram_bot_simple - INFO - Bot commands menu set successfully
+2025-08-15 09:52:04,709 - telegram_bot_simple - INFO - 🤖 Simple Telegram Bot started successfully
+2025-08-15 09:52:04,710 - telegram_bot_simple - ERROR - Bot thread error: set_wakeup_fd only works in main thread of the main interpreter
+2025-08-15 09:52:04,710 - telegram_bot_simple - INFO - Bot thread stopped
+2025-08-15 09:53:56,251 - telegram_bot_simple - INFO - 🚀 Simple Telegram Bot thread started
+2025-08-15 09:53:56,255 - telegram_bot_simple - INFO - Loaded 1 authorized users
+2025-08-15 09:53:56,962 - httpx - INFO - HTTP Request: POST https://api.telegram.org/bot8290632787:AAE4qKj2nxmJYHI9luogfgIp1mUqptLNIhg/setMyCommands "HTTP/1.1 200 OK"
+2025-08-15 09:53:56,967 - telegram_bot_simple - INFO - Bot commands menu set successfully
+2025-08-15 09:53:56,967 - telegram_bot_simple - INFO - 🤖 Simple Telegram Bot started successfully
+2025-08-15 09:53:56,968 - telegram_bot_simple - ERROR - Bot thread error: set_wakeup_fd only works in main thread of the main interpreter
+2025-08-15 09:53:56,969 - telegram_bot_simple - INFO - Bot thread stopped
+2025-08-15 09:54:02,834 - routes_n8n_integration - INFO - N8N integration routes registered
+2025-08-15 09:54:02,836 - app - INFO - Started notification processor thread

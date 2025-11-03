@@ -1,1224 +1,1572 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="he" dir="rtl">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf-token" content="{{ csrf_token() }}">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="csrf-token" content="{{ csrf_token() }}" />
     <title>{% block title %}SMS AI Dashboard{% endblock %}</title>
-    
+
     <!-- Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    
+    <link
+      href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
     <!-- Feather Icons CSS -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/feather-icons@4.29.0/dist/feather.min.css">
-    
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/feather-icons@4.29.0/dist/feather.min.css"
+    />
+
     <!-- Bootstrap CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+
     <!-- Simple Standard Styles Only -->
     <style>
-        body {
-            background-color: #f8f9fa;
-            font-family: 'Rubik', sans-serif;
-        }
-        .container-fluid {
-            padding: 20px;
-        }
+      body {
+        background-color: #f8f9fa;
+        font-family: "Rubik", sans-serif;
+      }
+      .container-fluid {
+        padding: 20px;
+      }
     </style>
-    
+
     <!-- Bootstrap Icons -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.css">
-    
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.css"
+    />
+
+    <!-- 🎨 Unified Modal Theme - עיצוב אחיד לכל תיבות הדו שיח -->
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/unified-modal-theme.css') }}"
+    />
+
     <!-- Universal Header Styles -->
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
 
-        /* Body styles will be overridden by selected theme */
-        body {
-            font-family: 'Rubik', sans-serif;
-            min-height: 100vh;
-            direction: rtl;
-            /* Background and colors will be set by theme */
-        }
+      /* Body styles will be overridden by selected theme */
+      body {
+        font-family: "Rubik", sans-serif;
+        min-height: 100vh;
+        direction: rtl;
+        /* Background and colors will be set by theme */
+      }
 
-        /* פס עליון פשוט לחלוטין ללא אפקטים */
-        .universal-header {
-            background: #ffffff;
-            border-bottom: 1px solid #ccc;
-            padding: 10px 20px;
-            position: relative;
-            z-index: 1;
-        }
+      /* פס עליון פשוט לחלוטין ללא אפקטים */
+      .universal-header {
+        background: #ffffff;
+        border-bottom: 1px solid #ccc;
+        padding: 10px 20px;
+        position: relative;
+        z-index: 1;
+      }
 
-        .header-left {
-            display: flex;
-            align-items: center;
-            gap: 25px;
-        }
+      .header-left {
+        display: flex;
+        align-items: center;
+        gap: 25px;
+      }
 
-        .header-logo {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            text-decoration: none;
-            color: #333;
-        }
+      .header-logo {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        text-decoration: none;
+        color: #333;
+      }
 
-        .header-logo-icon {
-            width: 36px;
-            height: 36px;
-            background: linear-gradient(135deg, #667eea, #764ba2);
-            border-radius: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: white;
-            font-weight: 600;
-        }
+      .header-logo-icon {
+        width: 36px;
+        height: 36px;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 600;
+      }
 
-        .header-logo-text {
-            font-size: 18px;
-            font-weight: 700;
-            color: #667eea;
-        }
+      .header-logo-text {
+        font-size: 18px;
+        font-weight: 700;
+        color: #667eea;
+      }
 
-        .header-nav {
-            display: flex;
-            align-items: center;
-            gap: 20px;
-        }
+      .header-nav {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+      }
 
-        .nav-link-header {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            padding: 8px 15px;
-            border-radius: 8px;
-            text-decoration: none;
-            color: #666;
-            font-size: 14px;
-            font-weight: 500;
-            transition: all 0.3s ease;
-            position: relative;
-        }
+      .nav-link-header {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 15px;
+        border-radius: 8px;
+        text-decoration: none;
+        color: #666;
+        font-size: 14px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        position: relative;
+      }
 
-        .nav-link-header:hover {
-            background: #e9ecef;
-            color: #0d6efd;
-            text-decoration: none;
-        }
+      .nav-link-header:hover {
+        background: #e9ecef;
+        color: #0d6efd;
+        text-decoration: none;
+      }
 
-        .nav-link-header.active {
-            background: #0d6efd;
-            color: white;
-        }
+      .nav-link-header.active {
+        background: #0d6efd;
+        color: white;
+      }
 
-        .nav-link-header .badge {
-            position: absolute;
-            top: -2px;
-            left: -2px;
-            background: #ef4444;
-            color: white;
-            border-radius: 10px;
-            padding: 2px 6px;
-            font-size: 10px;
-            min-width: 18px;
-            text-align: center;
-            line-height: 1.2;
-        }
+      .nav-link-header .badge {
+        position: absolute;
+        top: -2px;
+        left: -2px;
+        background: #ef4444;
+        color: white;
+        border-radius: 10px;
+        padding: 2px 6px;
+        font-size: 10px;
+        min-width: 18px;
+        text-align: center;
+        line-height: 1.2;
+      }
 
+      .header-center {
+        flex: 1;
+        display: flex;
+        justify-content: center;
+        max-width: 400px;
+        margin: 0 20px;
+      }
+
+      .global-search {
+        width: 100%;
+        background: rgba(255, 255, 255, 0.8);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        border-radius: 25px;
+        padding: 10px 20px;
+        font-size: 14px;
+        outline: none;
+        transition: all 0.3s ease;
+      }
+
+      .global-search:focus {
+        background: white;
+        border-color: #667eea;
+        box-shadow: 0 0 20px rgba(102, 126, 234, 0.2);
+      }
+
+      .header-right {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+      }
+
+      .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .action-btn-header {
+        background: rgba(255, 255, 255, 0.8);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        border-radius: 8px;
+        padding: 8px 12px;
+        font-size: 12px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        color: #333;
+        font-weight: 500;
+      }
+
+      .action-btn-header:hover {
+        background: white;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        text-decoration: none;
+        color: #333;
+      }
+
+      .action-btn-header.primary {
+        background: linear-gradient(135deg, #4facfe, #00f2fe);
+        color: white;
+        border: none;
+      }
+
+      .action-btn-header.success {
+        background: linear-gradient(135deg, #43e97b, #38f9d7);
+        color: white;
+        border: none;
+      }
+
+      .notification-indicator {
+        position: relative;
+        cursor: pointer;
+        padding: 8px;
+        border-radius: 8px;
+        transition: background 0.3s ease;
+      }
+
+      .notification-indicator:hover {
+        background: rgba(102, 126, 234, 0.1);
+      }
+
+      .notification-badge {
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        background: #ef4444;
+        color: white;
+        border-radius: 10px;
+        width: 18px;
+        height: 18px;
+        font-size: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+      }
+
+      .user-menu {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 6px 12px;
+        background: rgba(255, 255, 255, 0.8);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        border-radius: 20px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+
+      .user-menu:hover {
+        background: white;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      }
+
+      .user-avatar {
+        width: 28px;
+        height: 28px;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .user-info {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .user-name {
+        font-size: 13px;
+        font-weight: 600;
+        color: #333;
+        line-height: 1;
+      }
+
+      .user-time {
+        font-size: 11px;
+        color: #666;
+        line-height: 1;
+      }
+
+      .theme-toggle-header {
+        background: rgba(255, 255, 255, 0.8);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        border-radius: 20px;
+        padding: 6px 12px;
+        cursor: pointer;
+        font-size: 12px;
+        transition: all 0.3s ease;
+      }
+
+      .theme-toggle-header:hover {
+        background: white;
+        transform: scale(1.05);
+      }
+
+      /* מצב בהיר לכל האפליקציה */
+      .dark-mode .universal-header {
+        background: rgba(239, 239, 239, 0.95);
+      }
+
+      .dark-mode .header-logo-text,
+      .dark-mode .nav-link-header,
+      .dark-mode .user-name {
+        color: #333;
+      }
+
+      .dark-mode .global-search {
+        background: rgba(248, 249, 250, 0.8);
+        color: #333;
+        border-color: rgba(0, 0, 0, 0.1);
+      }
+
+      .dark-mode .action-btn-header,
+      .dark-mode .user-menu,
+      .dark-mode .theme-toggle-header {
+        background: rgba(248, 249, 250, 0.8);
+        border-color: rgba(0, 0, 0, 0.1);
+        color: #333;
+      }
+
+      .dark-mode .container-fluid {
+        background: rgba(239, 239, 239, 0.95);
+        border-color: rgba(0, 0, 0, 0.1);
+      }
+
+      /* רספונסיביות */
+      @media (max-width: 1200px) {
+        .header-nav .nav-link-header {
+          padding: 8px 10px;
+          font-size: 13px;
+        }
         .header-center {
-            flex: 1;
-            display: flex;
-            justify-content: center;
-            max-width: 400px;
-            margin: 0 20px;
+          max-width: 300px;
         }
+      }
 
+      @media (max-width: 992px) {
+        .universal-header {
+          padding: 8px 15px;
+          height: 55px;
+        }
+        .header-nav {
+          gap: 15px;
+        }
         .global-search {
-            width: 100%;
-            background: rgba(255, 255, 255, 0.8);
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            border-radius: 25px;
-            padding: 10px 20px;
-            font-size: 14px;
-            outline: none;
-            transition: all 0.3s ease;
+          padding: 8px 15px;
+          font-size: 13px;
         }
-
-        .global-search:focus {
-            background: white;
-            border-color: #667eea;
-            box-shadow: 0 0 20px rgba(102, 126, 234, 0.2);
-        }
-
-        .header-right {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-        }
-
-        .header-actions {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .action-btn-header {
-            background: rgba(255, 255, 255, 0.8);
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            border-radius: 8px;
-            padding: 8px 12px;
-            font-size: 12px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            text-decoration: none;
-            color: #333;
-            font-weight: 500;
-        }
-
-        .action-btn-header:hover {
-            background: white;
-            transform: translateY(-1px);
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-            text-decoration: none;
-            color: #333;
-        }
-
-        .action-btn-header.primary {
-            background: linear-gradient(135deg, #4facfe, #00f2fe);
-            color: white;
-            border: none;
-        }
-
-        .action-btn-header.success {
-            background: linear-gradient(135deg, #43e97b, #38f9d7);
-            color: white;
-            border: none;
-        }
-
-        .notification-indicator {
-            position: relative;
-            cursor: pointer;
-            padding: 8px;
-            border-radius: 8px;
-            transition: background 0.3s ease;
-        }
-
-        .notification-indicator:hover {
-            background: rgba(102, 126, 234, 0.1);
-        }
-
-        .notification-badge {
-            position: absolute;
-            top: 2px;
-            left: 2px;
-            background: #ef4444;
-            color: white;
-            border-radius: 10px;
-            width: 18px;
-            height: 18px;
-            font-size: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 600;
-        }
-
-        .user-menu {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 6px 12px;
-            background: rgba(255, 255, 255, 0.8);
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            border-radius: 20px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-        }
-
-        .user-menu:hover {
-            background: white;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-        }
-
-        .user-avatar {
-            width: 28px;
-            height: 28px;
-            background: linear-gradient(135deg, #667eea, #764ba2);
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: white;
-            font-size: 12px;
-            font-weight: 600;
-        }
-
         .user-info {
-            display: flex;
-            flex-direction: column;
-            align-items: flex-start;
+          display: none;
         }
+      }
 
-        .user-name {
-            font-size: 13px;
-            font-weight: 600;
-            color: #333;
-            line-height: 1;
+      @media (max-width: 768px) {
+        .universal-header {
+          height: 50px;
+          padding: 6px 10px;
         }
+        .header-left {
+          gap: 15px;
+        }
+        .header-nav {
+          display: none;
+        }
+        .header-center {
+          max-width: 200px;
+          margin: 0 10px;
+        }
+        .global-search {
+          padding: 6px 12px;
+          font-size: 12px;
+        }
+        .header-actions {
+          gap: 5px;
+        }
+        .action-btn-header {
+          padding: 6px 8px;
+          font-size: 11px;
+        }
+      }
 
-        .user-time {
-            font-size: 11px;
-            color: #666;
-            line-height: 1;
+      @media (max-width: 576px) {
+        .header-center {
+          display: none;
         }
+        .header-logo-text {
+          display: none;
+        }
+        .user-menu {
+          padding: 4px 8px;
+        }
+      }
 
-        .theme-toggle-header {
-            background: rgba(255, 255, 255, 0.8);
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            border-radius: 20px;
-            padding: 6px 12px;
-            cursor: pointer;
-            font-size: 12px;
-            transition: all 0.3s ease;
-        }
+      /* Content Spacing */
+      .main-content {
+        margin-top: 60px;
+        min-height: calc(100vh - 60px);
+        padding: 20px;
+      }
 
-        .theme-toggle-header:hover {
-            background: white;
-            transform: scale(1.05);
-        }
+      /* 🎨 Theme Selector Styles */
+      .theme-selector {
+        padding: 20px 0;
+      }
 
-        /* מצב בהיר לכל האפליקציה */
-        .dark-mode .universal-header {
-            background: rgba(239, 239, 239, 0.95);
-        }
+      .theme-selector h3 {
+        font-size: 24px;
+        font-weight: 700;
+        margin-bottom: 20px;
+        color: var(--text-primary, #333);
+        text-align: center;
+      }
 
-        .dark-mode .header-logo-text,
-        .dark-mode .nav-link-header,
-        .dark-mode .user-name {
-            color: #333;
-        }
+      .theme-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 20px;
+        margin: 20px 0;
+      }
 
-        .dark-mode .global-search {
-            background: rgba(248, 249, 250, 0.8);
-            color: #333;
-            border-color: rgba(0, 0, 0, 0.1);
-        }
+      .theme-option {
+        border: 2px solid transparent;
+        border-radius: 12px;
+        overflow: hidden;
+        background: var(--surface-primary, #fff);
+        box-shadow: var(--shadow-sm, 0 2px 4px rgba(0, 0, 0, 0.1));
+        transition: all 0.3s ease;
+        cursor: pointer;
+      }
 
-        .dark-mode .action-btn-header,
-        .dark-mode .user-menu,
-        .dark-mode .theme-toggle-header {
-            background: rgba(248, 249, 250, 0.8);
-            border-color: rgba(0, 0, 0, 0.1);
-            color: #333;
-        }
+      .theme-option:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--shadow-lg, 0 8px 25px rgba(0, 0, 0, 0.15));
+      }
 
-        .dark-mode .container-fluid {
-            background: rgba(239, 239, 239, 0.95);
-            border-color: rgba(0, 0, 0, 0.1);
-        }
+      .theme-option.active {
+        border-color: var(--color-primary, #3b82f6);
+        box-shadow:
+          0 0 0 3px rgba(59, 130, 246, 0.1),
+          var(--shadow-lg, 0 8px 25px rgba(0, 0, 0, 0.15));
+      }
 
-        /* רספונסיביות */
-        @media (max-width: 1200px) {
-            .header-nav .nav-link-header {
-                padding: 8px 10px;
-                font-size: 13px;
-            }
-            .header-center {
-                max-width: 300px;
-            }
-        }
+      .theme-preview {
+        position: relative;
+        height: 160px;
+        overflow: hidden;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      }
 
-        @media (max-width: 992px) {
-            .universal-header {
-                padding: 8px 15px;
-                height: 55px;
-            }
-            .header-nav {
-                gap: 15px;
-            }
-            .global-search {
-                padding: 8px 15px;
-                font-size: 13px;
-            }
-            .user-info {
-                display: none;
-            }
-        }
+      .theme-preview img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
 
-        @media (max-width: 768px) {
-            .universal-header {
-                height: 50px;
-                padding: 6px 10px;
-            }
-            .header-left {
-                gap: 15px;
-            }
-            .header-nav {
-                display: none;
-            }
-            .header-center {
-                max-width: 200px;
-                margin: 0 10px;
-            }
-            .global-search {
-                padding: 6px 12px;
-                font-size: 12px;
-            }
-            .header-actions {
-                gap: 5px;
-            }
-            .action-btn-header {
-                padding: 6px 8px;
-                font-size: 11px;
-            }
-        }
+      .theme-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.7);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+      }
 
-        @media (max-width: 576px) {
-            .header-center {
-                display: none;
-            }
-            .header-logo-text {
-                display: none;
-            }
-            .user-menu {
-                padding: 4px 8px;
-            }
-        }
+      .theme-option:hover .theme-overlay {
+        opacity: 1;
+      }
 
-        /* Content Spacing */
-        .main-content {
-            margin-top: 60px;
-            min-height: calc(100vh - 60px);
-            padding: 20px;
+      .theme-select-btn {
+        background: var(--color-primary, #3b82f6);
+        color: white;
+        border: none;
+        padding: 12px 24px;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 14px;
+      }
+
+      .theme-select-btn:hover {
+        background: var(--color-primary-600, #2563eb);
+        transform: scale(1.05);
+        box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+      }
+
+      .theme-info {
+        padding: 16px;
+      }
+
+      .theme-info h4 {
+        font-size: 18px;
+        font-weight: 600;
+        margin: 0 0 8px 0;
+        color: var(--text-primary, #333);
+      }
+
+      .theme-info p {
+        font-size: 14px;
+        color: var(--text-secondary, #666);
+        margin: 0 0 12px 0;
+        line-height: 1.4;
+      }
+
+      .theme-features {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .feature-tag {
+        background: var(--bg-secondary, #f8f9fa);
+        color: var(--text-tertiary, #888);
+        padding: 3px 8px;
+        border-radius: 12px;
+        font-size: 11px;
+        font-weight: 500;
+        text-transform: capitalize;
+      }
+
+      .theme-status {
+        margin-top: 8px;
+      }
+
+      .current-theme {
+        color: var(--color-success, #22c55e);
+        font-size: 12px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .theme-option.loading {
+        opacity: 0.7;
+        transform: scale(0.98);
+      }
+
+      .theme-option.loading .theme-overlay {
+        opacity: 1;
+        background: rgba(0, 0, 0, 0.8);
+      }
+
+      .theme-option.loading .theme-select-btn {
+        background: var(--color-warning, #f59e0b);
+        cursor: not-allowed;
+      }
+
+      .theme-option.loading .theme-select-btn:after {
+        content: "\2026";
+        animation: loading-dots 1s infinite;
+      }
+
+      @keyframes loading-dots {
+        0%,
+        33% {
+          content: "\2022";
         }
-        
-        /* 🎨 Theme Selector Styles */
-        .theme-selector {
-            padding: 20px 0;
+        34%,
+        66% {
+          content: "\2022\2022";
         }
-        
-        .theme-selector h3 {
-            font-size: 24px;
-            font-weight: 700;
-            margin-bottom: 20px;
-            color: var(--text-primary, #333);
-            text-align: center;
+        67%,
+        100% {
+          content: "\2022\2022\2022";
         }
-        
+      }
+
+      /* Responsive adjustments */
+      @media (max-width: 768px) {
         .theme-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 20px;
-            margin: 20px 0;
+          grid-template-columns: 1fr;
         }
-        
-        .theme-option {
-            border: 2px solid transparent;
-            border-radius: 12px;
-            overflow: hidden;
-            background: var(--surface-primary, #fff);
-            box-shadow: var(--shadow-sm, 0 2px 4px rgba(0,0,0,0.1));
-            transition: all 0.3s ease;
-            cursor: pointer;
-        }
-        
-        .theme-option:hover {
-            transform: translateY(-5px);
-            box-shadow: var(--shadow-lg, 0 8px 25px rgba(0,0,0,0.15));
-        }
-        
-        .theme-option.active {
-            border-color: var(--color-primary, #3b82f6);
-            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1), var(--shadow-lg, 0 8px 25px rgba(0,0,0,0.15));
-        }
-        
+
         .theme-preview {
-            position: relative;
-            height: 160px;
-            overflow: hidden;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+          height: 120px;
         }
-        
-        .theme-preview img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-        
-        .theme-overlay {
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: rgba(0, 0, 0, 0.7);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            opacity: 0;
-            transition: opacity 0.3s ease;
-        }
-        
-        .theme-option:hover .theme-overlay {
-            opacity: 1;
-        }
-        
-        .theme-select-btn {
-            background: var(--color-primary, #3b82f6);
-            color: white;
-            border: none;
-            padding: 12px 24px;
-            border-radius: 8px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            font-size: 14px;
-        }
-        
-        .theme-select-btn:hover {
-            background: var(--color-primary-600, #2563eb);
-            transform: scale(1.05);
-            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
-        }
-        
-        .theme-info {
-            padding: 16px;
-        }
-        
-        .theme-info h4 {
-            font-size: 18px;
-            font-weight: 600;
-            margin: 0 0 8px 0;
-            color: var(--text-primary, #333);
-        }
-        
-        .theme-info p {
-            font-size: 14px;
-            color: var(--text-secondary, #666);
-            margin: 0 0 12px 0;
-            line-height: 1.4;
-        }
-        
-        .theme-features {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 6px;
-        }
-        
-        .feature-tag {
-            background: var(--bg-secondary, #f8f9fa);
-            color: var(--text-tertiary, #888);
-            padding: 3px 8px;
-            border-radius: 12px;
-            font-size: 11px;
-            font-weight: 500;
-            text-transform: capitalize;
-        }
-        
-        .theme-status {
-            margin-top: 8px;
-        }
-        
-        .current-theme {
-            color: var(--color-success, #22c55e);
-            font-size: 12px;
-            font-weight: 600;
-            display: flex;
-            align-items: center;
-            gap: 4px;
-        }
-        
-        .theme-option.loading {
-            opacity: 0.7;
-            transform: scale(0.98);
-        }
-        
-        .theme-option.loading .theme-overlay {
-            opacity: 1;
-            background: rgba(0, 0, 0, 0.8);
-        }
-        
-        .theme-option.loading .theme-select-btn {
-            background: var(--color-warning, #f59e0b);
-            cursor: not-allowed;
-        }
-        
-        .theme-option.loading .theme-select-btn:after {
-            content: '\2026';
-            animation: loading-dots 1s infinite;
-        }
-        
-        @keyframes loading-dots {
-            0%, 33% { content: '\2022'; }
-            34%, 66% { content: '\2022\2022'; }
-            67%, 100% { content: '\2022\2022\2022'; }
-        }
-        
-        /* Responsive adjustments */
-        @media (max-width: 768px) {
-            .theme-grid {
-                grid-template-columns: 1fr;
-            }
-            
-            .theme-preview {
-                height: 120px;
-            }
-        }
+      }
 
-        @media (max-width: 768px) {
-            .main-content {
-                margin-top: 50px;
-                min-height: calc(100vh - 50px);
-                padding: 15px;
-            }
+      @media (max-width: 768px) {
+        .main-content {
+          margin-top: 50px;
+          min-height: calc(100vh - 50px);
+          padding: 15px;
         }
+      }
 
-        /* Container for Bootstrap content */
-        .container-fluid {
-            background: rgba(255, 255, 255, 0.98);
-            backdrop-filter: blur(20px);
-            border-radius: 20px;
-            padding: 25px;
-            margin-top: 0;
-            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.15);
-            border: 1px solid rgba(255, 255, 255, 0.3);
-        }
+      /* Container for Bootstrap content */
+      .container-fluid {
+        background: rgba(255, 255, 255, 0.98);
+        backdrop-filter: blur(20px);
+        border-radius: 20px;
+        padding: 25px;
+        margin-top: 0;
+        box-shadow: 0 8px 32px rgba(31, 38, 135, 0.15);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+      }
 
-        /* תפריטים נפתחים */
-        .nav-dropdown {
-            position: relative;
-            display: inline-block;
-        }
+      /* תפריטים נפתחים */
+      .nav-dropdown {
+        position: relative;
+        display: inline-block;
+      }
 
-        .dropdown-content {
-            display: none;
-            position: absolute;
-            top: 100%;
-            right: 0;
-            background: rgba(255, 255, 255, 0.98);
-            backdrop-filter: blur(20px);
-            min-width: 220px;
-            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.3);
-            border-radius: 12px;
-            z-index: 1001;
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            padding: 8px 0;
-            margin-top: 2px;
-            pointer-events: auto;
-        }
-        
-        /* מניעת רווח בין התפריט לתפריט הנפתח */
-        .nav-dropdown:before {
-            content: '';
-            position: absolute;
-            top: 100%;
-            right: 0;
-            width: 100%;
-            height: 10px;
-            z-index: 1000;
-        }
+      .dropdown-content {
+        display: none;
+        position: absolute;
+        top: 100%;
+        right: 0;
+        background: rgba(255, 255, 255, 0.98);
+        backdrop-filter: blur(20px);
+        min-width: 220px;
+        box-shadow: 0 8px 32px rgba(31, 38, 135, 0.3);
+        border-radius: 12px;
+        z-index: 1001;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        padding: 8px 0;
+        margin-top: 2px;
+        pointer-events: auto;
+      }
 
-        .dropdown-content a {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 12px 16px;
-            text-decoration: none;
-            color: #666;
-            font-size: 13px;
-            font-weight: 500;
-            transition: all 0.3s ease;
-            border: none;
-        }
+      /* מניעת רווח בין התפריט לתפריט הנפתח */
+      .nav-dropdown:before {
+        content: "";
+        position: absolute;
+        top: 100%;
+        right: 0;
+        width: 100%;
+        height: 10px;
+        z-index: 1000;
+      }
 
-        .dropdown-content a:hover {
-            background: rgba(102, 126, 234, 0.1);
-            color: #667eea;
-            transform: translateX(-2px);
-        }
-        
-        /* הוספת מעבר חלק */
-        .nav-dropdown {
-            transition: all 0.3s ease;
-        }
-        
-        .nav-dropdown:hover {
-            position: relative;
-        }
+      .dropdown-content a {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 16px;
+        text-decoration: none;
+        color: #666;
+        font-size: 13px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        border: none;
+      }
 
-        .nav-dropdown:hover .dropdown-content,
-        .dropdown-content:hover {
-            display: block;
-            animation: fadeInDown 0.3s ease;
+      .dropdown-content a:hover {
+        background: rgba(102, 126, 234, 0.1);
+        color: #667eea;
+        transform: translateX(-2px);
+      }
+
+      /* הוספת מעבר חלק */
+      .nav-dropdown {
+        transition: all 0.3s ease;
+      }
+
+      .nav-dropdown:hover {
+        position: relative;
+      }
+
+      .nav-dropdown:hover .dropdown-content,
+      .dropdown-content:hover {
+        display: block;
+        animation: fadeInDown 0.3s ease;
+      }
+
+      /* מניעת סגירת התפריט כשהעכבר עובר לתפריט הנפתח */
+      .nav-dropdown {
+        position: relative;
+      }
+
+      .nav-dropdown .dropdown-content {
+        pointer-events: auto;
+      }
+
+      /* שמירה על התפריט פתוח כשהעכבר בתוך התפריט */
+      .nav-dropdown:hover .dropdown-content,
+      .nav-dropdown .dropdown-content:hover {
+        display: block;
+      }
+
+      @keyframes fadeInDown {
+        from {
+          opacity: 0;
+          transform: translateY(-10px);
         }
-        
-        /* מניעת סגירת התפריט כשהעכבר עובר לתפריט הנפתח */
-        .nav-dropdown {
-            position: relative;
+        to {
+          opacity: 1;
+          transform: translateY(0);
         }
-        
+      }
+
+      /* מצב כהה לתפריטים נפתחים */
+      .dark-mode .dropdown-content {
+        background: rgba(20, 20, 20, 0.98);
+        border-color: rgba(255, 255, 255, 0.1);
+      }
+
+      .dark-mode .dropdown-content a {
+        color: #e5e5e5;
+      }
+
+      .dark-mode .dropdown-content a:hover {
+        background: rgba(102, 126, 234, 0.2);
+        color: #667eea;
+      }
+
+      /* הסתרת תפריטים נפתחים במובייל */
+      @media (max-width: 768px) {
         .nav-dropdown .dropdown-content {
-            pointer-events: auto;
-        }
-        
-        /* שמירה על התפריט פתוח כשהעכבר בתוך התפריט */
-        .nav-dropdown:hover .dropdown-content,
-        .nav-dropdown .dropdown-content:hover {
-            display: block;
+          display: none !important;
         }
 
-        @keyframes fadeInDown {
-            from {
-                opacity: 0;
-                transform: translateY(-10px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
+        .nav-dropdown .nav-link-header {
+          pointer-events: auto;
         }
+      }
 
-        /* מצב כהה לתפריטים נפתחים */
-        .dark-mode .dropdown-content {
-            background: rgba(20, 20, 20, 0.98);
-            border-color: rgba(255, 255, 255, 0.1);
-        }
+      /* תמיכה בתפריט מובייל */
+      .mobile-menu-btn {
+        display: none;
+        background: rgba(255, 255, 255, 0.8);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        border-radius: 8px;
+        padding: 8px;
+        cursor: pointer;
+        margin-left: 10px;
+      }
 
-        .dark-mode .dropdown-content a {
-            color: #e5e5e5;
-        }
-
-        .dark-mode .dropdown-content a:hover {
-            background: rgba(102, 126, 234, 0.2);
-            color: #667eea;
-        }
-
-        /* הסתרת תפריטים נפתחים במובייל */
-        @media (max-width: 768px) {
-            .nav-dropdown .dropdown-content {
-                display: none !important;
-            }
-            
-            .nav-dropdown .nav-link-header {
-                pointer-events: auto;
-            }
-        }
-
-        /* תמיכה בתפריט מובייל */
+      @media (max-width: 768px) {
         .mobile-menu-btn {
-            display: none;
-            background: rgba(255, 255, 255, 0.8);
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            border-radius: 8px;
-            padding: 8px;
-            cursor: pointer;
-            margin-left: 10px;
+          display: block;
         }
+      }
 
-        @media (max-width: 768px) {
-            .mobile-menu-btn {
-                display: block;
-            }
-        }
+      /* נותן גישה בכל הרזולוציות אבל בוצב נפתח לדסקטופ */
+      .navigation-accessibility {
+        position: relative;
+      }
+      </link > <!-- Mobile Menu Styles -- > <style > .mobile-menu-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.7);
+        z-index: 10000;
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        padding: 20px;
+        backdrop-filter: blur(5px);
+      }
 
-        /* נותן גישה בכל הרזולוציות אבל בוצב נפתח לדסקטופ */
-        .navigation-accessibility {
-            position: relative;
-        }
-    </style>
-    
-    <!-- Mobile Menu Styles -->
-    <style>
-        .mobile-menu-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: rgba(0, 0, 0, 0.7);
-            z-index: 10000;
-            display: flex;
-            align-items: flex-start;
-            justify-content: center;
-            padding: 20px;
-            backdrop-filter: blur(5px);
-        }
+      .mobile-menu-content {
+        background: rgba(255, 255, 255, 0.98);
+        backdrop-filter: blur(20px);
+        border-radius: 20px;
+        max-width: 400px;
+        width: 100%;
+        max-height: 90vh;
+        overflow-y: auto;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        margin-top: 60px;
+      }
 
-        .mobile-menu-content {
-            background: rgba(255, 255, 255, 0.98);
-            backdrop-filter: blur(20px);
-            border-radius: 20px;
-            max-width: 400px;
-            width: 100%;
-            max-height: 90vh;
-            overflow-y: auto;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            margin-top: 60px;
-        }
+      .mobile-menu-header {
+        padding: 20px;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
 
-        .mobile-menu-header {
-            padding: 20px;
-            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
+      .mobile-menu-header h3 {
+        margin: 0;
+        color: #333;
+        font-size: 18px;
+        font-weight: 600;
+      }
 
-        .mobile-menu-header h3 {
-            margin: 0;
-            color: #333;
-            font-size: 18px;
-            font-weight: 600;
-        }
+      .close-btn {
+        background: none;
+        border: none;
+        font-size: 24px;
+        cursor: pointer;
+        color: #666;
+        padding: 0;
+        width: 30px;
+        height: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
 
-        .close-btn {
-            background: none;
-            border: none;
-            font-size: 24px;
-            cursor: pointer;
-            color: #666;
-            padding: 0;
-            width: 30px;
-            height: 30px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
+      .mobile-menu-items {
+        padding: 20px;
+      }
 
-        .mobile-menu-items {
-            padding: 20px;
-        }
+      .mobile-menu-items a {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 16px;
+        margin-bottom: 8px;
+        text-decoration: none;
+        color: #666;
+        font-size: 14px;
+        font-weight: 500;
+        border-radius: 10px;
+        transition: all 0.3s ease;
+      }
 
-        .mobile-menu-items a {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 12px 16px;
-            margin-bottom: 8px;
-            text-decoration: none;
-            color: #666;
-            font-size: 14px;
-            font-weight: 500;
-            border-radius: 10px;
-            transition: all 0.3s ease;
-        }
+      .mobile-menu-items a:hover {
+        background: rgba(102, 126, 234, 0.1);
+        color: #667eea;
+        transform: translateX(-4px);
+      }
 
-        .mobile-menu-items a:hover {
-            background: rgba(102, 126, 234, 0.1);
-            color: #667eea;
-            transform: translateX(-4px);
-        }
+      .mobile-menu-section {
+        margin-bottom: 20px;
+      }
 
-        .mobile-menu-section {
-            margin-bottom: 20px;
-        }
+      .section-title {
+        font-size: 12px;
+        font-weight: 700;
+        color: #999;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 8px;
+        padding: 0 16px;
+      }
 
-        .section-title {
-            font-size: 12px;
-            font-weight: 700;
-            color: #999;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            margin-bottom: 8px;
-            padding: 0 16px;
-        }
-
-        /* ✅ Dark mode styles removed - handled by ThemeManager */
+      /* ✅ Dark mode styles removed - handled by ThemeManager */
     </style>
 
     <!-- Emergency White Background Fallback -->
     <style>
-        html, body {
-            background: #ffffff !important;
-            background-color: #ffffff !important;
-        }
+      html,
+      body {
+        background: #ffffff !important;
+        background-color: #ffffff !important;
+      }
     </style>
-    
+
     <!-- Page specific styles -->
     {% block head %}{% endblock %}
-</head>
-<body class="modern-theme theme-light-professional light-mode">
+  </head>
+  <body class="modern-theme theme-light-professional light-mode">
     <!-- Header אוניברסלי -->
     <header class="universal-header" id="universalHeader">
-        <div class="header-left">
-            <!-- לוגו -->
-            <a href="/" class="header-logo">
-                <div class="header-logo-icon">SMS</div>
-                <div class="header-logo-text">AI Dashboard</div>
+      <div class="header-left">
+        <!-- לוגו -->
+        <a href="/" class="header-logo">
+          <div class="header-logo-icon">SMS</div>
+          <div class="header-logo-text">AI Dashboard</div>
+        </a>
+
+        <!-- ניווט ראשי -->
+        <nav class="header-nav">
+          <a
+            href="/"
+            class="nav-link-header {{ 'active' if request.endpoint == 'index' else '' }}"
+          >
+            <i data-feather="home"></i>
+            דשבורד
+          </a>
+
+          <!-- תפריט נפתח - ניהול הודעות -->
+          <div class="nav-dropdown">
+            <a
+              href="/messages"
+              class="nav-link-header {{ 'active' if request.endpoint == 'messages' else '' }}"
+            >
+              <i data-feather="message-square"></i>
+              הודעות
+              <i
+                data-feather="chevron-down"
+                style="width: 12px; height: 12px; margin-right: 4px"
+              ></i>
+              {% if unread_messages and unread_messages > 0 %}
+              <span class="badge">{{ unread_messages }}</span>
+              {% endif %}
             </a>
+            <div class="dropdown-content">
+              <a href="/messages"><i data-feather="list"></i> כל ההודעות</a>
+              <a href="/messages?direction=inbound"
+                ><i data-feather="download"></i> הודעות נכנסות</a
+              >
+              <a href="/messages?direction=outbound"
+                ><i data-feather="upload"></i> הודעות יוצאות</a
+              >
+              <a href="/messages?action=compose"
+                ><i data-feather="edit"></i> כתיבת הודעה</a
+              >
+            </div>
+          </div>
 
-            <!-- ניווט ראשי -->
-            <nav class="header-nav">
-                <a href="/" class="nav-link-header {{ 'active' if request.endpoint == 'index' else '' }}">
-                    <i data-feather="home"></i>
-                    דשבורד
-                </a>
-                
-                <!-- תפריט נפתח - ניהול הודעות -->
-                <div class="nav-dropdown">
-                    <a href="/messages" class="nav-link-header {{ 'active' if request.endpoint == 'messages' else '' }}">
-                        <i data-feather="message-square"></i>
-                        הודעות
-                        <i data-feather="chevron-down" style="width: 12px; height: 12px; margin-right: 4px;"></i>
-                        {% if unread_messages and unread_messages > 0 %}
-                        <span class="badge">{{ unread_messages }}</span>
-                        {% endif %}
-                    </a>
-                    <div class="dropdown-content">
-                        <a href="/messages"><i data-feather="list"></i> כל ההודעות</a>
-                        <a href="/messages?direction=inbound"><i data-feather="download"></i> הודעות נכנסות</a>
-                        <a href="/messages?direction=outbound"><i data-feather="upload"></i> הודעות יוצאות</a>
-                        <a href="/messages?action=compose"><i data-feather="edit"></i> כתיבת הודעה</a>
-                    </div>
-                </div>
+          <!-- תפריט נפתח - ניהול לידים -->
+          <div class="nav-dropdown">
+            <a
+              href="/leads"
+              class="nav-link-header {{ 'active' if request.endpoint in ['leads', 'smart_lead_generator'] else '' }}"
+            >
+              <i data-feather="users"></i>
+              לידים
+              <i
+                data-feather="chevron-down"
+                style="width: 12px; height: 12px; margin-right: 4px"
+              ></i>
+            </a>
+            <div class="dropdown-content">
+              <a href="/leads"><i data-feather="users"></i> רשימת לידים</a>
+              <a href="/lead-categorization"
+                ><i data-feather="target"></i> סיווג לידים</a
+              >
+              <a href="/smart-lead-generator"
+                ><i data-feather="zap"></i> יוצר לידים חכם</a
+              >
+              <a href="/leads?action=add"
+                ><i data-feather="user-plus"></i> הוספת ליד חדש</a
+              >
+              <a href="/customers"><i data-feather="user-check"></i> לקוחות</a>
+            </div>
+          </div>
 
-                <!-- תפריט נפתח - ניהול לידים -->
-                <div class="nav-dropdown">
-                    <a href="/leads" class="nav-link-header {{ 'active' if request.endpoint in ['leads', 'smart_lead_generator'] else '' }}">
-                        <i data-feather="users"></i>
-                        לידים
-                        <i data-feather="chevron-down" style="width: 12px; height: 12px; margin-right: 4px;"></i>
-                    </a>
-                    <div class="dropdown-content">
-                        <a href="/leads"><i data-feather="users"></i> רשימת לידים</a>
-                        <a href="/lead-categorization"><i data-feather="target"></i> סיווג לידים</a>
-                        <a href="/smart-lead-generator"><i data-feather="zap"></i> יוצר לידים חכם</a>
-                        <a href="/leads?action=add"><i data-feather="user-plus"></i> הוספת ליד חדש</a>
-                        <a href="/customers"><i data-feather="user-check"></i> לקוחות</a>
-                    </div>
-                </div>
+          <!-- תפריט נפתח - קמפיינים ושיווק -->
+          <div class="nav-dropdown">
+            <a
+              href="/campaigns"
+              class="nav-link-header {{ 'active' if request.endpoint == 'campaigns' else '' }}"
+            >
+              <i data-feather="target"></i>
+              קמפיינים
+              <i
+                data-feather="chevron-down"
+                style="width: 12px; height: 12px; margin-right: 4px"
+              ></i>
+            </a>
+            <div class="dropdown-content">
+              <a href="/campaigns"><i data-feather="list"></i> כל הקמפיינים</a>
+              <a href="/campaigns?action=create"
+                ><i data-feather="plus"></i> יצירת קמפיין</a
+              >
+              <a href="/campaigns?status=active"
+                ><i data-feather="play"></i> קמפיינים פעילים</a
+              >
+              <a href="/campaigns?status=draft"
+                ><i data-feather="edit-3"></i> טיוטות</a
+              >
+            </div>
+          </div>
 
-                <!-- תפריט נפתח - קמפיינים ושיווק -->
-                <div class="nav-dropdown">
-                    <a href="/campaigns" class="nav-link-header {{ 'active' if request.endpoint == 'campaigns' else '' }}">
-                        <i data-feather="target"></i>
-                        קמפיינים
-                        <i data-feather="chevron-down" style="width: 12px; height: 12px; margin-right: 4px;"></i>
-                    </a>
-                    <div class="dropdown-content">
-                        <a href="/campaigns"><i data-feather="list"></i> כל הקמפיינים</a>
-                        <a href="/campaigns?action=create"><i data-feather="plus"></i> יצירת קמפיין</a>
-                        <a href="/campaigns?status=active"><i data-feather="play"></i> קמפיינים פעילים</a>
-                        <a href="/campaigns?status=draft"><i data-feather="edit-3"></i> טיוטות</a>
-                    </div>
-                </div>
+          <!-- תפריט נפתח - עסקים ומכירות -->
+          <div class="nav-dropdown">
+            <a
+              href="/quotes"
+              class="nav-link-header {{ 'active' if request.endpoint in ['quotes', 'orders', 'products'] else '' }}"
+            >
+              <i data-feather="briefcase"></i>
+              עסקים
+              <i
+                data-feather="chevron-down"
+                style="width: 12px; height: 12px; margin-right: 4px"
+              ></i>
+            </a>
+            <div class="dropdown-content">
+              <a href="/quotes"><i data-feather="file-text"></i> הצעות מחיר</a>
+              <a href="/orders"><i data-feather="shopping-cart"></i> הזמנות</a>
+              <a href="/products"
+                ><i data-feather="package"></i> מוצרים ושירותים</a
+              >
+              <a href="/invoices"
+                ><i data-feather="credit-card"></i> חשבוניות</a
+              >
+            </div>
+          </div>
 
-                <!-- תפריט נפתח - עסקים ומכירות -->
-                <div class="nav-dropdown">
-                    <a href="/quotes" class="nav-link-header {{ 'active' if request.endpoint in ['quotes', 'orders', 'products'] else '' }}">
-                        <i data-feather="briefcase"></i>
-                        עסקים
-                        <i data-feather="chevron-down" style="width: 12px; height: 12px; margin-right: 4px;"></i>
-                    </a>
-                    <div class="dropdown-content">
-                        <a href="/quotes"><i data-feather="file-text"></i> הצעות מחיר</a>
-                        <a href="/orders"><i data-feather="shopping-cart"></i> הזמנות</a>
-                        <a href="/products"><i data-feather="package"></i> מוצרים ושירותים</a>
-                        <a href="/invoices"><i data-feather="credit-card"></i> חשבוניות</a>
-                    </div>
-                </div>
+          <!-- תפריט נפתח - מותגים ודפי נחיתה -->
+          <div class="nav-dropdown">
+            <a
+              href="/brands"
+              class="nav-link-header {{ 'active' if request.endpoint in ['brands', 'landing_pages_list', 'landing_form_example'] else '' }}"
+            >
+              <i data-feather="layers"></i>
+              מותגים
+              <i
+                data-feather="chevron-down"
+                style="width: 12px; height: 12px; margin-right: 4px"
+              ></i>
+            </a>
+            <div class="dropdown-content">
+              <a href="/brands"><i data-feather="grid"></i> ניהול מותגים</a>
+              <a href="/admin/landing-pages"
+                ><i data-feather="globe"></i> דפי נחיתה</a
+              >
+              <a href="/landing_form_example"
+                ><i data-feather="plus-circle"></i> דף נחיתה חדש</a
+              >
+              <a href="/brands/bdnhost"><i data-feather="code"></i> BDNHOST</a>
+              <a href="/brands/real_estate"
+                ><i data-feather="home"></i> נדל"ן בכפר</a
+              >
+            </div>
+          </div>
 
-                <!-- תפריט נפתח - מותגים ודפי נחיתה -->
-                <div class="nav-dropdown">
-                    <a href="/brands" class="nav-link-header {{ 'active' if request.endpoint in ['brands', 'landing_pages_list', 'landing_form_example'] else '' }}">
-                        <i data-feather="layers"></i>
-                        מותגים
-                        <i data-feather="chevron-down" style="width: 12px; height: 12px; margin-right: 4px;"></i>
-                    </a>
-                    <div class="dropdown-content">
-                        <a href="/brands"><i data-feather="grid"></i> ניהול מותגים</a>
-                        <a href="/admin/landing-pages"><i data-feather="globe"></i> דפי נחיתה</a>
-                        <a href="/landing_form_example"><i data-feather="plus-circle"></i> דף נחיתה חדש</a>
-                        <a href="/brands/bdnhost"><i data-feather="code"></i> BDNHOST</a>
-                        <a href="/brands/real_estate"><i data-feather="home"></i> נדל"ן בכפר</a>
-                    </div>
-                </div>
+          <!-- תפריט נפתח - תקשורת -->
+          <div class="nav-dropdown">
+            <a
+              href="/messages"
+              class="nav-link-header {{ 'active' if request.endpoint in ['messages', 'email', 'campaigns', 'threads'] else '' }}"
+            >
+              <i data-feather="message-circle"></i>
+              תקשורת
+              <i
+                data-feather="chevron-down"
+                style="width: 12px; height: 12px; margin-right: 4px"
+              ></i>
+            </a>
+            <div class="dropdown-content">
+              <a href="/messages"
+                ><i data-feather="message-square"></i> הודעות SMS</a
+              >
+              <a href="/messages?action=compose"
+                ><i data-feather="plus-circle"></i> הודעה חדשה</a
+              >
+              <a href="/threads"
+                ><i data-feather="message-circle"></i> שיחות ושרשורים</a
+              >
+              <a href="/phone_numbers"
+                ><i data-feather="phone"></i> מספרי טלפון</a
+              >
+              <a href="/email/dashboard"
+                ><i data-feather="mail"></i> מערכת אימייל</a
+              >
+              <a href="/email/templates"
+                ><i data-feather="file-text"></i> תבניות אימייל</a
+              >
+              <a href="/email/settings"
+                ><i data-feather="settings"></i> הגדרות אימייל</a
+              >
+              <a href="/templates"
+                ><i data-feather="edit-3"></i> תבניות הודעות SMS</a
+              >
+              <a href="/campaigns"><i data-feather="send"></i> קמפיינים</a>
+            </div>
+          </div>
 
-                <!-- תפריט נפתח - תקשורת -->
-                <div class="nav-dropdown">
-                    <a href="/messages" class="nav-link-header {{ 'active' if request.endpoint in ['messages', 'email', 'campaigns', 'threads'] else '' }}">
-                        <i data-feather="message-circle"></i>
-                        תקשורת
-                        <i data-feather="chevron-down" style="width: 12px; height: 12px; margin-right: 4px;"></i>
-                    </a>
-                    <div class="dropdown-content">
-                        <a href="/messages"><i data-feather="message-square"></i> הודעות SMS</a>
-                        <a href="/messages?action=compose"><i data-feather="plus-circle"></i> הודעה חדשה</a>
-                        <a href="/threads"><i data-feather="message-circle"></i> שיחות ושרשורים</a>
-                        <a href="/phone_numbers"><i data-feather="phone"></i> מספרי טלפון</a>
-                        <a href="/email/dashboard"><i data-feather="mail"></i> מערכת אימייל</a>
-                        <a href="/email/templates"><i data-feather="file-text"></i> תבניות אימייל</a>
-                        <a href="/email/settings"><i data-feather="settings"></i> הגדרות אימייל</a>
-                        <a href="/templates"><i data-feather="edit-3"></i> תבניות הודעות SMS</a>
-                        <a href="/campaigns"><i data-feather="send"></i> קמפיינים</a>
-                    </div>
-                </div>
+          <!-- תפריט נפתח - פגישות ואירועים -->
+          <div class="nav-dropdown">
+            <a
+              href="/appointments"
+              class="nav-link-header {{ 'active' if request.endpoint == 'appointments' else '' }}"
+            >
+              <i data-feather="calendar"></i>
+              פגישות
+              <i
+                data-feather="chevron-down"
+                style="width: 12px; height: 12px; margin-right: 4px"
+              ></i>
+            </a>
+            <div class="dropdown-content">
+              <a href="/appointments"
+                ><i data-feather="calendar"></i> כל הפגישות</a
+              >
+              <a href="/appointments?action=create"
+                ><i data-feather="plus-circle"></i> פגישה חדשה</a
+              >
+              <a href="/appointments?status=upcoming"
+                ><i data-feather="clock"></i> פגישות קרובות</a
+              >
+              <a href="/appointments?status=completed"
+                ><i data-feather="check-circle"></i> פגישות שהסתיימו</a
+              >
+            </div>
+          </div>
 
-                <!-- תפריט נפתח - פגישות ואירועים -->
-                <div class="nav-dropdown">
-                    <a href="/appointments" class="nav-link-header {{ 'active' if request.endpoint == 'appointments' else '' }}">
-                        <i data-feather="calendar"></i>
-                        פגישות
-                        <i data-feather="chevron-down" style="width: 12px; height: 12px; margin-right: 4px;"></i>
-                    </a>
-                    <div class="dropdown-content">
-                        <a href="/appointments"><i data-feather="calendar"></i> כל הפגישות</a>
-                        <a href="/appointments?action=create"><i data-feather="plus-circle"></i> פגישה חדשה</a>
-                        <a href="/appointments?status=upcoming"><i data-feather="clock"></i> פגישות קרובות</a>
-                        <a href="/appointments?status=completed"><i data-feather="check-circle"></i> פגישות שהסתיימו</a>
-                    </div>
-                </div>
+          <!-- תפריט נפתח - אינטגרציות ומערכות -->
+          <div class="nav-dropdown">
+            <a
+              href="/integrations"
+              class="nav-link-header {{ 'active' if request.endpoint in ['integrations', 'settings'] else '' }}"
+            >
+              <i data-feather="settings"></i>
+              מערכות
+              <i
+                data-feather="chevron-down"
+                style="width: 12px; height: 12px; margin-right: 4px"
+              ></i>
+            </a>
+            <div class="dropdown-content">
+              <a href="/integrations_dashboard"
+                ><i data-feather="link"></i> אינטגרציות</a
+              >
+              <a href="/settings"
+                ><i data-feather="settings"></i> הגדרות כלליות</a
+              >
+              <a href="/admin/swarm-control"
+                ><i data-feather="cpu"></i> 🤖 בקרת הנחיל החכם</a
+              >
+              <a href="/admin/theme-management"
+                ><i data-feather="sliders"></i> ניהול תבניות עיצוב</a
+              >
+              <a href="/admin/ai-settings"
+                ><i data-feather="cpu"></i> הגדרות AI</a
+              >
+              <a href="/api_management"><i data-feather="key"></i> ניהול API</a>
+              <a href="/webhooks"><i data-feather="send"></i> Webhooks</a>
+              <a href="/analytics"
+                ><i data-feather="bar-chart-2"></i> ניתוחים</a
+              >
+              <a href="/user-settings"
+                ><i data-feather="user"></i> הגדרות משתמש</a
+              >
+            </div>
+          </div>
+        </nav>
+      </div>
 
-                <!-- תפריט נפתח - אינטגרציות ומערכות -->
-                <div class="nav-dropdown">
-                    <a href="/integrations" class="nav-link-header {{ 'active' if request.endpoint in ['integrations', 'settings'] else '' }}">
-                        <i data-feather="settings"></i>
-                        מערכות
-                        <i data-feather="chevron-down" style="width: 12px; height: 12px; margin-right: 4px;"></i>
-                    </a>
-                    <div class="dropdown-content">
-                        <a href="/integrations_dashboard"><i data-feather="link"></i> אינטגרציות</a>
-                        <a href="/settings"><i data-feather="settings"></i> הגדרות כלליות</a>
-                        <a href="/admin/swarm-control"><i data-feather="cpu"></i> 🤖 בקרת הנחיל החכם</a>
-                        <a href="/admin/theme-management"><i data-feather="sliders"></i> ניהול תבניות עיצוב</a>
-                        <a href="/admin/ai-settings"><i data-feather="cpu"></i> הגדרות AI</a>
-                        <a href="/api_management"><i data-feather="key"></i> ניהול API</a>
-                        <a href="/webhooks"><i data-feather="send"></i> Webhooks</a>
-                        <a href="/analytics"><i data-feather="bar-chart-2"></i> ניתוחים</a>
-                        <a href="/user-settings"><i data-feather="user"></i> הגדרות משתמש</a>
-                    </div>
-                </div>
-            </nav>
+      <!-- חיפוש מרכזי -->
+      <div class="header-center">
+        <div class="search-container">
+          <input
+            type="text"
+            class="global-search"
+            placeholder="חיפוש גלובלי בכל המערכת..."
+            id="globalSearchInput"
+          />
+          <button
+            type="button"
+            class="search-btn"
+            onclick="performGlobalSearch()"
+            title="חפש"
+          >
+            <i data-feather="search"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- פעולות ומשתמש -->
+      <div class="header-right">
+        <!-- פעולות מהירות -->
+        <div class="header-actions">
+          <a href="/messages?action=compose" class="action-btn-header primary"
+            >הודעה חדשה</a
+          >
+          <a href="/campaigns?action=create" class="action-btn-header success"
+            >קמפיין חדש</a
+          >
         </div>
 
-        <!-- חיפוש מרכזי -->
-        <div class="header-center">
-            <div class="search-container">
-                <input type="text" class="global-search" placeholder="חיפוש גלובלי בכל המערכת..." id="globalSearchInput">
-                <button type="button" class="search-btn" onclick="performGlobalSearch()" title="חפש">
-                    <i data-feather="search"></i>
-                </button>
-            </div>
+        <!-- תפריט מובייל -->
+        <div
+          class="mobile-menu-btn"
+          onclick="toggleMobileMenu()"
+          id="mobileMenuBtn"
+        >
+          <i data-feather="menu"></i>
         </div>
 
-        <!-- פעולות ומשתמש -->
-        <div class="header-right">
-            <!-- פעולות מהירות -->
-            <div class="header-actions">
-                <a href="/messages?action=compose" class="action-btn-header primary">הודעה חדשה</a>
-                <a href="/campaigns?action=create" class="action-btn-header success">קמפיין חדש</a>
-            </div>
-
-            <!-- תפריט מובייל -->
-            <div class="mobile-menu-btn" onclick="toggleMobileMenu()" id="mobileMenuBtn">
-                <i data-feather="menu"></i>
-            </div>
-
-            <!-- התראות -->
-            <div class="notification-indicator" onclick="toggleNotifications()" id="notificationIndicator">
-                <i data-feather="bell"></i>
-                <span class="notification-badge" id="notificationBadge" style="display: none;">0</span>
-            </div>
-
-            <!-- החלפת מצב -->
-            <button class="theme-toggle-header" onclick="toggleGlobalTheme()" id="themeToggle">
-                🌙 מצב לילה
-            </button>
-
-            <!-- תפריט משתמש -->
-            <div class="nav-dropdown">
-                <div class="user-menu" onclick="toggleUserMenu(event)">
-                    <div class="user-avatar">
-                        {{ current_user.username[0].upper() if current_user.is_authenticated else 'G' }}
-                    </div>
-                    <div class="user-info">
-                        <div class="user-name">
-                            {{ current_user.username if current_user.is_authenticated else 'אורח' }}
-                        </div>
-                        <div class="user-time" id="currentTime">{{ current_time or '20:00' }}</div>
-                    </div>
-                    <i data-feather="chevron-down" style="width: 12px; height: 12px; margin-right: 4px;"></i>
-                </div>
-                <div class="dropdown-content" id="userDropdown" style="display: none;">
-                    {% if current_user.is_authenticated %}
-                        <a href="/user-settings"><i data-feather="user"></i> פרופיל משתמש</a>
-                        <a href="/settings"><i data-feather="settings"></i> הגדרות</a>
-                        <a href="/user-settings"><i data-feather="edit"></i> עריכת פרטים</a>
-                        <div style="border-top: 1px solid rgba(0,0,0,0.1); margin: 4px 0;"></div>
-                        <div style="border-top: 1px solid rgba(0,0,0,0.1); margin: 4px 0;"></div>
-                        <a href="/analytics?user=current"><i data-feather="bar-chart"></i> הפעילות שלי</a>
-                        <a href="/messages?user=current"><i data-feather="message-square"></i> ההודעות שלי</a>
-                        <div style="border-top: 1px solid rgba(0,0,0,0.1); margin: 4px 0;"></div>
-                        <a href="/logout" style="color: #ef4444;"><i data-feather="log-out"></i> יציאה מהמערכת</a>
-                    {% else %}
-                        <a href="/login"><i data-feather="log-in"></i> כניסה למערכת</a>
-                        <a href="/register"><i data-feather="user-plus"></i> הרשמה</a>
-                    {% endif %}
-                </div>
-            </div>
+        <!-- התראות -->
+        <div
+          class="notification-indicator"
+          onclick="toggleNotifications()"
+          id="notificationIndicator"
+        >
+          <i data-feather="bell"></i>
+          <span
+            class="notification-badge"
+            id="notificationBadge"
+            style="display: none"
+            >0</span
+          >
         </div>
+
+        <!-- החלפת מצב -->
+        <button
+          class="theme-toggle-header"
+          onclick="toggleGlobalTheme()"
+          id="themeToggle"
+        >
+          🌙 מצב לילה
+        </button>
+
+        <!-- תפריט משתמש -->
+        <div class="nav-dropdown">
+          <div class="user-menu" onclick="toggleUserMenu(event)">
+            <div class="user-avatar">
+              {{ current_user.username[0].upper() if
+              current_user.is_authenticated else 'G' }}
+            </div>
+            <div class="user-info">
+              <div class="user-name">
+                {{ current_user.username if current_user.is_authenticated else
+                'אורח' }}
+              </div>
+              <div class="user-time" id="currentTime">
+                {{ current_time or '20:00' }}
+              </div>
+            </div>
+            <i
+              data-feather="chevron-down"
+              style="width: 12px; height: 12px; margin-right: 4px"
+            ></i>
+          </div>
+          <div class="dropdown-content" id="userDropdown" style="display: none">
+            {% if current_user.is_authenticated %}
+            <a href="/user-settings"
+              ><i data-feather="user"></i> פרופיל משתמש</a
+            >
+            <a href="/settings"><i data-feather="settings"></i> הגדרות</a>
+            <a href="/user-settings"><i data-feather="edit"></i> עריכת פרטים</a>
+            <div
+              style="border-top: 1px solid rgba(0, 0, 0, 0.1); margin: 4px 0"
+            ></div>
+            <div
+              style="border-top: 1px solid rgba(0, 0, 0, 0.1); margin: 4px 0"
+            ></div>
+            <a href="/analytics?user=current"
+              ><i data-feather="bar-chart"></i> הפעילות שלי</a
+            >
+            <a href="/messages?user=current"
+              ><i data-feather="message-square"></i> ההודעות שלי</a
+            >
+            <div
+              style="border-top: 1px solid rgba(0, 0, 0, 0.1); margin: 4px 0"
+            ></div>
+            <a href="/logout" style="color: #ef4444"
+              ><i data-feather="log-out"></i> יציאה מהמערכת</a
+            >
+            {% else %}
+            <a href="/login"><i data-feather="log-in"></i> כניסה למערכת</a>
+            <a href="/register"><i data-feather="user-plus"></i> הרשמה</a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
     </header>
 
     <!-- 🎨 Theme Selection Modal -->
-    <div class="modal fade" id="themeModal" tabindex="-1" aria-labelledby="themeModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-xl">
-            <div class="modal-content theme-card">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="themeModalLabel">
-                        <i data-feather="sliders"></i> ניהול תבניות עיצוב
-                    </h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+    <div
+      class="modal fade"
+      id="themeModal"
+      tabindex="-1"
+      aria-labelledby="themeModalLabel"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog modal-xl">
+        <div class="modal-content theme-card">
+          <div class="modal-header">
+            <h5 class="modal-title" id="themeModalLabel">
+              <i data-feather="sliders"></i> ניהול תבניות עיצוב
+            </h5>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+              aria-label="Close"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <!-- טאבים לניהול תבניות -->
+            <ul
+              class="nav nav-tabs mb-4"
+              id="themeManagementTabs"
+              role="tablist"
+            >
+              <li class="nav-item" role="presentation">
+                <button
+                  class="nav-link active"
+                  id="select-tab"
+                  data-bs-toggle="tab"
+                  data-bs-target="#select-pane"
+                  type="button"
+                  role="tab"
+                >
+                  <i data-feather="grid"></i> בחר תבנית
+                </button>
+              </li>
+              <li class="nav-item" role="presentation">
+                <button
+                  class="nav-link"
+                  id="import-tab"
+                  data-bs-toggle="tab"
+                  data-bs-target="#import-pane"
+                  type="button"
+                  role="tab"
+                >
+                  <i data-feather="upload"></i> ייבא תבנית
+                </button>
+              </li>
+              <li class="nav-item" role="presentation">
+                <button
+                  class="nav-link"
+                  id="create-tab"
+                  data-bs-toggle="tab"
+                  data-bs-target="#create-pane"
+                  type="button"
+                  role="tab"
+                >
+                  <i data-feather="plus-circle"></i> צור תבנית
+                </button>
+              </li>
+              <li class="nav-item" role="presentation">
+                <button
+                  class="nav-link"
+                  id="example-tab"
+                  data-bs-toggle="tab"
+                  data-bs-target="#example-pane"
+                  type="button"
+                  role="tab"
+                >
+                  <i data-feather="code"></i> דוגמה
+                </button>
+              </li>
+            </ul>
+
+            <div class="tab-content" id="themeManagementContent">
+              <!-- טאב בחירת תבנית -->
+              <div
+                class="tab-pane fade show active"
+                id="select-pane"
+                role="tabpanel"
+              >
+                <div id="themeSelector"></div>
+              </div>
+
+              <!-- טאב ייבוא תבנית -->
+              <div class="tab-pane fade" id="import-pane" role="tabpanel">
+                <div class="theme-import-section">
+                  <h6><i data-feather="upload"></i> העלה קובץ תבנית CSS</h6>
+                  <div
+                    class="upload-area border rounded p-4 text-center"
+                    id="themeUploadArea"
+                  >
+                    <input
+                      type="file"
+                      id="themeFileInput"
+                      accept=".css"
+                      style="display: none"
+                    />
+                    <div class="upload-placeholder">
+                      <i
+                        data-feather="upload-cloud"
+                        style="font-size: 48px; color: #666"
+                      ></i>
+                      <p class="mt-2">
+                        גרור קובץ CSS לכאן או
+                        <a
+                          href="#"
+                          onclick="document.getElementById('themeFileInput').click()"
+                          >בחר קובץ</a
+                        >
+                      </p>
+                      <small class="text-muted">תמיכה בקבצי CSS עד 1MB</small>
+                    </div>
+                  </div>
+
+                  <div
+                    class="theme-info-form mt-4"
+                    style="display: none"
+                    id="themeInfoForm"
+                  >
+                    <h6><i data-feather="info"></i> פרטי התבנית</h6>
+                    <div class="row">
+                      <div class="col-md-6">
+                        <label class="form-label">שם התבנית</label>
+                        <input
+                          type="text"
+                          class="form-control"
+                          id="themeName"
+                          placeholder="התבנית החדשה שלי"
+                        />
+                      </div>
+                      <div class="col-md-6">
+                        <label class="form-label">מזהה התבנית</label>
+                        <input
+                          type="text"
+                          class="form-control"
+                          id="themeId"
+                          placeholder="my-custom-theme"
+                        />
+                      </div>
+                    </div>
+                    <div class="row mt-3">
+                      <div class="col-12">
+                        <label class="form-label">תיאור</label>
+                        <textarea
+                          class="form-control"
+                          id="themeDescription"
+                          rows="2"
+                          placeholder="תיאור קצר של התבנית..."
+                        ></textarea>
+                      </div>
+                    </div>
+                    <button
+                      class="btn btn-primary mt-3"
+                      onclick="installCustomTheme()"
+                    >
+                      <i data-feather="save"></i> התקן תבנית
+                    </button>
+                  </div>
                 </div>
-                <div class="modal-body">
-                    <!-- טאבים לניהול תבניות -->
-                    <ul class="nav nav-tabs mb-4" id="themeManagementTabs" role="tablist">
-                        <li class="nav-item" role="presentation">
-                            <button class="nav-link active" id="select-tab" data-bs-toggle="tab" data-bs-target="#select-pane" type="button" role="tab">
-                                <i data-feather="grid"></i> בחר תבנית
-                            </button>
-                        </li>
-                        <li class="nav-item" role="presentation">
-                            <button class="nav-link" id="import-tab" data-bs-toggle="tab" data-bs-target="#import-pane" type="button" role="tab">
-                                <i data-feather="upload"></i> ייבא תבנית
-                            </button>
-                        </li>
-                        <li class="nav-item" role="presentation">
-                            <button class="nav-link" id="create-tab" data-bs-toggle="tab" data-bs-target="#create-pane" type="button" role="tab">
-                                <i data-feather="plus-circle"></i> צור תבנית
-                            </button>
-                        </li>
-                        <li class="nav-item" role="presentation">
-                            <button class="nav-link" id="example-tab" data-bs-toggle="tab" data-bs-target="#example-pane" type="button" role="tab">
-                                <i data-feather="code"></i> דוגמה
-                            </button>
-                        </li>
-                    </ul>
-                    
-                    <div class="tab-content" id="themeManagementContent">
-                        <!-- טאב בחירת תבנית -->
-                        <div class="tab-pane fade show active" id="select-pane" role="tabpanel">
-                            <div id="themeSelector"></div>
+              </div>
+
+              <!-- טאב יוצר תבניות אינטראקטיבי -->
+              <div class="tab-pane fade" id="create-pane" role="tabpanel">
+                <div class="theme-creator-section">
+                  <h6>
+                    <i data-feather="sliders"></i> יוצר תבניות אינטראקטיבי
+                  </h6>
+                  <div class="creator-controls">
+                    <div class="row">
+                      <div class="col-md-4">
+                        <label class="form-label">צבע ראשי</label>
+                        <input
+                          type="color"
+                          class="form-control form-control-color"
+                          id="primaryColor"
+                          value="#3b82f6"
+                        />
+                        <small class="text-muted">צבע הכפתורים והקישורים</small>
+                      </div>
+                      <div class="col-md-4">
+                        <label class="form-label">צבע רקע</label>
+                        <input
+                          type="color"
+                          class="form-control form-control-color"
+                          id="bgColor"
+                          value="#ffffff"
+                        />
+                        <small class="text-muted">צבע הרקע הראשי</small>
+                      </div>
+                      <div class="col-md-4">
+                        <label class="form-label">צבע טקסט</label>
+                        <input
+                          type="color"
+                          class="form-control form-control-color"
+                          id="textColor"
+                          value="#1e293b"
+                        />
+                        <small class="text-muted">צבע הטקסט הראשי</small>
+                      </div>
+                    </div>
+                    <div class="row mt-3">
+                      <div class="col-md-6">
+                        <label class="form-label">סגנון עיצוב</label>
+                        <select class="form-select" id="designStyle">
+                          <option value="modern">מודרני</option>
+                          <option value="minimal">מינימליסטי</option>
+                          <option value="glass">זכוכית (Glass)</option>
+                          <option value="dark">כהה מקצועי</option>
+                        </select>
+                        <small class="text-muted"
+                          >בחר את סגנון העיצוב הכללי</small
+                        >
+                      </div>
+                      <div class="col-md-6">
+                        <label class="form-label"
+                          >רדיוס פינות: <span id="radiusValue">8</span>px</label
+                        >
+                        <input
+                          type="range"
+                          class="form-range"
+                          id="borderRadius"
+                          min="0"
+                          max="20"
+                          value="8"
+                          oninput="document.getElementById('radiusValue').textContent = this.value"
+                        />
+                        <small class="text-muted"
+                          >עגלות הפינות של הכרטיסים</small
+                        >
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="theme-preview mt-4">
+                    <h6><i data-feather="eye"></i> תצוגה מקדימה בזמן אמת</h6>
+                    <div
+                      class="preview-container border rounded p-3"
+                      id="themePreviewContainer"
+                    >
+                      <div class="preview-card">
+                        <div
+                          class="preview-header"
+                          style="font-weight: bold; margin-bottom: 10px"
+                        >
+                          כותרת דוגמה
                         </div>
-                        
-                        <!-- טאב ייבוא תבנית -->
-                        <div class="tab-pane fade" id="import-pane" role="tabpanel">
-                            <div class="theme-import-section">
-                                <h6><i data-feather="upload"></i> העלה קובץ תבנית CSS</h6>
-                                <div class="upload-area border rounded p-4 text-center" id="themeUploadArea">
-                                    <input type="file" id="themeFileInput" accept=".css" style="display: none;">
-                                    <div class="upload-placeholder">
-                                        <i data-feather="upload-cloud" style="font-size: 48px; color: #666;"></i>
-                                        <p class="mt-2">גרור קובץ CSS לכאן או <a href="#" onclick="document.getElementById('themeFileInput').click()">בחר קובץ</a></p>
-                                        <small class="text-muted">תמיכה בקבצי CSS עד 1MB</small>
-                                    </div>
-                                </div>
-                                
-                                <div class="theme-info-form mt-4" style="display: none;" id="themeInfoForm">
-                                    <h6><i data-feather="info"></i> פרטי התבנית</h6>
-                                    <div class="row">
-                                        <div class="col-md-6">
-                                            <label class="form-label">שם התבנית</label>
-                                            <input type="text" class="form-control" id="themeName" placeholder="התבנית החדשה שלי">
-                                        </div>
-                                        <div class="col-md-6">
-                                            <label class="form-label">מזהה התבנית</label>
-                                            <input type="text" class="form-control" id="themeId" placeholder="my-custom-theme">
-                                        </div>
-                                    </div>
-                                    <div class="row mt-3">
-                                        <div class="col-12">
-                                            <label class="form-label">תיאור</label>
-                                            <textarea class="form-control" id="themeDescription" rows="2" placeholder="תיאור קצר של התבנית..."></textarea>
-                                        </div>
-                                    </div>
-                                    <button class="btn btn-primary mt-3" onclick="installCustomTheme()">
-                                        <i data-feather="save"></i> התקן תבנית
-                                    </button>
-                                </div>
-                            </div>
+                        <div
+                          class="preview-content"
+                          style="margin-bottom: 15px"
+                        >
+                          זה תוכן לדוגמה שמציג איך התבנית שלך תיראה. הטקסט הזה
+                          יוצג עם הצבעים והסגנון שבחרת.
                         </div>
-                        
-                        <!-- טאב יוצר תבניות אינטראקטיבי -->
-                        <div class="tab-pane fade" id="create-pane" role="tabpanel">
-                            <div class="theme-creator-section">
-                                <h6><i data-feather="sliders"></i> יוצר תבניות אינטראקטיבי</h6>
-                                <div class="creator-controls">
-                                    <div class="row">
-                                        <div class="col-md-4">
-                                            <label class="form-label">צבע ראשי</label>
-                                            <input type="color" class="form-control form-control-color" id="primaryColor" value="#3b82f6">
-                                            <small class="text-muted">צבע הכפתורים והקישורים</small>
-                                        </div>
-                                        <div class="col-md-4">
-                                            <label class="form-label">צבע רקע</label>
-                                            <input type="color" class="form-control form-control-color" id="bgColor" value="#ffffff">
-                                            <small class="text-muted">צבע הרקע הראשי</small>
-                                        </div>
-                                        <div class="col-md-4">
-                                            <label class="form-label">צבע טקסט</label>
-                                            <input type="color" class="form-control form-control-color" id="textColor" value="#1e293b">
-                                            <small class="text-muted">צבע הטקסט הראשי</small>
-                                        </div>
-                                    </div>
-                                    <div class="row mt-3">
-                                        <div class="col-md-6">
-                                            <label class="form-label">סגנון עיצוב</label>
-                                            <select class="form-select" id="designStyle">
-                                                <option value="modern">מודרני</option>
-                                                <option value="minimal">מינימליסטי</option>
-                                                <option value="glass">זכוכית (Glass)</option>
-                                                <option value="dark">כהה מקצועי</option>
-                                            </select>
-                                            <small class="text-muted">בחר את סגנון העיצוב הכללי</small>
-                                        </div>
-                                        <div class="col-md-6">
-                                            <label class="form-label">רדיוס פינות: <span id="radiusValue">8</span>px</label>
-                                            <input type="range" class="form-range" id="borderRadius" min="0" max="20" value="8" oninput="document.getElementById('radiusValue').textContent = this.value">
-                                            <small class="text-muted">עגלות הפינות של הכרטיסים</small>
-                                        </div>
-                                    </div>
-                                </div>
-                                
-                                <div class="theme-preview mt-4">
-                                    <h6><i data-feather="eye"></i> תצוגה מקדימה בזמן אמת</h6>
-                                    <div class="preview-container border rounded p-3" id="themePreviewContainer">
-                                        <div class="preview-card">
-                                            <div class="preview-header" style="font-weight: bold; margin-bottom: 10px;">כותרת דוגמה</div>
-                                            <div class="preview-content" style="margin-bottom: 15px;">זה תוכן לדוגמה שמציג איך התבנית שלך תיראה. הטקסט הזה יוצג עם הצבעים והסגנון שבחרת.</div>
-                                            <div class="preview-button" style="display: inline-block; padding: 8px 16px; border-radius: 6px; cursor: pointer;">כפתור דוגמה</div>
-                                        </div>
-                                    </div>
-                                    <small class="text-muted mt-2 d-block">התצוגה מתעדכנת בזמן אמת כשאתה משנה את ההגדרות</small>
-                                </div>
-                                
-                                <div class="mt-4">
-                                    <button class="btn btn-success" onclick="generateCustomTheme()">
-                                        <i data-feather="download"></i> צור וייצא תבנית
-                                    </button>
-                                    <button class="btn btn-info ms-2" onclick="updateThemePreview()">
-                                        <i data-feather="refresh-cw"></i> רענן תצוגה
-                                    </button>
-                                    <small class="text-muted d-block mt-2">הקובץ יירד כקובץ CSS מוכן לשימוש</small>
-                                </div>
-                            </div>
+                        <div
+                          class="preview-button"
+                          style="
+                            display: inline-block;
+                            padding: 8px 16px;
+                            border-radius: 6px;
+                            cursor: pointer;
+                          "
+                        >
+                          כפתור דוגמה
                         </div>
-                        
-                        <!-- טאב דוגמה -->
-                        <div class="tab-pane fade" id="example-pane" role="tabpanel">
-                            <div class="theme-example-section">
-                                <h6><i data-feather="code"></i> דוגמה למבנה תבנית CSS</h6>
-                                <div class="code-example bg-dark text-light p-3 rounded">
-                                    <pre id="themeExampleCode">/*
+                      </div>
+                    </div>
+                    <small class="text-muted mt-2 d-block"
+                      >התצוגה מתעדכנת בזמן אמת כשאתה משנה את ההגדרות</small
+                    >
+                  </div>
+
+                  <div class="mt-4">
+                    <button
+                      class="btn btn-success"
+                      onclick="generateCustomTheme()"
+                    >
+                      <i data-feather="download"></i> צור וייצא תבנית
+                    </button>
+                    <button
+                      class="btn btn-info ms-2"
+                      onclick="updateThemePreview()"
+                    >
+                      <i data-feather="refresh-cw"></i> רענן תצוגה
+                    </button>
+                    <small class="text-muted d-block mt-2"
+                      >הקובץ יירד כקובץ CSS מוכן לשימוש</small
+                    >
+                  </div>
+                </div>
+              </div>
+
+              <!-- טאב דוגמה -->
+              <div class="tab-pane fade" id="example-pane" role="tabpanel">
+                <div class="theme-example-section">
+                  <h6><i data-feather="code"></i> דוגמה למבנה תבנית CSS</h6>
+                  <div class="code-example bg-dark text-light p-3 rounded">
+                    <pre id="themeExampleCode">
+/*
 ===================================================================
 🎨 MY CUSTOM THEME - התבנית המותאמת שלי
 ===================================================================
@@ -1280,104 +1628,122 @@ body {
     border-color: var(--color-primary);
 }
 
-/* הוסף עוד סגנונות לפי הצורך... */</pre>
-                                </div>
-                                <div class="example-instructions mt-3">
-                                    <h6><i data-feather="info"></i> הוראות שימוש</h6>
-                                    <ol>
-                                        <li>צור קובץ CSS חדש עם המבנה המוצג למעלה</li>
-                                        <li>התאם את המשתנים (--color-primary וכו') לצבעים שלך</li>
-                                        <li>שמור את הקובץ עם שם תיאורי</li>
-                                        <li>העלה את הקובץ דרך הטאב "ייבא תבנית"</li>
-                                        <li>התבנית החדשה תופיע ברשימת התבניות הזמינות</li>
-                                    </ol>
-                                </div>
-                                
-                                <button class="btn btn-info" onclick="copyExampleCode()">
-                                    <i data-feather="copy"></i> העתק קוד לדוגמה
-                                </button>
-                            </div>
-                        </div>
-                    </div>
+/* הוסף עוד סגנונות לפי הצורך... */</pre
+                    >
+                  </div>
+                  <div class="example-instructions mt-3">
+                    <h6><i data-feather="info"></i> הוראות שימוש</h6>
+                    <ol>
+                      <li>צור קובץ CSS חדש עם המבנה המוצג למעלה</li>
+                      <li>התאם את המשתנים (--color-primary וכו') לצבעים שלך</li>
+                      <li>שמור את הקובץ עם שם תיאורי</li>
+                      <li>העלה את הקובץ דרך הטאב "ייבא תבנית"</li>
+                      <li>התבנית החדשה תופיע ברשימת התבניות הזמינות</li>
+                    </ol>
+                  </div>
+
+                  <button class="btn btn-info" onclick="copyExampleCode()">
+                    <i data-feather="copy"></i> העתק קוד לדוגמה
+                  </button>
                 </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
-                        <i data-feather="x"></i> סגירה
-                    </button>
-                    <button type="button" class="btn btn-primary" onclick="resetThemes()">
-                        <i data-feather="refresh-cw"></i> איפוס לברירת מחדל
-                    </button>
-                </div>
+              </div>
             </div>
+          </div>
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn btn-secondary"
+              data-bs-dismiss="modal"
+            >
+              <i data-feather="x"></i> סגירה
+            </button>
+            <button
+              type="button"
+              class="btn btn-primary"
+              onclick="resetThemes()"
+            >
+              <i data-feather="refresh-cw"></i> איפוס לברירת מחדל
+            </button>
+          </div>
         </div>
+      </div>
     </div>
 
     <!-- תוכן ראשי -->
     <main class="main-content">
-        <div class="container-fluid">
-            {% block content %}{% endblock %}
-        </div>
+      <div class="container-fluid">{% block content %}{% endblock %}</div>
     </main>
 
     <!-- Feather Icons JavaScript -->
     <script src="https://cdn.jsdelivr.net/npm/feather-icons@4.29.0/dist/feather.min.js"></script>
-    
+
     <!-- Only Essential Bootstrap JavaScript -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-    
+
     <!-- 🛠️ Modal Fix System - Universal solution for frozen modals -->
     <script src="{{ url_for('static', filename='js/modal-fix-system.js') }}"></script>
-    
+
     <!-- 🎯 Inline Editing System - Click-to-edit functionality -->
     <script src="{{ url_for('static', filename='js/inline-editing.js') }}"></script>
-    
+
     <!-- Simple JavaScript Only -->
     <script>
-        // Initialize feather icons
-        if (typeof feather !== 'undefined') {
-            feather.replace();
-        }
-        console.log('✅ Layout loaded with modal & editing systems');
+      // Initialize feather icons
+      if (typeof feather !== "undefined") {
+        feather.replace();
+      }
+      console.log("✅ Layout loaded with modal & editing systems");
     </script>
 
     <!-- 🎨 FORCE LIGHT BACKGROUNDS - Override any dark themes (Modal-Safe) -->
     <script>
-        function forceLightBackgrounds() {
-            console.log('🎨 Forcing light backgrounds (modal-safe)...');
-            
-            // Find all elements with bg-dark class, but EXCLUDE modal elements
-            const darkElements = document.querySelectorAll('.bg-dark, [class*="bg-dark"]');
-            
-            darkElements.forEach(element => {
-                // 🚫 SKIP modal elements to avoid freezing
-                if (element.closest('.modal, .modal-dialog, .modal-content, .modal-backdrop')) {
-                    console.log('⏭️ Skipping modal element:', element.className);
-                    return;
-                }
-                
-                // 🚫 SKIP elements inside modals
-                if (element.querySelector('.modal') || element.classList.contains('modal')) {
-                    console.log('⏭️ Skipping modal container:', element.className);
-                    return;
-                }
-                
-                // Force light background using multiple methods
-                element.style.setProperty('background-color', '#f5f7fa', 'important');
-                element.style.setProperty('background', '#f5f7fa', 'important');
-                element.style.setProperty('color', '#1e293b', 'important');
-                
-                // Also add to children (but not modal children)
-                const children = element.querySelectorAll('*:not(.modal, .modal-dialog, .modal-content, .modal-backdrop)');
-                children.forEach(child => {
-                    if (!child.closest('.modal')) {
-                        child.style.setProperty('color', '#1e293b', 'important');
-                    }
-                });
-            });
+      function forceLightBackgrounds() {
+        console.log("🎨 Forcing light backgrounds (modal-safe)...");
 
-            // Add global CSS override with modal protection
-            const style = document.createElement('style');
-            style.textContent = `
+        // Find all elements with bg-dark class, but EXCLUDE modal elements
+        const darkElements = document.querySelectorAll(
+          '.bg-dark, [class*="bg-dark"]'
+        );
+
+        darkElements.forEach((element) => {
+          // 🚫 SKIP modal elements to avoid freezing
+          if (
+            element.closest(
+              ".modal, .modal-dialog, .modal-content, .modal-backdrop"
+            )
+          ) {
+            console.log("⏭️ Skipping modal element:", element.className);
+            return;
+          }
+
+          // 🚫 SKIP elements inside modals
+          if (
+            element.querySelector(".modal") ||
+            element.classList.contains("modal")
+          ) {
+            console.log("⏭️ Skipping modal container:", element.className);
+            return;
+          }
+
+          // Force light background using multiple methods
+          element.style.setProperty("background-color", "#f5f7fa", "important");
+          element.style.setProperty("background", "#f5f7fa", "important");
+          element.style.setProperty("color", "#1e293b", "important");
+
+          // Also add to children (but not modal children)
+          const children = element.querySelectorAll(
+            "*:not(.modal, .modal-dialog, .modal-content, .modal-backdrop)"
+          );
+          children.forEach((child) => {
+            if (!child.closest(".modal")) {
+              child.style.setProperty("color", "#1e293b", "important");
+            }
+          });
+        });
+
+        // Add global CSS override with modal protection
+        const style = document.createElement("style");
+        style.textContent = `
                 .bg-dark:not(.modal):not(.modal-dialog):not(.modal-content):not(.modal-backdrop), 
                 [class*="bg-dark"]:not(.modal):not(.modal-dialog):not(.modal-content):not(.modal-backdrop) {
                     background-color: #f5f7fa !important;
@@ -1395,23 +1761,23 @@ body {
                     z-index: initial !important;
                 }
             `;
-            document.head.appendChild(style);
-            
-            console.log('✅ Light backgrounds applied safely, skipping modals');
-        }
-        
-        // Run immediately
-        forceLightBackgrounds();
-        
-        // Run when DOM is fully loaded
-        document.addEventListener('DOMContentLoaded', forceLightBackgrounds);
-        
-        // Run after a short delay to catch dynamically loaded content
-        setTimeout(forceLightBackgrounds, 500);
-        setTimeout(forceLightBackgrounds, 1500);
+        document.head.appendChild(style);
+
+        console.log("✅ Light backgrounds applied safely, skipping modals");
+      }
+
+      // Run immediately
+      forceLightBackgrounds();
+
+      // Run when DOM is fully loaded
+      document.addEventListener("DOMContentLoaded", forceLightBackgrounds);
+
+      // Run after a short delay to catch dynamically loaded content
+      setTimeout(forceLightBackgrounds, 500);
+      setTimeout(forceLightBackgrounds, 1500);
     </script>
-    
+
     <!-- Template-specific scripts -->
     {% block scripts %}{% endblock %}
-</body>
+  </body>
 </html>

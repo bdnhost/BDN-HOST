@@ -991,6 +991,8 @@
             </div>
             <div class="modal-body" style="pointer-events: auto !important;">
                 <form id="bulk-sms-form" action="{{ url_for('send_sms_api') }}" method="post" style="pointer-events: auto !important;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+
                     <div class="mb-3" style="pointer-events: auto !important;">
                         <label for="phone_number" class="form-label">מספר טלפון</label>
                         <input type="tel" class="form-control" id="phone_number" name="phone_number" 

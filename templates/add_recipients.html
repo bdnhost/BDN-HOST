@@ -39,6 +39,8 @@
                     <div class="tab-content" id="recipient-tab-content">
                         <div class="tab-pane fade show active" id="filter" role="tabpanel" aria-labelledby="filter-tab">
                             <form action="{{ url_for('add_recipients_filter', campaign_id=campaign.id) }}" method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+
                                 <div class="row mb-3">
                                     <div class="col-md-4">
                                         <label class="form-label">סוג נמענים</label>
@@ -149,6 +151,8 @@
                         
                         <div class="tab-pane fade" id="manual" role="tabpanel" aria-labelledby="manual-tab">
                             <form action="{{ url_for('add_recipients_manual', campaign_id=campaign.id) }}" method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+
                                 <div class="mb-3">
                                     <label for="phone_numbers" class="form-label">מספרי טלפון</label>
                                     <textarea class="form-control" id="phone_numbers" name="phone_numbers" rows="5" 

@@ -56,6 +56,8 @@
                         <!-- רשימת לידים -->
                         <div class="tab-pane fade show active" id="leads-list" role="tabpanel" aria-labelledby="leads-tab">
                             <form action="/add_recipients_simple/{{ campaign.id }}" method="post" id="leads-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+
                                 <input type="hidden" name="recipient_type" value="leads">
                                 
                                 <div class="row mb-3">
@@ -171,6 +173,8 @@
                         <!-- רשימת לקוחות -->
                         <div class="tab-pane fade" id="customers-list" role="tabpanel" aria-labelledby="customers-tab">
                             <form action="/add_recipients_simple/{{ campaign.id }}" method="post" id="customers-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+
                                 <input type="hidden" name="recipient_type" value="customers">
                                 
                                 <div class="row mb-3">
@@ -289,6 +293,8 @@
                             </div>
                             
                             <form action="/add_recipients_simple/{{ campaign.id }}" method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+
                                 <input type="hidden" name="recipient_type" value="manual">
                                 
                                 <div class="mb-3">

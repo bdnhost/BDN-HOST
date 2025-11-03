@@ -408,6 +408,7 @@
             </div>
             <div class="modal-body">
                 <form id="addLeadForm">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
                     <div class="row mb-3">
                         <div class="col-md-6">
                             <label for="leadName" class="form-label">שם</label>
@@ -446,6 +447,19 @@
                             </select>
                         </div>
                     </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="leadBrand" class="form-label">מותג</label>
+                            <select class="form-select" id="leadBrand" name="brand_id"
+                                    style="pointer-events: auto !important; opacity: 1 !important; cursor: pointer !important;
+                                           background-color: var(--bs-body-bg) !important; color: var(--bs-body-color) !important;
+                                           border: 1px solid var(--bs-border-color) !important;">
+                                <option value="">-- בחר מותג --</option>
+                                {% for brand in brands %}
+                                <option value="{{ brand.id }}">{{ brand.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
                     <div class="row mb-3">
                         <div class="col-md-6">
                             <label for="leadStatus" class="form-label">סטטוס</label>
@@ -497,6 +511,8 @@
             </div>
             <div class="modal-body">
                 <form id="convertLeadForm" method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+
                     <input type="hidden" id="convertLeadId" name="lead_id">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <div class="alert alert-info">

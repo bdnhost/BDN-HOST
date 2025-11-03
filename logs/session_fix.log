@@ -1,0 +1,4 @@
+2025-07-13 08:48:28,607 - INFO - מתחיל תיקון session handling
+2025-07-13 08:48:28,608 - INFO - Session middleware created successfully
+2025-07-13 08:48:28,615 - INFO - Routes fixed with session handling
+2025-07-13 08:48:28,616 - INFO - תיקון session handling הושלם בהצלחה

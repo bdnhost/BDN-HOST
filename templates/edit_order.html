@@ -1,138 +1,303 @@
-{% extends "layout.html" %}
-
-{% block content %}
+{% extends "layout.html" %} {% block content %}
 <div class="container-fluid">
-    <div class="row">
-        <div class="col-12">
-            <div class="d-flex justify-content-between align-items-center mb-4">
-                <h1>עריכת הזמנה #{{ order.order_number }}</h1>
-                <div>
-                    <a href="{{ url_for('view_order', order_id=order.id) }}" class="btn btn-secondary me-2">
-                        <i data-feather="arrow-left" class="me-1"></i> חזרה לפרטי הזמנה
-                    </a>
-                    <a href="{{ url_for('orders_page') }}" class="btn btn-outline-secondary">
-                        <i data-feather="list" class="me-1"></i> כל ההזמנות
-                    </a>
-                </div>
-            </div>
-            
-            <div class="card">
-                <div class="card-body">
-                    <form method="POST" action="{{ url_for('edit_order', order_id=order.id) }}">
-                        <div class="row">
-                            <div class="col-md-6">
-                                <div class="mb-3">
-                                    <label class="form-label">לקוח</label>
-                                    <p class="form-control-plaintext">{{ order.customer.name }}</p>
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="mb-3">
-                                    <label class="form-label">מספר הזמנה</label>
-                                    <p class="form-control-plaintext">{{ order.order_number }}</p>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <div class="row">
-                            <div class="col-md-6">
-                                <div class="mb-3">
-                                    <label for="payment_method" class="form-label">אמצעי תשלום</label>
-                                    <select class="form-select" name="payment_method" id="payment_method">
-                                        <option value="">בחר אמצעי תשלום</option>
-                                        <option value="cash" {% if order.payment_method == 'cash' %}selected{% endif %}>מזומן</option>
-                                        <option value="credit_card" {% if order.payment_method == 'credit_card' %}selected{% endif %}>כרטיס אשראי</option>
-                                        <option value="bank_transfer" {% if order.payment_method == 'bank_transfer' %}selected{% endif %}>העברה בנקאית</option>
-                                        <option value="check" {% if order.payment_method == 'check' %}selected{% endif %}>צ'ק</option>
-                                        <option value="paypal" {% if order.payment_method == 'paypal' %}selected{% endif %}>PayPal</option>
-                                    </select>
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="mb-3">
-                                    <label for="payment_status" class="form-label">סטטוס תשלום</label>
-                                    <select class="form-select" name="payment_status" id="payment_status">
-                                        <option value="unpaid" {% if order.payment_status == 'unpaid' %}selected{% endif %}>לא שולם</option>
-                                        <option value="paid" {% if order.payment_status == 'paid' %}selected{% endif %}>שולם</option>
-                                        <option value="partial" {% if order.payment_status == 'partial' %}selected{% endif %}>חלקי</option>
-                                        <option value="refunded" {% if order.payment_status == 'refunded' %}selected{% endif %}>הוחזר</option>
-                                        <option value="failed" {% if order.payment_status == 'failed' %}selected{% endif %}>נכשל</option>
-                                    </select>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <div class="mb-3">
-                            <label for="shipping_address" class="form-label">כתובת משלוח</label>
-                            <textarea class="form-control" name="shipping_address" id="shipping_address" rows="3" placeholder="כתובת משלוח מלאה">{{ order.shipping_address if order.shipping_address else '' }}</textarea>
-                        </div>
-                        
-                        <div class="mb-3">
-                            <label for="notes" class="form-label">הערות</label>
-                            <textarea class="form-control" name="notes" id="notes" rows="3" placeholder="הערות להזמנה">{{ order.notes if order.notes else '' }}</textarea>
-                        </div>
-                        
-                        <hr>
-                        
-                        <h5 class="mb-3">פריטים בהזמנה</h5>
-                        {% if order.items %}
-                        <div class="table-responsive">
-                            <table class="table table-striped">
-                                <thead>
-                                    <tr>
-                                        <th scope="col">#</th>
-                                        <th scope="col">תיאור</th>
-                                        <th scope="col" class="text-center">כמות</th>
-                                        <th scope="col" class="text-end">מחיר יחידה</th>
-                                        <th scope="col" class="text-end">סה"כ</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {% for item in order.items %}
-                                    <tr>
-                                        <td>{{ loop.index }}</td>
-                                        <td>{{ item.description }}</td>
-                                        <td class="text-center">{{ item.quantity }}</td>
-                                        <td class="text-end">₪{{ '%.2f'|format(item.unit_price) }}</td>
-                                        <td class="text-end">₪{{ '%.2f'|format(item.item_total) }}</td>
-                                    </tr>
-                                    {% endfor %}
-                                </tbody>
-                                <tfoot>
-                                    <tr>
-                                        <td colspan="4" class="text-end"><strong>סה"כ:</strong></td>
-                                        <td class="text-end"><strong>₪{{ '%.2f'|format(order.subtotal) }}</strong></td>
-                                    </tr>
-                                    <tr>
-                                        <td colspan="4" class="text-end"><strong>מע"מ:</strong></td>
-                                        <td class="text-end"><strong>₪{{ '%.2f'|format(order.tax_amount) }}</strong></td>
-                                    </tr>
-                                    <tr>
-                                        <td colspan="4" class="text-end"><strong>סה"כ לתשלום:</strong></td>
-                                        <td class="text-end"><strong>₪{{ '%.2f'|format(order.total) }}</strong></td>
-                                    </tr>
-                                </tfoot>
-                            </table>
-                        </div>
-                        {% else %}
-                        <div class="alert alert-info">
-                            <i data-feather="info" class="me-2"></i>
-                            אין פריטים בהזמנה זו
-                        </div>
-                        {% endif %}
-                        
-                        <div class="text-end mt-4">
-                            <a href="{{ url_for('view_order', order_id=order.id) }}" class="btn btn-secondary me-2">
-                                <i data-feather="x" class="me-1"></i> ביטול
-                            </a>
-                            <button type="submit" class="btn btn-primary">
-                                <i data-feather="save" class="me-1"></i> שמור שינויים
-                            </button>
-                        </div>
-                    </form>
-                </div>
-            </div>
+  <div class="row">
+    <div class="col-12">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>עריכת הזמנה #{{ order.order_number }}</h1>
+        <div>
+          <a
+            href="{{ url_for('view_order', order_id=order.id) }}"
+            class="btn btn-secondary me-2"
+          >
+            <i data-feather="arrow-left" class="me-1"></i> חזרה לפרטי הזמנה
+          </a>
+          <a
+            href="{{ url_for('orders_page') }}"
+            class="btn btn-outline-secondary"
+          >
+            <i data-feather="list" class="me-1"></i> כל ההזמנות
+          </a>
         </div>
+      </div>
+
+      <div class="card">
+        <div class="card-body">
+          <form
+            method="POST"
+            action="{{ url_for('edit_order', order_id=order.id) }}"
+          >
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <div class="row">
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label class="form-label">לקוח</label>
+                  <p class="form-control-plaintext">
+                    {{ order.customer.name }}
+                  </p>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label class="form-label">מספר הזמנה</label>
+                  <p class="form-control-plaintext">{{ order.order_number }}</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label for="payment_method" class="form-label"
+                    >אמצעי תשלום</label
+                  >
+                  <select
+                    class="form-select"
+                    name="payment_method"
+                    id="payment_method"
+                  >
+                    <option value="">בחר אמצעי תשלום</option>
+                    <option
+                      value="cash"
+                      {%
+                      if
+                      order.payment_method=""
+                      ="cash"
+                      %}selected{%
+                      endif
+                      %}
+                    >
+                      מזומן
+                    </option>
+                    <option
+                      value="credit_card"
+                      {%
+                      if
+                      order.payment_method=""
+                      ="credit_card"
+                      %}selected{%
+                      endif
+                      %}
+                    >
+                      כרטיס אשראי
+                    </option>
+                    <option
+                      value="bank_transfer"
+                      {%
+                      if
+                      order.payment_method=""
+                      ="bank_transfer"
+                      %}selected{%
+                      endif
+                      %}
+                    >
+                      העברה בנקאית
+                    </option>
+                    <option
+                      value="check"
+                      {%
+                      if
+                      order.payment_method=""
+                      ="check"
+                      %}selected{%
+                      endif
+                      %}
+                    >
+                      צ'ק
+                    </option>
+                    <option
+                      value="paypal"
+                      {%
+                      if
+                      order.payment_method=""
+                      ="paypal"
+                      %}selected{%
+                      endif
+                      %}
+                    >
+                      PayPal
+                    </option>
+                  </select>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label for="payment_status" class="form-label"
+                    >סטטוס תשלום</label
+                  >
+                  <select
+                    class="form-select"
+                    name="payment_status"
+                    id="payment_status"
+                  >
+                    <option
+                      value="unpaid"
+                      {%
+                      if
+                      order.payment_status=""
+                      ="unpaid"
+                      %}selected{%
+                      endif
+                      %}
+                    >
+                      לא שולם
+                    </option>
+                    <option
+                      value="paid"
+                      {%
+                      if
+                      order.payment_status=""
+                      ="paid"
+                      %}selected{%
+                      endif
+                      %}
+                    >
+                      שולם
+                    </option>
+                    <option
+                      value="partial"
+                      {%
+                      if
+                      order.payment_status=""
+                      ="partial"
+                      %}selected{%
+                      endif
+                      %}
+                    >
+                      חלקי
+                    </option>
+                    <option
+                      value="refunded"
+                      {%
+                      if
+                      order.payment_status=""
+                      ="refunded"
+                      %}selected{%
+                      endif
+                      %}
+                    >
+                      הוחזר
+                    </option>
+                    <option
+                      value="failed"
+                      {%
+                      if
+                      order.payment_status=""
+                      ="failed"
+                      %}selected{%
+                      endif
+                      %}
+                    >
+                      נכשל
+                    </option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="shipping_address" class="form-label"
+                >כתובת משלוח</label
+              >
+              <textarea
+                class="form-control"
+                name="shipping_address"
+                id="shipping_address"
+                rows="3"
+                placeholder="כתובת משלוח מלאה"
+              >
+{{ order.shipping_address if order.shipping_address else '' }}</textarea
+              >
+            </div>
+
+            <div class="mb-3">
+              <label for="notes" class="form-label">הערות</label>
+              <textarea
+                class="form-control"
+                name="notes"
+                id="notes"
+                rows="3"
+                placeholder="הערות להזמנה"
+              >
+{{ order.notes if order.notes else '' }}</textarea
+              >
+            </div>
+
+            <hr />
+
+            <h5 class="mb-3">פריטים בהזמנה</h5>
+            {% if order.items %}
+            <div class="table-responsive">
+              <table class="table table-striped">
+                <thead>
+                  <tr>
+                    <th scope="col">#</th>
+                    <th scope="col">תיאור</th>
+                    <th scope="col" class="text-center">כמות</th>
+                    <th scope="col" class="text-end">מחיר יחידה</th>
+                    <th scope="col" class="text-end">סה"כ</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for item in order.items %}
+                  <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>{{ item.description }}</td>
+                    <td class="text-center">{{ item.quantity }}</td>
+                    <td class="text-end">
+                      ₪{{ '%.2f'|format(item.unit_price) }}
+                    </td>
+                    <td class="text-end">
+                      ₪{{ '%.2f'|format(item.item_total) }}
+                    </td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <td colspan="4" class="text-end"><strong>סה"כ:</strong></td>
+                    <td class="text-end">
+                      <strong>₪{{ '%.2f'|format(order.subtotal) }}</strong>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td colspan="4" class="text-end"><strong>מע"מ:</strong></td>
+                    <td class="text-end">
+                      <strong>₪{{ '%.2f'|format(order.tax_amount) }}</strong>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td colspan="4" class="text-end">
+                      <strong>סה"כ לתשלום:</strong>
+                    </td>
+                    <td class="text-end">
+                      <strong>₪{{ '%.2f'|format(order.total) }}</strong>
+                    </td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+            {% else %}
+            <div class="alert alert-info">
+              <i data-feather="info" class="me-2"></i>
+              אין פריטים בהזמנה זו
+            </div>
+            {% endif %}
+
+            <div class="text-end mt-4">
+              <a
+                href="{{ url_for('view_order', order_id=order.id) }}"
+                class="btn btn-secondary me-2"
+              >
+                <i data-feather="x" class="me-1"></i> ביטול
+              </a>
+              <button type="submit" class="btn btn-primary">
+                <i data-feather="save" class="me-1"></i> שמור שינויים
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
     </div>
+  </div>
 </div>
 {% endblock %}

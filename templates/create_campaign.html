@@ -16,6 +16,8 @@
                 
                 <div class="card-body">
                     <form method="POST" action="{{ url_for('create_campaign') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+
                         {% if customer %}
                         <input type="hidden" name="customer_id" value="{{ customer.id }}">
                         {% endif %}

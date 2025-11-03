@@ -1,141 +1,203 @@
-{% extends "layout.html" %}
-
-{% block content %}
+{% extends "layout.html" %} {% block content %}
 <div class="container-fluid">
-    <div class="row">
-        <div class="col-12">
-            <div class="d-flex justify-content-between align-items-center mb-4">
-                <h1>פגישה חדשה</h1>
-                <a href="{{ url_for('appointments_page') }}" class="btn btn-secondary">
-                    <i data-feather="arrow-left" class="me-2"></i> חזרה לפגישות
-                </a>
-            </div>
-            
-            <div class="card">
-                <div class="card-body">
-                    <form method="POST" action="{{ url_for('new_appointment_page') }}">
-                        <div class="row">
-                            <div class="col-md-6">
-                                <div class="mb-3">
-                                    <label for="customer_id" class="form-label">לקוח</label>
-                                    <select class="form-select" name="customer_id" id="customer_id" required>
-                                        <option value="">בחר לקוח</option>
-                                        {% for customer in customers %}
-                                        <option value="{{ customer.id }}">{{ customer.name }}</option>
-                                        {% endfor %}
-                                    </select>
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="mb-3">
-                                    <label for="title" class="form-label">כותרת הפגישה</label>
-                                    <input type="text" class="form-control" name="title" id="title" required placeholder="הכנס כותרת הפגישה">
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <div class="row">
-                            <div class="col-md-6">
-                                <div class="mb-3">
-                                    <label for="start_time" class="form-label">תאריך ושעת התחלה</label>
-                                    <input type="datetime-local" class="form-control" name="start_time" id="start_time" required>
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="mb-3">
-                                    <label for="end_time" class="form-label">תאריך ושעת סיום</label>
-                                    <input type="datetime-local" class="form-control" name="end_time" id="end_time" required>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <div class="row">
-                            <div class="col-md-6">
-                                <div class="mb-3">
-                                    <label for="status" class="form-label">סטטוס</label>
-                                    <select class="form-select" name="status" id="status">
-                                        <option value="scheduled">מתוכנן</option>
-                                        <option value="confirmed">מאושר</option>
-                                        <option value="cancelled">בוטל</option>
-                                        <option value="completed">הושלם</option>
-                                        <option value="rescheduled">נדחה</option>
-                                    </select>
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="mb-3">
-                                    <label for="business_category" class="form-label">קטגוריה עסקית</label>
-                                    <select class="form-select" name="business_category" id="business_category">
-                                        <option value="">בחר קטגוריה</option>
-                                        <option value="real_estate">נדל"ן</option>
-                                        <option value="web_development">פיתוח אתרים</option>
-                                        <option value="education">הדרכות</option>
-                                        <option value="general">כללי</option>
-                                    </select>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <div class="mb-3">
-                            <label for="description" class="form-label">תיאור הפגישה</label>
-                            <textarea class="form-control" name="description" id="description" rows="3" placeholder="תיאור מפורט של הפגישה"></textarea>
-                        </div>
-                        
-                        <div class="row">
-                            <div class="col-md-6">
-                                <div class="mb-3">
-                                    <label for="location" class="form-label">מיקום</label>
-                                    <input type="text" class="form-control" name="location" id="location" placeholder="כתובת או מיקום הפגישה">
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="mb-3">
-                                    <label for="meeting_link" class="form-label">קישור לפגישה וירטואלית</label>
-                                    <input type="url" class="form-control" name="meeting_link" id="meeting_link" placeholder="https://zoom.us/j/123456789">
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <div class="mb-3">
-                            <label for="notes" class="form-label">הערות</label>
-                            <textarea class="form-control" name="notes" id="notes" rows="3" placeholder="הערות פנימיות"></textarea>
-                        </div>
-                        
-                        <div class="text-end">
-                            <button type="submit" class="btn btn-primary">
-                                <i data-feather="check" class="me-2"></i> צור פגישה
-                            </button>
-                        </div>
-                    </form>
+  <div class="row">
+    <div class="col-12">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>פגישה חדשה</h1>
+        <a href="{{ url_for('appointments_page') }}" class="btn btn-secondary">
+          <i data-feather="arrow-left" class="me-2"></i> חזרה לפגישות
+        </a>
+      </div>
+
+      <div class="card">
+        <div class="card-body">
+          <form method="POST" action="{{ url_for('new_appointment_page') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+
+            <div class="row">
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label for="customer_id" class="form-label">לקוח</label>
+                  <select
+                    class="form-select"
+                    name="customer_id"
+                    id="customer_id"
+                    required
+                  >
+                    <option value="">בחר לקוח</option>
+                    {% for customer in customers %}
+                    <option value="{{ customer.id }}">
+                      {{ customer.name }}
+                    </option>
+                    {% endfor %}
+                  </select>
                 </div>
+              </div>
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label for="title" class="form-label">כותרת הפגישה</label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    name="title"
+                    id="title"
+                    required
+                    placeholder="הכנס כותרת הפגישה"
+                  />
+                </div>
+              </div>
             </div>
+
+            <div class="row">
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label for="start_time" class="form-label"
+                    >תאריך ושעת התחלה</label
+                  >
+                  <input
+                    type="datetime-local"
+                    class="form-control"
+                    name="start_time"
+                    id="start_time"
+                    required
+                  />
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label for="end_time" class="form-label"
+                    >תאריך ושעת סיום</label
+                  >
+                  <input
+                    type="datetime-local"
+                    class="form-control"
+                    name="end_time"
+                    id="end_time"
+                    required
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label for="status" class="form-label">סטטוס</label>
+                  <select class="form-select" name="status" id="status">
+                    <option value="scheduled">מתוכנן</option>
+                    <option value="confirmed">מאושר</option>
+                    <option value="cancelled">בוטל</option>
+                    <option value="completed">הושלם</option>
+                    <option value="rescheduled">נדחה</option>
+                  </select>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label for="business_category" class="form-label"
+                    >קטגוריה עסקית</label
+                  >
+                  <select
+                    class="form-select"
+                    name="business_category"
+                    id="business_category"
+                  >
+                    <option value="">בחר קטגוריה</option>
+                    <option value="real_estate">נדל"ן</option>
+                    <option value="web_development">פיתוח אתרים</option>
+                    <option value="education">הדרכות</option>
+                    <option value="general">כללי</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="description" class="form-label">תיאור הפגישה</label>
+              <textarea
+                class="form-control"
+                name="description"
+                id="description"
+                rows="3"
+                placeholder="תיאור מפורט של הפגישה"
+              ></textarea>
+            </div>
+
+            <div class="row">
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label for="location" class="form-label">מיקום</label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    name="location"
+                    id="location"
+                    placeholder="כתובת או מיקום הפגישה"
+                  />
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label for="meeting_link" class="form-label"
+                    >קישור לפגישה וירטואלית</label
+                  >
+                  <input
+                    type="url"
+                    class="form-control"
+                    name="meeting_link"
+                    id="meeting_link"
+                    placeholder="https://zoom.us/j/123456789"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="notes" class="form-label">הערות</label>
+              <textarea
+                class="form-control"
+                name="notes"
+                id="notes"
+                rows="3"
+                placeholder="הערות פנימיות"
+              ></textarea>
+            </div>
+
+            <div class="text-end">
+              <button type="submit" class="btn btn-primary">
+                <i data-feather="check" class="me-2"></i> צור פגישה
+              </button>
+            </div>
+          </form>
         </div>
+      </div>
     </div>
+  </div>
 </div>
 
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-    const startTimeInput = document.getElementById('start_time');
-    const endTimeInput = document.getElementById('end_time');
-    
+  document.addEventListener("DOMContentLoaded", function () {
+    const startTimeInput = document.getElementById("start_time");
+    const endTimeInput = document.getElementById("end_time");
+
     // Set default start time to current time + 1 hour
     const now = new Date();
     now.setHours(now.getHours() + 1);
     now.setMinutes(0);
     startTimeInput.value = now.toISOString().slice(0, 16);
-    
+
     // Set default end time to start time + 1 hour
     const endTime = new Date(now);
     endTime.setHours(endTime.getHours() + 1);
     endTimeInput.value = endTime.toISOString().slice(0, 16);
-    
+
     // Update end time when start time changes
-    startTimeInput.addEventListener('change', function() {
-        const startTime = new Date(this.value);
-        const endTime = new Date(startTime);
-        endTime.setHours(endTime.getHours() + 1);
-        endTimeInput.value = endTime.toISOString().slice(0, 16);
+    startTimeInput.addEventListener("change", function () {
+      const startTime = new Date(this.value);
+      const endTime = new Date(startTime);
+      endTime.setHours(endTime.getHours() + 1);
+      endTimeInput.value = endTime.toISOString().slice(0, 16);
     });
-});
+  });
 </script>
 {% endblock %}

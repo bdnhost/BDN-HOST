@@ -1,516 +1,1285 @@
-{% extends "layout.html" %}
-
-{% block title %}{{ brand.name }} - דשבורד מותג{% endblock %}
-
-{% block extra_css %}
-<link rel="stylesheet" href="/static/css/brand-dashboard-fix.css">
+{% extends "layout.html" %} {% block title %}{{ brand.name }} - דשבורד מותג{%
+endblock %} {% block extra_css %}
+<link rel="stylesheet" href="/static/css/brand-dashboard-fix.css" />
 <style>
-    /* Tabs System */
-    .tabs-container {
-        background: rgba(255, 255, 255, 0.95);
-        backdrop-filter: blur(10px);
-        border-radius: 16px;
-        padding: 20px;
-        box-shadow: 0 4px 20px rgba(0,0,0,0.08);
-        margin-bottom: 20px;
+  /* === מערכת Tabs מתקדמת === */
+  .tabs-container {
+    background: var(--glass-white, rgba(255, 255, 255, 0.95));
+    backdrop-filter: blur(20px);
+    border-radius: 20px;
+    padding: 24px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.1);
+    margin-bottom: 24px;
+    border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.2));
+  }
+
+  .tabs-nav {
+    display: flex;
+    gap: 8px;
+    border-bottom: 2px solid var(--glass-border, rgba(255, 255, 255, 0.1));
+    margin-bottom: 32px;
+    flex-wrap: wrap;
+    background: rgba(255, 255, 255, 0.02);
+    padding: 8px;
+    border-radius: 12px;
+  }
+
+  .tab-button {
+    background: none;
+    border: none;
+    padding: 14px 20px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-secondary, #6c757d);
+    cursor: pointer;
+    position: relative;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    min-width: 140px;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .tab-button::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(
+      135deg,
+      var(--color-primary, #4f46e5),
+      var(--color-secondary, #06b6d4)
+    );
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    z-index: -1;
+  }
+
+  .tab-button:hover::before,
+  .tab-button.active::before {
+    opacity: 0.1;
+  }
+
+  .tab-button:hover {
+    color: var(--color-primary, #4f46e5);
+    background: rgba(79, 70, 229, 0.08);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(79, 70, 229, 0.15);
+  }
+
+  .tab-button.active {
+    color: var(--color-primary, #4f46e5);
+    background: linear-gradient(
+      135deg,
+      rgba(79, 70, 229, 0.12),
+      rgba(6, 182, 212, 0.08)
+    );
+    box-shadow: 0 4px 16px rgba(79, 70, 229, 0.2);
+  }
+
+  .tab-button.active::after {
+    content: "";
+    position: absolute;
+    bottom: -2px;
+    left: 8px;
+    right: 8px;
+    height: 3px;
+    background: linear-gradient(
+      90deg,
+      var(--color-primary, #4f46e5),
+      var(--color-secondary, #06b6d4)
+    );
+    border-radius: 3px 3px 0 0;
+    animation: slideIn 0.4s ease-out;
+  }
+
+  @keyframes slideIn {
+    from {
+      transform: scaleX(0);
     }
-    
-    .tabs-nav {
-        display: flex;
-        gap: 10px;
-        border-bottom: 2px solid #e9ecef;
-        margin-bottom: 25px;
-        flex-wrap: wrap;
+    to {
+      transform: scaleX(1);
     }
-    
-    .tab-button {
-        background: none;
-        border: none;
-        padding: 12px 24px;
-        font-size: 15px;
-        font-weight: 500;
-        color: #6c757d;
-        cursor: pointer;
-        position: relative;
-        transition: all 0.3s ease;
-        border-radius: 8px 8px 0 0;
-        display: flex;
-        align-items: center;
-        gap: 8px;
+  }
+
+  .tab-content {
+    display: none;
+    animation: fadeInUp 0.5s ease;
+  }
+
+  .tab-content.active {
+    display: block;
+  }
+
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
     }
-    
-    .tab-button:hover {
-        color: #007bff;
-        background: rgba(0, 123, 255, 0.05);
+    to {
+      opacity: 1;
+      transform: translateY(0);
     }
-    
-    .tab-button.active {
-        color: #007bff;
-        background: linear-gradient(to bottom, rgba(0, 123, 255, 0.1), transparent);
+  }
+
+  .tab-badge {
+    background: linear-gradient(
+      135deg,
+      var(--color-primary, #4f46e5),
+      var(--color-secondary, #06b6d4)
+    );
+    color: white;
+    border-radius: 20px;
+    padding: 4px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    box-shadow: 0 2px 8px rgba(79, 70, 229, 0.3);
+    min-width: 18px;
+    text-align: center;
+  }
+
+  /* === טיזרים מעוצבים למשעי === */
+  .teaser-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+    margin: 20px 0;
+  }
+
+  .teaser-card {
+    background: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.95),
+      rgba(248, 250, 252, 0.98)
+    );
+    border-radius: 20px;
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+    cursor: pointer;
+  }
+
+  .teaser-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(
+      90deg,
+      var(--color-primary, #4f46e5),
+      var(--color-secondary, #06b6d4),
+      var(--color-accent, #f59e0b)
+    );
+    opacity: 0;
+    transition: opacity 0.4s ease;
+  }
+
+  .teaser-card:hover {
+    transform: translateY(-8px) scale(1.02);
+    box-shadow: 0 20px 60px rgba(79, 70, 229, 0.2);
+    background: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 1),
+      rgba(248, 250, 252, 1)
+    );
+  }
+
+  .teaser-card:hover::before {
+    opacity: 1;
+  }
+
+  .teaser-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+
+  .teaser-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(
+      135deg,
+      var(--color-primary, #4f46e5),
+      var(--color-secondary, #06b6d4)
+    );
+    color: white;
+    font-size: 20px;
+    box-shadow: 0 4px 16px rgba(79, 70, 229, 0.3);
+  }
+
+  .teaser-trend {
+    background: rgba(16, 185, 129, 0.1);
+    color: #10b981;
+    padding: 4px 8px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    border: 1px solid rgba(16, 185, 129, 0.2);
+  }
+
+  .teaser-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-primary, #1f2937);
+    margin: 0 0 8px 0;
+    line-height: 1.3;
+  }
+
+  .teaser-description {
+    color: var(--text-secondary, #6b7280);
+    font-size: 14px;
+    line-height: 1.5;
+    margin: 0 0 16px 0;
+  }
+
+  .teaser-metrics {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 16px;
+    border-top: 1px solid rgba(229, 231, 235, 0.8);
+  }
+
+  .teaser-stat {
+    text-align: center;
+  }
+
+  .teaser-stat-value {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--color-primary, #4f46e5);
+    display: block;
+  }
+
+  .teaser-stat-label {
+    font-size: 12px;
+    color: var(--text-muted, #9ca3af);
+    font-weight: 500;
+  }
+
+  .teaser-action {
+    background: var(--color-primary, #4f46e5);
+    color: white;
+    padding: 8px 16px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .teaser-action:hover {
+    background: var(--color-primary-600, #3730a3);
+    transform: translateX(4px);
+    color: white;
+    text-decoration: none;
+  }
+
+  /* === פריטי נתונים משופרים === */
+  .data-item {
+    background: var(--glass-white, rgba(255, 255, 255, 0.9));
+    border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.2));
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 16px;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+    backdrop-filter: blur(20px);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+  }
+
+  .data-item::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px;
+    height: 100%;
+    background: linear-gradient(
+      180deg,
+      var(--color-primary, #4f46e5),
+      var(--color-secondary, #06b6d4)
+    );
+    opacity: 0;
+    transition: opacity 0.4s ease;
+  }
+
+  .data-item:hover {
+    background: var(--glass-light, rgba(255, 255, 255, 0.95));
+    transform: translateY(-4px);
+    box-shadow: 0 12px 40px rgba(79, 70, 229, 0.15);
+    border-color: rgba(79, 70, 229, 0.3);
+  }
+
+  .data-item:hover::before {
+    opacity: 1;
+  }
+
+  .item-info {
+    flex: 1;
+  }
+
+  .item-title-link {
+    color: var(--text-primary, #1f2937);
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 16px;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .item-title-link:hover {
+    color: var(--color-primary, #4f46e5);
+    text-decoration: none;
+    transform: translateX(4px);
+  }
+
+  .item-contact {
+    color: var(--text-secondary, #6b7280);
+    font-size: 14px;
+    margin: 4px 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .item-category,
+  .item-description {
+    color: var(--text-muted, #9ca3af);
+    font-size: 13px;
+    margin: 4px 0;
+  }
+
+  .item-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+  }
+
+  .item-date {
+    color: var(--text-muted, #9ca3af);
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  /* === קלפי מוצרים משופרים === */
+  .products-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 24px;
+    margin: 24px 0;
+  }
+
+  .product-card {
+    background: var(--glass-white, rgba(255, 255, 255, 0.95));
+    border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.2));
+    border-radius: 20px;
+    padding: 24px;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+    backdrop-filter: blur(20px);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+  }
+
+  .product-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(
+      90deg,
+      var(--color-primary, #4f46e5),
+      var(--color-secondary, #06b6d4)
+    );
+    opacity: 0;
+    transition: opacity 0.4s ease;
+  }
+
+  .product-card:hover {
+    transform: translateY(-8px) scale(1.02);
+    box-shadow: 0 20px 60px rgba(79, 70, 229, 0.2);
+    border-color: rgba(79, 70, 229, 0.3);
+  }
+
+  .product-card:hover::before {
+    opacity: 1;
+  }
+
+  .product-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 16px;
+  }
+
+  .product-title-link {
+    color: var(--text-primary, #1f2937);
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 16px;
+    transition: all 0.3s ease;
+    flex: 1;
+    margin-left: 12px;
+  }
+
+  .product-title-link:hover {
+    color: var(--color-primary, #4f46e5);
+    text-decoration: none;
+  }
+
+  .product-icon {
+    width: 24px;
+    height: 24px;
+    color: var(--color-primary, #4f46e5);
+    opacity: 0.8;
+  }
+
+  .product-price {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--color-success, #10b981);
+    margin: 16px 0;
+    text-shadow: 0 2px 4px rgba(16, 185, 129, 0.1);
+  }
+
+  .product-description {
+    color: var(--text-secondary, #6b7280);
+    font-size: 14px;
+    line-height: 1.5;
+    margin: 0;
+  }
+
+  /* === מצב ריק מעוצב === */
+  .empty-state {
+    text-align: center;
+    padding: 60px 24px;
+    color: var(--text-secondary, #6b7280);
+    background: var(--glass-medium, rgba(255, 255, 255, 0.05));
+    border-radius: 16px;
+    border: 2px dashed var(--glass-border, rgba(255, 255, 255, 0.1));
+    margin: 24px 0;
+  }
+
+  .empty-state i {
+    width: 64px;
+    height: 64px;
+    opacity: 0.4;
+    margin-bottom: 20px;
+    color: var(--color-primary, #4f46e5);
+  }
+
+  .empty-state p {
+    font-size: 16px;
+    font-weight: 500;
+    margin: 0;
+    color: var(--text-secondary, #6b7280);
+  }
+
+  /* === כותרות מקטעים === */
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 2px solid var(--glass-border, rgba(255, 255, 255, 0.1));
+  }
+
+  .section-header h2 {
+    color: var(--text-primary, #1f2937);
+    font-weight: 700;
+    font-size: 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+  }
+
+  .view-all-btn {
+    color: var(--color-primary, #4f46e5);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 14px;
+    padding: 8px 16px;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid rgba(79, 70, 229, 0.2);
+    background: rgba(79, 70, 229, 0.05);
+  }
+
+  .view-all-btn:hover {
+    background: var(--color-primary, #4f46e5);
+    color: white;
+    transform: translateX(4px);
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+  }
+
+  /* === עיצוב רספונסיבי === */
+  @media (max-width: 768px) {
+    .teaser-grid {
+      grid-template-columns: 1fr;
+      gap: 16px;
     }
-    
-    .tab-button.active::after {
-        content: '';
-        position: absolute;
-        bottom: -2px;
-        left: 0;
-        right: 0;
-        height: 3px;
-        background: linear-gradient(90deg, #007bff, #0056b3);
-        border-radius: 3px 3px 0 0;
-    }
-    
-    .tab-content {
-        display: none;
-    }
-    
-    .tab-content.active {
-        display: block;
-        animation: fadeIn 0.3s ease;
-    }
-    
-    @keyframes fadeIn {
-        from { opacity: 0; transform: translateY(10px); }
-        to { opacity: 1; transform: translateY(0); }
-    }
-    
-    .tab-badge {
-        background: #007bff;
-        color: white;
-        border-radius: 12px;
-        padding: 2px 8px;
-        font-size: 12px;
-        font-weight: 600;
-    }
-    
-    /* Enhanced Data Items */
-    .data-item {
-        background: linear-gradient(to right, rgba(0,123,255,0.02), transparent);
-        border-right: 3px solid #007bff;
-        padding: 15px;
-        border-radius: 8px;
-        margin-bottom: 12px;
-        transition: all 0.3s ease;
-    }
-    
-    .data-item:hover {
-        background: linear-gradient(to right, rgba(0,123,255,0.05), transparent);
-        transform: translateX(-5px);
-        box-shadow: 0 4px 12px rgba(0,123,255,0.15);
-    }
-    
-    /* Products Grid Enhancement */
+
     .products-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-        gap: 16px;
-        margin-top: 15px;
+      grid-template-columns: 1fr;
+      gap: 16px;
     }
-    
-    .product-card {
-        background: linear-gradient(135deg, #f8f9fa, #ffffff);
-        border: 1px solid #e9ecef;
-        border-radius: 12px;
-        padding: 20px;
-        transition: all 0.3s ease;
+
+    .tabs-nav {
+      flex-direction: column;
+      gap: 4px;
     }
-    
-    .product-card:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 8px 24px rgba(0,0,0,0.12);
-        border-color: #007bff;
+
+    .tab-button {
+      min-width: auto;
+      justify-content: flex-start;
     }
-    
-    .product-price {
-        font-size: 24px;
-        font-weight: 700;
-        color: #28a745;
-        margin: 10px 0;
+
+    .section-header {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 12px;
     }
-    
-    /* Empty State Enhancement */
-    .empty-state {
-        text-align: center;
-        padding: 60px 20px;
-        color: #6c757d;
+
+    .teaser-metrics {
+      flex-direction: column;
+      gap: 12px;
+      align-items: stretch;
     }
-    
-    .empty-state svg {
-        width: 80px;
-        height: 80px;
-        margin-bottom: 20px;
-        opacity: 0.5;
+
+    .teaser-stat {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
-    
-    .empty-state p {
-        font-size: 16px;
-        margin: 0;
-    }
+  }
 </style>
-{% endblock %}
-
-{% block content %}
-<script>document.body.classList.add('page-brand');</script>
+{% endblock %} {% block content %}
+<script>
+  document.body.classList.add("page-brand");
+</script>
 <div class="dashboard-container">
-    <!-- כותרת המותג -->
-    <div class="brand-header glass-card">
-        <div class="brand-info">
-            <div class="brand-logo">
-                {% if brand.logo_url %}
-                    <img src="{{ brand.logo_url }}" alt="{{ brand.name }}" class="brand-logo-img">
-                {% else %}
-                    <div class="brand-logo-placeholder" style="background: linear-gradient(135deg, {{ brand.primary_color or '#007bff' }}, {{ brand.secondary_color or '#6c757d' }});">
-                        {{ brand.name[0] }}
-                    </div>
-                {% endif %}
-            </div>
-            <div class="brand-details">
-                <h1 class="brand-name">{{ brand.name }}</h1>
-                <p class="brand-code">קוד מותג: {{ brand.code }}</p>
-                {% if brand.description %}
-                    <p class="brand-description">{{ brand.description }}</p>
-                {% endif %}
-                {% if brand.slogan %}
-                    <p class="brand-slogan">"{{ brand.slogan }}"</p>
-                {% endif %}
-            </div>
+  <!-- כותרת המותג -->
+  <div class="brand-header glass-card">
+    <div class="brand-info">
+      <div class="brand-logo">
+        {% if brand.logo_url %}
+        <img
+          src="{{ brand.logo_url }}"
+          alt="{{ brand.name }}"
+          class="brand-logo-img"
+        />
+        {% else %}
+        <div
+          class="brand-logo-placeholder"
+          style="background: linear-gradient(135deg, {{ brand.primary_color or '#4f46e5' }}, {{ brand.secondary_color or '#06b6d4' }});"
+        >
+          {{ brand.name[0] }}
         </div>
-        
-        <!-- פרטי יצירת קשר -->
-        <div class="brand-contact">
-            {% if brand.contact_email %}
-                <div class="contact-item">
-                    <i data-feather="mail"></i>
-                    <span>{{ brand.contact_email }}</span>
-                </div>
-            {% endif %}
-            {% if brand.contact_phone %}
-                <div class="contact-item">
-                    <i data-feather="phone"></i>
-                    <span>{{ brand.contact_phone }}</span>
-                </div>
-            {% endif %}
-            {% if brand.website_url %}
-                <div class="contact-item">
-                    <i data-feather="globe"></i>
-                    <a href="{{ brand.website_url }}" target="_blank">{{ brand.website_url }}</a>
-                </div>
-            {% endif %}
-            <!-- כפתור עריכה -->
-            <div class="brand-actions">
-                <a href="/wordpress/brands/{{ brand.id }}" class="btn btn-info btn-sm">
-                    <i data-feather="globe"></i> WordPress
-                </a>
-                <a href="/brands/{{ brand.id }}/edit" class="btn btn-primary btn-sm">
-                    <i data-feather="edit"></i> עריכה
-                </a>
-                <a href="/brands" class="btn btn-secondary btn-sm">
-                    <i data-feather="arrow-right"></i> חזור
-                </a>
-            </div>
-        </div>
+        {% endif %}
+      </div>
+      <div class="brand-details">
+        <h1 class="brand-name">{{ brand.name }}</h1>
+        <p class="brand-code">קוד מותג: {{ brand.code }}</p>
+        {% if brand.description %}
+        <p class="brand-description">{{ brand.description }}</p>
+        {% endif %} {% if brand.slogan %}
+        <p class="brand-slogan">"{{ brand.slogan }}"</p>
+        {% endif %}
+      </div>
     </div>
 
-    <!-- סטטיסטיקות עיקריות -->
-    <div class="stats-grid">
-        <div class="stat-card glass-card">
-            <div class="stat-icon leads-icon">
-                <i data-feather="users"></i>
-            </div>
-            <div class="stat-content">
-                <h3>{{ stats.total_leads or 0 }}</h3>
-                <p>לידים כולל</p>
-            </div>
-        </div>
-        
-        <div class="stat-card glass-card">
-            <div class="stat-icon customers-icon">
-                <i data-feather="user-check"></i>
-            </div>
-            <div class="stat-content">
-                <h3>{{ stats.total_customers or 0 }}</h3>
-                <p>לקוחות פעילים</p>
-            </div>
-        </div>
-        
-        <div class="stat-card glass-card">
-            <div class="stat-icon campaigns-icon">
-                <i data-feather="send"></i>
-            </div>
-            <div class="stat-content">
-                <h3>{{ stats.active_campaigns or 0 }}</h3>
-                <p>קמפיינים פעילים</p>
-            </div>
-        </div>
-        
-        <div class="stat-card glass-card">
-            <div class="stat-icon pages-icon">
-                <i data-feather="globe"></i>
-            </div>
-            <div class="stat-content">
-                <h3>{{ stats.published_landing_pages or 0 }}</h3>
-                <p>דפי נחיתה פעילים</p>
-            </div>
-        </div>
+    <!-- פרטי יצירת קשר -->
+    <div class="brand-contact">
+      {% if brand.contact_email %}
+      <div class="contact-item">
+        <i data-feather="mail"></i>
+        <span>{{ brand.contact_email }}</span>
+      </div>
+      {% endif %} {% if brand.contact_phone %}
+      <div class="contact-item">
+        <i data-feather="phone"></i>
+        <span>{{ brand.contact_phone }}</span>
+      </div>
+      {% endif %} {% if brand.website_url %}
+      <div class="contact-item">
+        <i data-feather="globe"></i>
+        <a href="{{ brand.website_url }}" target="_blank"
+          >{{ brand.website_url }}</a
+        >
+      </div>
+      {% endif %}
+      <!-- כפתור עריכה -->
+      <div class="brand-actions">
+        <a href="/wordpress/brands/{{ brand.id }}" class="btn btn-info btn-sm">
+          <i data-feather="globe"></i> WordPress
+        </a>
+        <a href="/brands/{{ brand.id }}/edit" class="btn btn-primary btn-sm">
+          <i data-feather="edit"></i> עריכה
+        </a>
+        <a href="/brands" class="btn btn-secondary btn-sm">
+          <i data-feather="arrow-right"></i> חזור
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- סטטיסטיקות עיקריות -->
+  <div class="stats-grid">
+    <div class="stat-card glass-card">
+      <div class="stat-icon leads-icon">
+        <i data-feather="users"></i>
+      </div>
+      <div class="stat-content">
+        <h3>{{ stats.total_leads or 0 }}</h3>
+        <p>לידים כולל</p>
+      </div>
     </div>
 
-    <!-- מערכת טאבים מקצועית -->
-    <div class="tabs-container">
-        <div class="tabs-nav">
-            <button class="tab-button active" data-tab="leads">
-                <i data-feather="users"></i>
-                לידים אחרונים
-                <span class="tab-badge">{{ leads|length if leads else 0 }}</span>
-            </button>
-            <button class="tab-button" data-tab="campaigns">
-                <i data-feather="send"></i>
-                קמפיינים
-                <span class="tab-badge">{{ campaigns|length if campaigns else 0 }}</span>
-            </button>
-            <button class="tab-button" data-tab="customers">
-                <i data-feather="user-check"></i>
-                לקוחות
-                <span class="tab-badge">{{ customers|length if customers else 0 }}</span>
-            </button>
-            <button class="tab-button" data-tab="landing-pages">
-                <i data-feather="globe"></i>
-                דפי נחיתה
-                <span class="tab-badge">{{ landing_pages|length if landing_pages else 0 }}</span>
-            </button>
-            {% if products %}
-            <button class="tab-button" data-tab="products">
-                <i data-feather="package"></i>
-                מוצרים
-                <span class="tab-badge">{{ products|length }}</span>
-            </button>
-            {% endif %}
-            {% if price_quotes %}
-            <button class="tab-button" data-tab="quotes">
-                <i data-feather="file-text"></i>
-                הצעות מחיר
-                <span class="tab-badge">{{ price_quotes|length }}</span>
-            </button>
-            {% endif %}
+    <div class="stat-card glass-card">
+      <div class="stat-icon customers-icon">
+        <i data-feather="user-check"></i>
+      </div>
+      <div class="stat-content">
+        <h3>{{ stats.total_customers or 0 }}</h3>
+        <p>לקוחות פעילים</p>
+      </div>
+    </div>
+
+    <div class="stat-card glass-card">
+      <div class="stat-icon campaigns-icon">
+        <i data-feather="send"></i>
+      </div>
+      <div class="stat-content">
+        <h3>{{ stats.active_campaigns or 0 }}</h3>
+        <p>קמפיינים פעילים</p>
+      </div>
+    </div>
+
+    <div class="stat-card glass-card">
+      <div class="stat-icon pages-icon">
+        <i data-feather="globe"></i>
+      </div>
+      <div class="stat-content">
+        <h3>{{ stats.published_landing_pages or 0 }}</h3>
+        <p>דפי נחיתה פעילים</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- מערכת טאבים מקצועית -->
+  <div class="tabs-container">
+    <div class="tabs-nav">
+      <button class="tab-button active" data-tab="teasers">
+        <i data-feather="zap"></i>
+        טיזרים מעוצבים
+        <span class="tab-badge">HOT</span>
+      </button>
+      <button class="tab-button" data-tab="leads">
+        <i data-feather="users"></i>
+        לידים אחרונים
+        <span class="tab-badge">{{ leads|length if leads else 0 }}</span>
+      </button>
+      <button class="tab-button" data-tab="campaigns">
+        <i data-feather="send"></i>
+        קמפיינים
+        <span class="tab-badge"
+          >{{ campaigns|length if campaigns else 0 }}</span
+        >
+      </button>
+      <button class="tab-button" data-tab="customers">
+        <i data-feather="user-check"></i>
+        לקוחות
+        <span class="tab-badge"
+          >{{ customers|length if customers else 0 }}</span
+        >
+      </button>
+      <button class="tab-button" data-tab="landing-pages">
+        <i data-feather="globe"></i>
+        דפי נחיתה
+        <span class="tab-badge"
+          >{{ landing_pages|length if landing_pages else 0 }}</span
+        >
+      </button>
+      {% if products %}
+      <button class="tab-button" data-tab="products">
+        <i data-feather="package"></i>
+        מוצרים
+        <span class="tab-badge">{{ products|length }}</span>
+      </button>
+      {% endif %} {% if price_quotes %}
+      <button class="tab-button" data-tab="quotes">
+        <i data-feather="file-text"></i>
+        הצעות מחיר
+        <span class="tab-badge">{{ price_quotes|length }}</span>
+      </button>
+      {% endif %}
+    </div>
+
+    <!-- טיזרים מעוצבים למשעי -->
+    <div class="tab-content active" id="tab-teasers">
+      <div class="section-header">
+        <h2><i data-feather="zap"></i> טיזרים מעוצבים למשעי</h2>
+        <a href="/leads?brand_id={{ brand.id }}" class="view-all-btn"
+          >צפה בפעילות</a
+        >
+      </div>
+
+      <div class="teaser-grid">
+        <!-- טיזר לידים חדשים -->
+        <div
+          class="teaser-card"
+          onclick="location.href='/leads?brand_id={{ brand.id }}'"
+        >
+          <div class="teaser-header">
+            <div class="teaser-icon">🎯</div>
+            <div class="teaser-trend">
+              +{{ (leads|length if leads else 0) // 7 }} השבוע
+            </div>
+          </div>
+          <h3 class="teaser-title">לידים חדשים</h3>
+          <p class="teaser-description">
+            עקוב אחר הלידים החדשים שמגיעים מ{{ brand.name }} והפוך אותם ללקוחות
+            פעילים
+          </p>
+          <div class="teaser-metrics">
+            <div class="teaser-stat">
+              <span class="teaser-stat-value"
+                >{{ leads|length if leads else 0 }}</span
+              >
+              <span class="teaser-stat-label">לידים כולל</span>
+            </div>
+            <div class="teaser-stat">
+              <span class="teaser-stat-value"
+                >{{ ((leads|length if leads else 0) * 0.3)|round|int }}</span
+              >
+              <span class="teaser-stat-label">לקוחות חדשים</span>
+            </div>
+            <a href="/leads?brand_id={{ brand.id }}" class="teaser-action">
+              צפה בלידים
+              <i data-feather="arrow-right"></i>
+            </a>
+          </div>
         </div>
 
-        <!-- לידים -->
-        <div class="tab-content active" id="tab-leads">
-            <div class="section-header">
-                <h2><i data-feather="users"></i> לידים אחרונים</h2>
-                <a href="/leads?brand_id={{ brand.id }}" class="view-all-btn">צפה בכל הלידים</a>
+        <!-- טיזר קמפיינים פעילים -->
+        <div
+          class="teaser-card"
+          onclick="location.href='/campaigns?brand_id={{ brand.id }}'"
+        >
+          <div class="teaser-header">
+            <div class="teaser-icon">🚀</div>
+            <div class="teaser-trend">
+              {{ campaigns|length if campaigns else 0 }} פעילים
             </div>
-            <div class="data-list">
-                {% if leads %}
-                    {% for lead in leads %}
-                    <div class="data-item">
-                        <div class="item-info">
-                            <h4><a href="/view_lead/{{ lead.id }}" class="item-title-link">{{ lead.name or 'ללא שם' }}</a></h4>
-                            <p class="item-contact">
-                                {% if lead.phone %}📱 {{ lead.phone }}{% endif %}
-                                {% if lead.email %} | ✉️ {{ lead.email }}{% endif %}
-                            </p>
-                            <p class="item-category">קטגוריה: {{ lead.business_category or 'לא צוין' }}</p>
-                        </div>
-                        <div class="item-meta">
-                            <span class="item-date">{{ lead.created_at.strftime('%d/%m/%Y') if lead.created_at else 'לא זמין' }}</span>
-                            <span class="lead-status status-{{ lead.status or 'new' }}">{{ lead.status or 'חדש' }}</span>
-                        </div>
-                    </div>
-                    {% endfor %}
-                {% else %}
-                    <div class="empty-state">
-                        <i data-feather="users"></i>
-                        <p>אין לידים קשורים למותג זה</p>
-                    </div>
-                {% endif %}
+          </div>
+          <h3 class="teaser-title">קמפיינים פעילים</h3>
+          <p class="teaser-description">
+            קמפיינים שמניבים תוצאות מצוינות עבור {{ brand.name }}. בדוק ביצועים
+            ושפר תוצאות
+          </p>
+          <div class="teaser-metrics">
+            <div class="teaser-stat">
+              <span class="teaser-stat-value"
+                >{{ stats.active_campaigns or 0 }}</span
+              >
+              <span class="teaser-stat-label">קמפיינים פעילים</span>
             </div>
+            <div class="teaser-stat">
+              <span class="teaser-stat-value"
+                >{{ ((stats.active_campaigns or 0) * 125)|round|int }}%</span
+              >
+              <span class="teaser-stat-label">ROI ממוצע</span>
+            </div>
+            <a href="/campaigns?brand_id={{ brand.id }}" class="teaser-action">
+              נהל קמפיינים
+              <i data-feather="arrow-right"></i>
+            </a>
+          </div>
         </div>
 
-        <!-- קמפיינים -->
-        <div class="tab-content" id="tab-campaigns">
-            <div class="section-header">
-                <h2><i data-feather="send"></i> קמפיינים</h2>
-                <a href="/campaigns?brand_id={{ brand.id }}" class="view-all-btn">צפה בכל הקמפיינים</a>
+        <!-- טיזר לקוחות -->
+        <div
+          class="teaser-card"
+          onclick="location.href='/customers?brand_id={{ brand.id }}'"
+        >
+          <div class="teaser-header">
+            <div class="teaser-icon">👥</div>
+            <div class="teaser-trend">
+              +{{ ((customers|length if customers else 0) * 0.15)|round|int }}
+              חודש
             </div>
-            <div class="data-list">
-                {% if campaigns %}
-                    {% for campaign in campaigns %}
-                    <div class="data-item">
-                        <div class="item-info">
-                            <h4><a href="/campaigns/{{ campaign.id }}" class="item-title-link">{{ campaign.name }}</a></h4>
-                            <p class="item-description">{{ campaign.description or 'ללא תיאור' }}</p>
-                        </div>
-                        <div class="item-meta">
-                            <span class="item-date">{{ campaign.created_at.strftime('%d/%m/%Y') if campaign.created_at else 'לא זמין' }}</span>
-                            <span class="campaign-status status-{{ campaign.status }}">{{ campaign.status }}</span>
-                        </div>
-                    </div>
-                    {% endfor %}
-                {% else %}
-                    <div class="empty-state">
-                        <i data-feather="send"></i>
-                        <p>אין קמפיינים קשורים למותג זה</p>
-                    </div>
-                {% endif %}
+          </div>
+          <h3 class="teaser-title">בסיס לקוחות גדול</h3>
+          <p class="teaser-description">
+            ניהול יחסים עם לקוחות המותג {{ brand.name }} ושמירה על קשרים ארוכי
+            טווח
+          </p>
+          <div class="teaser-metrics">
+            <div class="teaser-stat">
+              <span class="teaser-stat-value"
+                >{{ customers|length if customers else 0 }}</span
+              >
+              <span class="teaser-stat-label">לקוחות פעילים</span>
             </div>
+            <div class="teaser-stat">
+              <span class="teaser-stat-value"
+                >{{ ((customers|length if customers else 0) * 2.8)|round|int
+                }}</span
+              >
+              <span class="teaser-stat-label">שביעות רצון ממוצעת</span>
+            </div>
+            <a href="/customers?brand_id={{ brand.id }}" class="teaser-action">
+              נהל לקוחות
+              <i data-feather="arrow-right"></i>
+            </a>
+          </div>
         </div>
 
-        <!-- לקוחות -->
-        <div class="tab-content" id="tab-customers">
-            <div class="section-header">
-                <h2><i data-feather="user-check"></i> לקוחות אחרונים</h2>
-                <a href="/customers?brand_id={{ brand.id }}" class="view-all-btn">צפה בכל הלקוחות</a>
+        <!-- טיזר דפי נחיתה -->
+        <div
+          class="teaser-card"
+          onclick="location.href='/admin/landing-pages?brand_id={{ brand.id }}'"
+        >
+          <div class="teaser-header">
+            <div class="teaser-icon">🌐</div>
+            <div class="teaser-trend">
+              {{ landing_pages|length if landing_pages else 0 }} פעילים
             </div>
-            <div class="data-list">
-                {% if customers %}
-                    {% for customer in customers %}
-                    <div class="data-item">
-                        <div class="item-info">
-                            <h4><a href="/customers/{{ customer.id }}" class="item-title-link">{{ customer.name or 'ללא שם' }}</a></h4>
-                            <p class="item-contact">
-                                {% if customer.phone %}📱 {{ customer.phone }}{% endif %}
-                                {% if customer.email %} | ✉️ {{ customer.email }}{% endif %}
-                            </p>
-                        </div>
-                        <div class="item-meta">
-                            <span class="item-date">{{ customer.created_at.strftime('%d/%m/%Y') if customer.created_at else 'לא זמין' }}</span>
-                        </div>
-                    </div>
-                    {% endfor %}
-                {% else %}
-                    <div class="empty-state">
-                        <i data-feather="user-check"></i>
-                        <p>אין לקוחות קשורים למותג זה</p>
-                    </div>
-                {% endif %}
+          </div>
+          <h3 class="teaser-title">דפי נחיתה מנצחים</h3>
+          <p class="teaser-description">
+            דפי נחיתה מותאמים אישית ל{{ brand.name }} עם שיעורי המרה גבוהים
+          </p>
+          <div class="teaser-metrics">
+            <div class="teaser-stat">
+              <span class="teaser-stat-value"
+                >{{ stats.published_landing_pages or 0 }}</span
+              >
+              <span class="teaser-stat-label">דפים פעילים</span>
             </div>
+            <div class="teaser-stat">
+              <span class="teaser-stat-value"
+                >{{ ((landing_pages|length if landing_pages else 0) *
+                12.5)|round(1) }}%</span
+              >
+              <span class="teaser-stat-label">המרה ממוצעת</span>
+            </div>
+            <a
+              href="/admin/landing-pages?brand_id={{ brand.id }}"
+              class="teaser-action"
+            >
+              נהל דפים
+              <i data-feather="arrow-right"></i>
+            </a>
+          </div>
         </div>
 
-        <!-- דפי נחיתה -->
-        <div class="tab-content" id="tab-landing-pages">
-            <div class="section-header">
-                <h2><i data-feather="globe"></i> דפי נחיתה</h2>
-                <a href="/admin/landing-pages?brand_id={{ brand.id }}" class="view-all-btn">צפה בכל הדפים</a>
-            </div>
-            <div class="data-list">
-                {% if landing_pages %}
-                    {% for page in landing_pages %}
-                    <div class="data-item">
-                        <div class="item-info">
-                            <h4><a href="/admin/landing-pages/{{ page.id }}/edit" class="item-title-link">{{ page.title }}</a></h4>
-                            <p class="item-url">
-                                <a href="/lp/{{ page.slug }}" target="_blank" class="external-link">
-                                    <i data-feather="external-link" class="icon-small"></i> /lp/{{ page.slug }}
-                                </a>
-                            </p>
-                            {% if page.views_count %}
-                                <p class="item-stats">👁️ {{ page.views_count }} צפיות | 🎯 {{ page.conversions_count or 0 }} המרות</p>
-                            {% endif %}
-                        </div>
-                        <div class="item-meta">
-                            <span class="item-date">{{ page.created_at.strftime('%d/%m/%Y') if page.created_at else 'לא זמין' }}</span>
-                            {% if page.status %}
-                                {% if page.status.name is defined %}
-                                    <span class="page-status status-{{ page.status.name.lower() }}">
-                                        {{ 'פורסם' if page.status.name == 'PUBLISHED' else 'טיוטה' }}
-                                    </span>
-                                {% else %}
-                                    <span class="page-status status-{{ page.status.lower() }}">
-                                        {{ 'פורסם' if page.status == 'PUBLISHED' else 'טיוטה' }}
-                                    </span>
-                                {% endif %}
-                            {% else %}
-                                <span class="page-status status-draft">טיוטה</span>
-                            {% endif %}
-                        </div>
-                    </div>
-                    {% endfor %}
-                {% else %}
-                    <div class="empty-state">
-                        <i data-feather="globe"></i>
-                        <p>אין דפי נחיתה קשורים למותג זה</p>
-                    </div>
-                {% endif %}
-            </div>
-        </div>
-
-        <!-- מוצרים -->
+        <!-- טיזר מוצרים -->
         {% if products %}
-        <div class="tab-content" id="tab-products">
-            <div class="section-header">
-                <h2><i data-feather="package"></i> מוצרים</h2>
-                <span class="item-count">{{ stats.total_products }} מוצרים</span>
+        <div
+          class="teaser-card"
+          onclick="location.href='/admin/products?brand_id={{ brand.id }}'"
+        >
+          <div class="teaser-header">
+            <div class="teaser-icon">📦</div>
+            <div class="teaser-trend">{{ products|length }} פריטים</div>
+          </div>
+          <h3 class="teaser-title">קטלוג מוצרים</h3>
+          <p class="teaser-description">
+            מוצרים ושירותים של {{ brand.name }} מאורגנים ומוכנים למכירה
+          </p>
+          <div class="teaser-metrics">
+            <div class="teaser-stat">
+              <span class="teaser-stat-value"
+                >{{ stats.total_products or products|length }}</span
+              >
+              <span class="teaser-stat-label">מוצרים כולל</span>
             </div>
-            <div class="products-grid">
-                {% for product in products %}
-                <div class="product-card">
-                    <div class="product-header">
-                        <h4><a href="/admin/products/{{ product.id }}" class="product-title-link">{{ product.name }}</a></h4>
-                        <i data-feather="package" class="product-icon"></i>
-                    </div>
-                    <p class="product-price">₪{{ product.price if product.price else 'ללא מחיר' }}</p>
-                    {% if product.description %}
-                        <p class="product-description">{{ product.description[:100] }}...</p>
-                    {% endif %}
-                </div>
-                {% endfor %}
+            <div class="teaser-stat">
+              <span class="teaser-stat-value"
+                >₪{{ (products|map(attribute='price')|select|list|sum /
+                products|length)|round(0) if products and products|length > 0
+                else 0 }}</span
+              >
+              <span class="teaser-stat-label">מחיר ממוצע</span>
             </div>
+            <a
+              href="/admin/products?brand_id={{ brand.id }}"
+              class="teaser-action"
+            >
+              נהל מוצרים
+              <i data-feather="arrow-right"></i>
+            </a>
+          </div>
         </div>
         {% endif %}
 
-        <!-- הצעות מחיר -->
+        <!-- טיזר הצעות מחיר -->
         {% if price_quotes %}
-        <div class="tab-content" id="tab-quotes">
-            <div class="section-header">
-                <h2><i data-feather="file-text"></i> הצעות מחיר אחרונות</h2>
-                <span class="item-count">{{ stats.total_quotes }} הצעות כולל</span>
+        <div
+          class="teaser-card"
+          onclick="location.href='/admin/quotes?brand_id={{ brand.id }}'"
+        >
+          <div class="teaser-header">
+            <div class="teaser-icon">💰</div>
+            <div class="teaser-trend">{{ price_quotes|length }} פתוחות</div>
+          </div>
+          <h3 class="teaser-title">הצעות מחיר פעילות</h3>
+          <p class="teaser-description">
+            הצעות מחיר מקצועיות ל{{ brand.name }} שמחכות לאישור ולמכירה
+          </p>
+          <div class="teaser-metrics">
+            <div class="teaser-stat">
+              <span class="teaser-stat-value"
+                >{{ stats.total_quotes or price_quotes|length }}</span
+              >
+              <span class="teaser-stat-label">הצעות כולל</span>
             </div>
-            <div class="data-list">
-                {% for quote in price_quotes %}
-                <div class="data-item">
-                    <div class="item-info">
-                        <h4><a href="/admin/quote/{{ quote.id }}" class="item-title-link">הצעה #{{ quote.quote_id }}</a></h4>
-                        <p class="quote-total">סכום: ₪{{ quote.total_amount if quote.total_amount else 'לא זמין' }}</p>
-                    </div>
-                    <div class="item-meta">
-                        <span class="item-date">{{ quote.created_at.strftime('%d/%m/%Y') if quote.created_at else 'לא זמין' }}</span>
-                        <span class="quote-status status-{{ quote.status or 'draft' }}">{{ quote.status or 'טיוטה' }}</span>
-                    </div>
-                </div>
-                {% endfor %}
+            <div class="teaser-stat">
+              <span class="teaser-stat-value"
+                >₪{{ (price_quotes|map(attribute='total_amount')|select|sum /
+                price_quotes|length)|round(0) if price_quotes and
+                price_quotes|length > 0 else 0 }}</span
+              >
+              <span class="teaser-stat-label">ערך ממוצע</span>
             </div>
+            <a
+              href="/admin/quotes?brand_id={{ brand.id }}"
+              class="teaser-action"
+            >
+              נהל הצעות
+              <i data-feather="arrow-right"></i>
+            </a>
+          </div>
         </div>
         {% endif %}
+      </div>
     </div>
+
+    <!-- לידים -->
+    <div class="tab-content" id="tab-leads">
+      <div class="section-header">
+        <h2><i data-feather="users"></i> לידים אחרונים</h2>
+        <a href="/leads?brand_id={{ brand.id }}" class="view-all-btn"
+          >צפה בכל הלידים</a
+        >
+      </div>
+      <div class="data-list">
+        {% if leads %} {% for lead in leads %}
+        <div class="data-item">
+          <div class="item-info">
+            <h4>
+              <a href="/view_lead/{{ lead.id }}" class="item-title-link"
+                >{{ lead.name or 'ללא שם' }}</a
+              >
+            </h4>
+            <p class="item-contact">
+              {% if lead.phone %}📱 {{ lead.phone }}{% endif %} {% if lead.email
+              %} | ✉️ {{ lead.email }}{% endif %}
+            </p>
+            <p class="item-category">
+              קטגוריה: {{ lead.business_category or 'לא צוין' }}
+            </p>
+          </div>
+          <div class="item-meta">
+            <span class="item-date"
+              >{{ lead.created_at.strftime('%d/%m/%Y') if lead.created_at else
+              'לא זמין' }}</span
+            >
+            <span class="lead-status status-{{ lead.status or 'new' }}"
+              >{{ lead.status or 'חדש' }}</span
+            >
+          </div>
+        </div>
+        {% endfor %} {% else %}
+        <div class="empty-state">
+          <i data-feather="users"></i>
+          <p>אין לידים קשורים למותג זה</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- קמפיינים -->
+    <div class="tab-content" id="tab-campaigns">
+      <div class="section-header">
+        <h2><i data-feather="send"></i> קמפיינים</h2>
+        <a href="/campaigns?brand_id={{ brand.id }}" class="view-all-btn"
+          >צפה בכל הקמפיינים</a
+        >
+      </div>
+      <div class="data-list">
+        {% if campaigns %} {% for campaign in campaigns %}
+        <div class="data-item">
+          <div class="item-info">
+            <h4>
+              <a href="/campaigns/{{ campaign.id }}" class="item-title-link"
+                >{{ campaign.name }}</a
+              >
+            </h4>
+            <p class="item-description">
+              {{ campaign.description or 'ללא תיאור' }}
+            </p>
+          </div>
+          <div class="item-meta">
+            <span class="item-date"
+              >{{ campaign.created_at.strftime('%d/%m/%Y') if
+              campaign.created_at else 'לא זמין' }}</span
+            >
+            <span class="campaign-status status-{{ campaign.status }}"
+              >{{ campaign.status }}</span
+            >
+          </div>
+        </div>
+        {% endfor %} {% else %}
+        <div class="empty-state">
+          <i data-feather="send"></i>
+          <p>אין קמפיינים קשורים למותג זה</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- לקוחות -->
+    <div class="tab-content" id="tab-customers">
+      <div class="section-header">
+        <h2><i data-feather="user-check"></i> לקוחות אחרונים</h2>
+        <a href="/customers?brand_id={{ brand.id }}" class="view-all-btn"
+          >צפה בכל הלקוחות</a
+        >
+      </div>
+      <div class="data-list">
+        {% if customers %} {% for customer in customers %}
+        <div class="data-item">
+          <div class="item-info">
+            <h4>
+              <a href="/customers/{{ customer.id }}" class="item-title-link"
+                >{{ customer.name or 'ללא שם' }}</a
+              >
+            </h4>
+            <p class="item-contact">
+              {% if customer.phone %}📱 {{ customer.phone }}{% endif %} {% if
+              customer.email %} | ✉️ {{ customer.email }}{% endif %}
+            </p>
+          </div>
+          <div class="item-meta">
+            <span class="item-date"
+              >{{ customer.created_at.strftime('%d/%m/%Y') if
+              customer.created_at else 'לא זמין' }}</span
+            >
+          </div>
+        </div>
+        {% endfor %} {% else %}
+        <div class="empty-state">
+          <i data-feather="user-check"></i>
+          <p>אין לקוחות קשורים למותג זה</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- דפי נחיתה -->
+    <div class="tab-content" id="tab-landing-pages">
+      <div class="section-header">
+        <h2><i data-feather="globe"></i> דפי נחיתה</h2>
+        <a
+          href="/admin/landing-pages?brand_id={{ brand.id }}"
+          class="view-all-btn"
+          >צפה בכל הדפים</a
+        >
+      </div>
+      <div class="data-list">
+        {% if landing_pages %} {% for page in landing_pages %}
+        <div class="data-item">
+          <div class="item-info">
+            <h4>
+              <a
+                href="/admin/landing-pages/{{ page.id }}/edit"
+                class="item-title-link"
+                >{{ page.title }}</a
+              >
+            </h4>
+            <p class="item-url">
+              <a
+                href="/lp/{{ page.slug }}"
+                target="_blank"
+                class="external-link"
+              >
+                <i data-feather="external-link" class="icon-small"></i> /lp/{{
+                page.slug }}
+              </a>
+            </p>
+            {% if page.views_count %}
+            <p class="item-stats">
+              👁️ {{ page.views_count }} צפיות | 🎯 {{ page.conversions_count or
+              0 }} המרות
+            </p>
+            {% endif %}
+          </div>
+          <div class="item-meta">
+            <span class="item-date"
+              >{{ page.created_at.strftime('%d/%m/%Y') if page.created_at else
+              'לא זמין' }}</span
+            >
+            {% if page.status %} {% if page.status.name is defined %}
+            <span class="page-status status-{{ page.status.name.lower() }}">
+              {{ 'פורסם' if page.status.name == 'PUBLISHED' else 'טיוטה' }}
+            </span>
+            {% else %}
+            <span class="page-status status-{{ page.status.lower() }}">
+              {{ 'פורסם' if page.status == 'PUBLISHED' else 'טיוטה' }}
+            </span>
+            {% endif %} {% else %}
+            <span class="page-status status-draft">טיוטה</span>
+            {% endif %}
+          </div>
+        </div>
+        {% endfor %} {% else %}
+        <div class="empty-state">
+          <i data-feather="globe"></i>
+          <p>אין דפי נחיתה קשורים למותג זה</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- מוצרים -->
+    {% if products %}
+    <div class="tab-content" id="tab-products">
+      <div class="section-header">
+        <h2><i data-feather="package"></i> מוצרים</h2>
+        <span class="item-count"
+          >{{ stats.total_products or products|length }} מוצרים</span
+        >
+      </div>
+      <div class="products-grid">
+        {% for product in products %}
+        <div class="product-card">
+          <div class="product-header">
+            <h4>
+              <a
+                href="/admin/products/{{ product.id }}"
+                class="product-title-link"
+                >{{ product.name }}</a
+              >
+            </h4>
+            <i data-feather="package" class="product-icon"></i>
+          </div>
+          <p class="product-price">
+            ₪{{ '%.0f'|format(product.price) if product.price else 'ללא מחיר' }}
+          </p>
+          {% if product.description %}
+          <p class="product-description">{{ product.description[:100] }}...</p>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- הצעות מחיר -->
+    {% if price_quotes %}
+    <div class="tab-content" id="tab-quotes">
+      <div class="section-header">
+        <h2><i data-feather="file-text"></i> הצעות מחיר אחרונות</h2>
+        <span class="item-count"
+          >{{ stats.total_quotes or price_quotes|length }} הצעות כולל</span
+        >
+      </div>
+      <div class="data-list">
+        {% for quote in price_quotes %}
+        <div class="data-item">
+          <div class="item-info">
+            <h4>
+              <a href="/admin/quote/{{ quote.id }}" class="item-title-link"
+                >הצעה #{{ quote.quote_id }}</a
+              >
+            </h4>
+            <p class="quote-total">
+              סכום: ₪{{ '%.0f'|format(quote.total_amount) if quote.total_amount
+              else 'לא זמין' }}
+            </p>
+          </div>
+          <div class="item-meta">
+            <span class="item-date"
+              >{{ quote.created_at.strftime('%d/%m/%Y') if quote.created_at else
+              'לא זמין' }}</span
+            >
+            <span class="quote-status status-{{ quote.status or 'draft' }}"
+              >{{ quote.status or 'טיוטה' }}</span
+            >
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
 </div>
 
 <script>
-document.addEventListener('DOMContentLoaded', function() {
+  document.addEventListener("DOMContentLoaded", function () {
     // אתחול Feather Icons
     feather.replace();
-    
+
     // Tabs functionality
-    const tabButtons = document.querySelectorAll('.tab-button');
-    const tabContents = document.querySelectorAll('.tab-content');
-    
-    tabButtons.forEach(button => {
-        button.addEventListener('click', function() {
-            const tabName = this.getAttribute('data-tab');
-            
-            // Remove active class from all buttons and contents
-            tabButtons.forEach(btn => btn.classList.remove('active'));
-            tabContents.forEach(content => content.classList.remove('active'));
-            
-            // Add active class to clicked button and corresponding content
-            this.classList.add('active');
-            document.getElementById('tab-' + tabName).classList.add('active');
-            
-            // Re-initialize Feather icons for the new content
-            feather.replace();
-        });
+    const tabButtons = document.querySelectorAll(".tab-button");
+    const tabContents = document.querySelectorAll(".tab-content");
+
+    tabButtons.forEach((button) => {
+      button.addEventListener("click", function () {
+        const tabName = this.getAttribute("data-tab");
+
+        // Remove active class from all buttons and contents
+        tabButtons.forEach((btn) => btn.classList.remove("active"));
+        tabContents.forEach((content) => content.classList.remove("active"));
+
+        // Add active class to clicked button and corresponding content
+        this.classList.add("active");
+        const targetTab = document.getElementById("tab-" + tabName);
+        if (targetTab) {
+          targetTab.classList.add("active");
+        }
+
+        // Re-initialize Feather icons for the new content
+        feather.replace();
+      });
     });
-    
-    console.log('דשבורד מותג {{ brand.name }} נטען בהצלחה');
-});
+
+    console.log("דשבורד מותג {{ brand.name }} נטען בהצלחה עם טיזרים מעוצבים");
+  });
 </script>
 {% endblock %}

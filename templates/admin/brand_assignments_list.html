@@ -161,6 +161,8 @@
         </label>
         
         <form method="POST" action="{{ url_for('brand_management.assign_brand') }}" class="action-form" id="assignForm">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+
             <input type="hidden" name="entity_type" value="{{ entity_type }}">
             
             <select name="brand_id" class="form-control" required style="width: auto;">

@@ -76,6 +76,8 @@
                                             </a>
                                             {% if appointment.status != 'completed' %}
                                             <form method="POST" action="{{ url_for('delete_appointment_route', appointment_id=appointment.id) }}" class="d-inline" onsubmit="return confirm('האם אתה בטוח שברצונך למחוק פגישה זו?');">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+
                                                 <button type="submit" class="btn btn-sm btn-outline-danger">
                                                     <i data-feather="trash"></i>
                                                 </button>

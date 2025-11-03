@@ -1,19 +1,23 @@
-{% extends "layout.html" %}
-
-{% block title %}צור דף נחיתה{% endblock %}
-
-{% block content %}
+{% extends "layout.html" %} {% block title %}צור דף נחיתה{% endblock %} {% block
+content %}
 <div class="container-fluid mt-4">
   <div class="row">
     <div class="col-12">
       <div class="d-flex justify-content-between align-items-center mb-4">
         <h1 class="h3">צור דף נחיתה חדש</h1>
-        <a href="{{ url_for('landing_pages_admin.landing_pages_list') }}" class="btn btn-secondary">
+        <a
+          href="{{ url_for('landing_pages_admin.landing_pages_list') }}"
+          class="btn btn-secondary"
+        >
           <i class="fas fa-arrow-left"></i> חזור לרשימה
         </a>
       </div>
 
-      <form method="POST" action="{{ url_for('landing_pages_admin.create_landing_page') }}">
+      <form
+        method="POST"
+        action="{{ url_for('landing_pages_admin.create_landing_page') }}"
+      >
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
         <div class="row">
           <div class="col-md-8">
             <div class="card">
@@ -23,30 +27,51 @@
               <div class="card-body">
                 <div class="form-group">
                   <label for="brand_id">מותג *</label>
-                  <select class="form-control" id="brand_id" name="brand_id" required>
+                  <select
+                    class="form-control"
+                    id="brand_id"
+                    name="brand_id"
+                    required
+                  >
                     <option value="">בחר מותג</option>
                     {% for brand in brands %}
-                      <option value="{{ brand.id }}">{{ brand.name }}</option>
+                    <option value="{{ brand.id }}">{{ brand.name }}</option>
                     {% endfor %}
                   </select>
                 </div>
 
                 <div class="form-group">
                   <label for="title">כותרת *</label>
-                  <input type="text" class="form-control" id="title" name="title" required 
-                         placeholder="למשל: שירותי פיתוח אתרים מתקדמים">
+                  <input
+                    type="text"
+                    class="form-control"
+                    id="title"
+                    name="title"
+                    required
+                    placeholder="למשל: שירותי פיתוח אתרים מתקדמים"
+                  />
                 </div>
 
                 <div class="form-group">
                   <label for="subtitle">תת-כותרת</label>
-                  <input type="text" class="form-control" id="subtitle" name="subtitle" 
-                         placeholder="תיאור קצר נוסף">
+                  <input
+                    type="text"
+                    class="form-control"
+                    id="subtitle"
+                    name="subtitle"
+                    placeholder="תיאור קצר נוסף"
+                  />
                 </div>
 
                 <div class="form-group">
                   <label for="description">תיאור</label>
-                  <textarea class="form-control" id="description" name="description" rows="4" 
-                            placeholder="תיאור מפורט של השירות או המוצר"></textarea>
+                  <textarea
+                    class="form-control"
+                    id="description"
+                    name="description"
+                    rows="4"
+                    placeholder="תיאור מפורט של השירות או המוצר"
+                  ></textarea>
                 </div>
               </div>
             </div>
@@ -60,10 +85,16 @@
               <div class="card-body">
                 <div class="form-group">
                   <label for="template_id">תבנית (אופציונלי)</label>
-                  <select class="form-control" id="template_id" name="template_id">
+                  <select
+                    class="form-control"
+                    id="template_id"
+                    name="template_id"
+                  >
                     <option value="">בחר תבנית</option>
                     {% for template in templates %}
-                      <option value="{{ template.id }}">{{ template.name }}</option>
+                    <option value="{{ template.id }}">
+                      {{ template.name }}
+                    </option>
                     {% endfor %}
                   </select>
                   <small class="form-text text-muted">
@@ -72,7 +103,13 @@
                 </div>
 
                 <div class="form-check">
-                  <input class="form-check-input" type="checkbox" id="auto_generate" name="auto_generate" value="1">
+                  <input
+                    class="form-check-input"
+                    type="checkbox"
+                    id="auto_generate"
+                    name="auto_generate"
+                    value="1"
+                  />
                   <label class="form-check-label" for="auto_generate">
                     יצירת תוכן אוטומטי
                   </label>
@@ -91,7 +128,7 @@
                 <div class="alert alert-info">
                   <h6>מה זה דף נחיתה?</h6>
                   <p class="mb-0">
-                    דף נחיתה הוא דף יעודי שמיועד להמיר מבקרים ללידים או לקוחות. 
+                    דף נחיתה הוא דף יעודי שמיועד להמיר מבקרים ללידים או לקוחות.
                     הדף יכלול כפתור SMS לפנייה מהירה וטופס יצירת קשר.
                   </p>
                 </div>
@@ -116,7 +153,10 @@
               <button type="submit" class="btn btn-primary btn-lg">
                 <i class="fas fa-plus"></i> צור דף נחיתה
               </button>
-              <a href="{{ url_for('landing_pages_admin.landing_pages_list') }}" class="btn btn-secondary btn-lg ml-2">
+              <a
+                href="{{ url_for('landing_pages_admin.landing_pages_list') }}"
+                class="btn btn-secondary btn-lg ml-2"
+              >
                 <i class="fas fa-times"></i> בטל
               </a>
             </div>
@@ -126,48 +166,46 @@
     </div>
   </div>
 </div>
-{% endblock %}
-
-{% block scripts %}
+{% endblock %} {% block scripts %}
 <script>
-$(document).ready(function() {
-  // Brand selection handler
-  $('#brand_id').change(function() {
-    const brandId = $(this).val();
-    if (brandId) {
-      // Could add AJAX call here to get brand-specific templates or suggestions
-      console.log('Brand selected:', brandId);
-    }
-  });
+  $(document).ready(function () {
+    // Brand selection handler
+    $("#brand_id").change(function () {
+      const brandId = $(this).val();
+      if (brandId) {
+        // Could add AJAX call here to get brand-specific templates or suggestions
+        console.log("Brand selected:", brandId);
+      }
+    });
 
-  // Auto-generate checkbox handler
-  $('#auto_generate').change(function() {
-    if ($(this).is(':checked')) {
-      $('#template_id').val('').prop('disabled', true);
-    } else {
-      $('#template_id').prop('disabled', false);
-    }
-  });
+    // Auto-generate checkbox handler
+    $("#auto_generate").change(function () {
+      if ($(this).is(":checked")) {
+        $("#template_id").val("").prop("disabled", true);
+      } else {
+        $("#template_id").prop("disabled", false);
+      }
+    });
 
-  // Form validation
-  $('form').submit(function(e) {
-    const brandId = $('#brand_id').val();
-    const title = $('#title').val().trim();
-    
-    if (!brandId) {
-      alert('אנא בחר מותג');
-      e.preventDefault();
-      return false;
-    }
-    
-    if (!title) {
-      alert('אנא הכנס כותרת');
-      e.preventDefault();
-      return false;
-    }
-    
-    return true;
+    // Form validation
+    $("form").submit(function (e) {
+      const brandId = $("#brand_id").val();
+      const title = $("#title").val().trim();
+
+      if (!brandId) {
+        alert("אנא בחר מותג");
+        e.preventDefault();
+        return false;
+      }
+
+      if (!title) {
+        alert("אנא הכנס כותרת");
+        e.preventDefault();
+        return false;
+      }
+
+      return true;
+    });
   });
-});
 </script>
 {% endblock %}

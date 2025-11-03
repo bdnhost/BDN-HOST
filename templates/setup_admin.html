@@ -25,6 +25,8 @@
                     {% endwith %}
                     
                     <form method="post" action="{{ url_for('setup_admin') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+
                         {{ form.hidden_tag() }}
                         <div class="mb-3">
                             <label for="username" class="form-label">שם משתמש</label>

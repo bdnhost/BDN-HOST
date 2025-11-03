@@ -1,306 +1,432 @@
-{% extends "layout.html" %}
-
-{% block content %}
+{% extends "layout.html" %} {% block content %}
 <div class="container-fluid">
-    <div class="row">
-        <div class="col-12">
-            <div class="d-flex justify-content-between align-items-center mb-4">
-                <h1>הצעת מחיר חדשה</h1>
-                <a href="{{ url_for('quotes_page') }}" class="btn btn-secondary">
-                    <i data-feather="arrow-left" class="me-2"></i> חזרה להצעות מחיר
-                </a>
-            </div>
-            
-            <div class="card">
-                <div class="card-body">
-                    <form method="POST" action="{{ url_for('new_quote_page') }}">
-                        <div class="row">
-                            <div class="col-md-6">
-                                <div class="mb-3">
-                                    <label for="customer_id" class="form-label">לקוח</label>
-                                    <select class="form-select" name="customer_id" id="customer_id" required>
-                                        <option value="">בחר לקוח</option>
-                                        {% for customer in customers %}
-                                        <option value="{{ customer.id }}">{{ customer.name }}</option>
-                                        {% endfor %}
-                                    </select>
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="mb-3">
-                                    <label for="title" class="form-label">כותרת הצעת מחיר</label>
-                                    <input type="text" class="form-control" name="title" id="title" required placeholder="הכנס כותרת הצעת מחיר">
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <div class="row">
-                            <div class="col-md-4">
-                                <div class="mb-3">
-                                    <label for="valid_days" class="form-label">תוקף (ימים)</label>
-                                    <input type="number" class="form-control" name="valid_days" id="valid_days" value="30" min="1" max="365">
-                                </div>
-                            </div>
-                            <div class="col-md-4">
-                                <div class="mb-3">
-                                    <label for="business_category" class="form-label">קטגוריה עסקית</label>
-                                    <select class="form-select" name="business_category" id="business_category">
-                                        <option value="">בחר קטגוריה</option>
-                                        <option value="real_estate">נדל"ן</option>
-                                        <option value="web_development">פיתוח אתרים</option>
-                                        <option value="education">הדרכות</option>
-                                        <option value="general">כללי</option>
-                                    </select>
-                                </div>
-                            </div>
-                            <div class="col-md-4">
-                                <div class="mb-3">
-                                    <label for="status" class="form-label">סטטוס</label>
-                                    <select class="form-select" name="status" id="status">
-                                        <option value="draft">טיוטה</option>
-                                        <option value="pending">ממתין</option>
-                                        <option value="sent" selected>נשלח</option>
-                                        <option value="accepted">מאושר</option>
-                                        <option value="rejected">נדחה</option>
-                                        <option value="expired">פג תוקף</option>
-                                    </select>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <h5 class="mb-3">פריטים בהצעת מחיר</h5>
-                        <div id="quote-items">
-                            <div class="row quote-item mb-3">
-                                <div class="col-md-3">
-                                    <label class="form-label">מוצר/שירות</label>
-                                    <select class="form-select" name="product_id[]" onchange="updatePrice(this)">
-                                        <option value="">בחר מוצר</option>
-                                        {% for product in products %}
-                                        <option value="{{ product.id }}" data-price="{{ product.price or 0 }}" data-description="{{ product.name }}">
-                                            {{ product.name }} - ₪{{ "{:,.0f}".format(product.price or 0) }}
-                                        </option>
-                                        {% endfor %}
-                                    </select>
-                                </div>
-                                <div class="col-md-2">
-                                    <label class="form-label">תיאור</label>
-                                    <input type="text" class="form-control" name="description[]" placeholder="תיאור הפריט">
-                                </div>
-                                <div class="col-md-1">
-                                    <label class="form-label">כמות</label>
-                                    <input type="number" class="form-control" name="quantity[]" value="1" min="1" step="0.01" onchange="calculateLineTotal(this)">
-                                </div>
-                                <div class="col-md-2">
-                                    <label class="form-label">מחיר יחידה</label>
-                                    <input type="number" class="form-control" name="unit_price[]" value="0" min="0" step="0.01" onchange="calculateLineTotal(this)">
-                                </div>
-                                <div class="col-md-1">
-                                    <label class="form-label">הנחה (%)</label>
-                                    <input type="number" class="form-control" name="discount_percentage[]" value="0" min="0" max="100" step="0.01" onchange="calculateLineTotal(this)">
-                                </div>
-                                <div class="col-md-2">
-                                    <label class="form-label">סה"כ</label>
-                                    <input type="text" class="form-control line-total" readonly value="0">
-                                </div>
-                                <div class="col-md-1">
-                                    <label class="form-label">פעולות</label>
-                                    <button type="button" class="btn btn-danger btn-sm remove-item" style="display: none;" onclick="removeItem(this)">
-                                        <i data-feather="trash"></i>
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <div class="mb-3">
-                            <button type="button" class="btn btn-success" id="add-item">
-                                <i data-feather="plus" class="me-2"></i> הוסף פריט
-                            </button>
-                        </div>
-                        
-                        <div class="mb-3">
-                            <label for="notes" class="form-label">הערות</label>
-                            <textarea class="form-control" name="notes" id="notes" rows="3" placeholder="הערות נוספות"></textarea>
-                        </div>
-                        
-                        <div class="mb-3">
-                            <label for="terms" class="form-label">תנאים והגבלות</label>
-                            <textarea class="form-control" name="terms" id="terms" rows="3" placeholder="תנאים והגבלות"></textarea>
-                        </div>
-                        
-                        <!-- סיכום כספי -->
-                        <div class="card bg-light mb-4">
-                            <div class="card-body">
-                                <h5 class="card-title">סיכום כספי</h5>
-                                <div class="row">
-                                    <div class="col-md-3">
-                                        <div class="text-center">
-                                            <h6>סכום ביניים</h6>
-                                            <span class="h4 text-muted" id="subtotal-display">₪0</span>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-3">
-                                        <div class="text-center">
-                                            <h6>הנחה כוללת</h6>
-                                            <span class="h4 text-warning" id="discount-display">₪0</span>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-3">
-                                        <div class="text-center">
-                                            <h6>מע"מ (17%)</h6>
-                                            <span class="h4 text-info" id="tax-display">₪0</span>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-3">
-                                        <div class="text-center">
-                                            <h6 class="text-primary">סה"כ לתשלום</h6>
-                                            <span class="h3 text-primary font-weight-bold" id="total-display">₪0</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <div class="text-end">
-                            <button type="submit" class="btn btn-primary">
-                                <i data-feather="check" class="me-2"></i> צור הצעת מחיר
-                            </button>
-                        </div>
-                    </form>
+  <div class="row">
+    <div class="col-12">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>הצעת מחיר חדשה</h1>
+        <a href="{{ url_for('quotes_page') }}" class="btn btn-secondary">
+          <i data-feather="arrow-left" class="me-2"></i> חזרה להצעות מחיר
+        </a>
+      </div>
+
+      <div class="card">
+        <div class="card-body">
+          <form method="POST" action="{{ url_for('new_quote_page') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <div class="row">
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label for="customer_id" class="form-label">לקוח</label>
+                  <select
+                    class="form-select"
+                    name="customer_id"
+                    id="customer_id"
+                    required
+                  >
+                    <option value="">בחר לקוח</option>
+                    {% for customer in customers %}
+                    <option value="{{ customer.id }}">
+                      {{ customer.name }}
+                    </option>
+                    {% endfor %}
+                  </select>
                 </div>
+              </div>
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label for="title" class="form-label">כותרת הצעת מחיר</label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    name="title"
+                    id="title"
+                    required
+                    placeholder="הכנס כותרת הצעת מחיר"
+                  />
+                </div>
+              </div>
             </div>
+
+            <div class="row">
+              <div class="col-md-4">
+                <div class="mb-3">
+                  <label for="valid_days" class="form-label">תוקף (ימים)</label>
+                  <input
+                    type="number"
+                    class="form-control"
+                    name="valid_days"
+                    id="valid_days"
+                    value="30"
+                    min="1"
+                    max="365"
+                  />
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="mb-3">
+                  <label for="business_category" class="form-label"
+                    >קטגוריה עסקית</label
+                  >
+                  <select
+                    class="form-select"
+                    name="business_category"
+                    id="business_category"
+                  >
+                    <option value="">בחר קטגוריה</option>
+                    <option value="real_estate">נדל"ן</option>
+                    <option value="web_development">פיתוח אתרים</option>
+                    <option value="education">הדרכות</option>
+                    <option value="general">כללי</option>
+                  </select>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="mb-3">
+                  <label for="status" class="form-label">סטטוס</label>
+                  <select class="form-select" name="status" id="status">
+                    <option value="draft">טיוטה</option>
+                    <option value="pending">ממתין</option>
+                    <option value="sent" selected>נשלח</option>
+                    <option value="accepted">מאושר</option>
+                    <option value="rejected">נדחה</option>
+                    <option value="expired">פג תוקף</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <h5 class="mb-3">פריטים בהצעת מחיר</h5>
+            <div id="quote-items">
+              <div class="row quote-item mb-3">
+                <div class="col-md-3">
+                  <label class="form-label">מוצר/שירות</label>
+                  <select
+                    class="form-select"
+                    name="product_id[]"
+                    onchange="updatePrice(this)"
+                  >
+                    <option value="">בחר מוצר</option>
+                    {% for product in products %}
+                    <option
+                      value="{{ product.id }}"
+                      data-price="{{ product.price or 0 }}"
+                      data-description="{{ product.name }}"
+                    >
+                      {{ product.name }} - ₪{{ "{:,.0f}".format(product.price or
+                      0) }}
+                    </option>
+                    {% endfor %}
+                  </select>
+                </div>
+                <div class="col-md-2">
+                  <label class="form-label">תיאור</label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    name="description[]"
+                    placeholder="תיאור הפריט"
+                  />
+                </div>
+                <div class="col-md-1">
+                  <label class="form-label">כמות</label>
+                  <input
+                    type="number"
+                    class="form-control"
+                    name="quantity[]"
+                    value="1"
+                    min="1"
+                    step="0.01"
+                    onchange="calculateLineTotal(this)"
+                  />
+                </div>
+                <div class="col-md-2">
+                  <label class="form-label">מחיר יחידה</label>
+                  <input
+                    type="number"
+                    class="form-control"
+                    name="unit_price[]"
+                    value="0"
+                    min="0"
+                    step="0.01"
+                    onchange="calculateLineTotal(this)"
+                  />
+                </div>
+                <div class="col-md-1">
+                  <label class="form-label">הנחה (%)</label>
+                  <input
+                    type="number"
+                    class="form-control"
+                    name="discount_percentage[]"
+                    value="0"
+                    min="0"
+                    max="100"
+                    step="0.01"
+                    onchange="calculateLineTotal(this)"
+                  />
+                </div>
+                <div class="col-md-2">
+                  <label class="form-label">סה"כ</label>
+                  <input
+                    type="text"
+                    class="form-control line-total"
+                    readonly
+                    value="0"
+                  />
+                </div>
+                <div class="col-md-1">
+                  <label class="form-label">פעולות</label>
+                  <button
+                    type="button"
+                    class="btn btn-danger btn-sm remove-item"
+                    style="display: none"
+                    onclick="removeItem(this)"
+                  >
+                    <i data-feather="trash"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <button type="button" class="btn btn-success" id="add-item">
+                <i data-feather="plus" class="me-2"></i> הוסף פריט
+              </button>
+            </div>
+
+            <div class="mb-3">
+              <label for="notes" class="form-label">הערות</label>
+              <textarea
+                class="form-control"
+                name="notes"
+                id="notes"
+                rows="3"
+                placeholder="הערות נוספות"
+              ></textarea>
+            </div>
+
+            <div class="mb-3">
+              <label for="terms" class="form-label">תנאים והגבלות</label>
+              <textarea
+                class="form-control"
+                name="terms"
+                id="terms"
+                rows="3"
+                placeholder="תנאים והגבלות"
+              ></textarea>
+            </div>
+
+            <!-- סיכום כספי -->
+            <div class="card bg-light mb-4">
+              <div class="card-body">
+                <h5 class="card-title">סיכום כספי</h5>
+                <div class="row">
+                  <div class="col-md-3">
+                    <div class="text-center">
+                      <h6>סכום ביניים</h6>
+                      <span class="h4 text-muted" id="subtotal-display"
+                        >₪0</span
+                      >
+                    </div>
+                  </div>
+                  <div class="col-md-3">
+                    <div class="text-center">
+                      <h6>הנחה כוללת</h6>
+                      <span class="h4 text-warning" id="discount-display"
+                        >₪0</span
+                      >
+                    </div>
+                  </div>
+                  <div class="col-md-3">
+                    <div class="text-center">
+                      <h6>מע"מ (17%)</h6>
+                      <span class="h4 text-info" id="tax-display">₪0</span>
+                    </div>
+                  </div>
+                  <div class="col-md-3">
+                    <div class="text-center">
+                      <h6 class="text-primary">סה"כ לתשלום</h6>
+                      <span
+                        class="h3 text-primary font-weight-bold"
+                        id="total-display"
+                        >₪0</span
+                      >
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="text-end">
+              <button type="submit" class="btn btn-primary">
+                <i data-feather="check" class="me-2"></i> צור הצעת מחיר
+              </button>
+            </div>
+          </form>
         </div>
+      </div>
     </div>
+  </div>
 </div>
 
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-    const addItemBtn = document.getElementById('add-item');
-    const quoteItems = document.getElementById('quote-items');
-    
-    addItemBtn.addEventListener('click', function() {
-        const newItem = quoteItems.querySelector('.quote-item').cloneNode(true);
-        
-        // Clear values
-        newItem.querySelectorAll('input, select').forEach(input => {
-            if (input.name === 'quantity[]') {
-                input.value = '1';
-            } else if (input.name === 'unit_price[]' || input.name === 'discount_percentage[]') {
-                input.value = '0';
-            } else if (input.classList.contains('line-total')) {
-                input.value = '0';
-            } else {
-                input.value = '';
-            }
-        });
-        
-        // Show remove button
-        newItem.querySelector('.remove-item').style.display = 'inline-block';
-        
-        quoteItems.appendChild(newItem);
+  document.addEventListener("DOMContentLoaded", function () {
+    const addItemBtn = document.getElementById("add-item");
+    const quoteItems = document.getElementById("quote-items");
+
+    addItemBtn.addEventListener("click", function () {
+      const newItem = quoteItems.querySelector(".quote-item").cloneNode(true);
+
+      // Clear values
+      newItem.querySelectorAll("input, select").forEach((input) => {
+        if (input.name === "quantity[]") {
+          input.value = "1";
+        } else if (
+          input.name === "unit_price[]" ||
+          input.name === "discount_percentage[]"
+        ) {
+          input.value = "0";
+        } else if (input.classList.contains("line-total")) {
+          input.value = "0";
+        } else {
+          input.value = "";
+        }
+      });
+
+      // Show remove button
+      newItem.querySelector(".remove-item").style.display = "inline-block";
+
+      quoteItems.appendChild(newItem);
+      updateRemoveButtons();
+      calculateTotals();
+    });
+
+    quoteItems.addEventListener("click", function (e) {
+      if (
+        e.target.classList.contains("remove-item") ||
+        e.target.closest(".remove-item")
+      ) {
+        e.target.closest(".quote-item").remove();
         updateRemoveButtons();
         calculateTotals();
+      }
     });
-    
-    quoteItems.addEventListener('click', function(e) {
-        if (e.target.classList.contains('remove-item') || e.target.closest('.remove-item')) {
-            e.target.closest('.quote-item').remove();
-            updateRemoveButtons();
-            calculateTotals();
-        }
-    });
-    
+
     function updateRemoveButtons() {
-        const items = quoteItems.querySelectorAll('.quote-item');
-        items.forEach((item, index) => {
-            const removeBtn = item.querySelector('.remove-item');
-            if (items.length > 1) {
-                removeBtn.style.display = 'inline-block';
-            } else {
-                removeBtn.style.display = 'none';
-            }
-        });
+      const items = quoteItems.querySelectorAll(".quote-item");
+      items.forEach((item, index) => {
+        const removeBtn = item.querySelector(".remove-item");
+        if (items.length > 1) {
+          removeBtn.style.display = "inline-block";
+        } else {
+          removeBtn.style.display = "none";
+        }
+      });
     }
-    
+
     // Initialize totals calculation
     calculateTotals();
-});
+  });
 
-function updatePrice(selectElement) {
+  function updatePrice(selectElement) {
     const selectedOption = selectElement.options[selectElement.selectedIndex];
-    const price = selectedOption.getAttribute('data-price') || 0;
-    const description = selectedOption.getAttribute('data-description') || '';
-    
-    const row = selectElement.closest('.quote-item');
+    const price = selectedOption.getAttribute("data-price") || 0;
+    const description = selectedOption.getAttribute("data-description") || "";
+
+    const row = selectElement.closest(".quote-item");
     const priceInput = row.querySelector('input[name="unit_price[]"]');
     const descriptionInput = row.querySelector('input[name="description[]"]');
-    
+
     priceInput.value = price;
     if (!descriptionInput.value) {
-        descriptionInput.value = description;
+      descriptionInput.value = description;
     }
-    
-    calculateLineTotal(priceInput);
-}
 
-function calculateLineTotal(element) {
-    const row = element.closest('.quote-item');
-    const quantity = parseFloat(row.querySelector('input[name="quantity[]"]').value) || 0;
-    const unitPrice = parseFloat(row.querySelector('input[name="unit_price[]"]').value) || 0;
-    const discountPercentage = parseFloat(row.querySelector('input[name="discount_percentage[]"]').value) || 0;
-    
+    calculateLineTotal(priceInput);
+  }
+
+  function calculateLineTotal(element) {
+    const row = element.closest(".quote-item");
+    const quantity =
+      parseFloat(row.querySelector('input[name="quantity[]"]').value) || 0;
+    const unitPrice =
+      parseFloat(row.querySelector('input[name="unit_price[]"]').value) || 0;
+    const discountPercentage =
+      parseFloat(
+        row.querySelector('input[name="discount_percentage[]"]').value
+      ) || 0;
+
     const lineTotal = quantity * unitPrice;
     const discountAmount = lineTotal * (discountPercentage / 100);
     const finalTotal = lineTotal - discountAmount;
-    
-    const totalInput = row.querySelector('.line-total');
-    totalInput.value = finalTotal.toLocaleString('he-IL', {style: 'currency', currency: 'ILS'});
-    
-    calculateTotals();
-}
 
-function removeItem(button) {
-    button.closest('.quote-item').remove();
+    const totalInput = row.querySelector(".line-total");
+    totalInput.value = finalTotal.toLocaleString("he-IL", {
+      style: "currency",
+      currency: "ILS",
+    });
+
+    calculateTotals();
+  }
+
+  function removeItem(button) {
+    button.closest(".quote-item").remove();
     updateRemoveButtons();
     calculateTotals();
-}
+  }
 
-function calculateTotals() {
+  function calculateTotals() {
     let subtotal = 0;
     let totalDiscount = 0;
-    
-    document.querySelectorAll('.quote-item').forEach(row => {
-        const quantity = parseFloat(row.querySelector('input[name="quantity[]"]').value) || 0;
-        const unitPrice = parseFloat(row.querySelector('input[name="unit_price[]"]').value) || 0;
-        const discountPercentage = parseFloat(row.querySelector('input[name="discount_percentage[]"]').value) || 0;
-        
-        const lineTotal = quantity * unitPrice;
-        const discountAmount = lineTotal * (discountPercentage / 100);
-        
-        subtotal += lineTotal;
-        totalDiscount += discountAmount;
+
+    document.querySelectorAll(".quote-item").forEach((row) => {
+      const quantity =
+        parseFloat(row.querySelector('input[name="quantity[]"]').value) || 0;
+      const unitPrice =
+        parseFloat(row.querySelector('input[name="unit_price[]"]').value) || 0;
+      const discountPercentage =
+        parseFloat(
+          row.querySelector('input[name="discount_percentage[]"]').value
+        ) || 0;
+
+      const lineTotal = quantity * unitPrice;
+      const discountAmount = lineTotal * (discountPercentage / 100);
+
+      subtotal += lineTotal;
+      totalDiscount += discountAmount;
     });
-    
+
     const subtotalAfterDiscount = subtotal - totalDiscount;
     const tax = subtotalAfterDiscount * 0.17;
     const total = subtotalAfterDiscount + tax;
-    
-    // Update displays
-    document.getElementById('subtotal-display').textContent = subtotal.toLocaleString('he-IL', {style: 'currency', currency: 'ILS'});
-    document.getElementById('discount-display').textContent = totalDiscount.toLocaleString('he-IL', {style: 'currency', currency: 'ILS'});
-    document.getElementById('tax-display').textContent = tax.toLocaleString('he-IL', {style: 'currency', currency: 'ILS'});
-    document.getElementById('total-display').textContent = total.toLocaleString('he-IL', {style: 'currency', currency: 'ILS'});
-}
 
-function updateRemoveButtons() {
-    const items = document.querySelectorAll('.quote-item');
+    // Update displays
+    document.getElementById("subtotal-display").textContent =
+      subtotal.toLocaleString("he-IL", { style: "currency", currency: "ILS" });
+    document.getElementById("discount-display").textContent =
+      totalDiscount.toLocaleString("he-IL", {
+        style: "currency",
+        currency: "ILS",
+      });
+    document.getElementById("tax-display").textContent = tax.toLocaleString(
+      "he-IL",
+      { style: "currency", currency: "ILS" }
+    );
+    document.getElementById("total-display").textContent = total.toLocaleString(
+      "he-IL",
+      { style: "currency", currency: "ILS" }
+    );
+  }
+
+  function updateRemoveButtons() {
+    const items = document.querySelectorAll(".quote-item");
     items.forEach((item, index) => {
-        const removeBtn = item.querySelector('.remove-item');
-        if (items.length > 1) {
-            removeBtn.style.display = 'inline-block';
-        } else {
-            removeBtn.style.display = 'none';
-        }
+      const removeBtn = item.querySelector(".remove-item");
+      if (items.length > 1) {
+        removeBtn.style.display = "inline-block";
+      } else {
+        removeBtn.style.display = "none";
+      }
     });
-}
+  }
 </script>
 {% endblock %}

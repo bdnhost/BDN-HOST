@@ -1,0 +1,53 @@
+2025-10-12 05:51:05,922 - INFO - Starting message processor with interval=15s, max_age=60min
+2025-10-12 05:51:05,922 - INFO - Checking for pending messages...
+2025-10-12 05:51:05,923 - INFO - Found 4 pending messages.
+2025-10-12 05:51:06,550 - INFO - Centralized soft-delete filtering enabled for CampaignRecipient
+2025-10-12 05:51:06,974 - INFO - N8N integration routes registered
+2025-10-12 05:51:06,974 - INFO - Started notification processor thread
+2025-10-12 05:51:11,188 - INFO - Landing page form handler routes registered successfully
+2025-10-12 05:51:11,280 - INFO - SUCCESS - Smart lead generator routes registered successfully: None
+2025-10-12 05:51:11,340 - INFO - Price quote routes registered successfully
+2025-10-12 05:51:11,359 - INFO - System test routes registered successfully
+2025-10-12 05:51:11,362 - INFO - User journey routes registered successfully
+2025-10-12 05:51:11,363 - INFO - Landing page routes registered
+2025-10-12 05:51:11,368 - INFO - SMS receiver routes registered in main application
+2025-10-12 05:51:11,370 - INFO - DeepSeek provider initialized
+2025-10-12 05:51:11,371 - INFO - OpenRouter provider initialized as DEFAULT provider (enabled: True, has_key: True)
+2025-10-12 05:51:11,371 - INFO - AI Provider Manager initialized with 2 providers
+2025-10-12 05:51:11,371 - INFO - Enhanced LLM Service initialized
+2025-10-12 05:51:11,376 - WARNING - Could not register AI management routes: View function mapping is overwriting an existing endpoint function: toggle_provider
+2025-10-12 05:51:11,379 - INFO - Telegram settings routes registered
+2025-10-12 05:51:11,381 - INFO - Telegram admin routes registered
+2025-10-12 05:51:11,381 - INFO - Telegram admin routes registered
+2025-10-12 05:51:11,382 - INFO - Telegram API routes registered successfully
+2025-10-12 05:51:11,383 - INFO - Telegram API routes registered
+2025-10-12 05:51:11,383 - INFO - Spreadsheet integration routes registered
+2025-10-12 05:51:11,384 - INFO - SMS status routes registered successfully
+2025-10-12 05:51:11,385 - INFO - SMS status routes registered successfully
+2025-10-12 05:51:11,385 - INFO - Enhanced LLM Service initialized
+2025-10-12 05:51:11,387 - INFO - Brand management routes registered successfully
+2025-10-12 05:51:11,393 - INFO - WordPress routes registered successfully
+2025-10-12 05:51:11,393 - INFO - WordPress management routes registered successfully
+2025-10-12 05:51:11,467 - INFO - Product catalog routes registered successfully
+2025-10-12 05:51:11,467 - INFO - Product catalog routes registered successfully
+2025-10-12 05:51:11,469 - INFO - External leads API routes registered successfully
+2025-10-12 05:51:11,469 - INFO - External leads API routes registered successfully
+2025-10-12 05:51:11,477 - WARNING - ⚠️ SendGrid API key found but package not installed
+2025-10-12 05:51:11,864 - INFO - SMTP settings loaded from database: smtp.sendgrid.net:587
+2025-10-12 05:51:11,864 - INFO - SMTP settings initialized successfully
+2025-10-12 05:51:11,867 - INFO - Email routes registered successfully
+2025-10-12 05:51:11,868 - INFO - Email system routes registered successfully
+2025-10-12 05:51:11,975 - INFO - 🧠 Swarm Orchestrator initialized in SHADOW mode
+2025-10-12 05:51:11,976 - INFO - 🤖 Telegram Notification Service initialized
+2025-10-12 05:51:11,976 - INFO - 🤖 Telegram Notification Service initialized
+2025-10-12 05:51:11,977 - INFO - 🤖🧠 Swarm Telegram Bridge initialized
+2025-10-12 05:51:11,980 - INFO - 🤖🧠 Swarm Telegram routes registered successfully
+2025-10-12 05:51:11,981 - INFO - 🤖🧠 Swarm Telegram routes registered successfully
+2025-10-12 05:51:11,981 - INFO - 🚀 Initializing Swarm Telegram integration...
+2025-10-12 05:51:11,981 - INFO - 🔄 Bridge monitoring loop started
+2025-10-12 05:51:11,981 - INFO - 🚀 Swarm Telegram Bridge monitoring started
+2025-10-12 05:51:11,982 - INFO - ✅ Swarm Telegram bridge started successfully
+2025-10-12 05:51:11,982 - INFO - 🚀 Swarm Telegram integration initialized successfully
+2025-10-12 05:51:11,986 - INFO - Application initialized and database tables created
+2025-10-12 05:51:11,986 - INFO - Started self-ping mechanism to keep application alive
+2025-10-12 05:51:11,986 - INFO - 📱 Telegram Bot startup disabled to prevent conflicts

@@ -123,6 +123,8 @@
                 </div>
                 <div class="card-body">
                     <form action="{{ url_for('update_customer_notes', customer_id=customer.id) }}" method="post" class="mb-0">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+
                         <div class="form-group">
                             <textarea name="notes" id="notes" rows="3" class="form-control">{{ customer.notes or '' }}</textarea>
                         </div>
@@ -138,6 +140,8 @@
                 <div class="card-header d-flex justify-content-between align-items-center">
                     <h5 class="m-0 fw-bold">תגיות</h5>
                     <form action="{{ url_for('add_customer_tag_form', customer_id=customer.id) }}" method="post" class="d-flex">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+
                         <input type="text" name="tag" placeholder="תגית חדשה" class="form-control form-control-sm me-2" required>
                         <button type="submit" class="btn btn-sm btn-primary">הוסף</button>
                     </form>

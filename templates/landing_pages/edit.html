@@ -19,6 +19,8 @@
       </div>
 
       <form method="POST" action="{{ url_for('landing_pages_admin.edit_landing_page', page_id=page.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+
         <div class="row">
           <div class="col-md-8">
             <div class="card">

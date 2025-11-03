@@ -248,6 +248,8 @@
         <h2>🔧 הגדרות הבוט</h2>
 
         <form method="POST" action="{{ url_for('telegram_settings.save_settings') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+
             <div class="form-group">
                 <label for="token">🔑 מפתח הבוט (Token)</label>
                 {% if masked_token %}

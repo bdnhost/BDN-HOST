@@ -1,0 +1,30 @@
+2025-05-10 12:39:04,241 - __main__ - INFO - Starting SMS4FREE importer demo...
+2025-05-10 12:39:04,245 - __main__ - INFO - Fetching messages from the last 24 hours...
+2025-05-10 12:39:04,248 - __main__ - INFO - Fetching messages from SMS4FREE API from 2025-05-09T12:39:04 to 2025-05-10T12:39:04
+2025-05-10 12:39:04,250 - __main__ - INFO - API Payload: {'ApiKey': 'iHXHOETxM', 'Username': '0544995151', 'Password': '59505289', 'FromDate': '2025-05-09T12:39:04', 'ToDate': '2025-05-10T12:39:04'}
+2025-05-10 12:39:04,815 - __main__ - ERROR - API request failed with status code 404.
+2025-05-10 12:39:04,816 - __main__ - ERROR - Response: 
+2025-05-10 12:39:04,816 - __main__ - INFO - No messages found or API request failed.
+2025-05-10 12:39:04,817 - __main__ - INFO - In production mode, these messages would be written to Google Sheets.
+2025-05-10 12:39:04,817 - __main__ - INFO - Demo completed successfully.
+2025-05-10 12:40:04,365 - __main__ - INFO - Starting SMS4FREE importer demo...
+2025-05-10 12:40:04,366 - __main__ - INFO - Fetching messages from the last 24 hours...
+2025-05-10 12:40:04,367 - __main__ - INFO - Fetching messages from SMS4FREE API from 2025-05-09T12:40:04 to 2025-05-10T12:40:04
+2025-05-10 12:40:04,367 - __main__ - INFO - API Payload: {'ApiKey': 'iHXHOETxM', 'Username': '0544995151', 'Password': '59505289', 'FromDate': '2025-05-09T12:40:04', 'ToDate': '2025-05-10T12:40:04'}
+2025-05-10 12:40:04,759 - __main__ - ERROR - API request failed with status code 404.
+2025-05-10 12:40:04,759 - __main__ - ERROR - Response: 
+2025-05-10 12:40:04,760 - __main__ - INFO - No messages found or API request failed.
+2025-05-10 12:40:04,761 - __main__ - INFO - In production mode, these messages would be written to Google Sheets.
+2025-05-10 12:40:04,762 - __main__ - INFO - Demo completed successfully.
+2025-05-10 12:40:52,802 - __main__ - INFO - Starting SMS4FREE importer demo...
+2025-05-10 12:40:52,803 - __main__ - INFO - Fetching messages from the last 24 hours...
+2025-05-10 12:40:52,804 - __main__ - INFO - Fetching messages from SMS4FREE API from 2025-05-09T12:40:52 to 2025-05-10T12:40:52
+2025-05-10 12:40:52,807 - __main__ - INFO - API Payload: {'key': 'iHXHOETxM', 'user': '0544995151', 'pass': '59505289', 'from_date': '2025-05-09T12:40:52', 'to_date': '2025-05-10T12:40:52'}
+2025-05-10 12:40:53,243 - __main__ - ERROR - API request failed with status code 404.
+2025-05-10 12:40:53,244 - __main__ - ERROR - Response: 
+2025-05-10 12:40:53,244 - __main__ - INFO - Retrying with form-encoded data...
+2025-05-10 12:40:53,662 - __main__ - ERROR - Form data API request also failed with status code 404.
+2025-05-10 12:40:53,663 - __main__ - ERROR - Response: 
+2025-05-10 12:40:53,663 - __main__ - INFO - No messages found or API request failed.
+2025-05-10 12:40:53,663 - __main__ - INFO - In production mode, these messages would be written to Google Sheets.
+2025-05-10 12:40:53,663 - __main__ - INFO - Demo completed successfully.

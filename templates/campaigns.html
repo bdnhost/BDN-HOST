@@ -128,6 +128,8 @@
             </div>
             <div class="modal-body">
                 <form id="createCampaignForm" action="{{ url_for('create_campaign') }}" method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+
                     <div class="mb-3">
                         <label for="campaignName" class="form-label">שם הקמפיין</label>
                         <input type="text" class="form-control" id="campaignName" name="name" required>

@@ -1,0 +1,43 @@
+2025-05-08 08:45:34,803 - INFO - Starting SMS Webhook Server on port 5555
+2025-05-08 08:45:34,898 - INFO - [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5555
+ * Running on http://172.31.128.15:5555
+2025-05-08 08:45:34,899 - INFO - [33mPress CTRL+C to quit[0m
+2025-05-08 08:45:34,905 - INFO -  * Restarting with stat
+2025-05-08 08:45:35,388 - INFO - Starting SMS Webhook Server on port 5555
+2025-05-08 08:45:35,455 - WARNING -  * Debugger is active!
+2025-05-08 08:45:35,464 - INFO -  * Debugger PIN: 608-019-834
+2025-05-08 08:45:38,063 - INFO - Started notification processor thread
+2025-05-08 08:45:40,659 - INFO - Application initialized and database tables created
+2025-05-08 08:45:40,663 - INFO - Started self-ping mechanism to keep application alive
+2025-05-08 08:45:40,665 - INFO - 127.0.0.1 - - [08/May/2025 08:45:40] "GET /webhook/status HTTP/1.1" 200 -
+2025-05-08 08:45:41,716 - INFO - Webhook received - IP: 127.0.0.1, Path: /sms4free
+2025-05-08 08:45:41,717 - INFO - Headers: {'Host': 'localhost:5555', 'User-Agent': 'curl/8.11.1', 'Accept': '*/*', 'Content-Length': '78', 'Content-Type': 'application/x-www-form-urlencoded'}
+2025-05-08 08:45:41,718 - INFO - Raw data: sender=0544995151&receiver=0532062346&msg=בדיקת_שרת_webhook_עצמאי
+2025-05-08 08:45:41,723 - INFO - Form data: {'sender': '0544995151', 'receiver': '0532062346', 'msg': 'בדיקת_שרת_webhook_עצמאי'}
+2025-05-08 08:45:41,723 - INFO - Extracted - Sender: 0544995151, Message: בדיקת_שרת_webhook_עצמאי..., Receiver: 0532062346
+2025-05-08 08:45:41,724 - INFO - [2025-05-08T08:45:41.724247] external_message_received: External message received from 0544995151 - {"phone_number": "0544995151", "message": "\u05d1\u05d3\u05d9\u05e7\u05ea_\u05e9\u05e8\u05ea_webhook_\u05e2\u05e6\u05de\u05d0\u05d9", "source": "standalone_webhook_server", "timestamp": "2025-05-08T08:45:41.724239", "metadata": {"webhook_timestamp": "2025-05-08T08:45:41.724136", "to_number": "0532062346", "raw_data": "{'sender': '0544995151', 'receiver': '0532062346', 'msg': '\u05d1\u05d3\u05d9\u05e7\u05ea_\u05e9\u05e8\u05ea_webhook_\u05e2\u05e6\u05de\u05d0\u05d9'}"}}
+2025-05-08 08:45:42,526 - INFO - Updating existing lead for 0544995151
+2025-05-08 08:45:42,914 - INFO - Updated lead #336 from message #134
+2025-05-08 08:45:43,049 - DEBUG - Forwarding message_received to webhook n8n_integration at https://adbd-46-210-233-8.ngrok-free.app/webhook/sms-test
+2025-05-08 08:45:43,052 - DEBUG - Starting new HTTPS connection (1): adbd-46-210-233-8.ngrok-free.app:443
+2025-05-08 08:45:43,737 - DEBUG - https://adbd-46-210-233-8.ngrok-free.app:443 "POST /webhook/sms-test HTTP/1.1" 200 149
+2025-05-08 08:45:43,738 - DEBUG - Full webhook response from n8n_integration: 200 - {"id":"SMS-2191","timestamp":"2025-05-08T08:45:43.513Z","message":"","from":"","response":"הודעתך התקבלה. מספר פנייה: SMS-2191"}
+2025-05-08 08:45:43,739 - DEBUG - Extracted ticket_id from webhook response: SMS-2191
+2025-05-08 08:45:43,740 - INFO - [2025-05-08T08:45:43.740249] webhook_forwarded:  - {"webhook_id": "n8n_integration", "event_type": "message_received", "success": true, "status_code": 200}
+2025-05-08 08:45:43,741 - INFO - Webhook forwarding result: {'success': True, 'forwarded': True, 'ticket_id': 'SMS-2191', 'message': 'Successfully forwarded to 1 webhooks with ticket_id'}
+2025-05-08 08:45:44,105 - INFO - Updated message #134 with ticket ID: SMS-2191
+2025-05-08 08:45:44,105 - INFO - Message processed successfully: {'success': True, 'message_id': '134', 'message': 'External message processed successfully'}
+2025-05-08 08:45:44,169 - INFO - 127.0.0.1 - - [08/May/2025 08:45:44] "POST /sms4free HTTP/1.1" 200 -
+2025-05-08 08:58:15,361 - INFO - Starting SMS Webhook Server on port 5555
+2025-05-08 08:58:15,461 - INFO - [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5555
+ * Running on http://172.31.128.15:5555
+2025-05-08 08:58:15,462 - INFO - [33mPress CTRL+C to quit[0m
+2025-05-08 08:58:15,469 - INFO -  * Restarting with stat
+2025-05-08 08:58:16,006 - INFO - Starting SMS Webhook Server on port 5555
+2025-05-08 08:58:16,080 - WARNING -  * Debugger is active!
+2025-05-08 08:58:16,090 - INFO -  * Debugger PIN: 100-519-746
+2025-05-08 08:58:16,626 - INFO - 127.0.0.1 - - [08/May/2025 08:58:16] "[33mGET /status HTTP/1.1[0m" 404 -

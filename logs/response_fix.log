@@ -1,0 +1,31 @@
+2025-07-13 08:47:08,277 - INFO - מתחיל תיקון מקיף לבעיות response constraints
+2025-07-13 08:47:09,385 - INFO - מבצע איפוס database sessions...
+2025-07-13 08:47:09,592 - INFO - איפוס database sessions הושלם
+2025-07-13 08:47:09,594 - INFO - מתחיל תיקון constraint violations בטבלת response
+2025-07-13 08:47:10,798 - ERROR - שגיאה בתיקון constraint violations: (psycopg2.errors.UndefinedColumn) column "created_at" does not exist
+LINE 1: SELECT id, content, created_at FROM response WHERE message_i...
+                            ^
+
+[SQL: SELECT id, content, created_at FROM response WHERE message_id IS NULL]
+(Background on this error at: https://sqlalche.me/e/20/f405)
+2025-07-13 08:47:10,798 - ERROR - שגיאה בתיקון מקיף: (psycopg2.errors.UndefinedColumn) column "created_at" does not exist
+LINE 1: SELECT id, content, created_at FROM response WHERE message_i...
+                            ^
+
+[SQL: SELECT id, content, created_at FROM response WHERE message_id IS NULL]
+(Background on this error at: https://sqlalche.me/e/20/f405)
+2025-07-13 08:47:36,687 - INFO - מתחיל תיקון מקיף לבעיות response constraints
+2025-07-13 08:47:37,775 - INFO - מבצע איפוס database sessions...
+2025-07-13 08:47:37,971 - INFO - איפוס database sessions הושלם
+2025-07-13 08:47:37,972 - INFO - מתחיל תיקון constraint violations בטבלת response
+2025-07-13 08:47:39,091 - INFO - נמצאו 0 רשומות response עם message_id NULL
+2025-07-13 08:47:39,156 - INFO - נמצאו 0 רשומות response עם message_id לא תקין
+2025-07-13 08:47:39,220 - INFO - תיקון constraint violations הושלם בהצלחה
+2025-07-13 08:47:39,346 - INFO - נשארו 64 רשומות response תקינות
+2025-07-13 08:47:40,374 - INFO - מבצע vacuum על מסד הנתונים...
+2025-07-13 08:47:40,567 - ERROR - שגיאה בביצוע vacuum: (psycopg2.errors.ActiveSqlTransaction) VACUUM cannot run inside a transaction block
+
+[SQL: VACUUM ANALYZE response]
+(Background on this error at: https://sqlalche.me/e/20/2j85)
+2025-07-13 08:47:40,567 - INFO - תיקון מקיף הושלם בהצלחה!
+2025-07-13 08:47:40,568 - INFO - ניתן כעת להפעיל מחדש את היישום

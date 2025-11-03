@@ -73,6 +73,8 @@
                     </a>
                     {% if not order.invoice_created %}
                     <form method="POST" action="{{ url_for('convert_order_to_invoice', order_id=order.id) }}" class="d-inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+
                         <button type="submit" class="btn btn-success" onclick="return confirm('האם אתה בטוח שברצונך ליצור חשבונית מהזמנה זו?');">
                             <i data-feather="file-text" class="me-1"></i> יצירת חשבונית
                         </button>
@@ -298,6 +300,8 @@
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ביטול</button>
                 <form action="{{ url_for('delete_order_api', order_id=order.id) }}" method="post" style="display: inline;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+
                     <button type="submit" class="btn btn-danger">מחק</button>
                 </form>
             </div>

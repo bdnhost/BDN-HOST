@@ -1,0 +1,170 @@
+2025-10-12 05:50:56,097 - simple_background - INFO - 🚀 Starting Simple Background Handler...
+2025-10-12 05:50:56,099 - simple_background - INFO - ⏰ Background handler is alive - iteration 1 at 2025-10-12 05:50:56.098983
+2025-10-12 05:50:56,863 - app - INFO - Centralized soft-delete filtering enabled for CampaignRecipient
+Business manifests created!
+2025-10-12 05:50:57,574 - routes_n8n_integration - INFO - N8N integration routes registered
+2025-10-12 05:50:57,575 - app - INFO - Started notification processor thread
+2025-10-12 05:51:01,854 - routes_landing_form_handler - INFO - Landing page form handler routes registered successfully
+2025-10-12 05:51:01,939 - root - INFO - SUCCESS - Smart lead generator routes registered successfully: None
+2025-10-12 05:51:01,994 - routes_price_quotes - INFO - Price quote routes registered successfully
+2025-10-12 05:51:02,018 - root - INFO - System test routes registered successfully
+2025-10-12 05:51:02,021 - root - INFO - User journey routes registered successfully
+2025-10-12 05:51:02,021 - app - INFO - Landing page routes registered
+2025-10-12 05:51:02,026 - sms_receiver - INFO - SMS receiver routes registered in main application
+2025-10-12 05:51:02,029 - services.ai_provider_manager - INFO - DeepSeek provider initialized
+2025-10-12 05:51:02,030 - services.ai_provider_manager - INFO - OpenRouter provider initialized as DEFAULT provider (enabled: True, has_key: True)
+2025-10-12 05:51:02,030 - services.ai_provider_manager - INFO - AI Provider Manager initialized with 2 providers
+2025-10-12 05:51:02,030 - services.enhanced_llm_service - INFO - Enhanced LLM Service initialized
+2025-10-12 05:51:02,034 - app - WARNING - Could not register AI management routes: View function mapping is overwriting an existing endpoint function: toggle_provider
+2025-10-12 05:51:02,037 - app - INFO - Telegram settings routes registered
+2025-10-12 05:51:02,038 - routes_telegram_admin - INFO - Telegram admin routes registered
+2025-10-12 05:51:02,039 - app - INFO - Telegram admin routes registered
+2025-10-12 05:51:02,040 - routes_telegram_api - INFO - Telegram API routes registered successfully
+2025-10-12 05:51:02,041 - app - INFO - Telegram API routes registered
+2025-10-12 05:51:02,042 - spreadsheet_routes - INFO - Spreadsheet integration routes registered
+2025-10-12 05:51:02,043 - routes_sms_status - INFO - SMS status routes registered successfully
+2025-10-12 05:51:02,043 - app - INFO - SMS status routes registered successfully
+2025-10-12 05:51:02,044 - services.enhanced_llm_service - INFO - Enhanced LLM Service initialized
+2025-10-12 05:51:02,047 - app - INFO - Brand management routes registered successfully
+2025-10-12 05:51:02,052 - routes_wordpress - INFO - WordPress routes registered successfully
+2025-10-12 05:51:02,052 - app - INFO - WordPress management routes registered successfully
+2025-10-12 05:51:02,059 - routes_product_catalog - INFO - Product catalog routes registered successfully
+2025-10-12 05:51:02,059 - app - INFO - Product catalog routes registered successfully
+2025-10-12 05:51:02,061 - routes_external_leads_api - INFO - External leads API routes registered successfully
+2025-10-12 05:51:02,061 - app - INFO - External leads API routes registered successfully
+2025-10-12 05:51:02,143 - services.email_service - WARNING - ⚠️ SendGrid API key found but package not installed
+2025-10-12 05:51:02,602 - services.email_service - INFO - SMTP settings loaded from database: smtp.sendgrid.net:587
+2025-10-12 05:51:02,602 - services.email_service - INFO - SMTP settings initialized successfully
+2025-10-12 05:51:02,607 - routes_email - INFO - Email routes registered successfully
+2025-10-12 05:51:02,607 - app - INFO - Email system routes registered successfully
+2025-10-12 05:51:02,766 - services.swarm_orchestrator.SwarmOrchestrator - INFO - 🧠 Swarm Orchestrator initialized in SHADOW mode
+2025-10-12 05:51:02,767 - services.telegram_notification_service - INFO - 🤖 Telegram Notification Service initialized
+2025-10-12 05:51:02,768 - services.telegram_notification_service - INFO - 🤖 Telegram Notification Service initialized
+2025-10-12 05:51:02,769 - services.swarm_telegram_bridge.SwarmTelegramBridge - INFO - 🤖🧠 Swarm Telegram Bridge initialized
+2025-10-12 05:51:02,774 - routes_swarm_telegram - INFO - 🤖🧠 Swarm Telegram routes registered successfully
+2025-10-12 05:51:02,774 - app - INFO - 🤖🧠 Swarm Telegram routes registered successfully
+2025-10-12 05:51:02,774 - routes_swarm_telegram - INFO - 🚀 Initializing Swarm Telegram integration...
+2025-10-12 05:51:02,779 - services.swarm_telegram_bridge.SwarmTelegramBridge - INFO - 🔄 Bridge monitoring loop started
+2025-10-12 05:51:02,782 - services.swarm_telegram_bridge.SwarmTelegramBridge - INFO - 🚀 Swarm Telegram Bridge monitoring started
+2025-10-12 05:51:02,782 - routes_swarm_telegram - INFO - ✅ Swarm Telegram bridge started successfully
+2025-10-12 05:51:02,782 - app - INFO - 🚀 Swarm Telegram integration initialized successfully
+2025-10-12 05:51:02,788 - app - INFO - Application initialized and database tables created
+2025-10-12 05:51:02,792 - app - INFO - Started self-ping mechanism to keep application alive
+2025-10-12 05:51:02,792 - app - INFO - 📱 Telegram Bot startup disabled to prevent conflicts
+2025-10-12 05:51:02,868 - app - INFO - Starting standalone webhook server using /home/runner/workspace/start_standalone_webhook.sh
+2025-10-12 05:51:02,869 - app - INFO - Webhook server startup initiated
+Stopping existing webhook server...
+Starting standalone webhook server on port 5555...
+Webhook server started with PID: 127
+Logs are being saved to logs/standalone_webhook.log
+Testing webhook server...
+{"endpoints":["/","/status","/sms","/sms4free","/webhook/sms4free"],"service":"Standalone SMS Webhook Server","status":"up","stored_messages":6,"timestamp":"2025-10-12T05:51:04.939074"}
+
+You can test the webhook by sending a request like this:
+curl -X POST -d "sender=0544995151&receiver=0532062346&msg=בדיקה" http://localhost:5555/sms4free
+2025-10-12 05:51:05,869 - app - INFO - Starting message processor using /home/runner/workspace/start_message_processor.sh
+2025-10-12 05:51:05,870 - app - INFO - Message processor startup initiated
+Starting message processor...
+Message processor started with PID: 137
+Logs are being saved to logs/message_processor.log
+2025-10-12 05:51:05,875 - routes_autonomous_content - INFO - Autonomous content routes registered successfully
+2025-10-12 05:51:05,875 - app - INFO - Autonomous content routes registered successfully
+2025-10-12 05:51:05,880 - routes_swarm_control - INFO - 🎛️ Swarm control routes registered successfully
+2025-10-12 05:51:05,880 - app - INFO - 🤖 Swarm control routes registered successfully
+2025-10-12 05:51:05,884 - routes_analytics_dashboard - INFO - 📊 Analytics dashboard routes registered successfully
+2025-10-12 05:51:05,884 - app - INFO - 📊 Advanced analytics dashboard routes registered successfully
+2025-10-12 05:51:05,885 - app - INFO - ✅ Background message handler already running (PID: 99)
+2025-10-12 05:51:05,885 - app - INFO - ✨ Flask application fully initialized and ready to serve requests
+2025-10-12 05:51:05,885 - app - INFO - 📱 System can now receive and respond to messages even when not running in browser
+2025-10-12 05:51:05,949 - simple_background - ERROR - ❌ Database connection failed: Textual SQL expression 'SELECT 1' should be explicitly declared as text('SELECT 1')
+2025-10-12 05:52:05,950 - simple_background - INFO - ⏰ Background handler is alive - iteration 2 at 2025-10-12 05:52:05.950141
+2025-10-12 05:52:05,950 - simple_background - ERROR - ❌ Database connection failed: Textual SQL expression 'SELECT 1' should be explicitly declared as text('SELECT 1')
+2025-10-12 05:53:02,826 - app - INFO - Self-ping performed with status: 200
+2025-10-12 05:53:02,857 - app - INFO - Webhook sms4free ping performed with status: 200
+2025-10-12 05:53:02,878 - app - INFO - Webhook sms ping performed with status: 200
+2025-10-12 05:53:05,951 - simple_background - INFO - ⏰ Background handler is alive - iteration 3 at 2025-10-12 05:53:05.950942
+2025-10-12 05:53:05,951 - simple_background - ERROR - ❌ Database connection failed: Textual SQL expression 'SELECT 1' should be explicitly declared as text('SELECT 1')
+2025-10-12 05:54:05,951 - simple_background - INFO - ⏰ Background handler is alive - iteration 4 at 2025-10-12 05:54:05.951651
+2025-10-12 05:54:05,952 - simple_background - ERROR - ❌ Database connection failed: Textual SQL expression 'SELECT 1' should be explicitly declared as text('SELECT 1')
+2025-10-12 05:55:02,900 - app - INFO - Self-ping performed with status: 200
+2025-10-12 05:55:02,913 - app - INFO - Webhook sms4free ping performed with status: 200
+2025-10-12 05:55:02,929 - app - INFO - Webhook sms ping performed with status: 200
+2025-10-12 05:55:05,952 - simple_background - INFO - ⏰ Background handler is alive - iteration 5 at 2025-10-12 05:55:05.952245
+2025-10-12 05:55:05,952 - simple_background - ERROR - ❌ Database connection failed: Textual SQL expression 'SELECT 1' should be explicitly declared as text('SELECT 1')
+2025-10-12 05:56:05,952 - simple_background - INFO - ⏰ Background handler is alive - iteration 6 at 2025-10-12 05:56:05.952888
+2025-10-12 05:56:05,953 - simple_background - ERROR - ❌ Database connection failed: Textual SQL expression 'SELECT 1' should be explicitly declared as text('SELECT 1')
+2025-10-12 05:57:02,953 - app - INFO - Self-ping performed with status: 200
+2025-10-12 05:57:02,972 - app - INFO - Webhook sms4free ping performed with status: 200
+2025-10-12 05:57:02,990 - app - INFO - Webhook sms ping performed with status: 200
+2025-10-12 05:57:05,953 - simple_background - INFO - ⏰ Background handler is alive - iteration 7 at 2025-10-12 05:57:05.953553
+2025-10-12 05:57:05,954 - simple_background - ERROR - ❌ Database connection failed: Textual SQL expression 'SELECT 1' should be explicitly declared as text('SELECT 1')
+2025-10-12 05:58:05,954 - simple_background - INFO - ⏰ Background handler is alive - iteration 8 at 2025-10-12 05:58:05.954196
+2025-10-12 05:58:05,954 - simple_background - ERROR - ❌ Database connection failed: Textual SQL expression 'SELECT 1' should be explicitly declared as text('SELECT 1')
+2025-10-12 05:59:03,017 - app - INFO - Self-ping performed with status: 200
+2025-10-12 05:59:03,034 - app - INFO - Webhook sms4free ping performed with status: 200
+2025-10-12 05:59:03,053 - app - INFO - Webhook sms ping performed with status: 200
+2025-10-12 05:59:05,954 - simple_background - INFO - ⏰ Background handler is alive - iteration 9 at 2025-10-12 05:59:05.954853
+2025-10-12 05:59:05,955 - simple_background - ERROR - ❌ Database connection failed: Textual SQL expression 'SELECT 1' should be explicitly declared as text('SELECT 1')
+2025-10-12 06:00:05,955 - simple_background - INFO - ⏰ Background handler is alive - iteration 10 at 2025-10-12 06:00:05.955574
+2025-10-12 06:00:05,956 - simple_background - ERROR - ❌ Database connection failed: Textual SQL expression 'SELECT 1' should be explicitly declared as text('SELECT 1')
+2025-10-12 06:01:03,077 - app - INFO - Self-ping performed with status: 200
+2025-10-12 06:01:03,093 - app - INFO - Webhook sms4free ping performed with status: 200
+2025-10-12 06:01:03,107 - app - INFO - Webhook sms ping performed with status: 200
+2025-10-12 06:01:05,956 - simple_background - INFO - ⏰ Background handler is alive - iteration 11 at 2025-10-12 06:01:05.956234
+2025-10-12 06:01:05,956 - simple_background - ERROR - ❌ Database connection failed: Textual SQL expression 'SELECT 1' should be explicitly declared as text('SELECT 1')
+2025-10-12 06:02:05,956 - simple_background - INFO - ⏰ Background handler is alive - iteration 12 at 2025-10-12 06:02:05.956896
+2025-10-12 06:02:05,957 - simple_background - ERROR - ❌ Database connection failed: Textual SQL expression 'SELECT 1' should be explicitly declared as text('SELECT 1')
+2025-10-12 06:03:03,132 - app - INFO - Self-ping performed with status: 200
+2025-10-12 06:03:03,150 - app - INFO - Webhook sms4free ping performed with status: 200
+2025-10-12 06:03:03,169 - app - INFO - Webhook sms ping performed with status: 200
+2025-10-12 06:03:05,957 - simple_background - INFO - ⏰ Background handler is alive - iteration 13 at 2025-10-12 06:03:05.957497
+2025-10-12 06:03:05,958 - simple_background - ERROR - ❌ Database connection failed: Textual SQL expression 'SELECT 1' should be explicitly declared as text('SELECT 1')
+2025-10-12 06:04:05,958 - simple_background - INFO - ⏰ Background handler is alive - iteration 14 at 2025-10-12 06:04:05.958569
+2025-10-12 06:04:05,959 - simple_background - ERROR - ❌ Database connection failed: Textual SQL expression 'SELECT 1' should be explicitly declared as text('SELECT 1')
+2025-10-12 06:05:03,195 - app - INFO - Self-ping performed with status: 200
+2025-10-12 06:05:03,221 - app - INFO - Webhook sms4free ping performed with status: 200
+2025-10-12 06:05:03,235 - app - INFO - Webhook sms ping performed with status: 200
+2025-10-12 06:05:05,959 - simple_background - INFO - ⏰ Background handler is alive - iteration 15 at 2025-10-12 06:05:05.959430
+2025-10-12 06:05:05,959 - simple_background - ERROR - ❌ Database connection failed: Textual SQL expression 'SELECT 1' should be explicitly declared as text('SELECT 1')
+2025-10-12 06:06:05,960 - simple_background - INFO - ⏰ Background handler is alive - iteration 16 at 2025-10-12 06:06:05.960030
+2025-10-12 06:06:05,960 - simple_background - ERROR - ❌ Database connection failed: Textual SQL expression 'SELECT 1' should be explicitly declared as text('SELECT 1')
+2025-10-12 06:07:03,261 - app - INFO - Self-ping performed with status: 200
+2025-10-12 06:07:03,277 - app - INFO - Webhook sms4free ping performed with status: 200
+2025-10-12 06:07:03,293 - app - INFO - Webhook sms ping performed with status: 200
+2025-10-12 06:07:05,960 - simple_background - INFO - ⏰ Background handler is alive - iteration 17 at 2025-10-12 06:07:05.960576
+2025-10-12 06:07:05,961 - simple_background - ERROR - ❌ Database connection failed: Textual SQL expression 'SELECT 1' should be explicitly declared as text('SELECT 1')
+2025-10-12 06:08:05,961 - simple_background - INFO - ⏰ Background handler is alive - iteration 18 at 2025-10-12 06:08:05.961461
+2025-10-12 06:08:05,962 - simple_background - ERROR - ❌ Database connection failed: Textual SQL expression 'SELECT 1' should be explicitly declared as text('SELECT 1')
+2025-10-12 06:09:03,316 - app - INFO - Self-ping performed with status: 200
+2025-10-12 06:09:03,348 - app - INFO - Webhook sms4free ping performed with status: 200
+2025-10-12 06:09:03,367 - app - INFO - Webhook sms ping performed with status: 200
+2025-10-12 06:09:05,963 - simple_background - INFO - ⏰ Background handler is alive - iteration 19 at 2025-10-12 06:09:05.963165
+2025-10-12 06:09:05,963 - simple_background - ERROR - ❌ Database connection failed: Textual SQL expression 'SELECT 1' should be explicitly declared as text('SELECT 1')
+2025-10-12 06:10:05,963 - simple_background - INFO - ⏰ Background handler is alive - iteration 20 at 2025-10-12 06:10:05.963914
+2025-10-12 06:10:05,964 - simple_background - ERROR - ❌ Database connection failed: Textual SQL expression 'SELECT 1' should be explicitly declared as text('SELECT 1')
+2025-10-12 06:11:03,421 - app - INFO - Self-ping performed with status: 200
+2025-10-12 06:11:03,438 - app - INFO - Webhook sms4free ping performed with status: 200
+2025-10-12 06:11:03,468 - app - INFO - Webhook sms ping performed with status: 200
+2025-10-12 06:11:05,964 - simple_background - INFO - ⏰ Background handler is alive - iteration 21 at 2025-10-12 06:11:05.964502
+2025-10-12 06:11:05,964 - simple_background - ERROR - ❌ Database connection failed: Textual SQL expression 'SELECT 1' should be explicitly declared as text('SELECT 1')
+2025-10-12 06:12:05,965 - simple_background - INFO - ⏰ Background handler is alive - iteration 22 at 2025-10-12 06:12:05.965128
+2025-10-12 06:12:05,965 - simple_background - ERROR - ❌ Database connection failed: Textual SQL expression 'SELECT 1' should be explicitly declared as text('SELECT 1')
+2025-10-12 06:13:03,489 - app - INFO - Self-ping performed with status: 200
+2025-10-12 06:13:03,512 - app - INFO - Webhook sms4free ping performed with status: 200
+2025-10-12 06:13:03,538 - app - INFO - Webhook sms ping performed with status: 200
+2025-10-12 06:13:05,965 - simple_background - INFO - ⏰ Background handler is alive - iteration 23 at 2025-10-12 06:13:05.965636
+2025-10-12 06:13:05,966 - simple_background - ERROR - ❌ Database connection failed: Textual SQL expression 'SELECT 1' should be explicitly declared as text('SELECT 1')
+2025-10-12 06:14:05,966 - simple_background - INFO - ⏰ Background handler is alive - iteration 24 at 2025-10-12 06:14:05.966209
+2025-10-12 06:14:05,966 - simple_background - ERROR - ❌ Database connection failed: Textual SQL expression 'SELECT 1' should be explicitly declared as text('SELECT 1')
+2025-10-12 06:15:03,566 - app - INFO - Self-ping performed with status: 200
+2025-10-12 06:15:03,595 - app - INFO - Webhook sms4free ping performed with status: 200
+2025-10-12 06:15:03,614 - app - INFO - Webhook sms ping performed with status: 200
+2025-10-12 06:15:05,967 - simple_background - INFO - ⏰ Background handler is alive - iteration 25 at 2025-10-12 06:15:05.966981
+2025-10-12 06:15:05,967 - simple_background - ERROR - ❌ Database connection failed: Textual SQL expression 'SELECT 1' should be explicitly declared as text('SELECT 1')
+2025-10-12 06:16:05,968 - simple_background - INFO - ⏰ Background handler is alive - iteration 26 at 2025-10-12 06:16:05.968143
+2025-10-12 06:16:05,969 - simple_background - ERROR - ❌ Database connection failed: Textual SQL expression 'SELECT 1' should be explicitly declared as text('SELECT 1')
+2025-10-12 06:17:03,652 - app - INFO - Self-ping performed with status: 200
+2025-10-12 06:17:03,668 - app - INFO - Webhook sms4free ping performed with status: 200
+2025-10-12 06:17:03,685 - app - INFO - Webhook sms ping performed with status: 200
+2025-10-12 06:17:05,969 - simple_background - INFO - ⏰ Background handler is alive - iteration 27 at 2025-10-12 06:17:05.969229
+2025-10-12 06:17:05,969 - simple_background - ERROR - ❌ Database connection failed: Textual SQL expression 'SELECT 1' should be explicitly declared as text('SELECT 1')
