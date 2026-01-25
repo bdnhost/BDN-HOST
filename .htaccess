@@ -1,0 +1,163 @@
+# BDN-HOST Security Configuration for Apache/cPanel
+# ==================================================
+# This file protects sensitive files and configures Passenger
+
+# Enable Passenger for Python application
+PassengerEnabled on
+PassengerAppRoot /home/YOUR_USERNAME/public_html/bdn-host
+PassengerPython /home/YOUR_USERNAME/virtualenv/bdn-host/3.11/bin/python
+
+# Rewrite rules for Passenger
+RewriteEngine On
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^(.*)$ /passenger_wsgi.py/$1 [QSA,L]
+
+# ===========================================
+# SECURITY: Block access to sensitive files
+# ===========================================
+
+# Block all .env files (contains secrets!)
+<FilesMatch "^\.env.*$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# Block Python files (except passenger_wsgi.py)
+<FilesMatch "\.py$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+<Files "passenger_wsgi.py">
+    Order allow,deny
+    Allow from all
+</Files>
+
+# Block database files
+<FilesMatch "\.(db|sqlite|sqlite3)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# Block configuration files
+<FilesMatch "^(config|settings|credentials|secrets).*\.(py|json|yaml|yml|ini|cfg)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# Block log files
+<FilesMatch "\.(log|logs)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# Block backup files
+<FilesMatch "\.(bak|backup|old|orig|tmp|swp)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# Block git directory
+<DirectoryMatch "^/.*/\.git/">
+    Order allow,deny
+    Deny from all
+</DirectoryMatch>
+
+# Block common sensitive files
+<FilesMatch "^(admin_chat_ids\.json|cookies\.txt|.*\.pem|.*\.key)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# Block requirements and lock files
+<FilesMatch "^(requirements\.txt|pyproject\.toml|uv\.lock|poetry\.lock|Pipfile)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# ===========================================
+# Protect directories
+# ===========================================
+
+# Block access to instance directory (database)
+<Directory "instance">
+    Order allow,deny
+    Deny from all
+</Directory>
+
+# Block access to logs directory
+<Directory "logs">
+    Order allow,deny
+    Deny from all
+</Directory>
+
+# Block access to migrations directory
+<Directory "migrations">
+    Order allow,deny
+    Deny from all
+</Directory>
+
+# Block access to services directory (Python code)
+<Directory "services">
+    Order allow,deny
+    Deny from all
+</Directory>
+
+# Block access to attached_assets
+<Directory "attached_assets">
+    Order allow,deny
+    Deny from all
+</Directory>
+
+# ===========================================
+# Security Headers
+# ===========================================
+
+<IfModule mod_headers.c>
+    # Prevent clickjacking
+    Header always set X-Frame-Options "SAMEORIGIN"
+
+    # Prevent XSS attacks
+    Header always set X-XSS-Protection "1; mode=block"
+
+    # Prevent MIME type sniffing
+    Header always set X-Content-Type-Options "nosniff"
+
+    # Referrer Policy
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+
+    # Remove server signature
+    Header unset Server
+    Header unset X-Powered-By
+</IfModule>
+
+# ===========================================
+# Error Documents
+# ===========================================
+ErrorDocument 403 "Access Denied"
+ErrorDocument 404 "Page Not Found"
+ErrorDocument 500 "Server Error"
+
+# ===========================================
+# Compression (Performance)
+# ===========================================
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/plain text/css
+    AddOutputFilterByType DEFLATE text/javascript application/javascript
+    AddOutputFilterByType DEFLATE application/json
+</IfModule>
+
+# ===========================================
+# Caching for static files
+# ===========================================
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType image/jpg "access plus 1 month"
+    ExpiresByType image/jpeg "access plus 1 month"
+    ExpiresByType image/png "access plus 1 month"
+    ExpiresByType image/gif "access plus 1 month"
+    ExpiresByType image/svg+xml "access plus 1 month"
+    ExpiresByType image/webp "access plus 1 month"
+    ExpiresByType text/css "access plus 1 week"
+    ExpiresByType text/javascript "access plus 1 week"
+    ExpiresByType application/javascript "access plus 1 week"
+</IfModule>
