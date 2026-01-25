@@ -7,7 +7,15 @@ load_dotenv()
 class Config:
     # Flask configuration
     SECRET_KEY = os.environ.get("SESSION_SECRET", "fallback-secret-key-for-development")
-    DEBUG = True
+    DEBUG = os.environ.get("DEBUG", "True").lower() in ('true', '1', 't')
+
+    # Production detection
+    IS_PRODUCTION = os.environ.get("FLASK_ENV", "development") == "production"
+
+    # Session security (stricter in production)
+    SESSION_COOKIE_SECURE = os.environ.get("SESSION_COOKIE_SECURE", str(IS_PRODUCTION)).lower() in ('true', '1', 't')
+    SESSION_COOKIE_HTTPONLY = True
+    SESSION_COOKIE_SAMESITE = os.environ.get("SESSION_COOKIE_SAMESITE", "Lax")
     
     # Database configuration
     SQLALCHEMY_DATABASE_URI = os.environ.get("DATABASE_URL", "sqlite:///sms_dashboard.db")
